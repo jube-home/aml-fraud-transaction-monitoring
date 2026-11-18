@@ -35,7 +35,7 @@ import {
 import {sortKeys} from './labels'
 import BulkCloseDialog from './BulkCloseDialog.vue'
 import BulkReassignDialog from './BulkReassignDialog.vue'
-import {bulkApi, skipSummary, type BulkResult} from './bulkApi'
+import {bulkApi, bulkReassignPermission, skipSummary, type BulkResult} from './bulkApi'
 import {useCaseSelection} from './caseSelection'
 import type {CasePage, CaseRow} from './types'
 
@@ -100,6 +100,7 @@ function processCell(row: CaseRow): HTMLElement {
 
   return chip
 }
+const canReassign = computed(() => hasPermission(me.data.value, bulkReassignPermission))
 
 watch(
   () => props.page.rows,
@@ -323,6 +324,7 @@ function pick(event: Event): void {
         {{ t('cases.bulk.close') }}
       </button>
       <button
+        v-if="canReassign"
         type="button"
         class="btn btn-sm"
         data-testid="cases-bulk-reassign"
@@ -348,6 +350,7 @@ function pick(event: Event): void {
       @cancel="panel = null"
     />
     <BulkReassignDialog
+      v-if="canReassign"
       :open="panel === 'reassign'"
       :count="selection.count.value"
       :busy="reassignSelected.isPending.value"

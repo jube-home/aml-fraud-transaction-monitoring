@@ -31,8 +31,8 @@ namespace Jube.Test.Service.Agent
         public void TheHierarchyIsRegisteredAlongsideTheOriginalThreeAgents()
         {
             AgentDefinitions.All.Should().ContainKeys("general", "researcher", "validator", "web-researcher");
-            AgentDefinitions.All.Count.Should().Be(244);
-            AgentDefinitions.HierarchyToolNames.Should().HaveCount(185);
+            AgentDefinitions.All.Count.Should().Be(242);
+            AgentDefinitions.HierarchyToolNames.Should().HaveCount(183);
         }
 
         [Fact]

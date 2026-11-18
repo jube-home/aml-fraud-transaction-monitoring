@@ -462,9 +462,9 @@ namespace Jube.App.Endpoints.Repository
                 return TypedResults.Json(new { code = ex.Code, message = ex.Message },
                     statusCode: StatusCodes.Status503ServiceUnavailable);
             }
-            catch (ConflictException)
+            catch (ConflictException ex)
             {
-                return TypedResults.Conflict();
+                return TypedResults.Conflict(new { code = "CaseConflict", message = ex.Message });
             }
             catch (NotFoundException)
             {
