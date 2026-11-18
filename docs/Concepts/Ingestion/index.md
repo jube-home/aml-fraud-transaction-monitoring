@@ -19,7 +19,7 @@ Jube deliberately does not add Kafka, and it does not use Resp publish and subsc
 
 ## Where it lives
 
-The inbound queue is the only one of the three ways to have a screen of its own. Navigate through the menu to Administration, then Inbound queue, which presents the page at `/administration/queue`. Both the menu item and everything on the page require permission 6, Read Write Model.
+The inbound queue is the only one of the three ways to have a screen of its own. Navigate through the menu to Administration, then Data and integration, then Inbound queue, which presents the page at `/administration/queue`. Both the menu item and everything on the page require permission 6, Read Write Model.
 
 The page is for the operator rather than for the caller: it shows how much is waiting, and it presents the transactions that failed too often and were set aside, such that each can be tried again or removed. The counts and the list are refreshed every ten seconds without any action being taken.
 

@@ -24,6 +24,7 @@ import {startAppEvents, stopAppEvents} from '../events/appEvents'
 import {notificationApi, notificationKeys} from '../notifications/api'
 import {fromServer} from '../notifications/fromServer'
 import {parseNotification, useNotificationStore} from '../notifications/notifications'
+import {adminHubs} from '../layout/adminHubs'
 import {visibleMenu} from '../layout/menu'
 import {useJoobyContextStore} from '../stores/joobyContext'
 import {noteSessionExpiry, sessionExpiresAt} from '../auth/sessionExpiry'
@@ -52,6 +53,12 @@ const pageLabel = computed(() => {
 
   return key ? t(key) : ''
 })
+
+const crumbHub = computed(() =>
+  route.meta.hub && route.name !== route.meta.menuRoute
+    ? adminHubs.find((hub) => hub.key === route.meta.hub)
+    : undefined,
+)
 
 watch(
   showWidget,
@@ -278,6 +285,20 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex min-h-0 flex-1">
         <main id="main" class="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
+          <nav
+            v-if="crumbHub"
+            class="breadcrumbs mb-2 text-sm"
+            :aria-label="t('adminHub.breadcrumb')"
+            data-testid="hub-breadcrumb"
+          >
+            <ul>
+              <li>{{ t('nav.admin') }}</li>
+              <li>
+                <RouterLink :to="{ name: crumbHub.routeName }">{{ t(crumbHub.labelKey) }}</RouterLink>
+              </li>
+              <li aria-current="page">{{ pageLabel }}</li>
+            </ul>
+          </nav>
           <RouterView/>
         </main>
         <JoobyWidget v-if="showWidget"/>

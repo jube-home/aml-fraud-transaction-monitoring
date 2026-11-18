@@ -447,6 +447,20 @@ memory services, guards, dynamic SQL table access and the streaming endpoints.
 | `StartConversationSendsTheEmptyReplyFallbackWhenTheModelProducesNoTextAsync`      | Fact | Start conversation sends the empty reply fallback when the model produces no text.      |
 | `StatsQueryCountsBitesGloballyButTrailsAndSaltlicksPerTenantAsync`                | Fact | Stats query counts bites globally but trails and saltlicks per tenant.                  |
 
+### AskJoobyConversationTurnGovernorTests
+
+`Jube.Test.AskJooby.AskJoobyConversationTurnGovernorTests` — 7 tests. Category: AskJooby. Collection: Database.
+
+| Test                                                                              | Kind   | Verifies |
+|-----------------------------------------------------------------------------------|--------|----------|
+| `AModelThatNeverStopsCallingToolsIsWrappedUpWithAnAnswerAtTheModelCallLimitAsync` | Fact   | A model that never stops calling tools is wrapped up with an answer at the model call limit. |
+| `ARunThatHangsIsStoppedAtTheWallClockAndStillAnswersFromWhatWasGatheredAsync`     | Fact   | A run that hangs is stopped at the wall clock and still answers from what was gathered. |
+| `ARunThatGoesQuietIsStoppedAtTheIdleLimitAsync`                                   | Fact   | A run that goes quiet is stopped at the idle limit. |
+| `AHangWithNothingGatheredStillEndsPromptlyAndNeverAsAnErrorAsync`                 | Fact   | A hang with nothing gathered still ends promptly and never as an error. |
+| `RepeatingTheSameCallIsSteeredAndThenStoppedWithAnAnswerAsync`                    | Fact   | Repeating the same call is steered and then stopped with an answer. |
+| `AFailurePartWayThroughKeepsTheEvidenceAndAnswersInsteadOfJustErroringAsync`      | Fact   | A failure part way through keeps the evidence and answers instead of just erroring. |
+| `ATurnThatFinishesNormallyIsRecordedAsCompletedAndNeverWrappedUpAsync`            | Fact   | A turn that finishes normally is recorded as completed and never wrapped up. |
+
 ### AskJoobyConversationValidationBypassTests
 
 `Jube.Test.AskJooby.AskJoobyConversationValidationBypassTests` — 2 tests. Category: AskJooby. Collection: Database.
@@ -1721,6 +1735,35 @@ Unit.
 | `PriceRerankCalls_WithAnUnpricedModel_ReturnsNull`                                            | Fact | Price rerank calls with an unpriced model returns null.                                                       |
 | `PriceRerankCalls_WithNeitherAUsableTokenCountNorADocumentRateInCommon_ReturnsNull`           | Fact | Price rerank calls with neither a usable token count nor a document rate in common returns null.              |
 
+### TurnGovernorTests
+
+`Jube.Test.AskJooby.TurnGovernorTests` — 13 tests. Category: AskJooby.
+
+| Test                                                              | Kind   | Verifies |
+|-------------------------------------------------------------------|--------|----------|
+| `ATurnWellInsideEveryLimitIsLeftAlone`                            | Fact   | A turn well inside every limit is left alone. |
+| `ReachingTheModelCallLimitIsHardAndStaysHard`                     | Fact   | Reaching the model call limit is hard and stays hard. |
+| `ApproachingALimitSteersOnceBeforeItBecomesHard`                  | Fact   | Approaching a limit steers once before it becomes hard. |
+| `ToolCallsAndSpawnsAreCountedAcrossTheWholeTurnThroughTheLedger`  | Fact   | Tool calls and spawns are counted across the whole turn through the ledger. |
+| `HandingBackTooOftenEndsTheTurn`                                  | Fact   | Handing back too often ends the turn. |
+| `TheWallClockSteersThenStopsAndReportsTimeRemaining`              | Fact   | The wall clock steers then stops and reports time remaining. |
+| `RepeatingTheSameCallSteersAtTheThresholdAndStopsOnTheNextRepeat` | Fact   | Repeating the same call steers at the threshold and stops on the next repeat. |
+| `DifferentArgumentsToTheSameToolAreNotALoop`                      | Fact   | Different arguments to the same tool are not a loop. |
+| `AnExhaustedTokenBudgetIsAHardStopNotAPoliteRequest`              | Fact   | An exhausted token budget is a hard stop not a polite request. |
+| `TheFirstForcedReasonWinsAndIsNotOverwritten`                     | Fact   | The first forced reason wins and is not overwritten. |
+| `ALimitOfZeroSwitchesThatLimitOffRatherThanTrippingImmediately`   | Fact   | A limit of zero switches that limit off rather than tripping immediately. |
+| `TheRetrievalSteerFiresOnceAndOnlyBeforeAnythingHasBeenSpawned`   | Fact   | The retrieval steer fires once and only before anything has been spawned. |
+| `TheRetrievalSteerCanBeSwitchedOff`                               | Fact   | The retrieval steer can be switched off. |
+
+### TurnStopReasonParityTests
+
+`Jube.Test.AskJooby.TurnStopReasonParityTests` — 2 tests. Category: AskJooby.
+
+| Test                                                              | Kind   | Verifies |
+|-------------------------------------------------------------------|--------|----------|
+| `TheStoredStopReasonCodesMatchTheOnesTheGovernorEmitsNameForName` | Fact   | The stored stop reason codes match the ones the governor emits name for name. |
+| `EveryReasonTheGovernorCanRaiseFitsTheStoredByteColumn`           | Fact   | Every reason the governor can raise fits the stored byte column. |
+
 ### UserQueryGuardChatClientTests
 
 `Jube.Test.AskJooby.UserQueryGuardChatClientTests` — 3 tests. Category: AskJooby.
@@ -1815,6 +1858,30 @@ Database.
 | `ARefusedAttemptDoesNotHoldASlot`                                          | Fact | A refused attempt holds no slot.                         |
 | `LimitsFallBackToSaneDefaultsWhenNothingIsConfigured`                      | Fact | Defaults.                                                |
 
+### FunctionInvocationIterationCapTests
+
+`Jube.Test.AskJooby.FunctionInvocationIterationCapTests` — 2 tests. Category: AskJooby.
+
+| Test                                                                      | Kind   | Verifies |
+|---------------------------------------------------------------------------|--------|----------|
+| `TheLibraryCapStopsTheLoopButLeavesNoAnswerBehindAsync`                   | Fact   | The library cap stops the loop but leaves no answer behind. |
+| `TheGovernorEndsTheSameLoopWithAnAnswerBeforeTheLibraryCapIsReachedAsync` | Fact   | The governor ends the same loop with an answer before the library cap is reached. |
+
+### GovernedChatClientTests
+
+`Jube.Test.AskJooby.GovernedChatClientTests` — 8 tests. Category: AskJooby.
+
+| Test                                                                   | Kind   | Verifies |
+|------------------------------------------------------------------------|--------|----------|
+| `ANormalCallPassesThroughUntouchedAsync`                               | Fact   | A normal call passes through untouched. |
+| `ASoftLimitAddsOneNudgeToTheMessagesAndLeavesTheToolsAloneAsync`       | Fact   | A soft limit adds one nudge to the messages and leaves the tools alone. |
+| `AHardLimitRemovesEveryToolAndTellsTheModelToAnswerFromWhatItHasAsync` | Fact   | A hard limit removes every tool and tells the model to answer from what it has. |
+| `TheSameShapingAppliesToStreamingCallsAsync`                           | Fact   | The same shaping applies to streaming calls. |
+| `WrappingUpIsAnnouncedOnTheTranscriptOnlyOnceAsync`                    | Fact   | Wrapping up is announced on the transcript only once. |
+| `EveryModelCallIsCountedAgainstTheTurnAsync`                           | Fact   | Every model call is counted against the turn. |
+| `AToolThatIsCalledAfterTheTurnHasEndedIsRefusedWithoutRunningAsync`    | Fact   | A tool that is called after the turn has ended is refused without running. |
+| `AGovernedToolCountsAndRecordsEachCallItRunsAsync`                     | Fact   | A governed tool counts and records each call it runs. |
+
 ### PenTestAskJoobyApprovals
 
 `Jube.Test.Security.Surface.PenTestAskJoobyApprovals` — 11 tests. Category: PenTest.
@@ -1832,6 +1899,17 @@ Database.
 | `AnOversizedApprovalIdIsABadRequestAsync`                             | Fact   | An id over 64 characters is 400.                                                                                       |
 | `ADecisionOnADeletedConversationIsRefusedAsync`                       | Fact   | A decision on a deleted conversation is 404.                                                                           |
 | `AnApprovalForADifferentUserTenantOrToolNeverUnlocksTheGate`          | Fact   | An approval never unlocks the gate for another user, tenant or tool.                                                   |
+
+### PersistedAiFunctionStartRowTests
+
+`Jube.Test.AskJooby.PersistedAiFunctionStartRowTests` — 4 tests. Category: AskJooby.
+
+| Test                                                                          | Kind   | Verifies |
+|-------------------------------------------------------------------------------|--------|----------|
+| `ARowIsWrittenBeforeTheToolRunsSoAHungToolStillLeavesATraceAsync`             | Fact   | A row is written before the tool runs so a hung tool still leaves a trace. |
+| `AFailedToolClosesItsRowAsFailedAndStillThrowsAsync`                          | Fact   | A failed tool closes its row as failed and still throws. |
+| `ACancelledToolStillClosesItsRowBecauseTheCloseIgnoresTheCancelledTokenAsync` | Fact   | A cancelled tool still closes its row because the close ignores the cancelled token. |
+| `ARecorderThatCannotStartARowStillGetsTheSingleInsertAsync`                   | Fact   | A recorder that cannot start a row still gets the single insert. |
 
 ### ReprocessingPermissionParityTests
 

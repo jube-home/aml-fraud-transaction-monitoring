@@ -70,7 +70,8 @@ namespace Jube.Service.Process
                     StartedUser = startedUser,
                     RunAsUser = version.RunAsUser,
                     HookId = command.HookId,
-                    OutboxId = command.OutboxId
+                    OutboxId = command.OutboxId,
+                    StartedVia = command.StartedVia
                 }, token).ConfigureAwait(false);
 
                 if (row is null)

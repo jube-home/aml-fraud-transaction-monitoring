@@ -96,9 +96,50 @@ namespace Jube.Service.Process.Library
                         $seed$;
                         """;
 
+        private const string Offers = """
+                        DO $offers$
+                        DECLARE
+                            v_model integer;
+                            v_tenant integer;
+                            v_workflow_id integer;
+                            v_workflow uuid;
+                            v_restricted uuid;
+                            v_first uuid;
+                        BEGIN
+                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
+
+                            IF v_model IS NULL OR v_tenant IS NULL THEN
+                                RETURN;
+                            END IF;
+
+                            IF EXISTS (SELECT 1 FROM "ProcessOffer" WHERE "TenantRegistryId" = v_tenant) THEN
+                                RETURN;
+                            END IF;
+
+                            SELECT w."Id", w."Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow" w
+                            WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Detailed Account Financial Transactions Cases' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
+
+                            IF v_workflow IS NULL THEN
+                                RETURN;
+                            END IF;
+
+                            SELECT s."Guid" INTO v_restricted FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Restricted' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
+                            SELECT s."Guid" INTO v_first FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'First Line Review' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
+
+                            INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
+                            SELECT gen_random_uuid(), v_tenant, o.kind, o.entity, o.key, o.sort, 'Administrator', now() at time zone 'utc'
+                            FROM (VALUES (3::smallint, v_restricted, 'request-information', 0), (3::smallint, v_restricted, 'escalate-on-breach', 1),
+                                         (3::smallint, v_first, 'request-information', 0), (4::smallint, v_workflow, 'request-information', 0)) AS o(kind, entity, key, sort)
+                            WHERE o.entity IS NOT NULL
+                            ON CONFLICT DO NOTHING;
+                        END
+                        $offers$;
+                        """;
+
         public async Task SeedAsync(CancellationToken token = default)
         {
             await dbContext.ExecuteAsync(Seed, token).ConfigureAwait(false);
+            await dbContext.ExecuteAsync(Offers, token).ConfigureAwait(false);
         }
     }
 }

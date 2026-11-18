@@ -17,6 +17,7 @@ import {useI18n} from 'vue-i18n'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import {useToasts} from '../stores/toasts'
+import ProcessPicker from './ProcessPicker.vue'
 import {
   bindingApi,
   bindingKey,
@@ -100,9 +101,7 @@ const remove = useMutation({
     <p v-else class="text-base-content/70 text-sm">{{ t(`processBinding.hint.${kind}`) }}</p>
 
     <form class="flex max-w-xl flex-col gap-2" @submit.prevent="save.mutate()">
-      <input v-model="draft.definitionKey" type="text" class="input input-sm" maxlength="64"
-             :placeholder="t('processBinding.process')" :aria-label="t('processBinding.process')"
-             data-testid="binding-process"/>
+      <ProcessPicker v-model="draft.definitionKey" :label="t('processBinding.process')" data-testid="binding-process"/>
 
       <label class="flex items-center gap-2 text-sm">
         <input v-model="draft.enabled" type="checkbox" class="checkbox checkbox-sm" data-testid="binding-enabled"/>

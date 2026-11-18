@@ -47,12 +47,14 @@ checks the engine's credentials and version and logs what it finds.
 |---------------------------------|----|----------------------------------------------------------------|
 | Author Process Definitions      | 81 | Draw, submit and manage definitions                            |
 | Start Processes                 | 82 | Start an instance by hand and see instances                    |
-| Complete Process Tasks          | 83 | See and complete tasks; also shows the My tasks menu item      |
+| Complete Process Tasks          | 83 | See and complete tasks; also shows the Needs your action panel |
 | Administer Process Incidents    | 84 | Retry a failed step, requeue a dead event, and release a task someone else claimed |
 | Administer Process Hooks        | 85 | Create, change and pause hooks                                 |
 | View Process Monitoring         | 86 | The status page and emission list                              |
 
 ## The status page
+
+The pages of this guide are cards of one hub. Choose Administration, then Processes to open it: Process hooks, Process instances, Process status, Process map, Process definitions and New process, each shown only where you hold the permission that opens it. The address of each page is unchanged.
 
 {% comment %}SHOT id=process-status-page
      route=/administration/processes/status
@@ -64,24 +66,60 @@ checks the engine's credentials and version and logs what it finds.
 
 ![The Process status page with engine health, load, backlog by topic and queue counts](process-status-page.png)
 
-Administration, Processes, Status shows, on one page and refreshing itself:
+Administration, then Processes, then Process status shows, on one page and refreshing itself:
 
 - **Engine**: reachable, credentials accepted, version, round-trip time. If the engine is down the page says so in words and shows no load.
 - **Load**: running instances, those completed in the last day, open incidents.
 - **Backlog**: for each topic, tasks waiting and locked and the age of the oldest. If the oldest wait grows, the worker is not keeping up or is stopped.
 - **Queue**: events waiting, in progress, delivered and dead, and the age of the oldest waiting event.
 - **Events handed to processes (emissions)**: counts by outcome and a list of the ones that failed or were skipped.
+- **Processes and steps**: for each process, and for each step within it, how many are running, how many finished in the last day, how many are overdue, how many have an incident and the average time spent in the step. Each running, overdue and incident count opens the search page already filtered to those processes. It is shown to people who also hold permission 82.
 - **Steps**, **definitions** and **this node's counters**.
+
+{% comment %}SHOT id=process-status-steps
+     route=/administration/processes/status
+     steps=scroll-to:Processes and steps
+     frame=page
+     state=the Processes and steps table on the Process status page, each process with its steps indented beneath it and the running, completed in the last day, overdue, incidents and average time in step columns
+     conveys=one table shows which process and which step work is piling up in, and each count links to the matching search
+     alt=The Processes and steps table with a row per process and an indented row per step showing running, finished, overdue and incident counts{% endcomment %}
+
+![The Processes and steps table with a row per process and an indented row per step showing running, finished, overdue and incident counts](process-status-steps.png)
+
+## Reading a process diagram
+
+Every process diagram, on the instance page, the case page, the *Tasks without a case* page and the definitions preview, explains itself. Hover over a step, or choose it from the **Explain a step** list under the diagram, for a one-line explanation; click a step to pin a details panel under the diagram.
+
+On an instance the panel is where you read what the engine and the step ledger know about one step: **Waiting for** a role, a person, a timer or a reply and since when, **Done** and how long ago, **Failed** with the incident message, or **Skipped (cancelled)**; a red **Overdue** badge when the due time has passed; and for an automatic step the number of attempts and the last outcome from the ledger. A step with no state has not been reached yet. The outlines are green for done, blue and dashed for where the process is now, and thick red for an open incident.
+
+The instruction shown as **What to do** is the documentation the designer wrote on the step in the BPMN. The one-line wording of an automatic step comes from its topic, for example `jube.approval.approve` reads as "records an approval"; a topic the product has no sentence for reads as "runs the step" followed by the topic, which tells you the topic to look for in the step list above.
+
+## Where is it stuck
+
+Start at the **Processes and steps** table on the status page. A step with a growing running count, a high average time or any overdue or incident count is where work is stopping. Click the count to land on the search page already filtered to exactly those processes.
 
 {% comment %}SHOT id=process-instances-page
      route=/administration/processes/instances
      steps=none
      frame=page
-     state=the Process instances page listing running and completed instances with their process, business key, state and start time
-     conveys=every process instance is listed with its state and can be opened to see its diagram and incidents
-     alt=The Process instances page listing instances with process, business key, state and start time{% endcomment %}
+     state=the Process search page filtered to running processes with the filter bar, the state chips with counts and the results table
+     conveys=every process is searchable by state, step, who it waits on, age, due date and incident, and each row opens its instance
+     alt=The Process search page listing processes with step, waiting on, age, due time and outcome{% endcomment %}
 
-![The Process instances page listing instances with process, business key, state and start time](process-instances-page.png)
+![The Process search page listing processes with step, waiting on, age, due time and outcome](process-instances-page.png)
+
+Administration, then Processes, then Process instances is the search page (permission 82). The useful questions and how to ask them:
+
+- **What is stuck on a person or role?** Choose **Waiting on**, then **A role** or **A person** and type the name, or sort by **Due**.
+- **What is late?** Switch on **Overdue only**.
+- **What has failed?** Switch on **With an incident only**, open the row and retry the step (permission 84).
+- **What is waiting on nothing?** Choose **Waiting on**, **Nobody**: a running process that waits on no task, timer or message is worth a look.
+- **What happened to the finished ones?** Choose the **Completed** chip, set **Ended from** and **Ended to**, and read the **Outcome** column.
+- **Which one is it?** Type the business key (the case id for a process on a case), or the case key such as the account.
+
+The state chips carry counts, **Load more** follows the results page by page, and **CSV** or **Excel** exports what is loaded. The filters are in the address, so a search can be bookmarked or sent to someone.
+
+The search reads a copy of the process state that the task sweep refreshes about every 30 seconds, so the page can trail the engine by up to about 30 seconds and shows **As of** with the time. A process started before this page was introduced shows no step until the next sweep has filled it in. Retrying, cancelling and completing always ask the engine, never the copy.
 
 ## Where an event went: emissions
 

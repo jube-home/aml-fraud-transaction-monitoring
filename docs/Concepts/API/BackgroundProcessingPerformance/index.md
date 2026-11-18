@@ -10,7 +10,7 @@ grand_parent: Concepts
 
 [HTTP API Performance Trace](../PerformanceTrace/index.html) covers the invoke pipeline itself, which is to say the serial, per-request stages through which a transaction passes on the thread that received it. Two further pipelines run entirely off that thread, each on its own background queue, being the Archiver (serialising and persisting the Archive payload of the invocation, then handing off to case creation) and case creation itself (looking up the priority of an existing case, persisting the workflow status, then optionally a notification, an HTTP callback or both). Both are given the same cluster-wide, aggregate rollup and warn threshold capture as the invoke pipeline, and both feed a shared `CaptureQueueHealth` mechanism that also covers a handful of other bounded in-memory queues elsewhere in the platform.
 
-Each table described on this page is browsable in the user interface by navigating through the menu to Administration, then Performance, which is presented to the landlord only, where the counters are grouped into families.
+Each table described on this page is browsable in the user interface by navigating through the menu to Administration, then Platform, then Performance, which is presented to the landlord only, where the counters are grouped into families.
 
 ## `ArchiverStagePerformanceCounter`
 

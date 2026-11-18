@@ -182,6 +182,42 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task TheDeclaredFieldsOfASubmittedFormBecomeTypedProcessVariablesSentWithTheOutcomeAsync()
+        {
+            const string diagram = "<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" " +
+                                   "xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\"><bpmn:process id=\"review\">" +
+                                   "<bpmn:userTask id=\"Task_review\"><bpmn:extensionElements><camunda:properties>" +
+                                   "<camunda:property name=\"jube.formVariables\" value=\"risk=RiskScore|reviewed=Reviewed|note=Note|missing=NoSuchField|jubeBad=Note|bad name=Note\"/>" +
+                                   "</camunda:properties></bpmn:extensionElements></bpmn:userTask></bpmn:process></bpmn:definitions>";
+
+            var world = await SeedAsync(content: diagram);
+            var engine = new RecordingProcessEngine();
+            var instance = await StartAsync(world, engine, world.CaseId.ToString());
+
+            AddTask(engine, world, instance, "t1", world.Role, FormKey(world));
+
+            var entry = Entry(world);
+
+            entry.Payload = new Dictionary<string, object?>
+            {
+                ["RiskScore"] = 42L,
+                ["Reviewed"] = true,
+                ["Note"] = "looks fine"
+            };
+
+            await (await TaskServiceAsync(world.Worker, engine)).CompleteAsync("t1", entry,
+                _ => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 5 }));
+
+            var variables = engine.CompletedTasks.Should().ContainSingle().Which.Variables!;
+
+            variables["risk"].Should().Be(ProcessVariable.Integer(42));
+            variables["reviewed"].Should().Be(ProcessVariable.Boolean(true));
+            variables["note"].Should().Be(ProcessVariable.Text("looks fine"));
+            variables.Should().NotContainKeys("missing", "jubeBad", "bad name");
+            variables["Task_review_formEntryId"].Should().Be(ProcessVariable.Integer(5));
+        }
+
+        [Fact]
         public async Task ARetryAfterTheEngineWasDownCompletesTheTaskWithoutSavingTheEntryAgainAsync()
         {
             var world = await SeedAsync();
@@ -600,7 +636,13 @@ namespace Jube.Test.Process
             string businessKey)
         {
             var service = await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), world.WorkerWithAuthority,
-                TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+                TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper(),
+                System.Threading.CancellationToken.None,
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                {
+                    ["ConnectionString"] = fx.ConnectionString,
+                    ["ProcessOfferAnyWhenNoneConfigured"] = "True"
+                }));
 
             return await service.StartAsync(new ProcessStartRequestDto
             {
@@ -615,7 +657,7 @@ namespace Jube.Test.Process
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
-        private async Task<World> SeedAsync(int[]? required = null)
+        private async Task<World> SeedAsync(int[]? required = null, string content = "<x/>")
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -647,7 +689,7 @@ namespace Jube.Test.Process
                     ProcessDefinitionId = definition.Id,
                     VersionNumber = 1,
                     StatusId = (byte)ProcessDefinitionVersionStatus.Approved,
-                    Content = "<x/>",
+                    Content = content,
                     ContentHash = Guid.NewGuid().ToString("N"),
                     GuardVersion = 2,
                     RunAsUser = "svc",

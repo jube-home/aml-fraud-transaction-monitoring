@@ -13,7 +13,8 @@
 
 import {describe, expect, it} from 'vitest'
 import type {Me} from '../../auth/me'
-import {visibleMenu} from '../menu'
+import {adminHubs} from '../adminHubs'
+import {visibleCards, visibleMenu} from '../menu'
 import type {MenuNode} from '../menuTree'
 
 function me(overrides: Partial<Me>): Me {
@@ -76,7 +77,7 @@ describe('visibleMenu', () => {
   })
 
   it('opens Administration for Author Graph alone, showing the page it grants', () => {
-    expect(keysUnder(me({permissions: [50]}), 'admin')).toEqual(['admin-graphs'])
+    expect(keysUnder(me({permissions: [50]}), 'admin')).toEqual(['admin-hub-data'])
   })
 
   it('has no Advanced Analytics entry of its own, because it lives under a model', () => {
@@ -84,43 +85,70 @@ describe('visibleMenu', () => {
   })
 
   it('shows a group only with the children its permissions allow', () => {
-    expect(keysUnder(me({permissions: [35]}), 'admin')).toEqual(['admin-security'])
-    expect(keysUnder(me({permissions: [38]}), 'admin')).toEqual(['admin-preservation'])
-    expect(keysUnder(me({permissions: [31]}), 'admin')).toEqual(['admin-visualisations'])
+    expect(keysUnder(me({permissions: [35]}), 'admin')).toEqual(['admin-hub-platform'])
+    expect(keysUnder(me({permissions: [38]}), 'admin')).toEqual(['admin-hub-governance'])
+    expect(keysUnder(me({permissions: [31]}), 'admin')).toEqual(['admin-hub-data'])
+    expect(keysUnder(me({permissions: [85]}), 'admin')).toEqual(['admin-hub-processes'])
   })
 
   it('hides a group none of whose children are allowed', () => {
     expect(keys(me({permissions: [99]}))).toEqual([])
   })
 
-  it('gives a landlord Administration, including the landlord-only entries', () => {
+  it('gives a landlord the hubs that hold landlord-only cards', () => {
     expect(keysUnder(me({landlord: true, permissions: [34]}), 'admin')).toEqual([
-      'admin-tenants',
-      'admin-security',
-      'admin-performance',
-      'admin-telemetry',
-      'admin-sanctions-loader',
+      'admin-hub-platform',
+      'admin-hub-data',
     ])
   })
 
-  it('keeps the landlord-only entries from everyone else', () => {
+  it('keeps the landlord-only cards from everyone else', () => {
     const found = keysUnder(me({permissions: [34, 35, 36]}), 'admin')
 
-    expect(found).toEqual(['admin-security'])
+    expect(found).toEqual(['admin-hub-platform'])
+    expect(visibleCards(adminHubs[0]!, me({permissions: [34, 35, 36]})).map((card) => card.key)).toEqual(['security'])
   })
 
-  it('shows My process tasks as its own menu item to anyone who can complete them, not under Administration', () => {
-    expect(keys(me({permissions: [83]}))).toEqual(['process-tasks'])
-    expect(keysUnder(me({permissions: [83]}), 'admin')).toEqual([])
-    expect(keys(me({permissions: [1]}))).not.toContain('process-tasks')
+  it('has no menu item for tasks, since they are worked from the case', () => {
+    expect(keys(me({permissions: [83]}))).toEqual([])
+    expect(keys(me({permissions: [1, 83]}))).not.toContain('process-tasks')
   })
 
-  it('keeps Administration one level deep, every entry a routed page', () => {
+  it('keeps Administration to four hubs, each a routed page with no children', () => {
     const entries = visibleMenu(
-      me({landlord: true, permissions: Array.from({length: 80}, (_, i) => i + 1)}),
+      me({landlord: true, permissions: Array.from({length: 90}, (_, i) => i + 1)}),
     ).find((node) => node.key === 'admin')?.children
 
-    expect(entries?.length).toBe(15)
+    expect(entries?.map((node) => node.routeName)).toEqual([
+      'adminHubPlatform',
+      'adminHubData',
+      'adminHubGovernance',
+      'adminHubProcesses',
+    ])
     expect(entries?.every((node) => node.routeName && !node.children)).toBe(true)
+  })
+
+  it('puts every former Administration page on exactly one hub card', () => {
+    const cards = adminHubs.flatMap((hub) => hub.cards.map((card) => card.routeName))
+
+    expect(new Set(cards).size).toBe(cards.length)
+    expect(cards).toEqual(expect.arrayContaining([
+      'adminTenants', 'adminSecurity', 'adminPerformance', 'adminVisualisations', 'adminGraphs',
+      'adminTelemetry', 'adminSanctionsLoader', 'adminPreservation', 'adminGovernance', 'adminProcesses',
+      'adminProcessHooks', 'adminProcessStatus', 'adminProcessMap', 'adminProcessInstances', 'adminQueue',
+      'adminReplay', 'adminResolution', 'adminEntityRisk', 'adminErasure',
+    ]))
+  })
+
+  it('shows a card only to a person who may see its page', () => {
+    const processes = adminHubs.find((hub) => hub.key === 'processes')!
+    const keysFor = (permissions: number[]) => visibleCards(processes, me({permissions})).map((card) => card.key)
+
+    expect(keysFor([82])).toEqual(['instances', 'map'])
+    expect(keysFor([86])).toEqual(['status'])
+    expect(keysFor([81])).toEqual(['definitions', 'editor'])
+    expect(keysFor([44])).toEqual(['definitions'])
+    expect(keysFor([])).toEqual([])
+    expect(visibleCards(processes, undefined)).toEqual([])
   })
 })

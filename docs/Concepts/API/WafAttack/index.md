@@ -40,7 +40,7 @@ It is the newest matches that are dropped: once 20,000 entries are pending, a fu
 
 ## Browsing it
 
-The log is browsable via `GET /api/WafAttack`, or in the user interface by navigating through the menu to Administration, then Performance, where WAF attack log is presented in the Logs family, alongside Application log. Both are restricted to the landlord tenant, with any other caller of the endpoint receiving 403.
+The log is browsable via `GET /api/WafAttack`, or in the user interface by navigating through the menu to Administration, then Platform, then Performance, where WAF attack log is presented in the Logs family, alongside Application log. Both are restricted to the landlord tenant, with any other caller of the endpoint receiving 403.
 
 The endpoint accepts the same parameters as that of Application Log Entry, working in the same manner and pushed down to the database:
 

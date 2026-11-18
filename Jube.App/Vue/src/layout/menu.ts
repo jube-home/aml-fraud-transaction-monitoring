@@ -12,9 +12,32 @@
  */
 
 import type {Me} from '../auth/me'
-import {menuTree, type MenuNode} from './menuTree'
+import {adminHubs, type AdminHub, type AdminHubCard} from './adminHubs'
+import {menuTree, type LandlordRule, type MenuNode} from './menuTree'
+
+interface Gate {
+  feature?: MenuNode['feature']
+  permissions?: number[]
+  landlord?: LandlordRule
+}
+
+export function visibleCards(hub: AdminHub, me: Me | undefined): AdminHubCard[] {
+  if (!me) return []
+
+  return hub.cards.filter((card) => permitted(card, me))
+}
 
 function allowed(node: MenuNode, me: Me): boolean {
+  if (node.hub) {
+    const hub = adminHubs.find((candidate) => candidate.key === node.hub)
+
+    return hub !== undefined && visibleCards(hub, me).length > 0
+  }
+
+  return permitted(node, me)
+}
+
+function permitted(node: Gate, me: Me): boolean {
   if (node.feature === 'svirfd' && !me.svirfd) return false
 
   const restricted = (node.permissions?.length ?? 0) > 0 || node.landlord !== undefined

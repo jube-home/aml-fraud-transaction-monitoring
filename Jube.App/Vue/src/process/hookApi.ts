@@ -24,6 +24,7 @@ export interface Hook {
   scopeId: number | null
   mode: number
   definitionKey: string
+  definitionName?: string | null
   messageName: string | null
   variableMapping: Record<string, string>
   reEntrant: boolean

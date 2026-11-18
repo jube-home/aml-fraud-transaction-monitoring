@@ -126,6 +126,39 @@ describe('ProcessTasksPage', () => {
     expect(harness.byTestId('tasks-empty')).not.toBeNull()
   })
 
+  it('makes the case the primary action of a task with a case, named by the task and the case key', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessTask$/,
+        () => ({status: 200, body: [{...formTask, name: 'Ask for the information', caseKeyValue: 'PRC-CLOSE-3'}, plainTask]}),
+      ],
+    ])
+    harness = await mountWith(ProcessTasksPage, {})
+
+    expect(harness.byTestId('task-case-t-form')?.textContent?.trim()).toBe('Ask for the information on PRC-CLOSE-3')
+    expect(harness.byTestId('task-case-t-plain')).toBeNull()
+    expect(harness.byTestId('tasks-table')?.textContent).toContain('Acknowledge')
+  })
+
+  it('shows the display name of the process and falls back to its key', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessTask$/,
+        () => ({status: 200, body: [{...formTask, definitionName: 'Approve a change'}, {...plainTask, definitionKey: 'bare-key'}]}),
+      ],
+    ])
+    harness = await mountWith(ProcessTasksPage, {})
+
+    const table = harness.byTestId('tasks-table')?.textContent ?? ''
+
+    expect(table).toContain('Approve a change')
+    expect(table).toContain('bare-key')
+  })
+
   it('shows who holds a task and lets someone claim an unclaimed one and release it', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
     const claimed = {...formTask, assignee: 'x', claimedByMe: true}

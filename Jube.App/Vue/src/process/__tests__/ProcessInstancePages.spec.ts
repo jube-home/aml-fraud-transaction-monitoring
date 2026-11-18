@@ -13,9 +13,8 @@
 
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
 import ProcessInstancePage from '../ProcessInstancePage.vue'
-import ProcessInstancesPage from '../ProcessInstancesPage.vue'
 
 const me = vi.fn()
 
@@ -81,13 +80,6 @@ function detail(canRetry: boolean): Record<string, unknown> {
   }
 }
 
-function routes(extra: StubRoute[] = []): StubRoute[] {
-  return [
-    ...extra,
-    ['GET', /\/api\/ProcessInstance(\?.*)?$/, () => ({status: 200, body: [row]})],
-  ]
-}
-
 async function click(testId: string): Promise<void> {
   const element = harness!.byTestId(testId) as HTMLElement
 
@@ -95,43 +87,6 @@ async function click(testId: string): Promise<void> {
   element.click()
   await harness!.settle()
 }
-
-describe('ProcessInstancesPage', () => {
-  it('denies someone without the start permission and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [1], landlord: false})
-    api = stubApi(routes())
-    harness = await mountWith(ProcessInstancesPage, {})
-
-    expect(harness.byTestId('instances-denied')).not.toBeNull()
-    expect(api.calls.filter((c) => c.path.startsWith('/api/ProcessInstance'))).toEqual([])
-  })
-
-  it('lists instances with their state and the hook that started them', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi(routes())
-    harness = await mountWith(ProcessInstancesPage, {})
-
-    const table = harness.byTestId('instances-table')?.textContent ?? ''
-
-    expect(table).toContain('case-9')
-    expect(table).toContain('svc')
-    expect(harness.byTestId('instance-open-7')).not.toBeNull()
-  })
-
-  it('sends the filters as a query when searched', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi(routes())
-    harness = await mountWith(ProcessInstancesPage, {})
-
-    const input = harness.byTestId('instances-business-key') as HTMLInputElement
-
-    input.value = 'case-9'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
-    await click('instances-search')
-
-    expect(api.calls.some((c) => c.path.includes('businessKey=case-9'))).toBe(true)
-  })
-})
 
 describe('ProcessInstancePage', () => {
   it('shows the diagram with history markers, steps, variables and the incident', async () => {
@@ -147,6 +102,23 @@ describe('ProcessInstancePage', () => {
     expect(harness.byTestId('instance-steps')?.textContent).toContain('process:p:t')
     expect(harness.byTestId('instance-variables')?.textContent).toContain('score')
     expect(harness.byTestId('incident-retry-inc 1')).toBeNull()
+  })
+
+  it('shows the display name of the process in the summary and the key when there is none', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\/7$/, () => ({status: 200, body: {...detail(false), instance: {...row, definitionName: 'Approve a change'}}})],
+    ])
+    harness = await mountWith(ProcessInstancePage, {})
+
+    expect(harness.byTestId('instance-summary')?.textContent).toContain('Approve a change')
+
+    harness.unmount()
+    api.restore()
+    api = stubApi([['GET', /\/api\/ProcessInstance\/7$/, () => ({status: 200, body: detail(false)})]])
+    harness = await mountWith(ProcessInstancePage, {})
+
+    expect(harness.byTestId('instance-summary')?.textContent).toContain('review')
   })
 
   it('offers retry only where the server says it may and posts it', async () => {

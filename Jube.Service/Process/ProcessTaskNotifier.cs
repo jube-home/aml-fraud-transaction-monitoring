@@ -71,7 +71,8 @@ namespace Jube.Service.Process
         private async Task NoticeOverdueAsync(
             int tenant, ProcessTask task, Jube.Data.Poco.ProcessInstance row,
             Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
-            UserNotificationRepository notifications, CancellationToken token)
+            UserNotificationRepository notifications, IReadOnlyDictionary<string, string> names,
+            CancellationToken token)
         {
             var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
                 .GetValueOrDefault(task.TaskDefinitionKey);
@@ -100,6 +101,8 @@ namespace Jube.Service.Process
                     ArgumentsJson = JsonConvert.SerializeObject(new
                     {
                         task = task.Name,
+                        step = task.Name,
+                        process = names.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
                         taskId = task.Id,
                         caseId,
                         dueDate = (created + due).ToString("o")
@@ -117,7 +120,8 @@ namespace Jube.Service.Process
                         ["taskName"] = task.Name,
                         ["taskKey"] = task.TaskDefinitionKey,
                         ["dueDate"] = (created + due).ToString("o"),
-                        ["processKey"] = row.DefinitionKey
+                        ["processKey"] = row.DefinitionKey,
+                        ["processName"] = names.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey
                     }, "process-notifier", token).ConfigureAwait(false);
             }
         }
@@ -182,7 +186,14 @@ namespace Jube.Service.Process
             var versions = new ProcessDefinitionVersionRepository(dbContext, "process-notifier");
             var engineTenant = tenantMapper.ToEngineTenantId(tenant);
             var open = new Dictionary<string, ProcessTask>(StringComparer.Ordinal);
+            var groups = new Dictionary<string, string>(StringComparer.Ordinal);
             var notified = 0;
+
+            var names = await dbContext.ProcessDefinition
+                .Where(w => w.TenantRegistryId == tenant && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
+                .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false);
+
+            var processNames = names.ToDictionary(n => n.DefinitionKey, n => n.Name, StringComparer.Ordinal);
 
             foreach (var role in roles)
             {
@@ -206,6 +217,7 @@ namespace Jube.Service.Process
                 foreach (var task in tasks)
                 {
                     open[task.Id] = task;
+                    groups[task.Id] = role.Name;
 
                     var row = await instances.GetByEngineInstanceIdAsync(task.ProcessInstanceId, token)
                         .ConfigureAwait(false);
@@ -224,7 +236,7 @@ namespace Jube.Service.Process
                     int? caseId = int.TryParse(row.BusinessKey, out var parsed) ? parsed : null;
 
                     await NoticeOverdueAsync(tenant, task, row, version, caseId,
-                        task.Assignee is null ? users : [task.Assignee], notifications, token).ConfigureAwait(false);
+                        task.Assignee is null ? users : [task.Assignee], notifications, processNames, token).ConfigureAwait(false);
 
                     if (task.Assignee is not null)
                     {
@@ -241,7 +253,14 @@ namespace Jube.Service.Process
                             KindId = (short)NotificationKind.ProcessTaskWaiting,
                             PriorityId = (short)NotificationPriority.Normal,
                             CaseId = null,
-                            ArgumentsJson = JsonConvert.SerializeObject(new { task = task.Name, taskId = task.Id, caseId }),
+                            ArgumentsJson = JsonConvert.SerializeObject(new
+                            {
+                                task = task.Name,
+                                step = task.Name,
+                                process = processNames.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
+                                taskId = task.Id,
+                                caseId
+                            }),
                             DedupeKey = DedupePrefix + task.Id,
                             CreatedDate = DateTime.UtcNow
                         }, token).ConfigureAwait(false);
@@ -279,6 +298,16 @@ namespace Jube.Service.Process
                 : await notifications.ResolveAsync(stale, token).ConfigureAwait(false);
 
             await ReleaseIdleAsync(tenant, open, instances, token).ConfigureAwait(false);
+
+            try
+            {
+                await new ProcessInstanceMirror(dbContext, engine, tenant, log).MirrorAsync(open, groups, token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"ProcessTaskNotifier: tenant {tenant} could not have its instances mirrored ({ex.GetType().Name}).");
+            }
 
             return (notified, resolved);
         }

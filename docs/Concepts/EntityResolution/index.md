@@ -41,7 +41,7 @@ No fuzzy match appears in the example, as fuzzy comparison is made only for the 
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Entity resolution, which presents the page at `/administration/resolution`. The menu item is presented to a user holding permission 49, View Graph, or permission 51, Resolve Graph Entities and Patterns.
+Navigate through the menu to Administration, then Data and integration, then Entity resolution, which presents the page at `/administration/resolution`. The menu item is presented to a user holding permission 49, View Graph, or permission 51, Resolve Graph Entities and Patterns.
 
 The page is a single list of the proposed matches, best first, up to 200 at a time, under a filter that selects the decision of interest. The filter starts on Pending, keeping in mind that the matches awaiting a decision are the purpose of the page, and an empty list reads No matches. The page offers the following:
 

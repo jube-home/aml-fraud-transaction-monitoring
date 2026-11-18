@@ -12,27 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink} from 'vue-router'
-import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {ListTodo} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
 import {hasPermission, meQueryOptions} from '../auth/me'
-import {operationsApi} from '../cases/detail/operationsApi'
 import FieldHelp from '../components/FieldHelp.vue'
-import {useDebounced} from '../composables/useDebounced'
-import TemplateForm from '../datasource/TemplateForm.vue'
-import type {FieldValues} from '../datasource/templateForm'
 import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
-import {formatWhen} from './instanceApi'
+import TaskActions from './TaskActions.vue'
+import {definitionLabel} from './definitionName'
+import {formatWhen, instanceApi, instanceDetailKey, startPermission} from './instanceApi'
+import {buildInstanceDetails, taskDetails} from './useDiagramDetails'
 import {
   completePermission,
   reassignPermission,
   heldByOther,
-  needsForm,
-  submissionFor,
   taskApi,
   taskKey,
   taskListKey,
@@ -54,36 +50,27 @@ const tasks = useQuery({
 })
 
 const selected = ref<ProcessTask | null>(null)
-const values = ref<FieldValues>({})
-const errors = ref<Record<string, string>>({})
-const settled = useDebounced(values, 300)
-
-watch(selected, () => {
-  values.value = {}
-  errors.value = {}
-})
-
-const rendered = useQuery({
-  queryKey: computed(
-    () => ['service', 'ProcessTask', 'form', selected.value?.caseId, selected.value?.caseWorkflowFormId, settled.value] as const,
-  ),
-  queryFn: ({signal}) =>
-    operationsApi.renderForm(
-      selected.value!.caseId as number,
-      selected.value!.caseWorkflowFormId as number,
-      settled.value as Record<string, string>,
-      signal,
-    ),
-  enabled: computed(() => selected.value !== null && needsForm(selected.value)),
-  placeholderData: keepPreviousData,
-  retry: false,
-})
-
 const diagram = useQuery({
   queryKey: computed(() => [...taskKey, 'diagram', selected.value?.taskId] as const),
   queryFn: () => taskApi.diagram(selected.value!.taskId),
   enabled: computed(() => selected.value !== null),
   retry: false,
+})
+
+const instance = useQuery({
+  queryKey: computed(() => instanceDetailKey(selected.value?.instanceId ?? 0)),
+  queryFn: () => instanceApi.get(selected.value!.instanceId),
+  enabled: computed(() => selected.value !== null && hasPermission(me.data.value, startPermission)),
+  staleTime: 10_000,
+  retry: false,
+})
+
+const details = computed(() => {
+  if (selected.value === null || !diagram.data.value) return undefined
+
+  if (instance.data.value) return buildInstanceDetails(instance.data.value, [selected.value])
+
+  return taskDetails(selected.value, diagram.data.value.activityId)
 })
 
 const markers = computed(() => ({
@@ -117,7 +104,6 @@ const release = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
-const reasonText = ref('')
 const reassignUser = ref('')
 const reassignReason = ref('')
 const canReassign = computed(() => selected.value !== null && hasPermission(me.data.value, reassignPermission))
@@ -135,37 +121,8 @@ const reassign = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
-const complete = useMutation({
-  mutationFn: (outcome?: string) =>
-    taskApi.complete(
-      selected.value!.taskId,
-      submissionFor(selected.value!, values.value as Record<string, string>),
-      outcome,
-      reasonText.value,
-    ),
-  onSuccess: () => {
-    toasts.success(t('processTasks.completed'))
-    selected.value = null
-    reasonText.value = ''
-    void client.invalidateQueries({queryKey: taskKey})
-    void client.invalidateQueries({queryKey: ['service', 'Case']})
-  },
-  onError: (error) => {
-    if (error instanceof ApiError && error.kind === 'validation') {
-      const found: Record<string, string> = {}
-
-      for (const [key, messages] of Object.entries(error.fieldErrors)) {
-        found[key.startsWith('Payload.') ? key.slice('Payload.'.length) : key] = messages[0] ?? ''
-      }
-
-      errors.value = found
-    } else toasts.apiError(error)
-  },
-})
-
-function update(next: FieldValues): void {
-  values.value = {...values.value, ...next}
-  errors.value = {}
+function finished(): void {
+  selected.value = null
 }
 </script>
 
@@ -206,8 +163,14 @@ function update(next: FieldValues): void {
           </thead>
           <tbody>
           <tr v-for="row in tasks.data.value" :key="row.taskId">
-            <td>{{ row.name }}</td>
-            <td>{{ row.definitionKey }}</td>
+            <td>
+              <RouterLink v-if="row.caseId !== null" class="btn btn-xs btn-primary h-auto min-h-6 whitespace-normal text-start"
+                          :to="{name: 'caseDetail', params: {caseId: row.caseId}}" :data-testid="`task-case-${row.taskId}`">
+                {{ t('processTasks.openCaseTask', {task: row.name, key: row.caseKeyValue ?? row.caseId}) }}
+              </RouterLink>
+              <template v-else>{{ row.name }}</template>
+            </td>
+            <td :title="row.definitionKey">{{ definitionLabel(row.definitionName, row.definitionKey) }}</td>
             <td>
               <RouterLink v-if="row.caseId !== null" class="link" :to="{name: 'caseDetail', params: {caseId: row.caseId}}">
                 {{ t('processTasks.caseNumber', {id: row.caseId}) }}
@@ -235,7 +198,8 @@ function update(next: FieldValues): void {
       <section v-if="selected" class="flex min-w-0 flex-col gap-2" data-testid="task-panel">
         <h2 class="text-base font-semibold">{{ selected.name }}</h2>
 
-        <BpmnPreview v-if="diagram.data.value" :xml="diagram.data.value.diagramXml" :markers="markers"/>
+        <BpmnPreview v-if="diagram.data.value" :xml="diagram.data.value.diagramXml" :markers="markers"
+                     :details="details" :partial="!instance.data.value"/>
 
         <div class="flex flex-wrap items-center gap-2" data-testid="task-holder">
           <p class="text-sm">
@@ -272,60 +236,7 @@ function update(next: FieldValues): void {
           </button>
         </form>
 
-        <form v-if="needsForm(selected)" class="flex flex-col gap-4" data-testid="task-form"
-              @submit.prevent="complete.mutate()">
-          <div v-if="rendered.isPending.value" class="skeleton h-40 w-full"></div>
-          <p v-else-if="rendered.isError.value" role="alert" class="text-sm">{{ t('processTasks.formFailed') }}</p>
-          <TemplateForm
-            v-else
-            :html="rendered.data.value?.html ?? ''"
-            :visible-fields="rendered.data.value?.visibleFields"
-            :values="values"
-            :errors="errors"
-            :label="selected.formName ?? selected.name"
-            @update:values="update"
-          />
-          <div class="flex gap-2">
-            <button type="submit" class="btn btn-sm btn-primary" :disabled="complete.isPending.value || heldByOther(selected)"
-                    data-testid="task-submit">
-              {{ t('processTasks.submit') }}
-            </button>
-            <button type="button" class="btn btn-sm" @click="selected = null">{{ t('processTasks.cancel') }}</button>
-          </div>
-        </form>
-
-        <div v-else-if="selected.offersOutcome" class="flex flex-col gap-2" data-testid="task-decision">
-          <p v-if="selected.decisionRequestId !== null" class="text-sm">
-            {{ t('processTasks.decisionFor', {action: t(`caseDetail.decision.kinds.${selected.decisionKind}`), id: selected.caseId ?? ''}) }}
-          </p>
-          <p v-else class="text-sm" data-testid="task-approval-subject">
-            {{ t('processTasks.approvalFor', {subject: selected.subject ?? selected.businessKey}) }}
-          </p>
-          <input v-model="reasonText" type="text" maxlength="1000" class="input input-sm w-96"
-                 :placeholder="t('processTasks.decisionReason')" :aria-label="t('processTasks.decisionReason')"
-                 data-testid="task-reason"/>
-          <div class="flex gap-2">
-            <button type="button" class="btn btn-sm btn-primary"
-                    :disabled="complete.isPending.value || heldByOther(selected)" data-testid="task-approve"
-                    @click="complete.mutate('approve')">
-              {{ t('processTasks.approve') }}
-            </button>
-            <button type="button" class="btn btn-sm btn-error"
-                    :disabled="complete.isPending.value || heldByOther(selected)" data-testid="task-reject"
-                    @click="complete.mutate('reject')">
-              {{ t('processTasks.reject') }}
-            </button>
-            <button type="button" class="btn btn-sm" @click="selected = null">{{ t('processTasks.cancel') }}</button>
-          </div>
-        </div>
-
-        <div v-else class="flex gap-2">
-          <button type="button" class="btn btn-sm btn-primary" :disabled="complete.isPending.value || heldByOther(selected)"
-                  data-testid="task-complete" @click="complete.mutate()">
-            {{ t('processTasks.complete') }}
-          </button>
-          <button type="button" class="btn btn-sm" @click="selected = null">{{ t('processTasks.cancel') }}</button>
-        </div>
+        <TaskActions :task="selected" cancellable @done="finished" @cancel="selected = null"/>
       </section>
     </template>
   </section>

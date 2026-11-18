@@ -26,5 +26,6 @@ namespace Jube.Service.Process.Models
         string? StartedUser,
         Func<IReadOnlyCollection<int>, bool>? CallerHoldsAll,
         int? HookId = null,
-        long? OutboxId = null);
+        long? OutboxId = null,
+        string? StartedVia = null);
 }

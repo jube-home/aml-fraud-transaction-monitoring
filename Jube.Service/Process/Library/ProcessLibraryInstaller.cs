@@ -29,6 +29,7 @@ namespace Jube.Service.Process.Library
     public sealed class ProcessLibraryInstaller(DbContext dbContext, IProcessDefinitionGuard guard, ILog log)
     {
         public const string Installer = "Administrator";
+        public const string InstalledReasonPrefix = "Installed by Jube.";
         public const string DemonstrationWorkflow = "Detailed Account Financial Transactions Cases";
 
         private static readonly (CaseDecisionKind Kind, string Process)[] demonstrationBindings =
@@ -85,6 +86,8 @@ namespace Jube.Service.Process.Library
 
                 if (existing is not null)
                 {
+                    installed += await UpgradeAsync(existing, library, versions, token).ConfigureAwait(false);
+
                     continue;
                 }
 
@@ -109,27 +112,7 @@ namespace Jube.Service.Process.Library
                     Name = library.Name
                 }, token).ConfigureAwait(false);
 
-                var now = DateTime.UtcNow;
-
-                await versions.InsertAsync(new ProcessDefinitionVersion
-                {
-                    ProcessDefinitionId = definition.Id,
-                    VersionNumber = 1,
-                    StatusId = (byte)ProcessDefinitionVersionStatus.Approved,
-                    Content = library.Xml,
-                    ContentHash = guarded.ContentHash,
-                    GuardVersion = guarded.GuardVersion,
-                    HistoryTimeToLiveDays = guarded.HistoryTimeToLiveDays,
-                    TopicsJson = ProcessDefinitionMapper.ToJson(guarded.Topics),
-                    CalledKeysJson = ProcessDefinitionMapper.ToJson(guarded.CalledDefinitionKeys),
-                    DecisionKeysJson = ProcessDefinitionMapper.ToJson(guarded.DecisionKeys),
-                    RequiredPermissionsJson = "[]",
-                    SubmittedUser = Installer,
-                    SubmittedDate = now,
-                    DecidedUser = Installer,
-                    DecidedDate = now,
-                    DecisionReason = $"Installed by Jube. {library.Description}"
-                }, token).ConfigureAwait(false);
+                await InsertVersionAsync(definition.Id, 1, library, guarded, versions, token).ConfigureAwait(false);
 
                 installed++;
             }
@@ -137,6 +120,76 @@ namespace Jube.Service.Process.Library
             await BindDemonstrationAsync(tenant, token).ConfigureAwait(false);
 
             return installed;
+        }
+
+        private async Task<int> UpgradeAsync(
+            ProcessDefinition existing, ProcessLibraryDefinition library, ProcessDefinitionVersionRepository versions,
+            CancellationToken token)
+        {
+            var latest = (await versions.ListByDefinitionIdsAsync([existing.Id], token).ConfigureAwait(false))
+                .OrderByDescending(o => o.VersionNumber).FirstOrDefault();
+
+            if (latest is null || latest.SubmittedUser != Installer
+                               || latest.DecisionReason is null
+                               || !latest.DecisionReason.StartsWith(InstalledReasonPrefix, StringComparison.Ordinal))
+            {
+                return 0;
+            }
+
+            var inspected = guard.Inspect(new ProcessDefinitionSubmission(existing.TenantRegistryId, library.Kind,
+                library.Name, Encoding.UTF8.GetBytes(library.Xml)));
+
+            if (!inspected.IsAccepted || inspected.Definition is null)
+            {
+                log.Error($"ProcessLibrary: '{library.Key}' no longer passes deployment guard version " +
+                          $"{guard.Version} ({string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct())}); " +
+                          "it was not upgraded.");
+
+                return 0;
+            }
+
+            if (string.Equals(latest.ContentHash, inspected.Definition.ContentHash, StringComparison.Ordinal))
+            {
+                return 0;
+            }
+
+            var inserted = await InsertVersionAsync(existing.Id, latest.VersionNumber + 1, library,
+                inspected.Definition, versions, token).ConfigureAwait(false);
+
+            await versions.MarkApprovedVersionsAsync(existing.Id, inserted.Id, ProcessDefinitionVersionStatus.Superseded,
+                token).ConfigureAwait(false);
+
+            log.Info($"ProcessLibrary: '{library.Key}' of tenant {existing.TenantRegistryId} was upgraded to " +
+                     $"version {inserted.VersionNumber}.");
+
+            return 1;
+        }
+
+        private static Task<ProcessDefinitionVersion> InsertVersionAsync(
+            int definitionId, int versionNumber, ProcessLibraryDefinition library, GuardedDefinition guarded,
+            ProcessDefinitionVersionRepository versions, CancellationToken token)
+        {
+            var now = DateTime.UtcNow;
+
+            return versions.InsertAsync(new ProcessDefinitionVersion
+            {
+                ProcessDefinitionId = definitionId,
+                VersionNumber = versionNumber,
+                StatusId = (byte)ProcessDefinitionVersionStatus.Approved,
+                Content = library.Xml,
+                ContentHash = guarded.ContentHash,
+                GuardVersion = guarded.GuardVersion,
+                HistoryTimeToLiveDays = guarded.HistoryTimeToLiveDays,
+                TopicsJson = ProcessDefinitionMapper.ToJson(guarded.Topics),
+                CalledKeysJson = ProcessDefinitionMapper.ToJson(guarded.CalledDefinitionKeys),
+                DecisionKeysJson = ProcessDefinitionMapper.ToJson(guarded.DecisionKeys),
+                RequiredPermissionsJson = "[]",
+                SubmittedUser = Installer,
+                SubmittedDate = now,
+                DecidedUser = Installer,
+                DecidedDate = now,
+                DecisionReason = $"{InstalledReasonPrefix} {library.Description}"
+            }, token);
         }
 
         private async Task BindDemonstrationModelAsync(

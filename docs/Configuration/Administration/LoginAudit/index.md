@@ -12,7 +12,7 @@ Jube keeps two permanent, read only audit trails of authentication. The Login tr
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Security, then the Sign-ins card or the Sign-outs card. Each opens as a step of the Security story, presenting a grid with a toolbar of filters above it.
+Navigate through the menu to Administration, then Platform, then Security, then the Sign-ins card or the Sign-outs card. Each opens as a step of the Security story, presenting a grid with a toolbar of filters above it.
 
 {% comment %}SHOT id=administration-login-audit-sign-ins
      route=/administration/security

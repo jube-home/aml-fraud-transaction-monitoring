@@ -19,6 +19,8 @@ import {Webhook} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
+import {definitionLabel} from './definitionName'
+import ProcessPicker from './ProcessPicker.vue'
 import {
   blankHook,
   eventsKey,
@@ -131,7 +133,7 @@ function submit(): void {
             </td>
             <td>{{ eventName(row.eventKind) }}<span v-if="row.scopeId !== null"> ({{ row.scopeId }})</span></td>
             <td>{{ t(`processHooks.modes.${row.mode}`) }}</td>
-            <td>{{ row.definitionKey }}</td>
+            <td :title="row.definitionKey">{{ definitionLabel(row.definitionName, row.definitionKey) }}</td>
             <td>{{ row.enabled ? t('processHooks.yes') : t('processHooks.no') }}</td>
             <td class="flex gap-1">
               <button v-if="!row.managedByBinding" type="button" class="btn btn-xs" :data-testid="`hook-edit-${row.id}`" @click="start(row)">
@@ -172,9 +174,8 @@ function submit(): void {
           <option :value="2">{{ t('processHooks.modes.2') }}</option>
         </select>
 
-        <input v-model="editing.definitionKey" type="text" class="input input-sm" maxlength="64"
-               :placeholder="t('processHooks.process')" :aria-label="t('processHooks.process')"
-               :aria-invalid="attempted && issues.includes('definitionKey')" data-testid="hook-definition"/>
+        <ProcessPicker v-model="editing.definitionKey" :label="t('processHooks.process')"
+                       :aria-invalid="attempted && issues.includes('definitionKey')" data-testid="hook-definition"/>
 
         <input v-if="editing.mode === modeCorrelate" v-model="editing.messageName" type="text" class="input input-sm"
                maxlength="100" :placeholder="t('processHooks.message')" :aria-label="t('processHooks.message')"

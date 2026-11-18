@@ -12,7 +12,7 @@ Think of a Visualisation Registry as a report. The Visualisation Registry can ha
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Visualisation setup, which presents the table of Visualisations. Clicking Open on a Visualisation presents a hub card for its Parameters and a hub card for its Datasources, with the Properties form of the Visualisation Registry beneath. Creating, changing and deleting a Visualisation Registry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the Visualisation Registry in the place of the Model as the parent, and [Visualisation Parameters](../Parameters/index.html) and [Datasources](../EmbedSQLGenerateGridInDatasource/index.html) as its children.
+Navigate through the menu to Administration, then Data and integration, then Visualisation setup, which presents the table of Visualisations. Clicking Open on a Visualisation presents a hub card for its Parameters and a hub card for its Datasources, with the Properties form of the Visualisation Registry beneath. Creating, changing and deleting a Visualisation Registry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the Visualisation Registry in the place of the Model as the parent, and [Visualisation Parameters](../Parameters/index.html) and [Datasources](../EmbedSQLGenerateGridInDatasource/index.html) as its children.
 
 Visualisation entities are not subject to approval, and it follows that a change takes effect upon being saved. A copy of the record as it stood beforehand is nevertheless written to the version table on each update, for the purposes of audit.
 

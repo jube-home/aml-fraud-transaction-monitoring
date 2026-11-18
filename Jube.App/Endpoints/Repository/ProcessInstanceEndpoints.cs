@@ -103,7 +103,10 @@ namespace Jube.App.Endpoints.Repository
                     DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
                     CancellationToken token) =>
                     ExecuteAsync("POST", $"{Base}/Start", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.StartAsync(request, token)), token))
+                        async service => TypedResults.Ok(await service.StartFromAsync(request,
+                            CookieSessionRequest.IsCookieSessionOnly(context.Request)
+                                ? ProcessInstanceService.UiStartedVia
+                                : ProcessInstanceService.ApiStartedVia, token)), token))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessStartResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -134,7 +137,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ProcessInstanceService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
-                    tenants, token);
+                    tenants, token, dynamicEnvironment);
 
                 return await action(service);
             }

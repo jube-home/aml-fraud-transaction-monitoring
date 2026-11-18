@@ -51,5 +51,9 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Description("The people who completed tasks of the process, in order. Read-only.")]
         [Key(6)]
         public List<CaseDecisionReviewerDto> Reviewers { get; set; } = [];
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(7)]
+        public string? DefinitionName { get; set; }
     }
 }

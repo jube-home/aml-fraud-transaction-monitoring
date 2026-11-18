@@ -27,6 +27,7 @@ export interface Binding {
   entityGuid: string
   entityName: string
   definitionKey: string
+  definitionName?: string | null
   mode: number
   decision: number
   completionPolicy: number

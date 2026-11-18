@@ -45,7 +45,7 @@ Captured events are held in a bounded in-memory queue and flushed to the databas
 
 ## Browsing it without a database connection
 
-Up to the last 100,000 rows are browsable directly via `GET /api/ApplicationLogEntry`, or in the user interface by navigating through the menu to Administration, then Performance, where Application log is presented in the Logs family. Both are restricted to the landlord tenant, with any other caller of the endpoint receiving 403. Unlike the per-Model counter viewers alongside it, the log is not scoped to a tenant or Model, and the landlord sees every captured row, since the underlying data is not tenant-scoped either.
+Up to the last 100,000 rows are browsable directly via `GET /api/ApplicationLogEntry`, or in the user interface by navigating through the menu to Administration, then Platform, then Performance, where Application log is presented in the Logs family. Both are restricted to the landlord tenant, with any other caller of the endpoint receiving 403. Unlike the per-Model counter viewers alongside it, the log is not scoped to a tenant or Model, and the landlord sees every captured row, since the underlying data is not tenant-scoped either.
 
 The endpoint accepts the following parameters in the querystring, each of which is pushed down to the database rather than applied after the fetch:
 

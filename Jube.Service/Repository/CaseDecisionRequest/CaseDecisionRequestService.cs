@@ -181,6 +181,9 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     .Where(w => w.Id == instance.DefinitionVersionId).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                 detail.DefinitionKey = instance.DefinitionKey;
+                detail.DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                    .NamesByKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
+                    .GetValueOrDefault(instance.DefinitionKey);
                 detail.VersionNumber = version?.VersionNumber ?? 0;
                 detail.DiagramXml = version?.Content;
 

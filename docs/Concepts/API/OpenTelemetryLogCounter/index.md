@@ -14,7 +14,7 @@ OpenTelemetry Log Counter closes that gap by way of rules, each being a Name (th
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Telemetry settings, which is presented to the landlord only, and select the Log counters tab. Creating, changing and deleting a rule follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
+Navigate through the menu to Administration, then Platform, then Telemetry settings, which is presented to the landlord only, and select the Log counters tab. Creating, changing and deleting a rule follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
 ## Fields
 

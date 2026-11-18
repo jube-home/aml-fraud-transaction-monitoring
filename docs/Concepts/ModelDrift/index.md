@@ -14,7 +14,7 @@ A model that was sound when it was promoted can quietly stop being sound when th
 Drift monitoring has no page of its own, and nothing is configured for it in the user interface. It is a background job, set entirely by Environment Variables, and what it finds surfaces in two places:
 
 * The Notifications bell, where a user holding permission 6, Read Write Model, is told of a score that has drifted significantly, in the form Model {model}: the score {score} has drifted significantly (PSI {psi}).
-* The model card, downloaded from Administration, then Model governance, using Model card on the row of the model, which carries the drift history of each score as a chart and a table, as described in [Model Governance and Model Cards](../ModelGovernance/index.html).
+* The model card, downloaded from Administration, then Governance, then Model governance, using Model card on the row of the model, which carries the drift history of each score as a chart and a table, as described in [Model Governance and Model Cards](../ModelGovernance/index.html).
 
 ## What is measured
 

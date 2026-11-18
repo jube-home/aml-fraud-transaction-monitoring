@@ -31,7 +31,7 @@ It follows that the example cannot be completed by one user alone: an installati
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Entity risk ratings, which presents the page at `/administration/entity-risk`. The menu item is presented to a user holding permission 18, Read Write Case Workflow, or permission 80, Approve Entity Risk Ratings.
+Navigate through the menu to Administration, then Data and integration, then Entity risk ratings, which presents the page at `/administration/entity-risk`. The menu item is presented to a user holding permission 18, Read Write Case Workflow, or permission 80, Approve Entity Risk Ratings.
 
 The page is arranged in three parts, read from top to bottom: the lookup of a key with the proposal of a change, the changes waiting for approval, and the reviews that have fallen due.
 

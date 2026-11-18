@@ -129,6 +129,37 @@ namespace Jube.Test.Process
             runner.Runs.Should().Be(0);
         }
 
+        [Theory]
+        [InlineData("VERDICT: OK\nAll good.", "OK")]
+        [InlineData("\n  verdict:critical the database is down", "CRITICAL")]
+        [InlineData("Verdict:   Degraded", "DEGRADED")]
+        public async Task AReplyThatStartsWithAVerdictSetsTheVerdictVariableInUpperCaseAsync(string answer, string verdict)
+        {
+            var executor = new AgentStepExecutor(new ScriptedRunner(_ =>
+                new AgentTurnResult(AgentTurnStatus.Completed, answer, new Dictionary<string, object?>())));
+
+            var outcome = await executor.ExecuteAsync(Context(Holding(82), "Check."), CancellationToken.None);
+
+            outcome.Variables["verdict"].Should().Be(verdict);
+            outcome.Variables.Should().NotContainKey("agentVerdictFallback");
+        }
+
+        [Theory]
+        [InlineData("Everything looks fine. VERDICT: OK")]
+        [InlineData("Summary first\nVERDICT: OK")]
+        [InlineData("VERDICT: FINE")]
+        [InlineData("")]
+        public async Task AReplyWithoutAVerdictOnItsFirstLineFallsBackToDegradedAndSaysSoAsync(string answer)
+        {
+            var executor = new AgentStepExecutor(new ScriptedRunner(_ =>
+                new AgentTurnResult(AgentTurnStatus.Completed, answer, new Dictionary<string, object?>())));
+
+            var outcome = await executor.ExecuteAsync(Context(Holding(82), "Check."), CancellationToken.None);
+
+            outcome.Variables["verdict"].Should().Be("DEGRADED");
+            outcome.Variables["agentVerdictFallback"].Should().Be(true);
+        }
+
         private static AgentTurnResult Result(AgentTurnStatus status)
         {
             return new AgentTurnResult(status, "ok", new Dictionary<string, object?>());

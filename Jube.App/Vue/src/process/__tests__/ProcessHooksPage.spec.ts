@@ -54,6 +54,17 @@ const hook = {
 function routes(extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
+    [
+      'GET',
+      /\/api\/ProcessDefinition$/,
+      () => ({
+        status: 200,
+        body: [
+          {id: 1, definitionKey: 'review', kind: 1, name: 'Review a case', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+          {id: 2, definitionKey: 'draft-only', kind: 1, name: 'Draft only', latestVersionNumber: 1, latestStatus: 1, approvedVersionNumber: null, createdUser: 'a'},
+        ],
+      }),
+    ],
     ['GET', /\/api\/ProcessHook$/, () => ({status: 200, body: [hook]})],
     [
       'GET',
@@ -85,6 +96,14 @@ async function type(testId: string, value: string): Promise<void> {
   await harness!.settle()
 }
 
+async function choose(testId: string, value: string): Promise<void> {
+  const element = harness!.byTestId(testId) as HTMLSelectElement
+
+  element.value = value
+  element.dispatchEvent(new Event('change', {bubbles: true}))
+  await harness!.settle()
+}
+
 describe('ProcessHooksPage', () => {
   it('denies someone without permission 85 and loads nothing', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
@@ -107,6 +126,51 @@ describe('ProcessHooksPage', () => {
     expect(table).toContain('review')
   })
 
+  it('shows the display name of the process when the backend supplies one and the key when it does not', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
+    api = stubApi(routes([
+      [
+        'GET',
+        /\/api\/ProcessHook$/,
+        () => ({
+          status: 200,
+          body: [
+            {...hook, definitionName: 'Review a case'},
+            {...hook, id: 5, name: 'Other', definitionKey: 'legacy-key', definitionName: null},
+          ],
+        }),
+      ],
+    ]))
+    harness = await mountWith(ProcessHooksPage, {})
+
+    const table = harness.byTestId('hooks-table')?.textContent ?? ''
+
+    expect(table).toContain('Review a case')
+    expect(table).toContain('legacy-key')
+  })
+
+  it('picks the process of a hook by name from the approved BPMN processes and keeps an unlisted saved key', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
+    api = stubApi(routes())
+    harness = await mountWith(ProcessHooksPage, {})
+    await click('hook-new')
+
+    const select = harness.byTestId('hook-definition') as HTMLSelectElement
+
+    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual(['Choose a process', 'Review a case'])
+
+    harness.unmount()
+    api.restore()
+    api = stubApi(routes([['GET', /\/api\/ProcessHook$/, () => ({status: 200, body: [{...hook, definitionKey: 'gone-process'}]})]]))
+    harness = await mountWith(ProcessHooksPage, {})
+    await click('hook-edit-4')
+
+    const kept = harness.byTestId('hook-definition') as HTMLSelectElement
+
+    expect(Array.from(kept.options).map((o) => o.value)).toEqual(['', 'gone-process', 'review'])
+    expect(kept.value).toBe('gone-process')
+  })
+
   it('will not save a hook that is missing its name or process and saves a valid one', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi(routes([['POST', /\/api\/ProcessHook$/, () => ({status: 200, body: hook})]]))
@@ -118,7 +182,7 @@ describe('ProcessHooksPage', () => {
     expect(api.calls.some((c) => c.method === 'POST')).toBe(false)
 
     await type('hook-name', 'On create')
-    await type('hook-definition', 'review')
+    await choose('hook-definition', 'review')
     await click('hook-save')
 
     const posted = api.calls.find((c) => c.method === 'POST')

@@ -55,5 +55,13 @@ namespace Jube.Dto.Repository.ProcessInstance
         [Description("When the engine says it ended, or null while it runs. Read-only.")]
         [Key(7)]
         public DateTimeOffset? EndTime { get; set; }
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(8)]
+        public string? DefinitionName { get; set; }
+
+        [Description("How a person started it: ui, api or ask-jooby, or null when a hook, a binding or a seed started it. Read-only.")]
+        [Key(9)]
+        public string? StartedVia { get; set; }
     }
 }

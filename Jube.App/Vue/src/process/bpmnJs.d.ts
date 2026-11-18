@@ -19,3 +19,17 @@ declare module 'bpmn-js/lib/NavigatedViewer' {
 
 declare module 'bpmn-js/dist/assets/diagram-js.css'
 declare module 'bpmn-js/dist/assets/bpmn-js.css'
+
+declare module 'bpmn-js/lib/Modeler' {
+  const Modeler: new (options: Record<string, unknown>) => unknown
+
+  export default Modeler
+}
+
+declare module 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css'
+
+declare module 'camunda-bpmn-moddle/resources/camunda.json' {
+  const descriptor: Record<string, unknown>
+
+  export default descriptor
+}

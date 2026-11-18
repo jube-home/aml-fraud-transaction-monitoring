@@ -15,7 +15,7 @@ A: Use [Preservation](../Configuration/Preservation/index.html), under Administr
 
 **Q: Why can I be locked out after importing a JEMP between tenants?**
 
-A: You can't any more. Users are not exported (they are PII), so importing roles replaces the target tenant's roles and can orphan users. The import now recovers this inside the same transaction: users whose role no longer exists are moved to a new "Orphaned Preservation Import" role, holding only the permissions of the importing user (which is every permission where that user is a landlord), the importing user stays active, and all other orphaned users are deactivated pending review under Administration, Security. Make sure the export included roles, and, for a landlord, use the Tenant switcher at the top of the page to return to the original tenant afterwards.
+A: You can't any more. Users are not exported (they are PII), so importing roles replaces the target tenant's roles and can orphan users. The import now recovers this inside the same transaction: users whose role no longer exists are moved to a new "Orphaned Preservation Import" role, holding only the permissions of the importing user (which is every permission where that user is a landlord), the importing user stays active, and all other orphaned users are deactivated pending review under Administration, Platform, Security. Make sure the export included roles, and, for a landlord, use the Tenant switcher at the top of the page to return to the original tenant afterwards.
 
 **Q: Why does an import fail with "An item with the same key has already been added"?**
 

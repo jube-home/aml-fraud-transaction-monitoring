@@ -17,8 +17,8 @@ The data grid is not a page in its own right, rather it is embedded in the pages
 
 | Page                          | Data presented                                                                                                                   |
 |-------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| Administration >> Performance | The counters, metrics, logs and events of the engine, the database, the cache, telemetry and the infrastructure, one area to a grid. |
-| Administration >> Security    | The audit of sign-in and of sign-out, as described in [Login Audit](../../Configuration/Administration/LoginAudit/index.html).  |
+| Administration >> Platform >> Performance | The counters, metrics, logs and events of the engine, the database, the cache, telemetry and the infrastructure, one area to a grid. |
+| Administration >> Platform >> Security    | The audit of sign-in and of sign-out, as described in [Login Audit](../../Configuration/Administration/LoginAudit/index.html).  |
 
 The lists of records elsewhere, for example the table of models and the list of children of a model described in [Child Objects](../ChildObjects/index.html), are drawn by the same underlying grid and share its sorting, paging and layout, although they carry no filters and no export.
 
@@ -136,4 +136,4 @@ The Values grid of Lists and Dictionaries, which allows a value to be added, edi
 
 ## Permissions and security
 
-The data grid carries no permission of its own, rather each area carries the permission of the data that it presents. An area is returned by `GET /api/GridModel`, and its definition by `GET /api/GridModel/{area}`, only where the user is permitted the data of that area, and several areas are available to a landlord only, those under Administration >> Performance among them. A user without the permission receives 403 for the definition of the grid as for its rows, and an area that does not exist receives 404. The audit of sign-in and of sign-out is presented in Administration >> Security to a user holding permission 35, Read Write Security User.
+The data grid carries no permission of its own, rather each area carries the permission of the data that it presents. An area is returned by `GET /api/GridModel`, and its definition by `GET /api/GridModel/{area}`, only where the user is permitted the data of that area, and several areas are available to a landlord only, those under Administration >> Platform >> Performance among them. A user without the permission receives 403 for the definition of the grid as for its rows, and an area that does not exist receives 404. The audit of sign-in and of sign-out is presented in Administration >> Platform >> Security to a user holding permission 35, Read Write Security User.

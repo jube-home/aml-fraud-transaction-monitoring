@@ -195,13 +195,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                     return new ProcessDefinitionUploadResultDto
                     {
                         Accepted = false,
-                        Findings = result.Findings.Select(f => new ProcessGuardFindingDto
-                        {
-                            Code = f.Code,
-                            Message = f.Message,
-                            Line = f.Line,
-                            Column = f.Column
-                        }).ToList()
+                        Findings = result.Findings.Select(ToFindingDto).ToList()
                     };
                 }
 
@@ -253,7 +247,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 return new ProcessDefinitionUploadResultDto
                 {
                     Accepted = true,
-                    Version = ProcessDefinitionMapper.ToDto(definition, version, false)
+                    Version = ProcessDefinitionMapper.ToDto(definition, version, false),
+                    Findings = result.Findings.Select(ToFindingDto).ToList()
                 };
             });
         }
@@ -286,7 +281,14 @@ namespace Jube.Service.Repository.ProcessDefinition
                 op.Entity(version.Id);
                 op.Updated();
 
-                return ProcessDefinitionMapper.ToDto(definition, version, false);
+                var submitted = ProcessDefinitionMapper.ToDto(definition, version, false);
+
+                submitted.Warnings = guard.Inspect(new ProcessDefinitionSubmission(
+                        tenantRegistryId, (ProcessDefinitionKind)definition.KindId, definition.Name,
+                        Encoding.UTF8.GetBytes(version.Content))).Findings.Where(f => f.IsWarning)
+                    .Select(ToFindingDto).ToList();
+
+                return submitted;
             });
         }
 
@@ -337,6 +339,17 @@ namespace Jube.Service.Repository.ProcessDefinition
                         "The document no longer passes the deployment guard (" +
                         string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct()) +
                         "). Upload a corrected version.");
+                }
+
+                var uninstructed = inspected.Findings
+                    .Where(f => f.IsWarning && f.Code == "UserTaskNeedsInstruction").ToList();
+
+                if (uninstructed.Count > 0)
+                {
+                    throw new ValidationException(
+                        "A process cannot go live while a person step does not say what to do. Add documentation to: " +
+                        string.Join("; ", uninstructed.Select(f => f.Message)) +
+                        " Then upload the corrected document as a new version.");
                 }
 
                 if (!string.Equals(inspected.Definition.ContentHash, version.ContentHash, StringComparison.Ordinal))
@@ -551,6 +564,18 @@ namespace Jube.Service.Repository.ProcessDefinition
                 .ConfigureAwait(false) ?? throw new NotFoundException("The version does not exist.");
 
             return (definition, version);
+        }
+
+        private static ProcessGuardFindingDto ToFindingDto(GuardFinding finding)
+        {
+            return new ProcessGuardFindingDto
+            {
+                Code = finding.Code,
+                Message = finding.Message,
+                Line = finding.Line,
+                Column = finding.Column,
+                IsWarning = finding.IsWarning
+            };
         }
 
         private async Task<T> RunAsync<T>(string operation, int[] required, Func<OperationScope, Task<T>> action)

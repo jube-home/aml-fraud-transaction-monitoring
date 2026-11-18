@@ -18,5 +18,6 @@
 
 namespace Jube.Process.Abstractions.Models
 {
-    public sealed record GuardFinding(string Code, string Message, int? Line = null, int? Column = null);
+    public sealed record GuardFinding(string Code, string Message, int? Line = null, int? Column = null,
+        bool IsWarning = false);
 }

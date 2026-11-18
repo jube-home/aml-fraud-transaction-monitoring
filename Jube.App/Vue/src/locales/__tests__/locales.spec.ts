@@ -94,6 +94,7 @@ describe('locale files', () => {
   it('uses every key in en somewhere in the source', () => {
     const dynamicPrefixes = [
       'locale.',
+      'adminHub.kinds.',
       'ruleBuilder.operators.',
       'ruleBuilder.groups.',
       'ruleBuilder.arguments.',
@@ -112,6 +113,11 @@ describe('locale files', () => {
       'governance.statuses.',
       'process.kinds.',
       'processInstances.states.',
+      'processSearch.state.',
+      'processSearch.rowStates.',
+      'processSearch.waiting.',
+      'processDiagram.kinds.',
+      'processDiagram.topics.',
       'processHooks.modes.',
       'processStatus.durations.',
       'processStatus.emissionStatuses.',
@@ -134,6 +140,12 @@ describe('locale files', () => {
       'entityRisk.sources.',
       'caseDetail.reports.kinds.',
       'caseDetail.agent.outcome.',
+      'editor.kinds.',
+      'editor.lint.',
+      'editor.palette.',
+      'editor.units.',
+      'editor.outcomeIssue.',
+      'editor.variableIssue.',
     ]
 
     const unused = english.keys.filter(

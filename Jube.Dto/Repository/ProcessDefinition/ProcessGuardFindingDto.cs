@@ -38,5 +38,9 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Description("1-based column of the offending element, when the guard could place it.")]
         [Key(3)]
         public int? Column { get; set; }
+
+        [Description("True when the finding is a warning that does not stop the document being stored or submitted, but may stop it being approved. Read-only.")]
+        [Key(4)]
+        public bool IsWarning { get; set; }
     }
 }

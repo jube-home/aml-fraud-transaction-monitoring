@@ -13,33 +13,18 @@
 
 import type {Component} from 'vue'
 import {
-  Activity,
-  ListTodo,
-  Webhook,
-  Archive,
-  Eraser,
-  ClipboardCheck,
-  Workflow,
-  Map,
-  GitBranch,
-  GitMerge,
-  History,
-  Inbox,
-  ShieldAlert,
   BarChart3,
   Boxes,
-  Building2,
-  Download,
   Eye,
   FolderOpen,
   MessageSquare,
   Radar,
-  Radio,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
   Waypoints,
 } from 'lucide-vue-next'
+import {adminHubs, hubPermissions, type AdminHubKey} from './adminHubs'
 
 export type LandlordRule = 'any' | 'only'
 
@@ -55,6 +40,7 @@ export interface MenuNode {
   permissions?: number[]
   landlord?: LandlordRule
   feature?: MenuFeature
+  hub?: AdminHubKey
   children?: MenuNode[]
 }
 
@@ -72,13 +58,6 @@ export const menuTree: MenuNode[] = [
     icon: FolderOpen,
     routeName: 'cases',
     permissions: [1],
-  },
-  {
-    key: 'process-tasks',
-    labelKey: 'nav.processTasks',
-    icon: ListTodo,
-    routeName: 'processTasks',
-    permissions: [83],
   },
   {
     key: 'override',
@@ -137,143 +116,14 @@ export const menuTree: MenuNode[] = [
     key: 'admin',
     labelKey: 'nav.admin',
     icon: Settings,
-    permissions: [6, 18, 31, 32, 33, 34, 35, 36, 38, 44, 49, 50, 51, 78, 79, 80, 81, 82, 85, 86],
+    permissions: adminHubs.flatMap((hub) => hubPermissions(hub)),
     landlord: 'any',
-    children: [
-      {
-        key: 'admin-tenants',
-        labelKey: 'nav.adminTenants',
-        icon: Building2,
-        routeName: 'adminTenants',
-        landlord: 'only',
-      },
-      {
-        key: 'admin-security',
-        labelKey: 'nav.adminSecurity',
-        icon: ShieldCheck,
-        routeName: 'adminSecurity',
-        permissions: [34, 35, 36],
-        landlord: 'any',
-      },
-      {
-        key: 'admin-performance',
-        labelKey: 'nav.adminPerformance',
-        icon: Activity,
-        routeName: 'adminPerformance',
-        landlord: 'only',
-      },
-      {
-        key: 'admin-visualisations',
-        labelKey: 'nav.adminVisualisations',
-        icon: BarChart3,
-        routeName: 'adminVisualisations',
-        permissions: [31, 32, 33],
-      },
-      {
-        key: 'admin-graphs',
-        labelKey: 'nav.adminGraphs',
-        icon: Waypoints,
-        routeName: 'adminGraphs',
-        permissions: [50],
-      },
-      {
-        key: 'admin-telemetry',
-        labelKey: 'nav.adminTelemetry',
-        icon: Radio,
-        routeName: 'adminTelemetry',
-        landlord: 'only',
-      },
-      {
-        key: 'admin-sanctions-loader',
-        labelKey: 'nav.adminSanctionsLoader',
-        icon: Download,
-        routeName: 'adminSanctionsLoader',
-        landlord: 'only',
-      },
-      {
-        key: 'admin-preservation',
-        labelKey: 'nav.adminPreservation',
-        icon: Archive,
-        routeName: 'adminPreservation',
-        permissions: [38],
-      },
-      {
-        key: 'admin-governance',
-        labelKey: 'nav.adminGovernance',
-        icon: ClipboardCheck,
-        routeName: 'adminGovernance',
-        permissions: [6],
-      },
-      {
-        key: 'admin-processes',
-        labelKey: 'nav.adminProcesses',
-        icon: Workflow,
-        routeName: 'adminProcesses',
-        permissions: [44, 81],
-      },
-      {
-        key: 'admin-process-hooks',
-        labelKey: 'nav.adminProcessHooks',
-        icon: Webhook,
-        routeName: 'adminProcessHooks',
-        permissions: [85],
-      },
-      {
-        key: 'admin-process-status',
-        labelKey: 'nav.adminProcessStatus',
-        icon: Activity,
-        routeName: 'adminProcessStatus',
-        permissions: [86],
-      },
-      {
-        key: 'admin-process-map',
-        labelKey: 'nav.adminProcessMap',
-        icon: Map,
-        routeName: 'adminProcessMap',
-        permissions: [82],
-      },
-      {
-        key: 'admin-process-instances',
-        labelKey: 'nav.adminProcessInstances',
-        icon: GitBranch,
-        routeName: 'adminProcessInstances',
-        permissions: [82],
-      },
-      {
-        key: 'admin-queue',
-        labelKey: 'nav.adminQueue',
-        icon: Inbox,
-        routeName: 'adminQueue',
-        permissions: [6],
-      },
-      {
-        key: 'admin-replay',
-        labelKey: 'nav.adminReplay',
-        icon: History,
-        routeName: 'adminReplay',
-        permissions: [18],
-      },
-      {
-        key: 'admin-resolution',
-        labelKey: 'nav.adminResolution',
-        icon: GitMerge,
-        routeName: 'adminResolution',
-        permissions: [49, 51],
-      },
-      {
-        key: 'admin-entity-risk',
-        labelKey: 'nav.adminEntityRisk',
-        icon: ShieldAlert,
-        routeName: 'adminEntityRisk',
-        permissions: [18, 80],
-      },
-      {
-        key: 'admin-erasure',
-        labelKey: 'nav.adminErasure',
-        icon: Eraser,
-        routeName: 'adminErasure',
-        permissions: [78, 79],
-      },
-    ],
+    children: adminHubs.map((hub) => ({
+      key: `admin-hub-${hub.key}`,
+      labelKey: hub.labelKey,
+      icon: hub.icon,
+      routeName: hub.routeName,
+      hub: hub.key,
+    })),
   },
 ]

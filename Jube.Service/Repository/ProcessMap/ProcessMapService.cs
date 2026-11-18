@@ -137,6 +137,10 @@ namespace Jube.Service.Repository.ProcessMap
             var hooks = await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .ToListAsync(token).ConfigureAwait(false);
 
+            var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, string.Empty)
+                .NamesByKeysAsync([.. bindings.Select(b => b.DefinitionKey).Concat(hooks.Select(h => h.DefinitionKey))],
+                    token).ConfigureAwait(false);
+
             var since = DateTime.UtcNow.AddHours(-24);
 
             var runs = (await dbContext.ProcessInstance
@@ -164,7 +168,8 @@ namespace Jube.Service.Repository.ProcessMap
                 var id = $"process:{key}";
                 var (count, live) = RunsOf(key);
 
-                nodes.TryAdd(id, new ProcessMapNodeDto(id, "process", key, null, true, live, count));
+                nodes.TryAdd(id, new ProcessMapNodeDto(id, "process", names.GetValueOrDefault(key) ?? key,
+                    names.ContainsKey(key) ? key : null, true, live, count));
                 edges.Add(new ProcessMapEdgeDto(from, id, enabled ? label : $"{label} (off)"));
             }
 

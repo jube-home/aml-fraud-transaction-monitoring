@@ -34,7 +34,7 @@ The triage agent is switched on by Environment Variables, described below, and r
 
 * On the case page, navigated to from the Cases page, where a case having a recommendation presents the card titled Triage recommendation in the Decide pane, under On this case.
 * On the case page of a closed case picked for quality review, where the card titled Quality review is presented in the same place.
-* Through the menu at Administration, then Agent replay, where a prompt and a model are measured against cases already decided.
+* Through the menu at Administration, then Governance, then Agent replay, where a prompt and a model are measured against cases already decided.
 
 {% comment %}SHOT id=case-triage-recommendation-card
      route=/cases
@@ -133,7 +133,7 @@ This measures a prompt and a model on a fixed bundle of facts. It does not measu
 
 ## The Agent replay page
 
-Navigate through the menu to Administration, then Agent replay. A replay is started with the following, then Start replay:
+Navigate through the menu to Administration, then Governance, then Agent replay. A replay is started with the following, then Start replay:
 
 | Value                       | Description                                                                                             | Example    |
 |-----------------------------|---------------------------------------------------------------------------------------------------------|------------|

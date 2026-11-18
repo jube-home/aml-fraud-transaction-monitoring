@@ -12,13 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {RouterLink, useRoute} from 'vue-router'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {Workflow} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import BpmnPreview from './BpmnPreview.vue'
+import {definitionLabel} from './definitionName'
+import {definitionFileName, downloadText} from './download'
 import {useToasts} from '../stores/toasts'
 import {
   approvePermission,
@@ -40,6 +43,7 @@ import {
 } from './processApi'
 
 const {t} = useI18n()
+const route = useRoute()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -76,6 +80,22 @@ const viewed = useQuery({
   enabled: computed(() => viewing.value !== null),
   retry: false,
 })
+
+watch(
+  () => [definitions.data.value, route.query.definition, route.query.version] as const,
+  ([list, definitionQuery, versionQuery]) => {
+    if (!Array.isArray(list) || typeof definitionQuery !== 'string' || selected.value !== null) return
+
+    const match = list.find((definition) => String(definition.id) === definitionQuery)
+
+    if (match === undefined) return
+
+    selected.value = match
+
+    if (typeof versionQuery === 'string' && /^\d+$/.test(versionQuery)) viewing.value = Number(versionQuery)
+  },
+  {immediate: true},
+)
 
 const pendingCount = computed(
   () => (definitions.data.value ?? []).filter((d) => d.latestStatus === 2).length,
@@ -194,6 +214,22 @@ function openVersion(version: ProcessVersion): void {
 }
 
 const isBpmn = computed(() => viewed.data.value?.kind === 1)
+
+async function download(version: ProcessVersion): Promise<void> {
+  try {
+    const full = await client.fetchQuery({
+      queryKey: processVersionKey(version.id),
+      queryFn: () => processApi.version(version.id),
+      staleTime: 10_000,
+    })
+
+    if (full.content === null) return
+
+    downloadText(definitionFileName(full.definitionKey, full.versionNumber, full.kind), full.content)
+  } catch (error) {
+    toasts.apiError(error)
+  }
+}
 </script>
 
 <template>
@@ -229,9 +265,8 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
         <table class="table table-sm" data-testid="process-table">
           <thead class="text-base-content">
           <tr>
-            <th>{{ t('process.key') }}</th>
-            <th>{{ t('process.kind') }}</th>
             <th>{{ t('process.name') }}</th>
+            <th>{{ t('process.kind') }}</th>
             <th>{{ t('process.latest') }}</th>
             <th>{{ t('process.approved') }}</th>
             <th><span class="sr-only">{{ t('process.open') }}</span></th>
@@ -239,9 +274,11 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
           </thead>
           <tbody>
           <tr v-for="row in definitions.data.value" :key="row.id">
-            <td>{{ row.definitionKey }}</td>
+            <td>
+              {{ definitionLabel(row.name, row.definitionKey) }}
+              <span class="text-base-content/60 block text-xs">{{ row.definitionKey }}</span>
+            </td>
             <td>{{ t(`process.kinds.${row.kind}`) }}</td>
-            <td>{{ row.name }}</td>
             <td>
               {{ row.latestVersionNumber }}
               <span class="badge badge-sm" :class="statusClass(row.latestStatus)">{{
@@ -272,6 +309,12 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
           </tr>
           </tbody>
         </table>
+      </div>
+
+      <div v-if="mayAuthor">
+        <RouterLink class="btn btn-sm btn-primary" :to="{name: 'adminProcessEditor'}" data-testid="process-new">
+          {{ t('editor.newProcess') }}
+        </RouterLink>
       </div>
 
       <fieldset v-if="mayAuthor" class="fieldset" data-testid="process-upload">
@@ -339,7 +382,7 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
       </fieldset>
 
       <section v-if="selected" class="flex min-w-0 flex-col gap-2" data-testid="process-detail">
-        <h2 class="text-base font-semibold">{{ selected.definitionKey }}: {{ t('process.versions') }}</h2>
+        <h2 class="text-base font-semibold">{{ definitionLabel(selected.name, selected.definitionKey) }}: {{ t('process.versions') }}</h2>
 
         <div class="min-w-0 overflow-auto">
           <table class="table table-sm" data-testid="process-versions">
@@ -369,6 +412,18 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
                 <button type="button" class="btn btn-xs" :data-testid="`process-view-${version.id}`"
                         @click="openVersion(version)">{{ t('process.view') }}
                 </button>
+                <button type="button" class="btn btn-xs" :data-testid="`process-download-${version.id}`"
+                        @click="download(version)">
+                  {{ version.kind === 2 ? t('editor.downloadDmn') : t('editor.downloadBpmn') }}
+                </button>
+                <RouterLink
+                  v-if="mayAuthor && version.kind === 1"
+                  class="btn btn-xs"
+                  :to="{name: 'adminProcessEditor', params: {versionId: String(version.id)}}"
+                  :data-testid="`process-edit-${version.id}`"
+                >
+                  {{ t('editor.editInJube') }}
+                </RouterLink>
                 <button
                   v-for="action in availableActions(version, caller)"
                   :key="action"
@@ -435,7 +490,7 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
 
       <section v-if="viewed.data.value" class="flex min-w-0 flex-col gap-2" data-testid="process-viewer">
         <h2 class="text-base font-semibold">
-          {{ viewed.data.value.definitionKey }} {{ t('process.versionLabel', {version: viewed.data.value.versionNumber}) }}
+          {{ definitionLabel(selected?.name, viewed.data.value.definitionKey) }} {{ t('process.versionLabel', {version: viewed.data.value.versionNumber}) }}
         </h2>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-sm">
           <dt>{{ t('process.topics') }}</dt>
@@ -450,6 +505,21 @@ const isBpmn = computed(() => viewed.data.value?.kind === 1)
           <dt v-if="viewed.data.value.decisionReason">{{ t('process.reason') }}</dt>
           <dd v-if="viewed.data.value.decisionReason">{{ viewed.data.value.decisionReason }}</dd>
         </dl>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm" data-testid="process-viewer-download"
+                  @click="download(viewed.data.value)">
+            {{ viewed.data.value.kind === 2 ? t('editor.downloadDmn') : t('editor.downloadBpmn') }}
+          </button>
+          <RouterLink
+            v-if="mayAuthor && isBpmn"
+            class="btn btn-sm"
+            :to="{name: 'adminProcessEditor', params: {versionId: String(viewed.data.value.id)}}"
+            data-testid="process-viewer-edit"
+          >
+            {{ t('editor.editInJube') }}
+          </RouterLink>
+        </div>
 
         <BpmnPreview v-if="isBpmn && viewed.data.value.content" :xml="viewed.data.value.content"/>
 

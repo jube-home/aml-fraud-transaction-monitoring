@@ -74,6 +74,12 @@ function reportDetail(kindId: number, argumentsJson: string | null, t: Translate
   return stored
 }
 
+function taskTarget(argumentsJson: string | null, itemCaseId: number | null): {caseId: number} | {route: string} {
+  const caseId = itemCaseId ?? numberArgument(argumentsJson, 'caseId')
+
+  return caseId > 0 ? {caseId} : {route: '/tasks'}
+}
+
 function dimensionOf(argumentsJson: string | null): number {
   return numberArgument(argumentsJson, 'dimension')
 }
@@ -128,7 +134,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
       severity: 'warning',
       at: item.createdDate,
       read: item.read,
-      route: '/tasks',
+      ...taskTarget(item.argumentsJson, item.caseId),
     }
   }
 
@@ -139,7 +145,7 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
       severity: 'info',
       at: item.createdDate,
       read: item.read,
-      route: '/tasks',
+      ...taskTarget(item.argumentsJson, item.caseId),
     }
   }
 

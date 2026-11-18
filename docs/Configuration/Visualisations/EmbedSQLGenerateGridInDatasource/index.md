@@ -14,7 +14,7 @@ All of it is drawn in the server. The browser asks for a Datasource and receives
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Visualisation setup, open the Visualisation Registry, then the Datasources hub card. Creating, changing and deleting a Datasource follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Visualisation entities are not subject to approval, hence a change takes effect upon being saved.
+Navigate through the menu to Administration, then Data and integration, then Visualisation setup, open the Visualisation Registry, then the Datasources hub card. Creating, changing and deleting a Datasource follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Visualisation entities are not subject to approval, hence a change takes effect upon being saved.
 
 What is particular to a Datasource is that the SQL, the chart and the grid are not edited as separate fields, and are instead edited together in a single builder, in the Query group of the form, as described below. A Datasource belongs to the Visualisation Registry under which it was created, and it cannot be moved to another Visualisation Registry by an update.
 

@@ -77,6 +77,115 @@ namespace Jube.Test.Process
                 ProcessTopicCatalogue.DecisionReject, ProcessTopicCatalogue.DecisionExpire);
         }
 
+        [Fact]
+        public void ThePlatformHealthReviewUsesTheAgentAndEmailTopicsAndTheAgentIsOneThatExists()
+        {
+            Topics(ProcessLibrary.PlatformHealthReviewKey).Should().BeEquivalentTo(
+                ProcessLibrary.PlatformHealthAgentTopic, NotifyStepExecutor.EmailTopic);
+
+            Jube.AskJooby.Agents.Basic.AgentDefinitions.All.Should().ContainKey(
+                ProcessLibrary.PlatformHealthAgentTopic["jube.agent.".Length..]);
+
+            var policy = ProcessTaskPolicies.Parse(Xml(ProcessLibrary.PlatformHealthReviewKey))["review"];
+
+            policy.Due.Should().Be(TimeSpan.FromMinutes(30));
+            policy.Documentation.Should().Be("Read the evidence. Fix what you can, then say what you did.");
+            policy.Outcomes.Select(o => (o.Key, o.NeedsReason)).Should().Equal(
+                ("acknowledged", false), ("escalate", true), ("falsealarm", true));
+        }
+
+        [Fact]
+        public async Task ALibraryProcessAddedLaterIsInstalledForATenantThatAlreadyHasTheLibraryAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+
+            await work.ProcessDefinitionVersion
+                .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                            && d.TenantRegistryId == world.Tenant
+                                                            && d.DefinitionKey == ProcessLibrary.PlatformHealthReviewKey))
+                .DeleteAsync();
+            await work.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant
+                                                    && w.DefinitionKey == ProcessLibrary.PlatformHealthReviewKey)
+                .DeleteAsync();
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(1);
+        }
+
+        [Fact]
+        public async Task AnOldInstallerVersionIsUpgradedToANewApprovedOneAndTheOldIsSupersededAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+            await AgeAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey, null);
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(1);
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+
+            var versions = await VersionsAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey);
+
+            versions.Select(v => (v.VersionNumber, v.StatusId)).Should().Equal(
+                (1, (byte)ProcessDefinitionVersionStatus.Superseded),
+                (2, (byte)ProcessDefinitionVersionStatus.Approved));
+
+            versions[1].SubmittedUser.Should().Be(ProcessLibraryInstaller.Installer);
+            versions[1].DecisionReason.Should().StartWith(ProcessLibraryInstaller.InstalledReasonPrefix);
+            versions[1].EngineDefinitionId.Should().BeNull("the catalogue reconciler deploys it");
+        }
+
+        [Fact]
+        public async Task AVersionATenantEditedIsNeverReplacedByTheLibraryAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+            await AgeAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey, "A Tenant Author");
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+            (await VersionsAsync(work, world.Tenant, ProcessLibrary.EscalateOnBreachKey)).Should().ContainSingle();
+
+            await AgeAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey, null);
+            await work.ProcessDefinitionVersion
+                .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                            && d.TenantRegistryId == world.Tenant
+                                                            && d.DefinitionKey == ProcessLibrary.RequestInformationKey))
+                .Set(s => s.DecisionReason, "Approved by hand")
+                .UpdateAsync();
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+        }
+
+        private static Task<List<ProcessDefinitionVersion>> VersionsAsync(
+            Jube.Data.Context.DbContext work, int tenant, string key)
+        {
+            return (from v in work.ProcessDefinitionVersion
+                    join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                    where d.TenantRegistryId == tenant && d.DefinitionKey == key
+                    orderby v.VersionNumber
+                    select v).ToListAsync();
+        }
+
+        private static Task AgeAsync(Jube.Data.Context.DbContext work, int tenant, string key, string? submittedUser)
+        {
+            var query = work.ProcessDefinitionVersion
+                .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                            && d.TenantRegistryId == tenant && d.DefinitionKey == key))
+                .Set(s => s.ContentHash, "old-library-hash");
+
+            return submittedUser is null ? query.UpdateAsync() : query.Set(s => s.SubmittedUser, submittedUser).UpdateAsync();
+        }
+
         private static string Xml(string key)
         {
             return ProcessLibrary.Definitions.Single(d => d.Key == key).Xml;

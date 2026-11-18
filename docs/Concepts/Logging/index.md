@@ -103,7 +103,7 @@ There are a variety of options available to Log4Net, and it is advisable to read
 
 ## Telemetry settings (landlord only)
 
-Navigate through the menu to Administration, then Telemetry settings, which has two tabs, being Log counters and Exclusions, the purpose of each being described in [OpenTelemetry Log Counter](../API/OpenTelemetryLogCounter/index.html) and [OpenTelemetry Exclude](../API/OpenTelemetryExclude/index.html) respectively. Creating, changing and deleting a row in either follows the common manner described in [Child Objects](../../Navigation/ChildObjects/index.html).
+Navigate through the menu to Administration, then Platform, then Telemetry settings, which has two tabs, being Log counters and Exclusions, the purpose of each being described in [OpenTelemetry Log Counter](../API/OpenTelemetryLogCounter/index.html) and [OpenTelemetry Exclude](../API/OpenTelemetryExclude/index.html) respectively. Creating, changing and deleting a row in either follows the common manner described in [Child Objects](../../Navigation/ChildObjects/index.html).
 
 {% comment %}SHOT id=concepts-logging-telemetry-settings
      route=/administration/telemetry

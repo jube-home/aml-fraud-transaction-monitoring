@@ -91,6 +91,16 @@ describe('fromServer', () => {
     expect(mapped.severity).toBe('info')
   })
 
+  it('opens the case for a task notice that carries a case id', () => {
+    const waiting = fromServer(item({kindId: 9, caseId: null, argumentsJson: '{"task":"Review","taskId":"t1","caseId":77}'}), t)
+    const overdue = fromServer(item({kindId: 11, caseId: 5, argumentsJson: '{"task":"Review","taskId":"t1"}'}), t)
+
+    expect(waiting.caseId).toBe(77)
+    expect(waiting.route).toBeUndefined()
+    expect(overdue.caseId).toBe(5)
+    expect(overdue.route).toBeUndefined()
+  })
+
   it('turns an overdue process task into a warning that opens the tasks page', () => {
     const mapped = fromServer(item({kindId: 11, caseId: null, argumentsJson: '{"task":"Review","taskId":"t1","caseId":null}'}), t)
 

@@ -72,7 +72,7 @@ where "EntityAnalysisModelGuid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'
 order by "CreatedDate" desc
 ```
 
-Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelStagePerformanceCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Performance, where Model stage performance counter is presented in the Engine family.
+Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelStagePerformanceCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Platform, then Performance, where Model stage performance counter is presented in the Engine family.
 
 The second is `jube.engine.stage.duration`, an OpenTelemetry histogram metric (milliseconds), tagged by `stage` and `model`, and exported alongside the existing `jube.service.operation.duration` metric whenever `EnableOpenTelemetry` is set (see [Environment Variables](../../EnvironmentVariables/index.html)). It is metrics only, there being no per-invocation trace span, which is consistent with `/api/invoke` already being excluded from request-level tracing given its volume.
 
@@ -96,7 +96,7 @@ Dividing `TotalMicroseconds` (or `TotalAllocatedBytes`) by `InvokeCount` for a g
 
 `EntityAnalysisModelProcessingCounter` itself carries the same minimum and maximum treatment for the whole invocation, being `MinResponseTimeMicroseconds` and `MaxResponseTimeMicroseconds` alongside its `ModelTotalResponseTime`. It follows that every breakdown, be it the whole invocation or the narrower stage, response time pipeline and task, has a minimum and maximum next to its total.
 
-Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelResponseTimePipelineCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Performance, where Model response time pipeline counter is presented in the Engine family.
+Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelResponseTimePipelineCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Platform, then Performance, where Model response time pipeline counter is presented in the Engine family.
 
 Each entry is also recorded to `jube.engine.responsetimepipeline.duration`, an OpenTelemetry histogram metric (milliseconds), tagged by `stage`, and exported whenever `EnableOpenTelemetry` is set, which is the same live-export treatment as that of `jube.engine.stage.duration` above, and likewise metrics only with no per-invocation span.
 
@@ -111,7 +111,7 @@ where "EntityAnalysisModelGuid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'
 order by "CreatedDate" desc
 ```
 
-Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelTaskPerformanceCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Performance, where Model task performance counter is presented in the Engine family.
+Up to the last 100000 rows are also browsable without a database connection via `GET /api/EntityAnalysisModelTaskPerformanceCounter` (landlord tenant only, any other caller receiving 403; the landlord sees the rows of every tenant), or in the user interface by navigating through the menu to Administration, then Platform, then Performance, where Model task performance counter is presented in the Engine family.
 
 Each task is also recorded to `jube.engine.task.duration`, an OpenTelemetry histogram metric (milliseconds), tagged by `direction` and `task`, and exported whenever `EnableOpenTelemetry` is set, on the same metrics-only basis as `jube.engine.stage.duration` above.
 
@@ -128,7 +128,7 @@ All three of these endpoints, which is to say Stage, Response Time Pipeline and 
 
 The identifiers are indexed integer columns, not free text, so filtering by them never falls back to a sequential scan in the way that a substring match on `StageName` or `TaskName` would on these high-volume tables. It follows from `samplePercentage` being applied to each row independently that `samplePercentage=10` returns roughly a random one-tenth of matching rows rather than the newest tenth; it exists for the purposes of an agent drawing an unbiased random baseline sample of counter activity early on, to be compared against recent activity later.
 
-{% comment %}TODO(verify): confirm on a running system the filters offered above the grid of each counter in Administration, Performance; this page formerly stated a toolbar with the equivalent dropdowns and a date and time range, opened with the last hour, sorting on the server upon a column header being clicked, and samplePercentage not exposed{% endcomment %}
+{% comment %}TODO(verify): confirm on a running system the filters offered above the grid of each counter in Administration, Platform, Performance; this page formerly stated a toolbar with the equivalent dropdowns and a date and time range, opened with the last hour, sorting on the server upon a column header being clicked, and samplePercentage not exposed{% endcomment %}
 
 Each response is an envelope, not a bare array, of the form `{ rows, total, statistics }`. `rows` is the page of results actually returned (respecting `take`), `total` is the true count of every row matching the filter, regardless of `take`, and `statistics` is a block of summary statistics, being Min, Max, Mean, Median and StandardDeviation and a 10-bucket histogram, computed via the analytics library over the full filtered set (capped at 100000, independent of `take`), and keyed by the camelCase name of every continuous, measured numeric column, as follows:
 

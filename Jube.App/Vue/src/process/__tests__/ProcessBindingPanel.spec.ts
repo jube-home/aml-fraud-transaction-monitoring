@@ -12,7 +12,7 @@
  */
 
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
 import ProcessBindingPanel from '../ProcessBindingPanel.vue'
 import {blankBinding} from '../bindingApi'
 
@@ -36,6 +36,31 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+const definitionsRoute: StubRoute = [
+  'GET',
+  /\/api\/ProcessDefinition$/,
+  () => ({
+    status: 200,
+    body: [
+      {id: 1, definitionKey: 'review', kind: 1, name: 'Review a case', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+      {id: 2, definitionKey: 'reopen-review', kind: 1, name: 'Review a reopening', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+      {id: 3, definitionKey: 'hold', kind: 1, name: 'Hold', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+      {id: 4, definitionKey: 'close-review', kind: 1, name: 'Review a closure', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+      {id: 5, definitionKey: 'approval-review', kind: 1, name: 'Approve a change', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+      {id: 6, definitionKey: 'draft-only', kind: 1, name: 'Draft only', latestVersionNumber: 1, latestStatus: 1, approvedVersionNumber: null, createdUser: 'a'},
+      {id: 7, definitionKey: 'routing', kind: 2, name: 'Routing table', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'},
+    ],
+  }),
+]
+
+async function pick(value: string): Promise<void> {
+  const select = harness!.byTestId('binding-process') as HTMLSelectElement
+
+  select.value = value
+  select.dispatchEvent(new Event('change', {bubbles: true}))
+  await harness!.settle()
+}
+
 async function click(testId: string): Promise<void> {
   const element = harness!.byTestId(testId) as HTMLElement
 
@@ -57,6 +82,7 @@ describe('ProcessBindingPanel', () => {
   it('offers an empty binding that is saved with the trimmed process key', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       ['GET', /\/api\/ProcessBinding\/1\/f1111111-1111-1111-1111-111111111111\?decision=0$/, () => ({status: 204})],
       ['POST', /\/api\/ProcessBinding$/, () => ({status: 200, body: {...blankBinding(1, guid, 0), id: 3, definitionKey: 'review'}})],
     ])
@@ -65,10 +91,7 @@ describe('ProcessBindingPanel', () => {
     expect((harness.byTestId('binding-save') as HTMLButtonElement).disabled).toBe(true)
     expect(harness.byTestId('binding-remove')).toBeNull()
 
-    const input = harness.byTestId('binding-process') as HTMLInputElement
-
-    input.value = '  review  '
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await pick('review')
     await harness.settle()
     await click('binding-save')
 
@@ -80,6 +103,7 @@ describe('ProcessBindingPanel', () => {
   it('offers a case workflow a deciding process for reopening, saved as mode 2 decision 3 without the re-entry option', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       ['GET', /\/api\/ProcessBinding\/4\/f1111111-1111-1111-1111-111111111111\?decision=3$/, () => ({status: 204})],
       ['POST', /\/api\/ProcessBinding$/, () => ({status: 200, body: {...blankBinding(4, guid, 3), id: 5, definitionKey: 'reopen-review'}})],
     ])
@@ -87,10 +111,7 @@ describe('ProcessBindingPanel', () => {
 
     expect(harness.byTestId('binding-reentrant')).toBeNull()
 
-    const input = harness.byTestId('binding-process') as HTMLInputElement
-
-    input.value = 'reopen-review'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await pick('reopen-review')
     await harness.settle()
     await click('binding-save')
 
@@ -106,6 +127,7 @@ describe('ProcessBindingPanel', () => {
   it('saves a start binding with its completion policy and a decision with its expiry', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       ['GET', /\/api\/ProcessBinding\/3\//, () => ({status: 204})],
       ['POST', /\/api\/ProcessBinding$/, () => ({status: 200, body: {...blankBinding(3, guid, 0), id: 9}})],
     ])
@@ -120,10 +142,7 @@ describe('ProcessBindingPanel', () => {
     policy.value = '2'
     policy.dispatchEvent(new Event('change', {bubbles: true}))
 
-    const input = harness.byTestId('binding-process') as HTMLInputElement
-
-    input.value = 'hold'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await pick('hold')
     await harness.settle()
     await click('binding-save')
 
@@ -133,6 +152,7 @@ describe('ProcessBindingPanel', () => {
   it('offers an expiry only to a process that decides and sends it as a number', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       ['GET', /\/api\/ProcessBinding\/4\//, () => ({status: 204})],
       ['POST', /\/api\/ProcessBinding$/, () => ({status: 200, body: {...blankBinding(4, guid, 1), id: 4}})],
     ])
@@ -145,10 +165,7 @@ describe('ProcessBindingPanel', () => {
     hours.value = '24'
     hours.dispatchEvent(new Event('input', {bubbles: true}))
 
-    const input = harness.byTestId('binding-process') as HTMLInputElement
-
-    input.value = 'close-review'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await pick('close-review')
     await harness.settle()
     await click('binding-save')
 
@@ -158,6 +175,7 @@ describe('ProcessBindingPanel', () => {
   it('takes the approvals of a model with a reviewer count and a switch for the ordinary buttons and never an expiry', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       ['GET', /\/api\/ProcessBinding\/6\//, () => ({status: 204})],
       ['POST', /\/api\/ProcessBinding$/, () => ({status: 200, body: {...blankBinding(6, guid, 9), id: 5}})],
     ])
@@ -174,10 +192,7 @@ describe('ProcessBindingPanel', () => {
 
     outside.click()
 
-    const input = harness.byTestId('binding-process') as HTMLInputElement
-
-    input.value = 'approval-review'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await pick('approval-review')
     await harness.settle()
     await click('binding-save')
 
@@ -191,9 +206,34 @@ describe('ProcessBindingPanel', () => {
     })
   })
 
+  it('offers only approved BPMN processes by name with the key as the title, and keeps a saved key that is not among them', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
+    api = stubApi([
+      definitionsRoute,
+      [
+        'GET',
+        /\/api\/ProcessBinding\/3\//,
+        () => ({status: 200, body: {...blankBinding(3, guid, 0), id: 8, definitionKey: 'retired-process'}}),
+      ],
+    ])
+    harness = await mountWith(ProcessBindingPanel, {kind: 3, guid, decision: 0})
+
+    const select = harness.byTestId('binding-process') as HTMLSelectElement
+    const options = Array.from(select.options).filter((o) => o.value !== '')
+
+    expect(options.map((o) => o.value)).toEqual([
+      'retired-process', 'review', 'reopen-review', 'hold', 'close-review', 'approval-review',
+    ])
+    expect(options.find((o) => o.value === 'approval-review')?.textContent?.trim()).toBe('Approve a change')
+    expect(options.find((o) => o.value === 'approval-review')?.title).toBe('approval-review')
+    expect(options[0]?.textContent?.trim()).toBe('retired-process')
+    expect(select.value).toBe('retired-process')
+  })
+
   it('shows an existing binding and removes it', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [85], landlord: false})
     api = stubApi([
+      definitionsRoute,
       [
         'GET',
         /\/api\/ProcessBinding\/3\/f1111111-1111-1111-1111-111111111111\?decision=0$/,
@@ -203,7 +243,7 @@ describe('ProcessBindingPanel', () => {
     ])
     harness = await mountWith(ProcessBindingPanel, {kind: 3, guid, decision: 0})
 
-    expect((harness.byTestId('binding-process') as HTMLInputElement).value).toBe('on-status')
+    expect((harness.byTestId('binding-process') as HTMLSelectElement).value).toBe('on-status')
 
     await click('binding-remove')
 

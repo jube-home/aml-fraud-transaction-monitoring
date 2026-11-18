@@ -17,7 +17,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessDefinitionGuardTests
 
-`Jube.Test.Process.ProcessDefinitionGuardTests` — 18 tests. Category: Unit.
+`Jube.Test.Process.ProcessDefinitionGuardTests` — 22 tests. Category: Unit.
 
 | Test                                                                               | Kind   | Verifies |
 |------------------------------------------------------------------------------------|--------|----------|
@@ -39,6 +39,10 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `TheNamespaceAttributeTheEngineNeedsIsRequiredSoTheAuthorHearsAtUploadNotAtDeploy` | Fact   | The namespace attribute the engine needs is required so the author hears at upload not at deploy. |
 | `ADecisionMustDeclareAHistoryLifeToo`                                              | Fact   | ADecision must declare ahistory life too. |
 | `AFindingCarriesTheLineAndColumnOfTheOffendingElement`                             | Fact   | AFinding carries the line and column of the offending element. |
+| `AUserTaskThatSaysNothingIsAWarningThatNamesItAndDoesNotRefuseTheDocument`         | Fact   | A user task that says nothing is a warning that names it and does not refuse the document. |
+| `BlankDocumentationIsNoInstructionAndRealDocumentationSilencesTheWarning`          | Fact   | Blank documentation is no instruction and real documentation silences the warning. |
+| `DocumentationOnSomeOtherElementDoesNotInstructTheUserTask`                        | Fact   | Documentation on some other element does not instruct the user task. |
+| `EveryUndocumentedUserTaskGetsItsOwnWarningAndABlockingFindingStaysBlocking`       | Fact   | Every undocumented user task gets its own warning and a blocking finding stays blocking. |
 
 ### ProcessGuardExpressionAndCorpusTests
 
@@ -76,26 +80,27 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessDefinitionServiceTests
 
-`Jube.Test.Process.ProcessDefinitionServiceTests` — 16 tests. Category: Service.
+`Jube.Test.Process.ProcessDefinitionServiceTests` — 17 tests. Category: Service.
 
-| Test                                                                                | Kind   | Verifies |
-|-------------------------------------------------------------------------------------|--------|----------|
-| `AnAcceptedDocumentBecomesADraftAndARefusedOneIsReportedAndNeverStoredAsync`        | Fact   | An accepted document becomes adraft and arefused one is reported and never stored. |
-| `OnlyHoldersOfThePermissionsCanAuthorApproveOrReadAsync`                            | Fact   | Only holders of the permissions can author approve or read. |
-| `ADefinitionInOneTenantIsInvisibleToAnotherAsync`                                   | Fact   | ADefinition in one tenant is invisible to another. |
-| `SubmittingNeedsARealRunAsUserInTheSameTenantAndRealPermissionIdsAsync`             | Fact   | Submitting needs areal run as user in the same tenant and real permission ids. |
-| `ADecisionTableNeedsNoRunAsUserAndTheMakerCannotBeTheCheckerAsync`                  | Fact   | ADecision table needs no run as user and the maker cannot be the checker. |
-| `ApprovalDeploysTheGuardedBytesRecordsTheDeploymentAndSupersedesTheOldVersionAsync` | Fact   | Approval deploys the guarded bytes records the deployment and supersedes the old version. |
-| `AnEngineFailureLeavesTheVersionPendingSoApprovalCanBeRetriedAsync`                 | Fact   | An engine failure leaves the version pending so approval can be retried. |
-| `ADocumentTheGuardNoLongerAcceptsCannotBeApprovedAsync`                             | Fact   | ADocument the guard no longer accepts cannot be approved. |
-| `ADefinitionThatCallsAnUnapprovedProcessOrDecisionCannotBeApprovedAsync`            | Fact   | ADefinition that calls an unapproved process or decision cannot be approved. |
-| `RejectionNeedsAReasonAndASubmitterCanRetractButNobodyElseCanAsync`                 | Fact   | Rejection needs areason and asubmitter can retract but nobody else can. |
-| `RetiringSuspendsTheProcessInTheEngineAndMarksItsApprovedVersionRetiredAsync`       | Fact   | Retiring suspends the process in the engine and marks its approved version retired. |
-| `ADecisionTableCannotBeRetiredBecauseTheEngineCannotSuspendItAsync`                 | Fact   | ADecision table cannot be retired because the engine cannot suspend it. |
-| `AnApprovedDefinitionMissingFromTheEngineIsRedeployedFromTheCatalogueAsync`         | Fact   | An approved definition missing from the engine is redeployed from the catalogue. |
-| `AnApprovedDefinitionAlreadyInTheEngineIsLeftAloneAsync`                            | Fact   | An approved definition already in the engine is left alone. |
-| `AnApprovedDefinitionThatNoLongerPassesTheGuardIsSuspendedAndNeverRunAgainAsync`    | Fact   | An approved definition that no longer passes the guard is suspended and never run again. |
-| `AnEngineThatIsDownLeavesEveryApprovedDefinitionApprovedAsync`                      | Fact   | An engine that is down leaves every approved definition approved. |
+| Test                                                                                              | Kind   | Verifies |
+|---------------------------------------------------------------------------------------------------|--------|----------|
+| `AnAcceptedDocumentBecomesADraftAndARefusedOneIsReportedAndNeverStoredAsync`                      | Fact   | An accepted document becomes adraft and arefused one is reported and never stored. |
+| `OnlyHoldersOfThePermissionsCanAuthorApproveOrReadAsync`                                          | Fact   | Only holders of the permissions can author approve or read. |
+| `ADefinitionInOneTenantIsInvisibleToAnotherAsync`                                                 | Fact   | ADefinition in one tenant is invisible to another. |
+| `SubmittingNeedsARealRunAsUserInTheSameTenantAndRealPermissionIdsAsync`                           | Fact   | Submitting needs areal run as user in the same tenant and real permission ids. |
+| `ADecisionTableNeedsNoRunAsUserAndTheMakerCannotBeTheCheckerAsync`                                | Fact   | ADecision table needs no run as user and the maker cannot be the checker. |
+| `ApprovalDeploysTheGuardedBytesRecordsTheDeploymentAndSupersedesTheOldVersionAsync`               | Fact   | Approval deploys the guarded bytes records the deployment and supersedes the old version. |
+| `APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync` | Fact   | A person step that says nothing is warned at upload and submit and refused at approval until it is documented. |
+| `AnEngineFailureLeavesTheVersionPendingSoApprovalCanBeRetriedAsync`                               | Fact   | An engine failure leaves the version pending so approval can be retried. |
+| `ADocumentTheGuardNoLongerAcceptsCannotBeApprovedAsync`                                           | Fact   | ADocument the guard no longer accepts cannot be approved. |
+| `ADefinitionThatCallsAnUnapprovedProcessOrDecisionCannotBeApprovedAsync`                          | Fact   | ADefinition that calls an unapproved process or decision cannot be approved. |
+| `RejectionNeedsAReasonAndASubmitterCanRetractButNobodyElseCanAsync`                               | Fact   | Rejection needs areason and asubmitter can retract but nobody else can. |
+| `RetiringSuspendsTheProcessInTheEngineAndMarksItsApprovedVersionRetiredAsync`                     | Fact   | Retiring suspends the process in the engine and marks its approved version retired. |
+| `ADecisionTableCannotBeRetiredBecauseTheEngineCannotSuspendItAsync`                               | Fact   | ADecision table cannot be retired because the engine cannot suspend it. |
+| `AnApprovedDefinitionMissingFromTheEngineIsRedeployedFromTheCatalogueAsync`                       | Fact   | An approved definition missing from the engine is redeployed from the catalogue. |
+| `AnApprovedDefinitionAlreadyInTheEngineIsLeftAloneAsync`                                          | Fact   | An approved definition already in the engine is left alone. |
+| `AnApprovedDefinitionThatNoLongerPassesTheGuardIsSuspendedAndNeverRunAgainAsync`                  | Fact   | An approved definition that no longer passes the guard is suspended and never run again. |
+| `AnEngineThatIsDownLeavesEveryApprovedDefinitionApprovedAsync`                                    | Fact   | An engine that is down leaves every approved definition approved. |
 
 ### ProcessHostTests
 
@@ -145,12 +150,13 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessTaskTests
 
-`Jube.Test.Process.ProcessTaskTests` — 13 tests. Category: Service.
+`Jube.Test.Process.ProcessTaskTests` — 14 tests. Category: Service.
 
 | Test                                                                                         | Kind   | Verifies |
 |----------------------------------------------------------------------------------------------|--------|----------|
 | `OnlyTasksForTheCallersRoleAndProcessesTheyMayStartAreListedAndAFormTaskCarriesItsCaseAsync` | Fact   | Only tasks for the callers role and processes they may start are listed and aform task carries its case. |
 | `ACaseFormTaskCompletesThroughTheFormEntryServiceOnceAndRecordsTheEntryAsync`                | Fact   | ACase form task completes through the form entry service once and records the entry. |
+| `TheDeclaredFieldsOfASubmittedFormBecomeTypedProcessVariablesSentWithTheOutcomeAsync`        | Fact   | The declared fields of a submitted form become typed process variables sent with the outcome. |
 | `ARetryAfterTheEngineWasDownCompletesTheTaskWithoutSavingTheEntryAgainAsync`                 | Fact   | ARetry after the engine was down completes the task without saving the entry again. |
 | `AFormTheValidatorsRefuseLeavesNothingBehindSoTheTaskCanBeSubmittedAgainAsync`               | Fact   | AForm the validators refuse leaves nothing behind so the task can be submitted again. |
 | `ASubmissionForAnotherCaseOrFormOrNoneAtAllIsRefusedBeforeAnythingIsSavedAsync`              | Fact   | ASubmission for another case or form or none at all is refused before anything is saved. |
@@ -296,13 +302,17 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessLibraryAndOutcomeTests
 
-`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 8 tests. Category: Service.
+`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 12 tests. Category: Service.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
 | `EveryLibraryProcessPassesTheDeploymentGuardAndUsesOnlyTheDecisionTopicsItNeeds`       | Fact   | Every library process passes the deployment guard and uses only the decision topics it needs. |
+| `ThePlatformHealthReviewUsesTheAgentAndEmailTopicsAndTheAgentIsOneThatExists`          | Fact   | The platform health review uses the agent and email topics and the agent is one that exists. |
+| `ALibraryProcessAddedLaterIsInstalledForATenantThatAlreadyHasTheLibraryAsync`          | Fact   | A library process added later is installed for a tenant that already has the library. |
+| `AnOldInstallerVersionIsUpgradedToANewApprovedOneAndTheOldIsSupersededAsync`           | Fact   | An old installer version is upgraded to a new approved one and the old is superseded. |
+| `AVersionATenantEditedIsNeverReplacedByTheLibraryAsync`                                | Fact   | A version a tenant edited is never replaced by the library. |
 | `TheLibraryIsInstalledOncePerTenantApprovedAndReadyToBindAsync`                        | Fact   | The library is installed once per tenant approved and ready to bind. |
-| `OnlyTheDemonstrationWorkflowIsBoundAndTheBindingIsSwitchedOffAsync`                   | Fact   | Only the demonstration workflow is bound and the binding is switched off. |
+| `OnlyTheDemonstrationWorkflowIsBoundAndOnlyTheCloseBindingIsSwitchedOnAsync`           | Fact   | Only the demonstration workflow is bound and only the close binding is switched on. |
 | `ACompletionCarriesItsOutcomeAndReasonToTheProcessAndAnInvalidOutcomeIsRefusedAsync`   | Fact   | A completion carries its outcome and reason to the process and an invalid outcome is refused. |
 | `ARejectStepWithNoReasonOfItsOwnUsesTheReviewersReasonAsync`                           | Fact   | A reject step with no reason of its own uses the reviewers reason. |
 | `TheLibraryProcessAppliesOnApprovalAndRejectsWithTheReviewersReasonOnARealEngineAsync` | Fact   | The library process applies on approval and rejects with the reviewers reason on a real engine. |
@@ -323,6 +333,34 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `AnOverdueStepIsAnnouncedOnceToThePeopleWhoCanDoItAndRaisesAnEventAndTheNoticeClearsWhenItIsDoneAsync` | Fact   | An overdue step is announced once to the people who can do it and raises an event and the notice clears when it is done. |
 | `AClaimHeldPastTheIdleLimitIsReleasedAndTheCaseLockGivenBackAsync`                                     | Fact   | A claim held past the idle limit is released and the case lock given back. |
 | `WithNoIdleLimitAClaimIsNeverReleasedAndAClaimOnAFinishedTaskIsTidiedAwayAsync`                        | Fact   | With no idle limit a claim is never released and a claim on a finished task is tidied away. |
+
+### ProcessTaskInstructionTests
+
+`Jube.Test.Process.ProcessTaskInstructionTests` — 7 tests. Category: Unit.
+
+| Test                                                                                | Kind   | Verifies |
+|-------------------------------------------------------------------------------------|--------|----------|
+| `TheInstructionIsThePlainTextOfTheDocumentationTrimmedAndWithoutTags`               | Fact   | The instruction is the plain text of the documentation trimmed and without tags. |
+| `AnInstructionLongerThanSixHundredCharactersIsCutAtSixHundred`                      | Fact   | An instruction longer than six hundred characters is cut at six hundred. |
+| `ABlankOrMissingInstructionIsNullAndAStepWithNothingToSayHasNoPolicy`               | Fact   | A blank or missing instruction is null and a step with nothing to say has no policy. |
+| `DeclaredOutcomesAreParsedWithTheOnesThatNeedAReasonAndTheMalformedOnesAreIgnored`  | Fact   | Declared outcomes are parsed with the ones that need a reason and the malformed ones are ignored. |
+| `ATaskThatDeclaresNoOutcomesHasNone`                                                | Fact   | A task that declares no outcomes has none. |
+| `EveryUserTaskInTheLibraryIsInstructedInPlainWordsAndTheGuardHasNothingToWarnAbout` | Fact   | Every user task in the library is instructed in plain words and the guard has nothing to warn about. |
+| `TheLibraryOffersOutcomesWhereAGatewayRoutesOnThemAndNowhereElse`                   | Fact   | The library offers outcomes where a gateway routes on them and nowhere else. |
+
+### ProcessTaskInstructionAndOutcomeTests
+
+`Jube.Test.Process.ProcessTaskInstructionAndOutcomeTests` — 7 tests. Category: Service.
+
+| Test                                                                                 | Kind   | Verifies |
+|--------------------------------------------------------------------------------------|--------|----------|
+| `AListedTaskCarriesItsInstructionItsOutcomesAndTheDisplayNameOfItsProcessAsync`      | Fact   | A listed task carries its instruction its outcomes and the display name of its process. |
+| `ATaskThatDeclaresOutcomesNeedsOneOfThemAndAReasonWhereTheDiagramSaysSoAsync`        | Fact   | A task that declares outcomes needs one of them and a reason where the diagram says so. |
+| `AnOutcomeThatNeedsNoReasonCompletesWithoutOneAndSendsTheOutcomeVariableAsync`       | Fact   | An outcome that needs no reason completes without one and sends the outcome variable. |
+| `ATaskThatDeclaresNoOutcomesKeepsTodaysBehaviourWithOrWithoutAnApproveOrRejectAsync` | Fact   | A task that declares no outcomes keeps todays behaviour with or without an approve or reject. |
+| `EveryScreenThatNamesAProcessCarriesItsDisplayNameFromOneLookupPerCallAsync`         | Fact   | Every screen that names a process carries its display name from one lookup per call. |
+| `TheProcessMapNamesAProcessByItsDisplayNameAndKeepsTheKeyInTheDetailAsync`           | Fact   | The process map names a process by its display name and keeps the key in the detail. |
+| `AWaitingNoticeNamesTheStepAndTheProcessByItsDisplayNameAsync`                       | Fact   | A waiting notice names the step and the process by its display name. |
 
 ### ModelApprovalProcessTests
 
@@ -350,18 +388,58 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `TheCaseStatesCountRunningInstancesAndMarkWhatWaitsOnTheCallerAsync`             | Fact   | The case states count running instances and mark what waits on the caller. |
 | `AskingAboutTooManyCasesOrWithoutThePermissionIsRefusedAsync`                    | Fact   | Asking about too many cases or without the permission is refused. |
 
+### ProcessSearchServiceTests
+
+`Jube.Test.Process.ProcessSearchServiceTests` — 7 tests. Category: Service.
+
+| Test                                                                                     | Kind   | Verifies |
+|------------------------------------------------------------------------------------------|--------|----------|
+| `StateDefinitionBusinessKeyAndStartedUserFiltersNarrowTheResultAndTheFacetsCountItAsync` | Fact   | State definition business key and started user filters narrow the result and the facets count it. |
+| `WaitingOnStepOverdueIncidentAndDateFiltersEachSelectTheirRowsAsync`                     | Fact   | Waiting on step overdue incident and date filters each select their rows. |
+| `TheCaseKeyValueFindsInstancesOfThatCaseAndRowsCarryTheCaseAsync`                        | Fact   | The case key value finds instances of that case and rows carry the case. |
+| `KeysetPagingIsStableAcrossPagesForEverySortIncludingTiesAsync`                          | Fact   | Keyset paging is stable across pages for every sort including ties. |
+| `SomeoneWithoutTheViewPermissionIsRefusedAndAnotherTenantsInstancesAreNeverShownAsync`   | Fact   | Someone without the view permission is refused and another tenants instances are never shown. |
+| `AnInstanceOfAProcessThatNeedsAPermissionTheCallerLacksIsHiddenAsync`                    | Fact   | An instance of a process that needs a permission the caller lacks is hidden. |
+| `StatisticsGiveRunningOverdueIncidentAndRecentlyCompletedPerProcessAndStepAsync`         | Fact   | Statistics give running overdue incident and recently completed per process and step. |
+
+### ProcessInstanceMirrorTests
+
+`Jube.Test.Process.ProcessInstanceMirrorTests` — 8 tests. Category: Service.
+
+| Test                                                                                             | Kind   | Verifies |
+|--------------------------------------------------------------------------------------------------|--------|----------|
+| `AnUnclaimedTaskIsMirroredAsWaitingOnItsRoleWithItsDueDateAndOverdueFlagAsync`                   | Fact   | An unclaimed task is mirrored as waiting on its role with its due date and overdue flag. |
+| `ATaskNotYetDueIsNotOverdueAndAClaimedTaskWaitsOnThePersonAsync`                                 | Fact   | A task not yet due is not overdue and a claimed task waits on the person. |
+| `ASecondSweepWithNothingNewKeepsTheLastChangeAndMovesTheMirroredTimeAsync`                       | Fact   | A second sweep with nothing new keeps the last change and moves the mirrored time. |
+| `AnInstanceWithNoTaskIsMirroredFromItsOpenActivityAsATimerOrAMessageWaitAsync`                   | Fact   | An instance with no task is mirrored from its open activity as a timer or a message wait. |
+| `AnInstanceWhoseEveryActivityHasEndedIsMarkedEndedWithItsOutcomeAsync`                           | Fact   | An instance whose every activity has ended is marked ended with its outcome. |
+| `AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync` | Fact   | An instance whose last activity was cancelled ends terminated with no outcome when the variable is absent. |
+| `AFailedStepInTheLedgerMarksTheInstanceAsHavingAnIncidentAsync`                                  | Fact   | A failed step in the ledger marks the instance as having an incident. |
+| `AnInstanceJustStartedIsSearchableAtOnceWaitingOnNothingAsync`                                   | Fact   | An instance just started is searchable at once waiting on nothing. |
+
 ### AgentStepExecutorTests
 
-`Jube.Test.Process.AgentStepExecutorTests` — 6 tests. Category: Unit.
+`Jube.Test.Process.AgentStepExecutorTests` — 8 tests. Category: Unit.
 
-| Test                                                                | Kind   | Verifies |
-|---------------------------------------------------------------------|--------|----------|
-| `OnlyAgentTopicsAreHandledAndTheyRunAsTheInitiator`                 | Fact   | Only agent topics are handled and they run as the initiator. |
-| `EveryTurnStatusBecomesAnOutcomeADiagramCanBranchOnAsync`           | Theory | Every turn status becomes an outcome adiagram can branch on. |
-| `TheRunnerGetsTheInitiatorThePromptAndTheInputsAndNothingElseAsync` | Fact   | The runner gets the initiator the prompt and the inputs and nothing else. |
-| `AnAgentTheInitiatorMayNotUseIsRefusedWithoutRunningAsync`          | Fact   | An agent the initiator may not use is refused without running. |
-| `AMissingOrBlankPromptIsRefusedWithoutRunningAsync`                 | Theory | AMissing or blank prompt is refused without running. |
-| `APromptThatCouldNotFitATextVariableIsRefusedAsync`                 | Fact   | APrompt that could not fit atext variable is refused. |
+| Test                                                                   | Kind   | Verifies |
+|------------------------------------------------------------------------|--------|----------|
+| `OnlyAgentTopicsAreHandledAndTheyRunAsTheInitiator`                    | Fact   | Only agent topics are handled and they run as the initiator. |
+| `EveryTurnStatusBecomesAnOutcomeADiagramCanBranchOnAsync`              | Theory | Every turn status becomes an outcome adiagram can branch on. |
+| `TheRunnerGetsTheInitiatorThePromptAndTheInputsAndNothingElseAsync`    | Fact   | The runner gets the initiator the prompt and the inputs and nothing else. |
+| `AnAgentTheInitiatorMayNotUseIsRefusedWithoutRunningAsync`             | Fact   | An agent the initiator may not use is refused without running. |
+| `AMissingOrBlankPromptIsRefusedWithoutRunningAsync`                    | Theory | AMissing or blank prompt is refused without running. |
+| `APromptThatCouldNotFitATextVariableIsRefusedAsync`                    | Fact   | APrompt that could not fit atext variable is refused. |
+| `AReplyThatStartsWithAVerdictSetsTheVerdictVariableInUpperCaseAsync`   | Theory | A reply that starts with a verdict sets the verdict variable in upper case. |
+| `AReplyWithoutAVerdictOnItsFirstLineFallsBackToDegradedAndSaysSoAsync` | Theory | A reply without a verdict on its first line falls back to degraded and says so. |
+
+### AskJoobyAgentTurnRunnerTests
+
+`Jube.Test.Process.AskJoobyAgentTurnRunnerTests` — 2 tests. Category: Unit.
+
+| Test                                                                                 | Kind   | Verifies |
+|--------------------------------------------------------------------------------------|--------|----------|
+| `ThePromptNamesTheAgentCarriesTheInstructionAndAppendsTheInputsOnlyWhenThereAreSome` | Fact   | The prompt names the agent carries the instruction and appends the inputs only when there are some. |
+| `TheGovernorsStopReasonBecomesTheStatusTheProcessBranchesOn`                         | Theory | The governors stop reason becomes the status the process branches on. |
 
 ### NotifyStepExecutorTests
 
@@ -446,6 +524,18 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `ASuspendedDefinitionCannotBeStartedAndAMessageWithNoMatchIsFalseAsync`   | Fact   | A suspended definition cannot be started and a message with no match is false. |
 | `ADecisionTableDeploysAndEvaluatesForItsTenantAsync`                      | Fact   | A decision table deploys and evaluates for its tenant. |
 
+### ProcessFormVariablesTests
+
+`Jube.Test.Process.ProcessFormVariablesTests` — 5 tests. Category: Unit.
+
+| Test                                                                          | Kind   | Verifies |
+|-------------------------------------------------------------------------------|--------|----------|
+| `TheDeclarationIsReadAsVariableEqualsFieldPairsSeparatedByBars`               | Fact   | The declaration is read as variable equals field pairs separated by bars. |
+| `BadNamesDuplicatesAndPairsWithoutAnEqualsSignAreIgnored`                     | Fact   | Bad names duplicates and pairs without an equals sign are ignored. |
+| `AtMostTwentyVariablesAreKept`                                                | Fact   | At most twenty variables are kept. |
+| `SubmittedValuesBecomeTextNumberOrBooleanVariablesAndUnknownFieldsAreSkipped` | Fact   | Submitted values become text number or boolean variables and unknown fields are skipped. |
+| `TheDeclarationOnAUserTaskReachesItsPolicy`                                   | Fact   | The declaration on a user task reaches its policy. |
+
 ### ProcessInstanceEngineTests
 
 `Jube.Test.Process.ProcessInstanceEngineTests` — 1 tests. Category: ProcessContract.
@@ -453,3 +543,22 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | Test                                                           | Kind   | Verifies |
 |----------------------------------------------------------------|--------|----------|
 | `ARealInstanceShowsActiveThenAnIncidentThatRetryResolvesAsync` | Fact   | AReal instance shows active then an incident that retry resolves. |
+
+### ProcessOfferTests
+
+`Jube.Test.Process.ProcessOfferTests` — 12 tests. Category: Service.
+
+| Test                                                                                             | Kind   | Verifies |
+|--------------------------------------------------------------------------------------------------|--------|----------|
+| `OffersAreSavedInTheOrderGivenAndListedBackWithTheirNamesAsync`                                  | Fact   | Offers are saved in the order given and listed back with their names. |
+| `ReplaceRefusesDuplicatesUnknownKeysTooManyAndAnEntityThatIsNotThereAsync`                       | Fact   | Replace refuses duplicates unknown keys too many and an entity that is not there. |
+| `ChangingOffersNeedsThePermissionToAdministerAndSeeingTheCaseListNeedsThePermissionToStartAsync` | Fact   | Changing offers needs the permission to administer and seeing the case list needs the permission to start. |
+| `TheOffersOfACaseComeFromItsStatusThenItsWorkflowThenNothingAsync`                               | Fact   | The offers of a case come from its status then its workflow then nothing. |
+| `TheSettingOffersEveryApprovedProcessOnlyWhenNothingIsConfiguredAsync`                           | Fact   | The setting offers every approved process only when nothing is configured. |
+| `OffersAndCasesOfAnotherTenantAreInvisibleAsync`                                                 | Fact   | Offers and cases of another tenant are invisible. |
+| `AProcessOnACaseMustBeOfferedForItAndTheRefusalNamesWhatIsOfferedAsync`                          | Fact   | A process on a case must be offered for it and the refusal names what is offered. |
+| `ABusinessKeyThatIsNotACaseIsNeverRestrictedAsync`                                               | Fact   | A business key that is not a case is never restricted. |
+| `TheSettingLetsAnyApprovedProcessStartOnACaseWithNoOffersAsync`                                  | Fact   | The setting lets any approved process start on a case with no offers. |
+| `AskJoobyWillNotStartAProcessOnAClosedCaseOrOneLockedToSomeoneElseAsync`                         | Fact   | Ask jooby will not start a process on a closed case or one locked to someone else. |
+| `AskJoobyWillNotStartASecondRunningInstanceUnlessTheProcessIsReEntrantAsync`                     | Fact   | Ask jooby will not start a second running instance unless the process is re entrant. |
+| `HowAProcessWasStartedIsRecordedAndShownAsync`                                                   | Fact   | How a process was started is recorded and shown. |

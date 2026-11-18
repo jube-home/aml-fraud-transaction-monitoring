@@ -53,8 +53,8 @@ person. *Reason:* a retry must never send a second email or close a case twice.
 kept the host services in `Jube.Process`, depending on abstractions alone. *Reason:* they need the repositories and the
 tool binder. *Cost:* that project is no longer free of Jube's data layer.
 
-**My tasks is a menu item of its own, with a server-written bell notice.** *Reason:* tasks are the daily work of analysts
-and not an administration function. A sweeper writes an ordinary user notification per person in the role, once per
+**Tasks are a panel on the Cases page, with a server-written bell notice.** *Reason:* tasks are the daily work of analysts,
+and a case is worked in one place, so the Cases page lists what is waiting and links to the case; a small page remains for tasks without a case. A sweeper writes an ordinary user notification per person in the role, once per
 task, and resolves it when the task is claimed by someone else or completed. *Rejected:* a count computed in the browser
 (it was a stand-in: it could not say which task, could not reach people who had the page closed, and was recomputed by
 every open tab), and an engine-side listener (Java in the engine, which the design forbids). *Cost:* a notice can lag a

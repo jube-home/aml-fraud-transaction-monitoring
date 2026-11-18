@@ -17,6 +17,15 @@ import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/chec
 import ProcessDefinitionsPage from '../ProcessDefinitionsPage.vue'
 
 const me = vi.fn()
+let query: Record<string, string> = {}
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({query: query}),
+  RouterLink: defineComponent({
+    props: {to: {type: [Object, String], default: ''}},
+    setup: (props, {slots}) => () => h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+  }),
+}))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
@@ -34,6 +43,7 @@ let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
 
 afterEach(() => {
+  query = {}
   harness?.unmount()
   harness = undefined
   api?.restore()
@@ -93,7 +103,7 @@ function routes(extra: StubRoute[] = []): StubRoute[] {
   ]
 }
 
-async function click(testId: string): Promise<void> {
+async function click_(testId: string): Promise<void> {
   const element = harness!.byTestId(testId) as HTMLElement
 
   expect(element, testId).not.toBeNull()
@@ -127,6 +137,7 @@ describe('ProcessDefinitionsPage', () => {
 
     expect(harness.byTestId('process-table')?.textContent).toContain('review')
     expect(harness.byTestId('process-pending')?.textContent).toContain('1')
+    expect(harness.byTestId('process-table')?.querySelector('td')?.textContent).toMatch(/Review\s+review/)
     expect(harness.byTestId('process-upload')).toBeNull()
   })
 
@@ -153,7 +164,7 @@ describe('ProcessDefinitionsPage', () => {
 
     await type('process-upload-name', 'Review')
     await type('process-upload-content', '<bpmn:definitions/>')
-    await click('process-upload-submit')
+    await click_('process-upload-submit')
 
     const upload = api.calls.find((c) => c.path.endsWith('/Upload'))
 
@@ -166,7 +177,7 @@ describe('ProcessDefinitionsPage', () => {
     me.mockResolvedValue({userName: 'alice', permissions: [44, 81], landlord: false})
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
+    await click_('process-open-7')
 
     expect(harness.byTestId('process-approve-11')).toBeNull()
     expect(harness.byTestId('process-reject-11')).toBeNull()
@@ -179,8 +190,8 @@ describe('ProcessDefinitionsPage', () => {
       ['POST', /\/Version\/11\/Approve$/, () => ({status: 200, body: version({status: 3})})],
     ]))
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
-    await click('process-approve-11')
+    await click_('process-open-7')
+    await click_('process-approve-11')
 
     expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/Version/11/Approve'))).toBe(true)
   })
@@ -191,13 +202,13 @@ describe('ProcessDefinitionsPage', () => {
       ['POST', /\/Version\/11\/Reject$/, () => ({status: 200, body: version({status: 4})})],
     ]))
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
-    await click('process-reject-11')
+    await click_('process-open-7')
+    await click_('process-reject-11')
 
     expect(harness.byTestId('process-reject-confirm')?.hasAttribute('disabled')).toBe(true)
 
     await type('process-reason', 'Calls the wrong agent.')
-    await click('process-reject-confirm')
+    await click_('process-reject-confirm')
 
     const reject = api.calls.find((c) => c.path.endsWith('/Version/11/Reject'))
 
@@ -217,8 +228,8 @@ describe('ProcessDefinitionsPage', () => {
       ['POST', /\/Version\/11\/Submit$/, () => ({status: 200, body: version()})],
     ])
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
-    await click('process-submit-11')
+    await click_('process-open-7')
+    await click_('process-submit-11')
 
     expect(harness.byTestId('process-submit-confirm')?.hasAttribute('disabled')).toBe(true)
 
@@ -230,7 +241,7 @@ describe('ProcessDefinitionsPage', () => {
     await type('process-permissions', '82, 81')
     expect(harness.byTestId('process-submit-confirm')?.hasAttribute('disabled')).toBe(false)
 
-    await click('process-submit-confirm')
+    await click_('process-submit-confirm')
 
     const submit = api.calls.find((c) => c.path.endsWith('/Version/11/Submit'))
 
@@ -241,8 +252,8 @@ describe('ProcessDefinitionsPage', () => {
     me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
-    await click('process-view-11')
+    await click_('process-open-7')
+    await click_('process-view-11')
 
     expect(harness.byTestId('process-viewer')?.textContent).toContain('jube.step.demo')
     expect(harness.byTestId('preview-stub')).not.toBeNull()
@@ -255,9 +266,96 @@ describe('ProcessDefinitionsPage', () => {
     ])
     harness.unmount()
     harness = await mountWith(ProcessDefinitionsPage, {})
-    await click('process-open-7')
-    await click('process-view-11')
+    await click_('process-open-7')
+    await click_('process-view-11')
 
     expect(harness.byTestId('preview-stub')).toBeNull()
+  })
+
+  it('downloads a version as <key>-v<number>.bpmn from the version row and from the viewer', async () => {
+    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    api = stubApi(routes())
+
+    const saved: {name: string; blob: Blob}[] = []
+    const original = {create: URL.createObjectURL, revoke: URL.revokeObjectURL}
+    let last: Blob | null = null
+
+    URL.createObjectURL = (blob: Blob | MediaSource) => {
+      last = blob as Blob
+
+      return 'blob:x'
+    }
+    URL.revokeObjectURL = () => undefined
+
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push({name: this.download, blob: last!})
+    })
+
+    try {
+      harness = await mountWith(ProcessDefinitionsPage, {})
+      await click_('process-open-7')
+      await click_('process-download-11')
+      await vi.waitFor(() => expect(saved).toHaveLength(1))
+
+      expect(saved[0]!.name).toBe('review-v1.bpmn')
+      expect(await saved[0]!.blob.text()).toBe('<bpmn:definitions/>')
+
+      await click_('process-view-11')
+      await click_('process-viewer-download')
+      await vi.waitFor(() => expect(saved).toHaveLength(2))
+
+      expect(saved[1]!.name).toBe('review-v1.bpmn')
+    } finally {
+      click.mockRestore()
+      URL.createObjectURL = original.create
+      URL.revokeObjectURL = original.revoke
+    }
+  })
+
+  it('names a decision table download .dmn and offers no edit in Jube for it', async () => {
+    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    api = stubApi([
+      ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [{...definition, kind: 2}]})],
+      ['GET', /\/api\/ProcessDefinition\/7\/Versions$/, () => ({status: 200, body: [version({kind: 2})]})],
+      ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({status: 200, body: version({kind: 2})})],
+    ])
+    harness = await mountWith(ProcessDefinitionsPage, {})
+    await click_('process-open-7')
+
+    expect(harness.byTestId('process-download-11')?.textContent).toContain('Download DMN')
+    expect(harness.byTestId('process-edit-11')).toBeNull()
+  })
+
+  it('offers an author Edit in Jube on a process version and New process, and nobody else', async () => {
+    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    api = stubApi(routes())
+    harness = await mountWith(ProcessDefinitionsPage, {})
+    await click_('process-open-7')
+
+    expect(harness.byTestId('process-edit-11')?.getAttribute('data-to')).toBe(
+      JSON.stringify({name: 'adminProcessEditor', params: {versionId: '11'}}),
+    )
+    expect(harness.byTestId('process-new')?.getAttribute('data-to')).toBe(JSON.stringify({name: 'adminProcessEditor'}))
+    expect(harness.byTestId('process-download-11')?.textContent).toContain('Download BPMN')
+
+    harness.unmount()
+    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    harness = await mountWith(ProcessDefinitionsPage, {})
+    await click_('process-open-7')
+
+    expect(harness.byTestId('process-edit-11')).toBeNull()
+    expect(harness.byTestId('process-new')).toBeNull()
+    expect(harness.byTestId('process-download-11')).not.toBeNull()
+  })
+
+  it('opens the version list of the definition it was sent back from the editor with', async () => {
+    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    query = {definition: '7', version: '11'}
+    api = stubApi(routes())
+    harness = await mountWith(ProcessDefinitionsPage, {})
+    await harness.settle()
+
+    expect(harness.byTestId('process-detail')).not.toBeNull()
+    expect(harness.byTestId('process-viewer')).not.toBeNull()
   })
 })

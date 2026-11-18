@@ -83,6 +83,17 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 | `TheLockCloseHoldAndDiaryScenariosHaveTheShapeTheCatalogueDescribesAsync`                  | Fact | The lock, close, suspend, legal hold, diary and payment hold scenarios have the flags, reasons, dates and held payment states the catalogue describes.                                                    |
 | `TheDatabaseRefusesTheStatesTheCatalogueSaysItRefusesAsync`                                | Fact | The database refuses a second open transition, a second view row, a second checklist item and an event for a case that does not exist, each rolled back, as the catalogue says it does.                   |
 
+### ProcessDemonstrationSeedTests
+
+`Jube.Test.Migrations.ProcessDemonstrationSeedTests` — 4 tests. Category: Service. Collection: Database.
+
+| Test                                                                                   | Kind   | Verifies |
+|----------------------------------------------------------------------------------------|--------|----------|
+| `ReviewerIsSeededOnceInTheTenantAndRoleOfAdministratorWithAnExpiredPasswordAsync`      | Fact   | Reviewer is seeded once in the tenant and role of administrator with an expired password. |
+| `SupervisorAndAnalystAreSeededInTheirOwnRolesWithTheDocumentedPermissionsAsync`        | Fact   | Supervisor and analyst are seeded in their own roles with the documented permissions. |
+| `OffersAreSeededForTheDemonstrationStatusesAndWorkflowAndSeedingAgainAddsNothingAsync` | Fact   | Offers are seeded for the demonstration statuses and workflow and seeding again adds nothing. |
+| `PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync`             | Fact   | Prc cases are seeded once without checklist items and the closed ones are closed. |
+
 ### ScaleSeedScriptTests
 
 `Jube.Test.Migrations.ScaleSeedScriptTests` — 2 tests. Category: Service. Collection: Database.

@@ -22,7 +22,7 @@ const me = vi.fn()
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
     props: {to: {type: [Object, String], default: ''}},
-    setup: (_props, {slots}) => () => h('a', slots.default?.()),
+    setup: (props, {slots}) => () => h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
   }),
 }))
 
@@ -124,6 +124,72 @@ describe('ProcessStatusPage', () => {
     expect(harness.byTestId('status-dead')?.textContent).toContain('NotApproved')
     expect(harness.byTestId('status-emissions')?.textContent).toContain('TenantUnresolved')
     expect(harness.byTestId('status-emissions')?.textContent).toContain('11')
+  })
+
+  it('names each approved process by its display name in the definitions list and falls back to its key', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+
+    const named = status()
+
+    named.definitions = [
+      {definitionKey: 'review', definitionName: 'Approve a change', approvedVersion: 2, instancesStarted: 7, lastStarted: null},
+      {definitionKey: 'bare-key', approvedVersion: 1, instancesStarted: 1, lastStarted: null},
+    ]
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: named})],
+      emissionRoute,
+      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    const text = harness.byTestId('status-definitions')?.textContent ?? ''
+
+    expect(text).toContain('Approve a change')
+    expect(text).toContain('bare-key')
+  })
+
+  it('lists each process with its steps and links the counts to the search page', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86, 82], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+      [
+        'GET',
+        /\/api\/ProcessSearch\/Statistics$/,
+        () => ({
+          status: 200,
+          body: [
+            {definitionKey: 'review', definitionName: 'Review', stepName: '', running: 3, completedLast24Hours: 4, overdue: 1, incidents: 0, averageMinutesInStep: null},
+            {definitionKey: 'review', definitionName: 'Review', stepName: 'Approve', running: 2, completedLast24Hours: 0, overdue: 1, incidents: 0, averageMinutesInStep: 12.4},
+          ],
+        }),
+      ],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    const section = harness.byTestId('status-processes')!
+
+    expect(section.textContent).toContain('Review')
+    expect(section.textContent).toContain('Approve')
+    expect(section.textContent).toContain('12 min')
+
+    const links = [...section.querySelectorAll('a')].map((a) => JSON.parse(a.getAttribute('data-to')!))
+
+    expect(links).toContainEqual({name: 'adminProcessInstances', query: {definitionKey: 'review', stepKey: 'Approve', overdue: 'true'}})
+    expect(links).toContainEqual({name: 'adminProcessInstances', query: {definitionKey: 'review', stepKey: 'Approve'}})
+    expect(section.querySelectorAll('a').length).toBe(4)
+  })
+
+  it('does not ask for the statistics without permission 82', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('status-processes')).toBeNull()
+    expect(api.calls.some((c) => c.path.includes('/ProcessSearch'))).toBe(false)
   })
 
   it('offers requeue only to someone who also holds permission 84', async () => {

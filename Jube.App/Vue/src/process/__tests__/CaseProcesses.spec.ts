@@ -48,6 +48,32 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+const task = {
+  taskId: 'a',
+  name: 'Ask for the information',
+  created: null,
+  instanceId: 5,
+  definitionKey: 'review',
+  businessKey: '4812',
+  caseId: 4812,
+  caseKey: 'AccountId',
+  caseKeyValue: 'PRC-1',
+  caseWorkflowFormId: null,
+  formName: null,
+  assignee: null,
+  claimedByMe: false,
+  decisionRequestId: null,
+  decisionKind: null,
+  dueDate: null,
+  overdue: false,
+  offersOutcome: false,
+  subject: null,
+}
+
+function tasksRoute(...tasks: object[]): [string, RegExp, () => {status: number; body: unknown}] {
+  return ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: tasks})]
+}
+
 const instance = {
   instanceId: 5,
   definitionKey: 'review',
@@ -69,28 +95,146 @@ describe('CaseProcesses', () => {
     expect(harness.byTestId('case-process-5')).not.toBeNull()
   })
 
-  it('points at the tasks waiting for the person on this case even before any instance is listed', async () => {
+  it('puts the task waiting for the person on this case first, with its instruction, due time and an overdue badge', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
     api = stubApi([
+      tasksRoute(
+        {...task, description: 'Write to the customer and ask for the missing invoice.', dueDate: '2026-11-17T09:00:00Z', overdue: true},
+        {...task, taskId: 'b', name: 'Elsewhere', caseId: 1, businessKey: '1'},
+      ),
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    const block = harness.byTestId('case-process-next')
+
+    expect(block?.textContent).toContain('Your next step')
+    expect(block?.textContent).toContain('Ask for the information')
+    expect(harness.byTestId('case-process-description')?.textContent).toContain('missing invoice')
+    expect(harness.byTestId('case-process-due')).not.toBeNull()
+    expect(harness.byTestId('case-process-overdue')).not.toBeNull()
+    expect(block?.textContent).not.toContain('Elsewhere')
+  })
+
+  it('shows no instruction line when the task carries no description', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    api = stubApi([tasksRoute(task)])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-next')).not.toBeNull()
+    expect(harness.byTestId('case-process-description')).toBeNull()
+    expect(harness.byTestId('case-process-due')).toBeNull()
+  })
+
+  it('carries no action controls on the canvas and points at Decide when it is the person’s step', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83, 82], landlord: false})
+    api = stubApi([
+      tasksRoute({...task, offersOutcome: true, caseWorkflowFormId: 9}),
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})],
+      ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [{id: 1, definitionKey: 'a', kind: 1, name: 'A', latestVersionNumber: 1, latestStatus: 3, approvedVersionNumber: 1, createdUser: 'a'}]})],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-do-from-decide')?.textContent).toContain('Decide')
+    expect(harness.root.querySelectorAll('button, form, input, select, textarea')).toHaveLength(0)
+    expect(harness.byTestId('case-process-start')).toBeNull()
+  })
+
+  it('does not point at Decide for a task held by someone else', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    api = stubApi([tasksRoute({...task, assignee: 'sam'})])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-held')).not.toBeNull()
+    expect(harness.byTestId('case-process-do-from-decide')).toBeNull()
+  })
+
+  it('lists further tasks of the case as plain text under the first', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    api = stubApi([tasksRoute(task, {...task, taskId: 'c', name: 'Second job'})])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-more-c')?.tagName).toBe('LI')
+    expect(harness.byTestId('case-process-more-c')?.textContent).toContain('Second job')
+  })
+
+  it('names who the case is waiting for from the search data when nothing waits for this person', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+
+    const since = new Date(Date.now() - 3 * 3_600_000).toISOString()
+
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})],
       [
         'GET',
-        /\/api\/ProcessTask$/,
+        /\/api\/ProcessSearch\?/,
         () => ({
           status: 200,
-          body: [
-            {taskId: 'a', name: 'n', created: null, instanceId: 1, definitionKey: 'review', businessKey: '4812',
-              caseId: 4812, caseKey: null, caseKeyValue: null, caseWorkflowFormId: null, formName: null},
-            {taskId: 'b', name: 'n', created: null, instanceId: 2, definitionKey: 'review', businessKey: '1',
-              caseId: 1, caseKey: null, caseKeyValue: null, caseWorkflowFormId: null, formName: null},
-          ],
+          body: {
+            rows: [
+              {instanceId: 5, definitionKey: 'review', definitionName: null, businessKey: '4812', caseId: 4812,
+                caseKeyValue: 'PRC-1', state: 'RUNNING', stepName: 'Review the reply', waitingOnKind: 1,
+                waitingOnName: 'Reviewer', waitingSince: since, dueDate: null, overdue: true, hasIncident: false,
+                startedUser: 'svc', createdDate: since, endedDate: null, outcome: null, mirroredDate: null},
+            ],
+            total: 1, nextCursor: null, byState: [], byDefinition: [], byStep: [],
+          },
         }),
       ],
     ])
     harness = await mountWith(CaseProcesses, {caseId: 4812})
 
-    expect(harness.byTestId('case-process-next')).not.toBeNull()
-    expect(harness.byTestId('case-process-do-it')).not.toBeNull()
-    expect(harness.byTestId('case-process-tasks')).toBeNull()
+    const text = harness.byTestId('case-process-waiting-on')?.textContent ?? ''
+
+    expect(text).toContain('Waiting for the Reviewer role: Review the reply, for 3 hours')
+    expect(text).toContain('Overdue')
+    expect(harness.byTestId('case-process-others')).toBeNull()
+    expect(api.calls.find((c) => c.path.startsWith('/api/ProcessSearch'))?.path).toContain('businessKey=4812')
+    expect(api.calls.find((c) => c.path.startsWith('/api/ProcessSearch'))?.path).toContain('state=running')
+  })
+
+  it('names a person, a timer and a reply as what the case is waiting for', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+
+    const row = (kind: number, name: string | null) => ({
+      instanceId: kind, definitionKey: 'review', definitionName: null, businessKey: '4812', caseId: 4812,
+      caseKeyValue: null, state: 'RUNNING', stepName: null, waitingOnKind: kind, waitingOnName: name,
+      waitingSince: null, dueDate: null, overdue: false, hasIncident: false, startedUser: 'svc',
+      createdDate: '2026-11-17T09:00:00Z', endedDate: null, outcome: null, mirroredDate: null,
+    })
+
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})],
+      [
+        'GET',
+        /\/api\/ProcessSearch\?/,
+        () => ({status: 200, body: {rows: [row(2, 'Sam'), row(3, null), row(4, null)], total: 3, nextCursor: null, byState: [], byDefinition: [], byStep: []}}),
+      ],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    const text = harness.byTestId('case-process-waiting-on')?.textContent ?? ''
+
+    expect(text).toContain('Waiting for Sam')
+    expect(text).toContain('Waiting for a timer')
+    expect(text).toContain('Waiting for a reply')
+  })
+
+  it('shows the display name of a process and falls back to its key when the backend sends none', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessInstance\?businessKey=4812$/,
+        () => ({
+          status: 200,
+          body: [{...instance, definitionName: 'Approve a change'}, {...instance, instanceId: 6, definitionKey: 'bare-key'}],
+        }),
+      ],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-5')?.textContent).toContain('Approve a change')
+    expect(harness.byTestId('case-process-6')?.textContent).toContain('bare-key')
   })
 
   it('draws the diagram of the running process under the case with the step it is at', async () => {
@@ -126,42 +270,7 @@ describe('CaseProcesses', () => {
     harness = await mountWith(CaseProcesses, {caseId: 4812})
 
     expect(harness.byTestId('case-process-others')).not.toBeNull()
-  })
-
-  it('offers the approved processes to start on the case and starts the chosen one keyed by the case id', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([
-      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: []})],
-      [
-        'GET',
-        /\/api\/ProcessDefinition$/,
-        () => ({
-          status: 200,
-          body: [
-            {id: 1, definitionKey: 'request-information', kind: 1, name: 'Request information', latestVersionNumber: 1, latestStatus: 2, approvedVersionNumber: 1, createdUser: 'a'},
-            {id: 2, definitionKey: 'draft-one', kind: 1, name: 'Draft', latestVersionNumber: 1, latestStatus: 1, approvedVersionNumber: null, createdUser: 'a'},
-            {id: 3, definitionKey: 'review_routing', kind: 2, name: 'Routing table', latestVersionNumber: 1, latestStatus: 2, approvedVersionNumber: 1, createdUser: 'a'},
-          ],
-        }),
-      ],
-      ['POST', /\/api\/ProcessInstance\/Start$/, () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}})],
-    ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
-
-    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
-
-    expect(Array.from(choice.options).map((o) => o.value)).toEqual(['', 'request-information'])
-
-    choice.value = 'request-information'
-    choice.dispatchEvent(new Event('change', {bubbles: true}))
-    await harness.settle()
-    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
-    await harness.settle()
-
-    expect(api.calls.find((c) => c.path.endsWith('/Start'))?.body).toMatchObject({
-      definitionKey: 'request-information',
-      businessKey: '4812',
-    })
+    expect(harness.byTestId('case-process-waiting-on')).toBeNull()
   })
 
   it('renders nothing when the case has no process', async () => {

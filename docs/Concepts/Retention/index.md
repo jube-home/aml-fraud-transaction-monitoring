@@ -17,7 +17,7 @@ The four are found in three different places, for the reason that they are the b
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | Retention purge                    | No page. It is set entirely by Environment Variables, and reports to the log.                                       | The deployer.                                                                          |
 | Legal hold                         | The Legal hold card of the case page, at `/cases/{id}`.                                                             | A supervisor, holding permission 18, Read Write Case Workflow.                         |
-| Erasure and subject access export  | Navigate through the menu to Administration, then Erasure and subject access, at `/administration/erasure`.         | Holders of permission 78, Request Erasure and Export Subject Data, or 79, Approve Erasure. |
+| Erasure and subject access export  | Navigate through the menu to Administration, then Governance, then Erasure and subject access, at `/administration/erasure`.         | Holders of permission 78, Request Erasure and Export Subject Data, or 79, Approve Erasure. |
 
 The Erasure and subject access page identifies a person by an archive key name and value, and is arranged as the subject at the head of the page with the list of requests, headed Requests, beneath:
 

@@ -275,7 +275,7 @@ $"BEGIN READ ONLY; SET LOCAL statement_timeout = {limits.StatementTimeoutSeconds
 
 The Assert Select Only Parser is unconditional: there is no Environment Variable or other switch that bypasses it, so this validation layer applies to every dynamic SQL execution path in the platform with no opt-out.
 
-There exists one page, reserved for administrators by way of permission 33, Read Write Visualisation Datasource, which allows for the embedding of SQL. It is reached through the menu at Administration, then Visualisation setup, where the SQL command of a Visualisation Datasource is authored. For example, the SQL command of a datasource taking two parameters:
+There exists one page, reserved for administrators by way of permission 33, Read Write Visualisation Datasource, which allows for the embedding of SQL. It is reached through the menu at Administration, then Data and integration, then Visualisation setup, where the SQL command of a Visualisation Datasource is authored. For example, the SQL command of a datasource taking two parameters:
 
 ```sql
 select

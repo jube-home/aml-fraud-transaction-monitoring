@@ -38,5 +38,17 @@ namespace Jube.Data.Poco
         [Column][Nullable][Key(14)] public DateTime? EndedDate { get; set; }
         [Column][Nullable][Key(15)] public string EndedUser { get; set; }
         [Column][Nullable][Key(16)] public string EndedNote { get; set; }
+        [Column][Nullable][Key(17)] public string CurrentStepKey { get; set; }
+        [Column][Nullable][Key(18)] public string CurrentStepName { get; set; }
+        [Column][Nullable][Key(19)] public short? WaitingOnKindId { get; set; }
+        [Column][Nullable][Key(20)] public string WaitingOnName { get; set; }
+        [Column][Nullable][Key(21)] public DateTime? WaitingSince { get; set; }
+        [Column][Nullable][Key(22)] public DateTime? DueDate { get; set; }
+        [Column][NotNull][Key(23)] public bool Overdue { get; set; }
+        [Column][NotNull][Key(24)] public bool HasIncident { get; set; }
+        [Column][Nullable][Key(25)] public DateTime? LastChangeDate { get; set; }
+        [Column][Nullable][Key(26)] public string Outcome { get; set; }
+        [Column][Nullable][Key(27)] public DateTime? MirroredDate { get; set; }
+        [Column][Nullable][Key(28)] public string StartedVia { get; set; }
     }
 }

@@ -16,7 +16,7 @@ The question the administrator is answering is as follows: which fields of the t
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Graph setup, which presents the page at `/administration/graphs`. The page lists the graphs of the tenant under the heading Graphs, with the columns Name and Active. Opening a graph presents its form, its Roles, and beneath it the list of its Edges, each of which opens to a form of its own. Creating, changing and deleting a graph or an edge follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
+Navigate through the menu to Administration, then Data and integration, then Graph setup, which presents the page at `/administration/graphs`. The page lists the graphs of the tenant under the heading Graphs, with the columns Name and Active. Opening a graph presents its form, its Roles, and beneath it the list of its Edges, each of which opens to a form of its own. Creating, changing and deleting a graph or an edge follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
 A Graph Registry and its edges are not subject to approval. A change is saved at once and is taken up by the background jobs at their next cycle, as described under Taking effect below.
 

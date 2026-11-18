@@ -39,7 +39,7 @@ A: A seeded response-header table (X-Frame-Options, Referrer-Policy, Permissions
 
 **Q: How do roles and permissions work?**
 
-A: Users belong to roles. Permissions decide which menu items and functions a role is presented with, the server refusing the rest regardless, and role assignments on entities (case workflows, models) isolate data. Role changes take effect without a resynchronisation. Users, roles and permissions are maintained under Administration, then Security. See [Permissions](../Configuration/Administration/Permissions/index.html).
+A: Users belong to roles. Permissions decide which menu items and functions a role is presented with, the server refusing the rest regardless, and role assignments on entities (case workflows, models) isolate data. Role changes take effect without a resynchronisation. Users, roles and permissions are maintained under Administration, then Platform, then Security. See [Permissions](../Configuration/Administration/Permissions/index.html).
 
 **Q: How was SQL injection addressed?**
 

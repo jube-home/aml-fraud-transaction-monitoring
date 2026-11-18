@@ -16,7 +16,7 @@ Parameters are collected via manual form entry upon recall of the Visualisation.
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Visualisation setup, open the Visualisation Registry, then the Parameters hub card. Creating, changing and deleting a Parameter follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Visualisation entities are not subject to approval, hence a change takes effect upon being saved.
+Navigate through the menu to Administration, then Data and integration, then Visualisation setup, open the Visualisation Registry, then the Parameters hub card. Creating, changing and deleting a Parameter follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Visualisation entities are not subject to approval, hence a change takes effect upon being saved.
 
 A Parameter belongs to the Visualisation Registry under which it was created, and it cannot be moved to another Visualisation Registry by an update.
 

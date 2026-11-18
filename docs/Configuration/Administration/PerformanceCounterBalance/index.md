@@ -47,7 +47,7 @@ For the platform the following asynchronous queue balances are maintained in the
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Performance. The page is a story of three steps: the first step presents six families, the second the counters in the family chosen, and the third the counter itself as a grid. The counters described above are found in the Engine family, as follows:
+Navigate through the menu to Administration, then Platform, then Performance. The page is a story of three steps: the first step presents six families, the second the counters in the family chosen, and the third the counter itself as a grid. The counters described above are found in the Engine family, as follows:
 
 | Counter                               | Holds                                                         |
 |---------------------------------------|---------------------------------------------------------------|
@@ -230,7 +230,7 @@ Every table presented in the Performance page beyond the original four follows t
 | Cache and OTLP export                      | `RespCallCounter`, `OtlpDispatchCounter`                                                                                                           | The same shape of rollup for each minute, applied to outbound cache calls and to the OTLP export attempts of this instance, such that a slowdown of the cache or a dead OpenTelemetry backend is observable from a table rather than only from logs. Described in [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#redis) and [OTLP Dispatch Counter](../../../Concepts/API/OtlpDispatchCounter/index.html). |
 | Postgres query shape statistics            | `PostgresStatementStatistics`                                                                                                                      | The one table that is not a rollup for each minute: a live view over `pg_stat_statements`, refreshed on demand rather than written every 60 seconds, answering which shape of query is worst overall, across all history, rather than what happened in the last minute. Described in [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#per-query-aggregate-statistics-get-apipostgresstatementstatistics). |
 
-The OpenTelemetry Log Counter is not an observability table itself, rather the configuration behind a related feature: maintained by the landlord at Administration, then Telemetry settings, under Log counters, it defines Name and Regex rules that are checked against every unstructured log line reaching this instance (`ApplicationLogEntry`, `PostgresLogEntry`, `ContainerLogEntry`, `RespSlowOperation`, `EtcdClusterEvent`, `PatroniClusterEvent`), incrementing a named OpenTelemetry counter on a match, as described in [OpenTelemetry Log Counter](../../../Concepts/API/OpenTelemetryLogCounter/index.html).
+The OpenTelemetry Log Counter is not an observability table itself, rather the configuration behind a related feature: maintained by the landlord at Administration, then Platform, then Telemetry settings, under Log counters, it defines Name and Regex rules that are checked against every unstructured log line reaching this instance (`ApplicationLogEntry`, `PostgresLogEntry`, `ContainerLogEntry`, `RespSlowOperation`, `EtcdClusterEvent`, `PatroniClusterEvent`), incrementing a named OpenTelemetry counter on a match, as described in [OpenTelemetry Log Counter](../../../Concepts/API/OpenTelemetryLogCounter/index.html).
 
 ## Permissions and security
 

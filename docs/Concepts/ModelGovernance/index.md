@@ -31,7 +31,7 @@ Clicking Model card on the row downloads the card, which states the model, the s
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Model governance, which presents the page at `/administration/governance`. Both the menu item and everything on the page require permission 6, Read Write Model.
+Navigate through the menu to Administration, then Governance, then Model governance, which presents the page at `/administration/governance`. Both the menu item and everything on the page require permission 6, Read Write Model.
 
 The page is the inventory, as a table with one row for each model, in the following columns:
 

@@ -14,7 +14,8 @@
 <script setup vapor lang="ts">
 import {computed} from 'vue'
 import ProcessBindingPanel from './ProcessBindingPanel.vue'
-import {decisionsOf} from './bindingApi'
+import ProcessOfferPanel from './ProcessOfferPanel.vue'
+import {decisionsOf, kindStatus, kindWorkflow} from './bindingApi'
 
 const props = defineProps<{ kind: number; guid: string }>()
 
@@ -30,5 +31,6 @@ const decisions = computed(() => decisionsOf[props.kind] ?? [])
       :guid="guid"
       :decision="decision"
     />
+    <ProcessOfferPanel v-if="kind === kindStatus || kind === kindWorkflow" :kind="kind" :guid="guid"/>
   </div>
 </template>

@@ -74,6 +74,7 @@ export interface StepSummary {
 
 export interface DefinitionSummary {
   definitionKey: string
+  definitionName?: string | null
   approvedVersion: number | null
   instancesStarted: number
   lastStarted: string | null

@@ -328,9 +328,13 @@ namespace Jube.Service.Repository.ProcessTask
                     Created = task.Created,
                     InstanceId = row.Id,
                     DefinitionKey = row.DefinitionKey,
+                    DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                        .NamesByKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
+                        .GetValueOrDefault(row.DefinitionKey),
                     BusinessKey = row.BusinessKey,
                     Assignee = target,
-                    CaseId = caseId
+                    CaseId = caseId,
+                    Description = policy?.Documentation
                 };
             });
         }
@@ -431,6 +435,25 @@ namespace Jube.Service.Repository.ProcessTask
                     throw new ConflictException($"The task has been claimed by {found.Task.Assignee}.");
                 }
 
+                if (found.Dto.Outcomes.Count > 0)
+                {
+                    var choices = string.Join(", ", found.Dto.Outcomes.Select(o => o.Key));
+
+                    if (string.IsNullOrEmpty(word))
+                    {
+                        throw new ValidationException($"This step needs an outcome chosen from: {choices}.");
+                    }
+
+                    var chosen = found.Dto.Outcomes.FirstOrDefault(o => string.Equals(o.Key, word, StringComparison.Ordinal))
+                                 ?? throw new ValidationException(
+                                     $"The outcome '{word}' is not one this step offers. Choose one of: {choices}.");
+
+                    if (chosen.NeedsReason && string.IsNullOrEmpty(why))
+                    {
+                        throw new ValidationException($"The outcome '{chosen.Label}' needs a reason.");
+                    }
+                }
+
                 var completion = already;
 
                 if (completion is null)
@@ -505,6 +528,14 @@ namespace Jube.Service.Repository.ProcessTask
                     }
 
                     await repository.SetEntryAsync(completion.Id, entryId.Value, token).ConfigureAwait(false);
+                }
+
+                if (entry is not null && found.FormVariables.Count > 0)
+                {
+                    foreach (var (name, value) in ProcessFormVariables.Collect(found.FormVariables, entry.Payload, log))
+                    {
+                        variables.TryAdd(name, value);
+                    }
                 }
 
                 if (entryId is not null)
@@ -583,6 +614,19 @@ namespace Jube.Service.Repository.ProcessTask
                     ClaimedByMe = string.Equals(task.Assignee, userName, StringComparison.Ordinal)
                 };
 
+                dto.Description = policy?.Documentation;
+
+                if (policy is { Outcomes.Count: > 0 })
+                {
+                    dto.OffersOutcome = true;
+                    dto.Outcomes = [.. policy.Outcomes.Select(o => new ProcessTaskOutcomeDto
+                    {
+                        Key = o.Key,
+                        Label = o.Label,
+                        NeedsReason = o.NeedsReason
+                    })];
+                }
+
                 if (policy?.Due is { } due && task.Created is { } created)
                 {
                     dto.DueDate = created + due;
@@ -622,7 +666,15 @@ namespace Jube.Service.Repository.ProcessTask
                     await FillCaseAsync(dto, businessCaseId, token).ConfigureAwait(false);
                 }
 
-                visible.Add(new Visible(task, dto));
+                visible.Add(new Visible(task, dto, policy?.FormVariables ?? []));
+            }
+
+            var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                .NamesByKeysAsync(visible.Select(v => v.Dto.DefinitionKey).ToList(), token).ConfigureAwait(false);
+
+            foreach (var item in visible)
+            {
+                item.Dto.DefinitionName = names.GetValueOrDefault(item.Dto.DefinitionKey);
             }
 
             return visible;
@@ -770,8 +822,11 @@ namespace Jube.Service.Repository.ProcessTask
             }
         }
 
-        private sealed class Visible(Jube.Process.Abstractions.Models.ProcessTask task, ProcessTaskDto dto)
+        private sealed class Visible(
+            Jube.Process.Abstractions.Models.ProcessTask task, ProcessTaskDto dto,
+            IReadOnlyList<FormVariableMapping> formVariables)
         {
+            public IReadOnlyList<FormVariableMapping> FormVariables { get; } = formVariables;
             public Jube.Process.Abstractions.Models.ProcessTask Task { get; set; } = task;
             public ProcessTaskDto Dto { get; } = dto;
         }

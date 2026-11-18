@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Text.RegularExpressions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
@@ -20,8 +21,14 @@ namespace Jube.Service.Process
 {
     public sealed class AgentStepExecutor(IAgentTurnRunner runner) : IStepExecutor
     {
+        private static readonly Regex verdictLine = new(@"^VERDICT:\s*(OK|DEGRADED|CRITICAL)",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
         public const string PromptVariable = "prompt";
         public const string InputsVariable = "inputs";
+        public const string VerdictVariable = "verdict";
+        public const string VerdictFallbackVariable = "agentVerdictFallback";
+        public const string VerdictFallback = "DEGRADED";
         public const int MaximumPromptCharacters = ProcessVariable.MaxTextCharacters;
 
         public StepIdentityMode IdentityMode => StepIdentityMode.Initiator;
@@ -30,6 +37,20 @@ namespace Jube.Service.Process
         {
             return topic.StartsWith(ProcessTopicCatalogue.AgentPrefix, StringComparison.Ordinal)
                    && topic.Length > ProcessTopicCatalogue.AgentPrefix.Length;
+        }
+
+        public static string? Verdict(string? answer)
+        {
+            var first = (answer ?? string.Empty).Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
+
+            if (first is null)
+            {
+                return null;
+            }
+
+            var match = verdictLine.Match(first);
+
+            return match.Success ? match.Groups[1].Value.ToUpperInvariant() : null;
         }
 
         public async Task<StepOutcome> ExecuteAsync(StepContext context, CancellationToken token)
@@ -68,6 +89,15 @@ namespace Jube.Service.Process
                 ["answer"] = result.Text,
                 ["agentStatus"] = result.Status.ToString()
             };
+
+            var verdict = Verdict(result.Text);
+
+            variables[VerdictVariable] = verdict ?? VerdictFallback;
+
+            if (verdict is null)
+            {
+                variables[VerdictFallbackVariable] = true;
+            }
 
             return result.Status switch
             {

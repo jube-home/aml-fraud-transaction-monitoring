@@ -86,5 +86,9 @@ namespace Jube.Dto.Repository.ProcessHook
         [Description("What the case may not do while an instance this hook started for it is running: 0 nothing, 1 it may not be closed. A hook managed by a status binding may carry 2 (it may not leave the status).")]
         [Key(14)]
         public int CompletionPolicy { get; set; }
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(15)]
+        public string? DefinitionName { get; set; }
     }
 }

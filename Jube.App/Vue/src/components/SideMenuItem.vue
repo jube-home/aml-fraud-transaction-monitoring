@@ -27,7 +27,7 @@ const text = (node: MenuNode): string => (node.labelKey ? t(node.labelKey) : (no
 
 <template>
   <li>
-    <details v-if="props.node.children" :open="containsRoute(props.node, String(route.name ?? ''))">
+    <details v-if="props.node.children" :open="containsRoute(props.node, String(route.meta.menuRoute ?? route.name ?? ''))">
       <summary>
         <component :is="props.node.icon" v-if="props.node.icon" aria-hidden="true" class="size-4"/>
         {{ text(props.node) }}

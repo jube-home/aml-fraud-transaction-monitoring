@@ -39,7 +39,8 @@ namespace Jube.Test.Process
             return Process(
                 "<bpmn:startEvent id=\"s\"/>"
                 + $"<bpmn:serviceTask id=\"t\" camunda:type=\"external\" camunda:topic=\"{topic}\"/>"
-                + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\"/>"
+                + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\">"
+                + "<bpmn:documentation>Review the case and press Done.</bpmn:documentation></bpmn:userTask>"
                 + "<bpmn:boundaryEvent id=\"b\" attachedToRef=\"t\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
                 + "<bpmn:endEvent id=\"e\"/><bpmn:endEvent id=\"e2\"/>"
                 + "<bpmn:sequenceFlow id=\"f4\" sourceRef=\"b\" targetRef=\"e2\"/>"

@@ -30,7 +30,13 @@ import {
   ShieldOff,
   Zap,
   CircleX,
+  GitBranch,
+  ListTodo,
 } from 'lucide-vue-next'
+import {meQueryOptions} from '../../auth/me'
+import {startPermission} from '../../process/instanceApi'
+import {offerApi, offerKey} from '../../process/offerApi'
+import {completePermission, taskApi, taskListKey, waitingFor, type ProcessTask} from '../../process/taskApi'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
 import {useToasts} from '../../stores/toasts'
@@ -60,6 +66,8 @@ import DecideDialog from './DecideDialog.vue'
 import DecideHoldDialog from './DecideHoldDialog.vue'
 import DecideFormsDialog from './DecideFormsDialog.vue'
 import DecideNoteDialog from './DecideNoteDialog.vue'
+import DecideProcessStartDialog from './DecideProcessStartDialog.vue'
+import DecideProcessTaskDialog from './DecideProcessTaskDialog.vue'
 import DecideResearchDialog from './DecideResearchDialog.vue'
 import DecideStatusDialog from './DecideStatusDialog.vue'
 import DecideTile from './DecideTile.vue'
@@ -105,6 +113,8 @@ type Panel =
   | 'suppression'
   | 'checklist'
   | 'override'
+  | 'processTask'
+  | 'processStart'
   | null
 
 const panel = ref<Panel>(null)
@@ -157,6 +167,47 @@ const forms = useQuery({
   queryFn: () => operationsApi.forms(workflow.value),
   staleTime: 60_000,
 })
+
+const me = useQuery(meQueryOptions)
+
+function permitted(id: number): boolean {
+  const permissions = me.data.value?.permissions
+
+  return Array.isArray(permissions) && permissions.includes(id)
+}
+
+const mayComplete = computed(() => permitted(completePermission))
+const mayStart = computed(() => permitted(startPermission))
+
+const processTasks = useQuery({
+  queryKey: taskListKey,
+  queryFn: () => taskApi.list(),
+  enabled: mayComplete,
+  staleTime: 10_000,
+  retry: false,
+})
+
+const nextSteps = computed(() =>
+  waitingFor(Array.isArray(processTasks.data.value) ? processTasks.data.value : [], props.detail.id),
+)
+
+const stepTaskId = ref('')
+const step = computed<ProcessTask | null>(() => nextSteps.value.find((task) => task.taskId === stepTaskId.value) ?? null)
+
+function openStep(task: ProcessTask): void {
+  stepTaskId.value = task.taskId
+  panel.value = 'processTask'
+}
+
+const offered = useQuery({
+  queryKey: computed(() => [...offerKey, 'forCase', props.detail.id] as const),
+  queryFn: () => offerApi.forCase(props.detail.id),
+  enabled: mayStart,
+  staleTime: 30_000,
+  retry: false,
+})
+
+const startable = computed(() => (Array.isArray(offered.data.value) ? offered.data.value : []))
 
 const holds = useQuery({
   queryKey: computed(() => ['service', 'Case', 'holds', props.detail.id] as const),
@@ -393,6 +444,16 @@ function reopen(): void {
       data-testid="case-decide-actions"
     >
       <DecideTile
+        v-for="task in nextSteps"
+        :key="`step-${task.taskId}`"
+        :icon="ListTodo"
+        :label="t('caseDetail.decide.tile.nextStep.label', { task: task.name })"
+        :tip="t('caseDetail.decide.tile.nextStep.tip')"
+        tone="primary"
+        :testid="`case-decide-tab-nextstep-${task.taskId}`"
+        @select="openStep(task)"
+      />
+      <DecideTile
         :icon="NotebookPen"
         :label="t('caseDetail.decide.tile.note.label')"
         :tip="t('caseDetail.decide.tile.note.tip')"
@@ -457,6 +518,15 @@ function reopen(): void {
         :hint="t('caseDetail.hold.tileHint', { n: heldCount })"
         testid="case-decide-tab-hold"
         @select="panel = 'hold'"
+      />
+      <DecideTile
+        v-if="mayStart && startable.length > 0"
+        key="processStart"
+        :icon="GitBranch"
+        :label="t('caseDetail.decide.tile.startProcess.label')"
+        :tip="t('caseDetail.decide.tile.startProcess.tip')"
+        testid="case-decide-tab-process"
+        @select="panel = 'processStart'"
       />
       <DecideTile
         v-for="form in forms.data.value ?? []"
@@ -576,6 +646,13 @@ function reopen(): void {
     >
       <CaseDiaryPanel v-if="row" :row="row"/>
     </DecideDialog>
+    <DecideProcessTaskDialog :open="panel === 'processTask'" :task="step" @close="panel = null"/>
+    <DecideProcessStartDialog
+      :open="panel === 'processStart'"
+      :case-id="detail.id"
+      :startable="startable"
+      @close="panel = null"
+    />
     <DecideHoldDialog :open="panel === 'hold'" :detail="detail" @close="panel = null"/>
     <DecideFormsDialog
       :open="panel === 'forms'"

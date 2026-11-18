@@ -36,6 +36,7 @@ export interface DecisionReviewer {
 export interface DecisionDetail {
   request: DecisionRequest & {decidedUser: string | null; decidedDate: string | null; errorCode: string | null}
   definitionKey: string | null
+  definitionName?: string | null
   versionNumber: number
   diagramXml: string | null
   activities: ProcessActivity[]

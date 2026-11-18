@@ -38,5 +38,9 @@ namespace Jube.Dto.Repository.ProcessMonitoring
         [Description("When the latest instance was started. Read-only.")]
         [Key(3)]
         public DateTime? LastStarted { get; set; }
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(4)]
+        public string? DefinitionName { get; set; }
     }
 }

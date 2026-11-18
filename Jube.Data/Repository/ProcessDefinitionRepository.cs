@@ -18,6 +18,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
+using Jube.Process.Abstractions.Models;
 using LinqToDB;
 using LinqToDB.Async;
 
@@ -31,6 +33,41 @@ namespace Jube.Data.Repository
                 .Where(w => w.TenantRegistryId == tenantRegistryId)
                 .OrderBy(o => o.DefinitionKey)
                 .ToListAsync(token);
+        }
+
+        public async Task<Dictionary<string, string>> NamesByKeysAsync(
+            IReadOnlyCollection<string> definitionKeys, CancellationToken token = default)
+        {
+            var keys = definitionKeys.Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
+
+            if (keys.Count == 0)
+            {
+                return new Dictionary<string, string>(StringComparer.Ordinal);
+            }
+
+            var rows = await dbContext.ProcessDefinition
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.KindId == (byte)ProcessDefinitionKind.Bpmn
+                                                                   && keys.Contains(w.DefinitionKey))
+                .Select(s => new { s.DefinitionKey, s.Name })
+                .ToListAsync(token);
+
+            return rows.ToDictionary(r => r.DefinitionKey, r => r.Name, StringComparer.Ordinal);
+        }
+
+        public async Task<List<(string DefinitionKey, string Name)>> ListApprovedBpmnAsync(
+            CancellationToken token = default)
+        {
+            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
+            var bpmn = (byte)ProcessDefinitionKind.Bpmn;
+
+            var rows = await (from d in dbContext.ProcessDefinition
+                              where d.TenantRegistryId == tenantRegistryId && d.KindId == bpmn
+                                    && dbContext.ProcessDefinitionVersion.Any(v =>
+                                        v.ProcessDefinitionId == d.Id && v.StatusId == approved)
+                              orderby d.Name, d.DefinitionKey
+                              select new { d.DefinitionKey, d.Name }).ToListAsync(token);
+
+            return [.. rows.Select(r => (r.DefinitionKey, r.Name))];
         }
 
         public Task<ProcessDefinition> GetByIdAsync(int id, CancellationToken token = default)

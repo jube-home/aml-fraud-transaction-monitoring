@@ -20,7 +20,7 @@ On the enabling of sanctions, a thread will be started. This thread should be st
 
 ## Where it lives
 
-There are two means by which a sanctions file reaches the engine. The automatic loader polls the locations specified for each source, and is configured by Environment Variables and in the database, there being no page to edit a source. A file can also be uploaded by hand, by navigating through the menu to Administration, then Sanctions loader, which is available to the landlord only and is described in Manual upload below.
+There are two means by which a sanctions file reaches the engine. The automatic loader polls the locations specified for each source, and is configured by Environment Variables and in the database, there being no page to edit a source. A file can also be uploaded by hand, by navigating through the menu to Administration, then Data and integration, then Sanctions loader, which is available to the landlord only and is described in Manual upload below.
 
 ## Sources
 
@@ -114,7 +114,7 @@ Because Removed entries are soft deleted rather than physically deleted, an entr
 
 ## Manual upload
 
-In addition to the automatic polling loader above, the file of a source can be uploaded by hand from Administration, then Sanctions loader. This is useful where a source only publishes on an ad hoc basis, or where outbound internet access from the Jube servers is restricted and files are instead obtained and vetted out of band before being loaded.
+In addition to the automatic polling loader above, the file of a source can be uploaded by hand from Administration, then Data and integration, then Sanctions loader. This is useful where a source only publishes on an ad hoc basis, or where outbound internet access from the Jube servers is restricted and files are instead obtained and vetted out of band before being loaded.
 
 The page presents a single panel, headed Load a sanctions file, with the following:
 

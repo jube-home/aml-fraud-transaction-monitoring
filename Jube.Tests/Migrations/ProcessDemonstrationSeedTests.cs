@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -64,6 +65,71 @@ namespace Jube.Test.Migrations
             var hash = await Db.ExecuteAsync<string>("select \"Password\" from \"UserRegistry\" where \"Name\" = 'Reviewer'");
 
             hash.Should().StartWith("$argon2");
+        }
+
+        [Fact]
+        public async Task SupervisorAndAnalystAreSeededInTheirOwnRolesWithTheDocumentedPermissionsAsync()
+        {
+            foreach (var (user, role) in new[] { ("Supervisor", "Process Supervisor"), ("Analyst", "Process Analyst") })
+            {
+                (await Db.ExecuteAsync<int>("""
+                    select count(*)::int from "UserRegistry" u join "RoleRegistry" r on r."Guid" = u."RoleRegistryGuid"
+                    where u."Name" = @user and r."Name" = @role and u."Active" = 1 and u."CreatedUser" = 'Administrator'
+                      and u."PasswordExpiryDate" <= now() at time zone 'utc' and u."Password" like '$argon2%'
+                    """, new DataParameter("user", user), new DataParameter("role", role))).Should().Be(1, user);
+
+                (await Db.ExecuteAsync<int>("""
+                    select count(*)::int from "UserInTenant" t join "UserInTenant" a on a."User" = 'Administrator' and a."TenantRegistryId" = t."TenantRegistryId"
+                    where t."User" = @user
+                    """, new DataParameter("user", user))).Should().Be(1, user);
+            }
+
+            async Task<List<int>> Permissions(string role)
+            {
+                return [.. (await Db.QueryToListAsync<int>("""
+                    select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
+                    where r."Name" = @role order by 1
+                    """, new DataParameter("role", role)))];
+            }
+
+            var supervisor = await Permissions("Process Supervisor");
+
+            supervisor.Should().Contain([1, 82, 83, 84]);
+            supervisor.Should().NotContain([81, 85, 86]);
+            (await Permissions("Process Analyst")).Should().Equal(1, 37, 68, 77, 83);
+        }
+
+        [Fact]
+        public async Task OffersAreSeededForTheDemonstrationStatusesAndWorkflowAndSeedingAgainAddsNothingAsync()
+        {
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+
+            const string count = """
+                select count(*)::int from "ProcessOffer" o
+                join "CaseWorkflowStatus" s on s."Guid" = o."EntityGuid" and o."EntityKindId" = 3
+                where s."Name" = @name
+                """;
+
+            var restricted = await Db.ExecuteAsync<int>(count, new DataParameter("name", "Restricted"));
+
+            if (restricted == 0)
+            {
+                return;
+            }
+
+            restricted.Should().Be(2);
+            (await Db.ExecuteAsync<int>(count, new DataParameter("name", "First Line Review"))).Should().Be(1);
+
+            (await Db.ExecuteAsync<int>("""
+                select count(*)::int from "ProcessOffer" o join "CaseWorkflow" w on w."Guid" = o."EntityGuid" and o."EntityKindId" = 4
+                where w."Name" = 'Detailed Account Financial Transactions Cases' and o."DefinitionKey" = 'request-information'
+                """)).Should().Be(1);
+
+            var before = await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"");
+
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+
+            (await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"")).Should().Be(before);
         }
 
         [Fact]

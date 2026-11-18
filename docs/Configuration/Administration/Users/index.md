@@ -14,7 +14,7 @@ Users are allocated to [Roles](../Roles/index.html), which serve to consolidate 
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Security. The Security page is arranged as a story in the same manner as Models: the first step presents a card for each part of Security that the signed in user is permitted to use, being Users, Roles, Permissions, Sign-ins and Sign-outs, and each step taken thereafter is added beneath the last. There is no longer a tree of roles with the users beneath, although the users holding a given Role can still be reached from the record of that Role.
+Navigate through the menu to Administration, then Platform, then Security. The Security page is arranged as a story in the same manner as Models: the first step presents a card for each part of Security that the signed in user is permitted to use, being Users, Roles, Permissions, Sign-ins and Sign-outs, and each step taken thereafter is added beneath the last. There is no longer a tree of roles with the users beneath, although the users holding a given Role can still be reached from the record of that Role.
 
 The Users card presents the list of users in the tenant of the signed in user, with the columns Name, Email and Active. It should be noted that a landlord user sees the users of their own tenant, and not those of every tenant. Creating, changing and deleting a user follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that users are not subject to approval, which is to say that a change to a user takes effect upon being saved.
 
@@ -113,7 +113,7 @@ X-API-KEY: <the complete key>
 
 ## Tenants and moving users
 
-A user belongs to the tenant of the Role they hold. Only a landlord user can move a user between tenants (the tenant allocation, held in the `UserInTenant` table), and that action belongs to the Tenants page, reached through the menu at Administration, then Tenants, and described in [Multi Tenancy](../../../Concepts/MultiTenancy/index.html).
+A user belongs to the tenant of the Role they hold. Only a landlord user can move a user between tenants (the tenant allocation, held in the `UserInTenant` table), and that action belongs to the Tenants page, reached through the menu at Administration, then Platform, then Tenants, and described in [Multi Tenancy](../../../Concepts/MultiTenancy/index.html).
 
 ## Sign-in audit
 

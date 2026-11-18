@@ -14,53 +14,91 @@ You need nothing new to work cases. If your administrators have not switched pro
 
 ## Where your tasks are
 
-**My tasks** is a menu item of its own, beside Cases. It appears if your role holds the *Complete Process Tasks*
-permission. It lists every task waiting for your role and refreshes by itself.
+There is no menu item for tasks. What is waiting for you is on the **Cases** page, in the **Needs your action** panel,
+just above the approvals panel. It appears if your role holds the *Complete Process Tasks* permission and only while
+something is waiting; with nothing to do the panel is not there. It refreshes by itself. Each row gives the instruction
+first, then the case key as a link, the due time with an **Overdue** badge when the time has passed, and "Held by <name>"
+when someone else has taken it. Overdue work comes first, then the earliest due, then the oldest.
 
-{% comment %}SHOT id=process-my-tasks
-     route=/tasks
+Choose the case key to open the case. You do the work there, from **Decide**, under **Next step**; the panel itself has no
+buttons. The panel lists only work that is about a case. Approvals of changes to a model are not shown here: they are on the
+Models page, in a panel called **Waiting for you**, described under *Approving model changes from the Models page* below.
+
+{% comment %}SHOT id=process-needs-action
+     route=/cases
      steps=none
-     frame=page
-     state=the My tasks page listing the tasks waiting for the signed-in role with the task, process, case, who holds it, when it was created and its due time, an overdue task carrying a red Overdue badge, and an empty list when nothing is waiting
-     conveys=every task waiting for the role is in one list that shows who holds it and which are overdue
-     alt=The My tasks page listing waiting tasks with their process, case, holder, created time and due time, an overdue task marked with a red badge{% endcomment %}
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing waiting work, each row with its instruction, the case key as a link and its due time, an overdue row carrying a red Overdue badge and a row held by someone else saying who holds it
+     conveys=everything waiting for the person is in one panel on the Cases page that shows what to do, which case it is on, which is overdue and who holds it
+     alt=The Needs your action panel on the Cases page listing waiting work with the case key as a link, due times, an overdue row marked with a red badge and a row held by another person{% endcomment %}
 
-![The My tasks page listing waiting tasks with their process, case, holder, created time and due time, an overdue task marked with a red badge](process-my-tasks.png)
+![The Needs your action panel on the Cases page listing waiting work with the case key as a link, due times, an overdue row marked with a red badge and a row held by another person](process-needs-action.png)
 
-When a task appears for your role the bell shows a notice, "A process task is waiting for you: <task>", and selecting it
-takes you to My tasks. Everyone in the role is told once. When someone claims the task the notice disappears for everyone
+When a task appears for your role the bell shows a notice, "A step needs your action: <task>", and selecting it
+opens the case, or the *Tasks without a case* page when the task belongs to no case. Everyone in the role is told once. When someone claims the task the notice disappears for everyone
 else, and when the task is completed it disappears for the claimer too, so the bell only ever lists work that is still
 open. A role is told only about tasks of processes its members are allowed to start.
 
-**Due and overdue.** A task whose process sets a due time shows it in the Due column. Once the time has passed the column
-reads **Overdue** in red, and everyone in the role gets one bell notice, "A process task is overdue: <task>", which takes you
-to My tasks. The notice goes when the task is completed.
+**Due and overdue.** A task whose process sets a due time shows it in the panel. Once the time has passed the row
+carries a red **Overdue** badge, and everyone in the role gets one bell notice, "A step is overdue: <task>", which opens
+the case. The notice goes when the task is completed.
 
 **Approvals of changes.** A task that asks you to approve a change to a model (a field, a list or other setup) shows
-what is being approved in place of a case number, for example "Request XPath: amount version 1". Approve or Reject, with
-an optional reason, records your approval or rejection through the normal approval rules: you cannot approve a change you
-made yourself, and you need the approval permission.
+what is being approved in place of a case number, for example "Request XPath: amount version 1", and is worked on the
+Models page. Approve or Reject, with an optional reason, records your approval or rejection through the normal approval
+rules: you cannot approve a change you made yourself, and you need the approval permission.
 
 ## Completing a task
 
-1. Open **My tasks** and select a task. The page shows the diagram with the step the process is waiting at
-   highlighted, so you can see what the task is part of.
-2. The task's form opens in the panel. It is the same case form you would open from the case page: the same fields,
-   the same validation messages and the same rules about what you may enter.
-3. Submit it. The form is recorded against the case in the usual way, and the process continues from where it
-   waited.
+The work happens on the case. In the **Needs your action** panel, the case key on each row opens that case; there,
+**Decide** then **Next step** completes it, as described under *Seeing where a case stands*. The page *Tasks without a
+case* has an **Open** button for a task that is not about a case, such as an approval of a change, which shows the diagram
+with the step highlighted and the same form, Approve and Reject, or Done controls.
+
+1. Open the task's case from **Needs your action**, or open the case directly.
+2. In Decide choose **Next step**. The form, the decision buttons or **Done** appear in a window.
+3. Submit. The form is recorded against the case in the usual way, and the process continues from where it waited.
 
 A submission is safe to repeat. If your connection drops between pressing Submit and seeing the result, submit again:
 the form is recorded once and the process advances once.
 
+**Tasks that ask you to choose.** Some steps ask you to pick an outcome, for example *Cleared*, *Escalate* or *Defer*, instead of
+approving or rejecting. The window shows the outcomes as buttons to choose between, or as a list when there are more than
+three, with a box for a reason. The reason box says *required* when the outcome you chose needs one, and **Done** stays
+unavailable until you have chosen an outcome and, where it is required, written the reason. What you choose is recorded with
+the step and decides what happens next.
+
 If the task's form is not one your role can submit, or the case has been moved out of your role's reach, the page says
 so and nothing is recorded.
+
+## Approving model changes from the Models page
+
+{% comment %}SHOT id=process-models-waiting
+     route=/models
+     steps=none
+     frame=section:Waiting for you
+     state=the Models page with the Waiting for you panel above the list of models, listing a change to a model awaiting approval with its made-by name and a Review button, and a step a process is handling with its due time and a red Overdue badge
+     conveys=changes to models that need the signed-in person's approval, whether ordinary or handled by a process, are in one panel on the Models page
+     alt=The Waiting for you panel on the Models page listing a change awaiting approval with who made it and a Review button, and an overdue approval step with a red badge{% endcomment %}
+
+![The Waiting for you panel on the Models page listing a change awaiting approval with who made it and a Review button, and an overdue approval step with a red badge](process-models-waiting.png)
+
+Changes to models are approved by someone other than the person who made them, and the work that is waiting for you is on the
+Models page, not on the Cases page. Above the list of models, a **Waiting for you** panel appears while something needs your
+approval and is not there when nothing does. It refreshes by itself. It lists two kinds of row, with overdue work first.
+
+- **Changes awaiting approval.** If your role holds the approval permissions, each row says what is being approved, in which
+  model, and who made the change. Changes you made yourself are not listed, because you cannot approve them. **Review** opens
+  the model at its integrity view, where the pending changes are approved or rejected in the usual way.
+- **Approvals a process is handling.** If your role holds *Complete Process Tasks*, each step waiting on you shows its subject,
+  the due time and a red **Overdue** badge once the time has passed. **Review** opens a window with Approve, Reject and a
+  reason, so you act without leaving the Models page.
 
 ## Claiming a task
 
 A task that is about a case can be claimed. Claiming does two things at once: the task is held by you, and the **case is
 locked to you**, exactly as if you had taken the case from the case page. Nobody else can complete the task or work the
-case while you hold it. The My tasks list shows who holds each task (or "Unclaimed").
+case while you hold it. The panel shows "Held by <name>" on a task someone else holds.
 
 - **Claim** on the task panel takes the task and the case. If someone else already holds the task, or the case is locked
   to someone else, you are told so and nothing changes.
@@ -77,24 +115,60 @@ case while you hold it. The My tasks list shows who holds each task (or "Unclaim
 - If your administrators set an idle limit, a claim that nobody has touched for that long is released by itself and the case
   lock is given back.
 
+## Finding processes
+
+Administration, then Processes, then Process instances is a search page for every process Jube has started, running or finished. It needs permission 82 and shows only the processes you may start.
+
+{% comment %}SHOT id=process-search-page
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process search page with the Running, Completed and All chips each carrying a count, the filter bar, and the results table showing process, case, step, waiting on, age, due with an Overdue badge, started by and outcome
+     conveys=any process can be found by process, case, step, who it waits on, age, due date or incident, and each row opens its instance
+     alt=The Process search page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time{% endcomment %}
+
+![The Process search page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time](process-search-page.png)
+
+- **State chips** switch between **Running**, **Completed** and **All**. The number beside each chip is how many processes match the other filters in that state.
+- **Process** and **Step** are chosen from the processes and steps that exist in the current results, with how many each holds.
+- **Waiting on** finds processes waiting on **Me**, on **Anyone**, on **Nobody**, or on a named role or person.
+- **Overdue only** and **With an incident only** narrow to the ones that need attention.
+- **Business key**, **Case key** (the key value of the case, such as the account) and **Started by** are typed, then press **Search**. The two date ranges cover when a process started and when it ended.
+- **Sort by** started, age, due or last change, and flip the direction with the button beside it.
+
+Each row shows the step a running process is at, who or what it is waiting on (a role, a person, a timer, a message or nothing), its age, its due time with an **Overdue** badge when it is late, and an **Incident** badge when a step has failed. A finished row shows its outcome. A case name opens the case; **Open** shows the instance, its diagram and history. **Load more** fetches the next page, and **CSV** or **Excel** saves the rows loaded so far.
+
+The filters live in the address of the page, so you can bookmark a search or paste it to a colleague. The list is a copy kept up to date by a sweep, so it can trail what the engine knows by up to about 30 seconds; the page says **As of** with the time. A process that was started before the upgrade that brought this page fills in its step and waiting-on at the next sweep. Acting on a task or an instance always asks the engine, so a lagging row never blocks you.
+
+On the Cases list, the **Process** filter also offers **Waiting on others**: cases with a running process where nothing is waiting for you.
+
 ## Seeing where a case stands
 
-On the case page, the **Processes** strip lists the process instances for this case, each with its state. When a task is
-waiting for you on this case it says **Next step: <task>** with a **Do it now** button that opens My tasks, a red Overdue
-badge when it is late, and who holds it if someone else does. When a process is running and nothing is waiting for you it
-says that it is waiting on someone else.
+On the case page, the **Processes on this case** card is for reading: it never holds a button. When a task is waiting for
+you on this case it shows **Your next step**: the task name, a plain-language instruction when the process designer wrote
+one, when it is due with a red Overdue badge when it is late, and who holds it if someone else does. It ends with a
+reminder, "Do it from Decide: choose Next step." When nothing is waiting for you and a process is running, the card says
+what it is waiting for and who, for example "Waiting for the Reviewer role: Review the reply, for 3 hours", with an
+Overdue badge when the wait is late. Under that it lists the process instances for this case, each named by what the
+process is called (for example *Request information*) with its state, and the diagram with the current step highlighted.
 
 {% comment %}SHOT id=process-case-strip
      route=/cases
-     steps=open-demo-case
+     steps=open-demo-case, open-decide-tile:Start a process
      frame=page
-     state=the case page of the demonstration case showing the Processes strip with the running process instance, its state badge and, when a task is waiting for the signed-in person, the Next step line with the Do it now button
-     conveys=the case page names the next step for you, whether it is overdue and who holds it, without opening any other screen
-     alt=The case page with the Processes strip listing a running process and a Next step line with a Do it now button{% endcomment %}
+     state=the case page of the demonstration case with the Processes on this case card showing the running process instance and, when a task is waiting for the signed-in person, the Your next step block, and the Start a process lightbox opened from Decide with the list of approved processes by name and the Start button
+     conveys=the case page names the next step for you and the Decide drawer is where you act on it or start a process
+     alt=The case page with the Processes on this case card and the Start a process dialog opened from Decide listing approved processes by name{% endcomment %}
 
-![The case page with the Processes strip listing a running process and a Next step line with a Do it now button](process-case-strip.png)
+![The case page with the Processes on this case card and the Start a process dialog opened from Decide listing approved processes by name](process-case-strip.png)
 
-**Starting a process by hand.** With the permission to start processes, the same card has a **Start a process on this case** list of the approved processes and a **Start** button. Choose one, for example *Request information*, and press Start: the process starts with this case as what it is about, so its tasks and diagram appear on this card straight away. The processes that start by themselves, from a hook or from using a form, macro, status or action that has a process attached, are set up by a designer and need nothing from you.
+**Doing the next step.** Open **Decide** on the case and choose the first tile, **Next step: <task>**. It opens a window
+over the case with the task's form (the same case form you would open from the case page, with the same fields and
+validation), or **Approve** and **Reject** with an optional reason for a task that asks for a decision, or a **Done** button
+for a plain task. Completing it takes the task for you if nobody holds it, and the case page shows the next state straight
+away.
+
+**Starting a process by hand.** With the permission to start processes, Decide has a **Start a process** tile when the status the case is in offers at least one process. Which processes are offered is decided by a designer for each status, with a default for the whole workflow; with none set up the tile is not there. Choose one by name, for example *Request information*, and press Start. If the server refuses because that process is not offered in the case's status, the refusal names the ones that are: the process starts with this case as what it is about, so its tasks and diagram appear on the Processes card straight away. The processes that start by themselves, from a hook or from using a form, macro, status or action that has a process attached, are set up by a designer and need nothing from you.
 
 The cases list carries the same information: with the permission to see processes there is a **Process** column with a
 **Process running** or **Waiting on me** chip, and a **Process** filter above the list to show only the cases where a
@@ -142,7 +216,7 @@ A note filed under an action that needs review is held in the same way. Its atta
 ![The case page with a banner saying a close request is waiting for review by a named process](process-decision-banner.png)
 
 
-If you are a reviewer, the request appears in **My tasks** as **Decision on case N: closing this case** (or whichever
+If you are a reviewer, the request appears in **Needs your action** as **Decision on case N: closing this case** (or whichever
 action). Open the task, claim it if you like, type a reason if you will reject, and choose **Approve** or **Reject**. You
 cannot approve your own request: the process only applies it once someone else has approved. A rejection reason is shown
 to the person who asked.
@@ -168,9 +242,30 @@ process diagram with the steps already taken outlined in green and the step it i
 engine cannot be reached the diagram is shown without progress and says so. You see the decisions of any case you can
 see; you do not need any process permission.
 
+## Reading a process diagram
+
+Every process diagram in the product explains itself, on the case page, on the *Tasks without a case* page, on the instance page and in the definitions preview.
+
+- **Hover** over a step, or choose it from the **Explain a step** list under the diagram if you use the keyboard, and a one-line explanation appears: the step's name, what kind of step it is and, where the diagram belongs to a running process, where it stands.
+- **Click** a step to pin a details panel under the diagram. It shows the step's name, what kind of step it is, **What to do** when the designer wrote an instruction, who is asked and when it is due, where the step stands, and **What happens next**. Escape or the close button dismisses it.
+
+The colours on the diagram are the same everywhere: a green outline is a step that is done, a blue dashed outline is where the process is now, and a thick red outline is a step that failed and raised an incident. A step with no colour has not been reached yet. In the panel, a step that is waiting says who it waits for and since when, and carries a red **Overdue** badge when its due time has passed.
+
+The kinds of step, in plain words:
+
+| On the diagram | What it means |
+|----------------|---------------|
+| A person step | A person does it, usually the role named in the panel, and the process waits until they have. |
+| An automatic step | Jube does it by itself, for example records an approval, adds a note to the case or sends an email. The panel shows how many attempts it took and how the last one ended. |
+| A decision (diamond) | The process goes one way or another depending on the conditions on the paths leaving it, for example whether a reviewer approved. |
+| A wait (clock or envelope) | The process pauses for a length of time, or until a reply message arrives, and then carries on. |
+| An end | The process stops here. The name of the end says how it ended, for example *Approved*. |
+
+The **What to do** text is the instruction the process designer wrote on that step; if the panel has none, the designer did not write one, and the step is described only by its kind and its name.
+
 ## Trying it with the demonstration data
 
-The demonstration data is prepared so that you can see a review from start to finish with nothing to switch on. Sign in as `Administrator`, open the Cases page and search by case key for `PRC-CLOSE-1`, an open and unassigned case in the *Detailed Account Financial Transactions Cases* workflow that carries no checklist items, so nothing stops it being closed. Move the case to a closed status such as *Reported*. The close is not applied; a banner on the case says that the request is held for review. Sign out and sign in as `Reviewer`, whose password is `Reviewer` and which you must change when you first sign in. Open *My process tasks*, open the review task for `PRC-CLOSE-1` and choose *Approve*. Open the case again and it is closed. The cases `PRC-CLOSE-2` to `PRC-CLOSE-4` are there to repeat the exercise, for example to reject a request instead. The closed cases `PRC-REOPEN-1` and `PRC-REOPEN-2` can be reopened through a review in the same way, but only after the reopen binding of the workflow has been switched on, because it is installed switched off.
+The demonstration data is prepared so that you can see a review from start to finish with nothing to switch on. Sign in as `Administrator`, open the Cases page and search by case key for `PRC-CLOSE-1`, an open and unassigned case in the *Detailed Account Financial Transactions Cases* workflow that carries no checklist items, so nothing stops it being closed. Move the case to a closed status such as *Reported*. The close is not applied; a banner on the case says that the request is held for review. Sign out and sign in as `Reviewer`, whose password is `Reviewer` and which you must change when you first sign in. Open the Cases page, find the review of `PRC-CLOSE-1` in *Needs your action*, open the case and choose *Approve* under Decide, Next step. Open the case again and it is closed. The cases `PRC-CLOSE-2` to `PRC-CLOSE-4` are there to repeat the exercise, for example to reject a request instead. The closed cases `PRC-REOPEN-1` and `PRC-REOPEN-2` can be reopened through a review in the same way, but only after the reopen binding of the workflow has been switched on, because it is installed switched off.
 
 ## Things that behave differently on purpose
 

@@ -471,6 +471,9 @@ namespace Jube.DynamicEnvironment
                     "EnableInlineScriptExecution", "False"
                 },
                 {
+                    "ProcessOfferAnyWhenNoneConfigured", "False"
+                },
+                {
                     "EnableMockEndpoints", "True"
                 },
                 {

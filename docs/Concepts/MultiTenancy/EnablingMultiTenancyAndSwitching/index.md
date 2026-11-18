@@ -30,7 +30,7 @@ The whole of the matter can be put in three terms. A tenant is one customer of t
 
 ## Where it lives
 
-Upon Landlord having been designated, navigate through the menu to Administration, then Tenants. The Tenants menu item is presented to a Landlord user only, and the page reads Create and configure the tenants this installation serves. Tenants are listed with their Name and whether they are Active, and creating, changing and deleting a Tenant follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the difference that a Tenant is not subject to approval.
+Upon Landlord having been designated, navigate through the menu to Administration, then Platform, then Tenants. The Tenants menu item is presented to a Landlord user only, and the page reads Create and configure the tenants this installation serves. Tenants are listed with their Name and whether they are Active, and creating, changing and deleting a Tenant follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the difference that a Tenant is not subject to approval.
 
 There already exists a default tenant, named Administrator, that has been created by migration. In the absence of Landlord having been allocated, the default tenant just remains the solitary tenant (it could be said single tenanted).
 

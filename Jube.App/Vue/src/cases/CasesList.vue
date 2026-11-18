@@ -58,7 +58,7 @@ const client = useQueryClient()
 const selection = useCaseSelection()
 const panel = ref<'close' | 'reassign' | null>(null)
 const me = useQuery(meQueryOptions)
-const processFilter = ref<'all' | 'waitingOnMe' | 'running'>('all')
+const processFilter = ref<'all' | 'waitingOnMe' | 'waitingOnOthers' | 'running'>('all')
 const showsProcess = computed(() => hasPermission(me.data.value, mapPermission))
 const pageIds = computed(() => props.page.rows.map((row) => (row as CaseRow).caseId).slice(0, 200))
 
@@ -84,7 +84,10 @@ const visibleRows = computed(() => {
   return props.page.rows.filter((row) => {
     const state = stateOf.value.get((row as CaseRow).caseId)
 
-    return processFilter.value === 'waitingOnMe' ? state?.waitingOnMe === true : (state?.running ?? 0) > 0
+    if (processFilter.value === 'waitingOnMe') return state?.waitingOnMe === true
+    if (processFilter.value === 'waitingOnOthers') return (state?.running ?? 0) > 0 && state?.waitingOnMe !== true
+
+    return (state?.running ?? 0) > 0
   })
 })
 
@@ -293,6 +296,7 @@ function pick(event: Event): void {
         <select v-model="processFilter" class="select select-sm" data-testid="cases-process-filter">
           <option value="all">{{ t('cases.process.all') }}</option>
           <option value="waitingOnMe">{{ t('cases.process.waitingOnMe') }}</option>
+          <option value="waitingOnOthers">{{ t('cases.process.waitingOnOthers') }}</option>
           <option value="running">{{ t('cases.process.running') }}</option>
         </select>
       </label>

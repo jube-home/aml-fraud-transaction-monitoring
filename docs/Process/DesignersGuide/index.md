@@ -13,7 +13,7 @@ approve.
 
 ## The life of a definition
 
-1. **Draw** a BPMN diagram (and, if you need a decision table, a DMN document) in any BPMN editor. The diagram's process
+1. **Draw** a BPMN diagram in Jube itself, on the Process editor page (see *Drawing a process in Jube* below), or in an editor you prefer, such as the Camunda Modeler, and upload the file. A decision table is a DMN document and is uploaded. The diagram's process
    id is its **key**, for example `review-alert`.
 2. **Submit** it on the Process definitions page. The guard runs immediately. If it refuses, you are told which
    element or attribute and why, and nothing is saved as approvable.
@@ -23,8 +23,44 @@ approve.
 4. On approval the version is deployed to the engine under the tenant's own engine tenant (`jube-<tenant id>`), so
    one tenant's definitions are invisible to another's.
 
+The screens show a process by its **name**, the name given when the definition was uploaded (for example *Approve a change*), and keep the key as a small hint beside it or in a tooltip. Hooks and bindings are pointed at a process by picking it from a list of the approved BPMN processes by name, never by typing the key. A process that has no name falls back to showing its key. The name is set when a definition is first uploaded; the Process definitions page has no rename.
+
 Each save is a new numbered version, and the version history keeps every diagram. Only an approved version can be
 started; editing never changes what is already running.
+
+## Drawing a process in Jube
+
+You can draw a process without leaving Jube. On the Process definitions page choose **New process**, or open a version and choose **Edit in Jube**, which opens that version's drawing so the next save becomes the next version of the same process. Both need the *Author Process Definitions* permission (81).
+
+{% comment %}SHOT id=process-editor-page
+     route=/administration/processes
+     steps=none
+     frame=page
+     state=the Process definitions page with the process table and the New process button that opens the Process editor, where a start, a person step and an end are drawn on a canvas with a palette on its left and a plain-language panel on its right
+     conveys=a process is drawn on a canvas with only the steps Jube can run, and each step is described in plain words in a panel beside it
+     alt=The Process definitions page with the New process button that opens the editor for drawing a process{% endcomment %}
+
+![The Process definitions page with the New process button that opens the editor for drawing a process](process-editor-page.png)
+
+The page has the drawing on the left, a panel for the selected step on the right and a list of checks underneath.
+
+**The palette offers only what the guard allows.** Start and end events, a wait for a time or for a message, a person step (user task), a Jube step (service task), a decision table step, another process (call activity), a group of steps (sub-process) and the exclusive, parallel and event-based gateways. Select a step and the icons beside it add the next step, attach a timer, message or error path to it, connect it or delete it. Nothing the guard refuses, such as script tasks, manual tasks, send and receive tasks, signals, data objects or pools, can be drawn. The small bpmn.io logo in the corner of the canvas is part of the drawing library's licence and stays.
+
+**Name and key.** The **Process name** is what every screen shows. A new process takes a key from its name, which you can change before the first save: lowercase letters, digits and hyphens, starting with a letter. The key of a saved process cannot be changed, and neither can its name, so the page shows both as fixed when you edit one of its versions. A key that already belongs to a process is refused on the new process page: open that process and edit one of its versions instead. With nothing selected the panel also sets how many days the engine keeps the history of finished runs, which the guard requires.
+
+**Describing a step.** Select a step and the panel shows plain-language fields instead of attributes:
+
+- **Every step** has a name. An end event's name describes the outcome, for example *Approved*.
+- **A person step** has **What the person must do**, **Who**, **Due after**, **A different person from earlier steps**, **Choices** and an optional **Case form**. Write the instruction as an order: *Contact the customer and record what you asked for in a case note, then press Done.* The panel warns at once when it is empty, because a version with a person step that does not say what to do cannot be approved. **Who** is a role name, with the roles of your tenant suggested. **Due after** is a number and a unit. **Choices** are the outcomes the person picks from, each with a label, a key that a later gateway can test and whether the choice needs a reason. **Case form** takes the form's guid, and **Fields that become variables** copies named form fields into process variables.
+- **A Jube step** has **What Jube does**, chosen by plain name from the topics in *Doing things: topics*, or **Ask an agent** with the agent's name and **Instruction to the agent**. **Information the step needs** adds named values such as the subject and body of an email. A step of the case, agent, step, decision and approval families needs an error path, and the panel offers **Add an error path** when it is missing.
+- **A gateway** that chooses one way lists the arrows that leave it. Give each a condition, or make one the default. **Fill in a common condition** writes the condition for a person step's outcome, for example `${!empty review_outcome && review_outcome == 'reject'}`, or for the verdict of an agent step.
+- **A wait** takes a number and a unit, or the name of the message that wakes the process. **Another process** is chosen from the approved processes by name.
+
+**Checks.** The list under the drawing is live: it names every step that is missing something, such as an instruction, a role, a duration, a topic or an error path, and clicking a check selects the step and brings it into view. **Save as new version** sends the drawing through the same guard as an upload. If the guard refuses it, its findings are listed under *What the deployment guard said*, errors before warnings, and a finding that is about a step selects that step when clicked. Nothing is stored when the guard refuses. When it accepts, the drawing is stored as a draft version and you are taken to the version list.
+
+**Submit and approval are unchanged.** A saved drawing is a draft. Submit it for approval from the version list, choosing the run-as user and the permissions needed to start it. A different person must approve it before it is deployed, and the guard runs again on approval. Saving never changes a version that is already running.
+
+**Download and upload.** **Download BPMN** on the editor saves the drawing as `<key>.bpmn`. On the Process definitions page every version row and the version viewer have **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A designer who prefers the Camunda Modeler can download a version, change it there and upload it again on the same page with the same process id; it is stored as the next version of that process. The Jube element templates (**Download element templates** on the same page) show the Jube steps in the Camunda Modeler's panel.
 
 ## What the guard accepts, and what it refuses
 
@@ -71,7 +107,7 @@ permission (85).
 | Event                    | One of the fifteen declared events (below)                                                                                             |
 | Scope                    | Optional. Narrows the hook to one scope of the event, such as one Case Workflow. Empty matches all.                                      |
 | Mode                     | **Start** creates a new instance. **Correlate** sends a message into the instance already waiting for the same business key.         |
-| Definition key           | The process to start. Its latest version must be approved. For Correlate it names the process the message is for.                    |
+| Process                  | The process to start, picked by its name from the approved BPMN processes (the key is saved and shown as a tooltip). For Correlate it names the process the message is for. |
 | Message name             | The message to send (Correlate only)                                                                                                 |
 | Variable mapping         | Maps process variable names to event variable names. Only variables the event declares can be mapped.                                |
 | Allow re-entry           | Off by default. An event caused by a process step does not start another instance, which prevents loops. Turn on only for a deliberate cycle. |
@@ -128,7 +164,7 @@ process** panel below its settings (it needs permission 85, *Administer Process 
 | Status | a case moves into the status | 2 case status changed |
 | Action | a note is filed under the action | 4 case note added |
 
-- **Process key.** The BPMN process to start; its latest version must be approved.
+- **Process.** The BPMN process to start, picked by name from a list of the approved processes; the key is saved behind the scenes. A key already saved that is no longer approved stays in the list, labelled with the key, so nothing is lost.
 - **Variables.** With no mapping the process receives every variable the event declares under the same name, so a step can
   read `caseId`, and for a form `formEntryId`. Only declared variables can be handed over.
 - **Enabled** switches the binding off without removing it. **Also react when a process step caused this** is off by
@@ -147,6 +183,25 @@ A **model** takes one binding, for approving a change to the model (see *Approvi
 below). A decision binding carries **Reviewers needed** (1 to 10, the number of different people other than the requester
 who must complete a task before the action is applied); the approval binding of a model also carries **Leave the ordinary
 Approve and Reject buttons usable beside the process**.
+
+## Offering processes from a status
+
+A person with the permission to start processes can start one by hand from **Decide**, under **Start a process**. Which
+processes that tile offers is decided here, on the status the case is in, so an analyst sees only the processes that make
+sense at that point and not every approved process in the system.
+
+Open a Case Workflow status in the Models page. Beside the *Start a process* panels, the **Offered processes** panel lists the
+processes an analyst may launch from a case in that status, in the order they are shown. Use **Add a process** to pick from the
+approved BPMN processes that are not already listed, the arrow buttons to reorder and the cross to remove one, then **Save**
+(permission 85). Saving replaces the whole list.
+
+The Case Workflow record has the same panel, labelled **Default offered processes (used by statuses that offer none)**. A
+status that lists processes uses its own list; a status that lists none falls back to the default of its workflow; with
+neither, the tile is not shown. A tenant setting can make every approved process offered instead.
+
+The server enforces the list as well as the page. A manual start of a process that is not offered for the case's current
+status is refused with a message that names the processes that are. Starts caused by a hook or a binding are not affected, because
+they are decided by the designer rather than chosen by a person.
 
 ## Doing things: topics
 
@@ -267,7 +322,7 @@ its own process instance.
 
 ### How a reviewer approves or rejects
 
-A task that belongs to a decision request shows **Approve** and **Reject** buttons and a reason box in My tasks. Choosing
+A task that belongs to a decision request shows **Approve** and **Reject** buttons and a reason box in Decide, under Next step, on the case. Choosing
 one completes the task and hands the process two variables named after the task: `<task id>_outcome` (`approve` or
 `reject`) and `<task id>_reason` (what the reviewer typed, if anything). A gateway after the task can route on the
 outcome, and the reject and expire steps use the reviewer's reason as the request's reason when they have none of their
@@ -326,8 +381,8 @@ as `Administrator`, the house style for seeded rows. The library changes no beha
 | `triage-new-case` | Triage a new case | Looks up the review queue in the `review_routing` decision table and creates a review task, with a shorter due time for senior cases. Started by a hook on the *case created* event. |
 | `review_routing` | Review routing | A DMN decision table naming the review queue from a case's priority (4 and above is senior). Edit it to match the tenant, then submit and approve it. |
 
-To use it, open the Case Workflow (or status, form or macro), find the *Decide with a process* panel for the action, type
-`decision-review` as the process key and switch it on. In the demonstration workflow, *Detailed Account Financial
+To use it, open the Case Workflow (or status, form or macro), find the *Decide with a process* panel for the action, choose
+*Review and decide* (key `decision-review`) from the process list and switch it on. In the demonstration workflow, *Detailed Account Financial
 Transactions Cases*, a close binding to `decision-review` is already present and **switched on**, and the demonstration model has an approval binding to `approval-review` that is also switched on; the reopen, hold release and hold refusal bindings are present and **switched off**. Close case PRC-CLOSE-1 to see the feature end to end.
 
 The review task is offered to the role named `Administrator`, because a library process cannot know a tenant's role
@@ -353,7 +408,7 @@ demonstration model gets a switched-off approval binding to `approval-review`. N
 
 
 A model can hand the approval of its changes (maker-checker) to a process. Open the model and find the *Decide with a
-process* panel for approving a change to the model, type `approval-review` (or your own key) and switch it on. The process
+process* panel for approving a change to the model, choose *Approve a change* (key `approval-review`, or your own process) and switch it on. The process
 must reach a `jube.approval.approve` step, because a change sent to a process that could never approve it is refused when
 you save the binding, and every `jube.approval` step needs an error boundary like the other error-handled topics.
 
@@ -373,8 +428,11 @@ finds the instance already running). The process receives `approvalKind`, `entit
 
 **Allow the ordinary buttons beside the process** is the binding's `AllowOutside`, on by default. Switch it off and the
 ordinary Approve and Reject refuse with the name of the process, so the process is the only way. The overlay is only
-available to an approval binding. Approval tasks appear in *My tasks* with Approve and Reject and the name of the change
-in place of a case number.
+available to an approval binding. Approval tasks do not appear in *Needs your action*, which is for cases. They appear on the Models page in the **Waiting for you**
+panel, with the name of the change in place of a case number, and a person acts on one from a window there with Approve,
+Reject and a reason, without leaving the page. The same panel lists the ordinary pending approvals, with a link to the model's
+integrity view, so a reviewer finds both kinds in one place. The *Tasks without a case* page still lists them for anyone who
+prefers it.
 
 ## Asking a person: user tasks
 
@@ -383,13 +441,23 @@ names. The form is a Case Workflow form; the person who completes the task submi
 service, so every validator and permission still applies. The form shown is always the form's current version when the
 task is opened.
 
+Write each person step as an instruction. Put the instruction in the task's documentation and the diagram explains the step to everyone who reads it: analysts see it under **What to do** in the details panel of every process diagram, and the case page shows it as the plain-language instruction on **Your next step**. In BPMN the documentation is a child element of the user task:
+
+```xml
+<bpmn:userTask id="Review" name="Review the reply" camunda:formKey="jube-case-form:5b7c1d0e-0000-4000-8000-000000000001" camunda:candidateGroups="Reviewer">
+  <bpmn:documentation>Read the customer's reply and compare it with the transactions on the case. Approve if the explanation is complete, otherwise reject and say what is missing.</bpmn:documentation>
+</bpmn:userTask>
+```
+
+Keep it to what a reviewer who has never seen the process needs to know. Steps without documentation still explain their kind, who is asked, the due time and what happens next, but not what to do.
+
 ### Task policies
 
 Properties on a user task, written as `camunda:property` elements, set rules the platform enforces:
 
 - `jube.differentPerson` = `true` keeps whoever completed an earlier task of the same instance from completing this one.
 - `jube.due` = an ISO duration (`PT4H`, `P2D`) sets a due time counted from when the task is created. A task past its due
-  time shows as **Overdue** in *My tasks*, writes one high-priority bell notice to the people who can complete it, and emits
+  time shows as **Overdue** in *Needs your action*, writes one high-priority bell notice to the people who can complete it, and emits
   the *process task overdue* event (16), which a hook can start a process from.
 
 A reviewer who completes a task by approving or rejecting it sets the variables `<task>_outcome` and `<task>_reason`, which
@@ -398,6 +466,15 @@ a gateway can test: `${!empty review_outcome && review_outcome == 'reject'}`.
 Claiming a task of a case locks the case to the claimant. With `ProcessTaskIdleReleaseMinutes` above 0, a claim idle for that
 long is released and the case lock given back; 0 leaves claims alone. A person with permission 84 can **reassign** a task to
 another user, with a mandatory reason.
+
+## Giving a person a choice of outcomes
+
+A user task can declare **outcomes**, each with a key, a label and whether choosing it needs a reason. The person sees the
+labels, not the keys, as buttons to choose between (three or fewer) or as a list, with a reason box that is required for an
+outcome that needs a reason, and one **Done** button that stays unavailable until a valid choice is made. The key chosen is
+the `outcome` the task is completed with and the reason, trimmed, is the reason, so a gateway after the task routes on the key
+as it does on `approve` and `reject`. A task with no outcomes keeps the plain **Done** button, or Approve and Reject when it
+decides a request.
 
 ## Decision tables
 

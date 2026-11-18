@@ -68,10 +68,20 @@ namespace Jube.Process.Guard
 
             Conclude(submission, findings, state);
 
+            var warnings = state.UserTasks
+                .Where(t => !t.Documented)
+                .Select(t => new GuardFinding("UserTaskNeedsInstruction",
+                    $"The user task '{t.Id}'" + (string.IsNullOrWhiteSpace(t.Name) ? string.Empty : $" ({t.Name})")
+                    + " does not say what the person must do. Add documentation to it, in plain words, as an order.",
+                    t.Line, t.Column, true))
+                .ToList();
+
             if (findings.Count > 0 || state.DefinitionKey is null)
             {
                 return new GuardResult(null, findings);
             }
+
+            findings.AddRange(warnings);
 
             var hash = Convert.ToHexString(SHA256.HashData(submission.Content)).ToLowerInvariant();
 
@@ -112,6 +122,15 @@ namespace Jube.Process.Guard
                     case XmlNodeType.Text:
                     case XmlNodeType.CDATA:
                         CheckText(reader.Value, findings, lineInfo, state);
+
+                        if (state.CurrentUserTask is { } owner && state.Frames.Count >= 2
+                            && state.Frames[^1].Namespace == GuardVocabulary.BpmnModel
+                            && state.Frames[^1].Local == "documentation"
+                            && state.Frames[^2].Local == "userTask"
+                            && !string.IsNullOrWhiteSpace(reader.Value))
+                        {
+                            owner.Documented = true;
+                        }
 
                         break;
                     case XmlNodeType.EndElement:
@@ -438,6 +457,12 @@ namespace Jube.Process.Guard
 
                     break;
                 case "userTask":
+                    state.CurrentUserTask = new UserTaskState(
+                        attributes.GetValueOrDefault("id") ?? string.Empty, attributes.GetValueOrDefault("name"),
+                        lineInfo.LineNumber, lineInfo.LinePosition);
+
+                    state.UserTasks.Add(state.CurrentUserTask);
+
                     if (attributes.TryGetValue("ext:formKey", out var formKey)
                         && !GuardVocabulary.FormKey.IsMatch(formKey))
                     {
@@ -582,6 +607,15 @@ namespace Jube.Process.Guard
             return new GuardFinding(code, message, lineInfo.LineNumber, lineInfo.LinePosition);
         }
 
+        private sealed class UserTaskState(string id, string? name, int line, int column)
+        {
+            public string Id { get; } = id;
+            public string? Name { get; } = name;
+            public int Line { get; } = line;
+            public int Column { get; } = column;
+            public bool Documented { get; set; }
+        }
+
         private sealed record Frame(string Namespace, string Local, string? AttachedTo);
 
         private sealed class WalkState
@@ -593,6 +627,8 @@ namespace Jube.Process.Guard
             public string? DefinitionKey { get; set; }
             public int? HistoryTimeToLiveDays { get; set; }
             public string? PendingAttachedTo { get; set; }
+            public UserTaskState? CurrentUserTask { get; set; }
+            public List<UserTaskState> UserTasks { get; } = [];
             public List<Frame> Frames { get; } = [];
             public HashSet<string> Topics { get; } = new(StringComparer.Ordinal);
             public HashSet<string> CalledKeys { get; } = new(StringComparer.Ordinal);

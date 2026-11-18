@@ -124,5 +124,9 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Description("The document itself. Sent only when a single version is fetched. Read-only.")]
         [Key(24)]
         public string? Content { get; set; }
+
+        [Description("Warnings the guard raised about the document, such as a user task that does not say what the person must do. A warning does not stop upload or submission, but approval is refused while a user task lacks instruction. Read-only.")]
+        [Key(25)]
+        public List<ProcessGuardFindingDto> Warnings { get; set; } = [];
     }
 }

@@ -20,6 +20,6 @@ namespace Jube.Process.Abstractions.Models
 {
     public sealed record GuardResult(GuardedDefinition? Definition, IReadOnlyList<GuardFinding> Findings)
     {
-        public bool IsAccepted => Definition is not null && Findings.Count == 0;
+        public bool IsAccepted => Definition is not null && Findings.All(f => f.IsWarning);
     }
 }

@@ -17,12 +17,19 @@ import type {FormSubmission} from '../cases/detail/operationsApi'
 export const completePermission = 83
 export const reassignPermission = 84
 
+export interface TaskOutcome {
+  key: string
+  label: string
+  needsReason: boolean
+}
+
 export interface ProcessTask {
   taskId: string
   name: string
   created: string | null
   instanceId: number
   definitionKey: string
+  definitionName?: string | null
   businessKey: string
   caseId: number | null
   caseKey: string | null
@@ -36,7 +43,9 @@ export interface ProcessTask {
   dueDate: string | null
   overdue: boolean
   offersOutcome: boolean
+  outcomes?: TaskOutcome[] | null
   subject: string | null
+  description?: string | null
 }
 
 export interface TaskDiagram {
@@ -69,6 +78,18 @@ export const taskApi = {
     }),
 }
 
+function time(value: string | null): number {
+  return value === null ? Number.POSITIVE_INFINITY : new Date(value).getTime()
+}
+
+export function byUrgency(a: ProcessTask, b: ProcessTask): number {
+  return (
+    Number(b.overdue) - Number(a.overdue) ||
+    time(a.dueDate) - time(b.dueDate) ||
+    (time(a.created) === time(b.created) ? 0 : time(a.created) < time(b.created) ? -1 : 1)
+  )
+}
+
 export function heldByOther(task: ProcessTask): boolean {
   return task.assignee !== null && !task.claimedByMe
 }
@@ -87,4 +108,8 @@ export function submissionFor(task: ProcessTask, payload: Record<string, string>
     caseKeyValue: task.caseKeyValue ?? '',
     payload,
   }
+}
+
+export function waitingFor(tasks: ProcessTask[], caseId: number): ProcessTask[] {
+  return tasks.filter((task) => task.caseId === caseId && !heldByOther(task))
 }

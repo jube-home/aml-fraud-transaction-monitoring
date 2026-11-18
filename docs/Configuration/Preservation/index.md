@@ -94,7 +94,7 @@ Production data is not exported and the Preservation functionality is not intend
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Preservation. Preservation answers two different concerns, and each has its own tab on the page:
+Navigate through the menu to Administration, then Governance, then Preservation. Preservation answers two different concerns, and each has its own tab on the page:
 
 | Concern   | Tab                    | Purpose                                                                                   |
 |-----------|------------------------|-------------------------------------------------------------------------------------------|
@@ -303,7 +303,7 @@ There is no way to automatically determine which imported Role an orphaned User 
 
 With one exception, every User reallocated to the Orphaned Preservation Import role is also deactivated (Active = 0), since a User silently gaining the permissions of the importer is not a safe default to leave standing. The exception is the User performing the import: they are reallocated to the same temporary role but left active, so the import does not lock out the person who just performed it.
 
-This guarantees that the importing User is never locked out of the tenant after an import from a foreign environment, but it is a deliberately broad, temporary measure for everybody else. Following such an import, an administrator should review the membership of the Orphaned Preservation Import role via Administration, then Security, reallocate each User to the appropriate Role for their function, reactivate them, and then remove the temporary role.
+This guarantees that the importing User is never locked out of the tenant after an import from a foreign environment, but it is a deliberately broad, temporary measure for everybody else. Following such an import, an administrator should review the membership of the Orphaned Preservation Import role via Administration, then Platform, then Security, reallocate each User to the appropriate Role for their function, reactivate them, and then remove the temporary role.
 
 ## Compression Scheme
 

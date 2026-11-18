@@ -16,6 +16,7 @@ import type {QueryClient} from '@tanstack/vue-query'
 import {ApiError} from '../api/useApi'
 import {queryClient} from '../api/queryClient'
 import {meQueryOptions} from '../auth/me'
+import {adminHubs, hubMeta} from '../layout/adminHubs'
 import {canReload, newVersionAvailable, noteReload, targetBuild} from '../events/clientVersion'
 
 declare module 'vue-router' {
@@ -23,6 +24,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     titleKey?: string
     menuRoute?: string
+    hub?: string
   }
 }
 
@@ -73,7 +75,7 @@ export function createAppRouter(
             path: '/tasks',
             name: 'processTasks',
             component: () => import('../process/ProcessTasksPage.vue'),
-            meta: {titleKey: 'nav.processTasks'},
+            meta: {titleKey: 'processTasks.title'},
           },
           {
             path: '/cases/:caseId(\\d+)',
@@ -135,125 +137,137 @@ export function createAppRouter(
             component: () => import('../pages/GraphPage.vue'),
             meta: {titleKey: 'nav.graph'},
           },
+          ...adminHubs.map((hub) => ({
+            path: `/administration/hubs/${hub.key}`,
+            name: hub.routeName,
+            component: () => import('../pages/AdminHubPage.vue'),
+            meta: {titleKey: hub.labelKey, hub: hub.key, menuRoute: hub.routeName},
+          })),
           {
             path: '/administration/tenants',
             name: 'adminTenants',
             component: () => import('../pages/AdminTenantsPage.vue'),
-            meta: {titleKey: 'nav.adminTenants'},
+            meta: {titleKey: 'nav.adminTenants', ...hubMeta('adminTenants')},
           },
           {
             path: '/administration/security',
             name: 'adminSecurity',
             component: () => import('../pages/AdminSecurityPage.vue'),
-            meta: {titleKey: 'nav.adminSecurity'},
+            meta: {titleKey: 'nav.adminSecurity', ...hubMeta('adminSecurity')},
           },
           {
             path: '/administration/erasure',
             name: 'adminErasure',
             component: () => import('../erasure/ErasurePage.vue'),
-            meta: {titleKey: 'nav.adminErasure'},
+            meta: {titleKey: 'nav.adminErasure', ...hubMeta('adminErasure')},
           },
           {
             path: '/administration/governance',
             name: 'adminGovernance',
             component: () => import('../governance/GovernancePage.vue'),
-            meta: {titleKey: 'nav.adminGovernance'},
+            meta: {titleKey: 'nav.adminGovernance', ...hubMeta('adminGovernance')},
           },
           {
             path: '/administration/processes',
             name: 'adminProcesses',
             component: () => import('../process/ProcessDefinitionsPage.vue'),
-            meta: {titleKey: 'nav.adminProcesses'},
+            meta: {titleKey: 'nav.adminProcesses', ...hubMeta('adminProcesses')},
+          },
+          {
+            path: '/administration/processes/editor/:versionId(\\d+)?',
+            name: 'adminProcessEditor',
+            component: () => import('../process/ProcessEditorPage.vue'),
+            meta: {titleKey: 'editor.titleEdit', ...hubMeta('adminProcessEditor')},
           },
           {
             path: '/administration/processes/hooks',
             name: 'adminProcessHooks',
             component: () => import('../process/ProcessHooksPage.vue'),
-            meta: {titleKey: 'nav.adminProcessHooks'},
+            meta: {titleKey: 'nav.adminProcessHooks', ...hubMeta('adminProcessHooks')},
           },
           {
             path: '/administration/processes/status',
             name: 'adminProcessStatus',
             component: () => import('../process/ProcessStatusPage.vue'),
-            meta: {titleKey: 'nav.adminProcessStatus'},
+            meta: {titleKey: 'nav.adminProcessStatus', ...hubMeta('adminProcessStatus')},
           },
           {
             path: '/administration/processes/map',
             name: 'adminProcessMap',
             component: () => import('../process/ProcessMapPage.vue'),
-            meta: {titleKey: 'nav.adminProcessMap'},
+            meta: {titleKey: 'nav.adminProcessMap', ...hubMeta('adminProcessMap')},
           },
           {
             path: '/administration/processes/instances',
             name: 'adminProcessInstances',
             component: () => import('../process/ProcessInstancesPage.vue'),
-            meta: {titleKey: 'nav.adminProcessInstances'},
+            meta: {titleKey: 'nav.adminProcessInstances', ...hubMeta('adminProcessInstances')},
           },
           {
             path: '/administration/processes/instances/:id',
             name: 'adminProcessInstance',
             component: () => import('../process/ProcessInstancePage.vue'),
-            meta: {titleKey: 'nav.adminProcessInstances'},
+            meta: {titleKey: 'nav.adminProcessInstances', ...hubMeta('adminProcessInstance')},
           },
           {
             path: '/administration/queue',
             name: 'adminQueue',
             component: () => import('../queue/QueuePage.vue'),
-            meta: {titleKey: 'nav.adminQueue'},
+            meta: {titleKey: 'nav.adminQueue', ...hubMeta('adminQueue')},
           },
           {
             path: '/administration/replay',
             name: 'adminReplay',
             component: () => import('../replay/ReplayPage.vue'),
-            meta: {titleKey: 'nav.adminReplay'},
+            meta: {titleKey: 'nav.adminReplay', ...hubMeta('adminReplay')},
           },
           {
             path: '/administration/resolution',
             name: 'adminResolution',
             component: () => import('../resolution/ResolutionPage.vue'),
-            meta: {titleKey: 'nav.adminResolution'},
+            meta: {titleKey: 'nav.adminResolution', ...hubMeta('adminResolution')},
           },
           {
             path: '/administration/entity-risk',
             name: 'adminEntityRisk',
             component: () => import('../entityRisk/EntityRiskPage.vue'),
-            meta: {titleKey: 'nav.adminEntityRisk'},
+            meta: {titleKey: 'nav.adminEntityRisk', ...hubMeta('adminEntityRisk')},
           },
           {
             path: '/administration/performance',
             name: 'adminPerformance',
             component: () => import('../pages/AdminPerformancePage.vue'),
-            meta: {titleKey: 'nav.adminPerformance'},
+            meta: {titleKey: 'nav.adminPerformance', ...hubMeta('adminPerformance')},
           },
           {
             path: '/administration/visualisations',
             name: 'adminVisualisations',
             component: () => import('../pages/AdminVisualisationsPage.vue'),
-            meta: {titleKey: 'nav.adminVisualisations'},
+            meta: {titleKey: 'nav.adminVisualisations', ...hubMeta('adminVisualisations')},
           },
           {
             path: '/administration/graphs',
             name: 'adminGraphs',
             component: () => import('../pages/AdminGraphsPage.vue'),
-            meta: {titleKey: 'nav.adminGraphs'},
+            meta: {titleKey: 'nav.adminGraphs', ...hubMeta('adminGraphs')},
           },
           {
             path: '/administration/telemetry',
             name: 'adminTelemetry',
             component: () => import('../pages/AdminTelemetryPage.vue'),
-            meta: {titleKey: 'nav.adminTelemetry'},
+            meta: {titleKey: 'nav.adminTelemetry', ...hubMeta('adminTelemetry')},
           },
           {
             path: '/administration/sanctions-loader',
             name: 'adminSanctionsLoader',
             component: () => import('../pages/AdminSanctionsLoaderPage.vue'),
-            meta: {titleKey: 'nav.adminSanctionsLoader'},
+            meta: {titleKey: 'nav.adminSanctionsLoader', ...hubMeta('adminSanctionsLoader')},
           },
           {
             path: '/administration/preservation',
             name: 'adminPreservation',
             component: () => import('../pages/AdminPreservationPage.vue'),
-            meta: {titleKey: 'nav.adminPreservation'},
+            meta: {titleKey: 'nav.adminPreservation', ...hubMeta('adminPreservation')},
           },
           {
             path: '/ask-jooby',

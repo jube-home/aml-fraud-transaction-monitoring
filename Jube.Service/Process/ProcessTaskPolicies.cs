@@ -12,6 +12,8 @@
  */
 
 using System.Collections.Concurrent;
+using System.Net;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -21,6 +23,15 @@ namespace Jube.Service.Process
     {
         public const string DifferentPersonProperty = "jube.differentPerson";
         public const string DueProperty = "jube.due";
+        public const string OutcomesProperty = "jube.outcomes";
+        public const string OutcomeNeedsReasonProperty = "jube.outcomeNeedsReason";
+        public const int MaximumDocumentationCharacters = 600;
+        public const int MaximumOutcomes = 12;
+        public const int MaximumLabelCharacters = 100;
+
+        private static readonly Regex tags = new("<[^>]*>", RegexOptions.Compiled);
+        private static readonly Regex whitespace = new("\\s+", RegexOptions.Compiled);
+        private static readonly Regex outcomeKey = new("^[a-z][a-z0-9-]{0,31}$", RegexOptions.Compiled);
 
         private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, TaskPolicy>> cache = new();
 
@@ -53,6 +64,9 @@ namespace Jube.Service.Process
 
                     var differentPerson = false;
                     TimeSpan? due = null;
+                    string? outcomes = null;
+                    string? needReason = null;
+                    string? formVariables = null;
 
                     foreach (var property in task.Descendants().Where(e => e.Name.LocalName == "property"))
                     {
@@ -62,6 +76,18 @@ namespace Jube.Service.Process
                         if (name == DifferentPersonProperty)
                         {
                             differentPerson = string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+                        }
+                        else if (name == OutcomesProperty)
+                        {
+                            outcomes = value;
+                        }
+                        else if (name == ProcessFormVariables.Property)
+                        {
+                            formVariables = value;
+                        }
+                        else if (name == OutcomeNeedsReasonProperty)
+                        {
+                            needReason = value;
                         }
                         else if (name == DueProperty && value is not null)
                         {
@@ -76,9 +102,15 @@ namespace Jube.Service.Process
                         }
                     }
 
-                    if (differentPerson || due is not null)
+                    var documentation = Documentation(task);
+                    var declared = Outcomes(outcomes, needReason);
+
+                    var mappings = ProcessFormVariables.Parse(formVariables);
+
+                    if (differentPerson || due is not null || documentation is not null || declared.Count > 0
+                        || mappings.Count > 0)
                     {
-                        policies[key] = new TaskPolicy(differentPerson, due);
+                        policies[key] = new TaskPolicy(differentPerson, due, documentation, declared, mappings);
                     }
                 }
             }
@@ -90,6 +122,77 @@ namespace Jube.Service.Process
             return policies;
         }
 
-        public sealed record TaskPolicy(bool DifferentPerson, TimeSpan? Due);
+        public static string? Documentation(XElement task)
+        {
+            var element = task.Elements().FirstOrDefault(e => e.Name.LocalName == "documentation");
+
+            if (element is null)
+            {
+                return null;
+            }
+
+            var text = WebUtility.HtmlDecode(whitespace.Replace(tags.Replace(element.Value, " "), " ")).Trim();
+
+            if (text.Length == 0)
+            {
+                return null;
+            }
+
+            return text.Length <= MaximumDocumentationCharacters
+                ? text
+                : text[..MaximumDocumentationCharacters].TrimEnd();
+        }
+
+        private static List<TaskOutcome> Outcomes(string? declared, string? needReason)
+        {
+            var result = new List<TaskOutcome>();
+
+            if (string.IsNullOrWhiteSpace(declared))
+            {
+                return result;
+            }
+
+            var reasons = (needReason ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToHashSet(StringComparer.Ordinal);
+
+            foreach (var part in declared.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var colon = part.IndexOf(':');
+
+                if (colon <= 0)
+                {
+                    continue;
+                }
+
+                var key = part[..colon].Trim();
+                var label = part[(colon + 1)..].Trim();
+
+                if (!outcomeKey.IsMatch(key) || label.Length == 0 || result.Any(r => r.Key == key))
+                {
+                    continue;
+                }
+
+                if (label.Length > MaximumLabelCharacters)
+                {
+                    label = label[..MaximumLabelCharacters];
+                }
+
+                result.Add(new TaskOutcome(key, label, reasons.Contains(key)));
+
+                if (result.Count == MaximumOutcomes)
+                {
+                    break;
+                }
+            }
+
+            return result;
+        }
+
+        public sealed record TaskPolicy(
+            bool DifferentPerson, TimeSpan? Due, string? Documentation, IReadOnlyList<TaskOutcome> Outcomes,
+            IReadOnlyList<FormVariableMapping>? FormVariables = null);
+
+        public sealed record TaskOutcome(string Key, string Label, bool NeedsReason);
     }
 }

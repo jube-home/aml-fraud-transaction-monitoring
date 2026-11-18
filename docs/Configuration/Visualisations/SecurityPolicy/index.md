@@ -16,7 +16,7 @@ The role allocations are joined upon recall in the Visualisation page, and its e
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Visualisation setup, and open a Visualisation Registry. The Roles section is presented with the record, beneath its form, and is common to the following Visualisation entities, each of which is allocated in its own record:
+Navigate through the menu to Administration, then Data and integration, then Visualisation setup, and open a Visualisation Registry. The Roles section is presented with the record, beneath its form, and is common to the following Visualisation entities, each of which is allocated in its own record:
 
 * Visualisation.
 * Visualisation Parameter.

@@ -266,5 +266,73 @@ namespace Jube.Test.Process
             finding.Line.Should().BeGreaterThan(0);
             finding.Column.Should().BeGreaterThan(0);
         }
+
+        private static ProcessDefinitionSubmission WithUserTask(string inner, string extra = "")
+        {
+            return ProcessDocuments.Bpmn(ProcessDocuments.Process(
+                "<bpmn:startEvent id=\"s\"/><bpmn:userTask id=\"u\" name=\"Check it\" camunda:candidateGroups=\"analysts\">"
+                + inner + "</bpmn:userTask><bpmn:endEvent id=\"e\"/>" + extra
+                + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"u\"/>"
+                + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"u\" targetRef=\"e\"/>"));
+        }
+
+        [Fact]
+        public void AUserTaskThatSaysNothingIsAWarningThatNamesItAndDoesNotRefuseTheDocument()
+        {
+            var result = guard.Inspect(WithUserTask(string.Empty));
+
+            result.IsAccepted.Should().BeTrue("a warning must not stop the document being stored");
+            result.Definition.Should().NotBeNull();
+
+            var finding = result.Findings.Should().ContainSingle().Which;
+
+            finding.Code.Should().Be("UserTaskNeedsInstruction");
+            finding.IsWarning.Should().BeTrue();
+            finding.Message.Should().Contain("'u'").And.Contain("Check it");
+            finding.Line.Should().BeGreaterThan(0);
+        }
+
+        [Fact]
+        public void BlankDocumentationIsNoInstructionAndRealDocumentationSilencesTheWarning()
+        {
+            guard.Inspect(WithUserTask("<bpmn:documentation>   </bpmn:documentation>")).Findings
+                .Select(f => f.Code).Should().Equal("UserTaskNeedsInstruction");
+
+            guard.Inspect(WithUserTask("<bpmn:documentation></bpmn:documentation>")).Findings
+                .Select(f => f.Code).Should().Equal("UserTaskNeedsInstruction");
+
+            guard.Inspect(WithUserTask("<bpmn:documentation>Check the file and press Done.</bpmn:documentation>"))
+                .Findings.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void DocumentationOnSomeOtherElementDoesNotInstructTheUserTask()
+        {
+            var result = guard.Inspect(WithUserTask(string.Empty,
+                "<bpmn:serviceTask id=\"x\" camunda:type=\"external\" camunda:topic=\"jube.step.demo\">"
+                + "<bpmn:documentation>Not for the person.</bpmn:documentation></bpmn:serviceTask>"
+                + "<bpmn:boundaryEvent id=\"b\" attachedToRef=\"x\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"));
+
+            result.Findings.Where(f => f.IsWarning).Select(f => f.Code).Should().Equal("UserTaskNeedsInstruction");
+        }
+
+        [Fact]
+        public void EveryUndocumentedUserTaskGetsItsOwnWarningAndABlockingFindingStaysBlocking()
+        {
+            var two = ProcessDocuments.Bpmn(ProcessDocuments.Process(
+                "<bpmn:userTask id=\"a\"/><bpmn:userTask id=\"b\"><bpmn:documentation>Do b.</bpmn:documentation>"
+                + "</bpmn:userTask><bpmn:userTask id=\"c\"/>"));
+
+            var result = guard.Inspect(two);
+
+            result.IsAccepted.Should().BeTrue();
+            result.Findings.Select(f => f.Message).Should().HaveCount(2);
+            result.Findings.Should().OnlyContain(f => f.IsWarning);
+
+            var refused = guard.Inspect(WithUserTask(string.Empty, "<bpmn:scriptTask id=\"t\"/>"));
+
+            refused.IsAccepted.Should().BeFalse();
+            refused.Findings.Where(f => !f.IsWarning).Select(f => f.Code).Should().Contain("ElementNotAllowed");
+        }
     }
 }

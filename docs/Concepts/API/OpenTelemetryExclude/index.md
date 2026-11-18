@@ -12,7 +12,7 @@ The set of OpenTelemetry instruments in the platform only grows over time. The [
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Telemetry settings, which is presented to the landlord only, and select the Exclusions tab. Creating, changing and deleting an exclusion follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html). An exclusion is a Name, being the exact name of the instrument to stop exporting (e.g. jube.engine.logs.warn.count), together with Active, which must be on for the exclusion to be enforced, and Locked.
+Navigate through the menu to Administration, then Platform, then Telemetry settings, which is presented to the landlord only, and select the Exclusions tab. Creating, changing and deleting an exclusion follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html). An exclusion is a Name, being the exact name of the instrument to stop exporting (e.g. jube.engine.logs.warn.count), together with Active, which must be on for the exclusion to be enforced, and Locked.
 
 ## What it affects, and how live it is
 

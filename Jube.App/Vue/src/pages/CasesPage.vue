@@ -21,6 +21,7 @@ import {hasPermission, meQueryOptions} from '../auth/me'
 import {casesApi} from '../cases/api'
 import CasesAnalyticsPanel from '../cases/CasesAnalyticsPanel.vue'
 import CasesApprovalsPanel from '../cases/CasesApprovalsPanel.vue'
+import CasesNeedsActionPanel from '../cases/CasesNeedsActionPanel.vue'
 import CasesQueuePanel from '../cases/CasesQueuePanel.vue'
 import CasesSupervisionPanel from '../cases/CasesSupervisionPanel.vue'
 import {requestFor, tabStep, tabs, type CasesTab} from '../cases/pageState'
@@ -277,6 +278,7 @@ useJoobyPageContext(() => ({
       >
         <div v-if="activeTab === 'queue'" key="queue" class="flex min-w-0 flex-col gap-4">
           <CasesQueuePanel :workflow="state.workflow"/>
+          <CasesNeedsActionPanel key="needs-action"/>
           <CasesApprovalsPanel v-if="approver" key="approvals"/>
         </div>
         <CasesAnalyticsPanel

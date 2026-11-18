@@ -12,15 +12,40 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {
+  explain,
+  inputFromElement,
+  isExplainable,
+  type DiagramElement,
+  type ElementDetail,
+  type Explanation,
+} from './diagramExplain'
+import {renderMessage, stateLine} from './diagramText'
+import ElementDetailsPanel from './ElementDetailsPanel.vue'
 
-const props = defineProps<{ xml: string; markers?: { completed: string[]; active: string[]; incident: string[] } }>()
+const props = defineProps<{
+  xml: string
+  markers?: { completed: string[]; active: string[]; incident: string[] }
+  details?: Record<string, ElementDetail>
+  partial?: boolean
+}>()
 
-const {t} = useI18n()
+const {t, locale} = useI18n()
 const container = ref<HTMLElement | null>(null)
 const failed = ref(false)
 const loading = ref(true)
+
+interface HoverEvent {
+  element: DiagramElement & { id: string }
+  gfx?: { getBoundingClientRect?: () => DOMRect }
+}
+
+interface Registry {
+  filter: (test: (element: DiagramElement & { id: string }) => boolean) => (DiagramElement & { id: string })[]
+  get: (id: string) => (DiagramElement & { id: string }) | undefined
+}
 
 interface Viewer {
   importXML: (xml: string) => Promise<unknown>
@@ -28,8 +53,102 @@ interface Viewer {
     zoom: (value: string) => void
     addMarker: (id: string, marker: string) => void
     removeMarker: (id: string, marker: string) => void
-  }
+    on: (event: string, callback: (event: HoverEvent) => void) => void
+  } & Registry
   destroy: () => void
+}
+
+interface Described {
+  id: string
+  title: string
+  explanation: Explanation
+}
+
+const wrapper = ref<HTMLElement | null>(null)
+const pinned = ref<Described | null>(null)
+const hovered = ref<Described | null>(null)
+const tooltipAt = ref({left: 0, top: 0})
+const choices = ref<Described[]>([])
+
+const pendingDetail: ElementDetail = {state: 'pending'}
+
+function detailFor(id: string): ElementDetail | undefined {
+  if (props.details === undefined) return undefined
+
+  return props.details[id] ?? (props.partial ? undefined : pendingDetail)
+}
+
+const pinnedDetail = computed(() => (pinned.value === null ? undefined : detailFor(pinned.value.id)))
+
+const tooltipText = computed(() => {
+  if (hovered.value === null) return ''
+
+  const detail = detailFor(hovered.value.id)
+  const parts = [hovered.value.title, renderMessage(t, hovered.value.explanation.kind)]
+
+  if (detail) parts.push(stateLine(t, detail, locale.value, true))
+
+  return parts.join(' - ')
+})
+
+function describe(element: DiagramElement & { id: string }): Described | null {
+  const type = element.businessObject?.$type ?? ''
+
+  if (!isExplainable(type)) return null
+
+  const input = inputFromElement(element)
+
+  return {
+    id: element.id,
+    title: input.name?.trim() ? input.name.trim() : element.id,
+    explanation: explain(input, locale.value),
+  }
+}
+
+function listen(target: Viewer): void {
+  const bus = target.get('eventBus')
+
+  bus.on('element.hover', (event) => {
+    const described = describe(event.element)
+
+    hovered.value = described
+
+    const box = event.gfx?.getBoundingClientRect?.()
+    const frame = wrapper.value?.getBoundingClientRect()
+
+    if (described && box && frame) {
+      tooltipAt.value = {left: Math.max(0, box.left - frame.left), top: box.bottom - frame.top + 4}
+    }
+  })
+
+  bus.on('element.out', () => {
+    hovered.value = null
+  })
+
+  bus.on('element.click', (event) => {
+    pinned.value = describe(event.element)
+  })
+}
+
+function collect(target: Viewer): void {
+  choices.value = target
+    .get('elementRegistry')
+    .filter((element) => isExplainable(element.businessObject?.$type ?? ''))
+    .flatMap((element) => {
+      const described = describe(element)
+
+      return described === null ? [] : [described]
+    })
+}
+
+function choose(event: Event): void {
+  const id = (event.target as HTMLSelectElement).value
+
+  pinned.value = choices.value.find((choice) => choice.id === id) ?? null
+}
+
+function unpin(): void {
+  pinned.value = null
 }
 
 let viewer: Viewer | null = null
@@ -58,6 +177,10 @@ async function render(): Promise<void> {
     if (mine !== generation) return
 
     viewer.get('canvas').zoom('fit-viewport')
+    pinned.value = null
+    hovered.value = null
+    listen(viewer)
+    collect(viewer)
     applyMarkers()
   } catch {
     if (mine === generation) failed.value = true
@@ -105,7 +228,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1" data-testid="process-preview">
+  <div ref="wrapper" class="relative flex min-w-0 flex-col gap-1" data-testid="process-preview" @keydown.esc="unpin">
     <p v-if="loading" class="text-base-content/70 text-sm" role="status">{{ t('process.previewLoading') }}</p>
     <p v-if="failed" class="text-sm" role="alert" data-testid="process-preview-failed">
       {{ t('process.previewFailed') }}
@@ -116,7 +239,27 @@ onBeforeUnmount(() => {
       role="img"
       :aria-label="t('process.previewLabel')"
     ></div>
+    <div
+      v-if="hovered"
+      role="tooltip"
+      class="bg-neutral text-neutral-content pointer-events-none absolute z-10 max-w-xs rounded px-2 py-1 text-xs shadow"
+      :style="{left: `${tooltipAt.left}px`, top: `${tooltipAt.top}px`}"
+      data-testid="process-preview-tooltip"
+    >
+      {{ tooltipText }}
+    </div>
     <p class="text-base-content/60 text-xs">{{ t('process.previewNote') }}</p>
+    <p class="text-base-content/60 text-xs">{{ t('processDiagram.hint') }}</p>
+    <label v-if="choices.length > 0" class="flex flex-wrap items-center gap-2 text-xs">
+      <span>{{ t('processDiagram.choose') }}</span>
+      <select class="select select-xs w-64" :value="pinned?.id ?? ''" data-testid="process-preview-choose"
+              @change="choose">
+        <option value="">{{ t('processDiagram.chooseNone') }}</option>
+        <option v-for="choice in choices" :key="choice.id" :value="choice.id">{{ choice.title }}</option>
+      </select>
+    </label>
+    <ElementDetailsPanel v-if="pinned" :title="pinned.title" :explanation="pinned.explanation"
+                         :detail="pinnedDetail" @close="unpin"/>
   </div>
 </template>
 

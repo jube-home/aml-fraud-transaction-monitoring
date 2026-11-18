@@ -106,11 +106,12 @@ namespace Jube.Service.Repository.ProcessBinding
             {
                 var rows = await repository.ListAsync(token).ConfigureAwait(false);
                 var dtos = new List<ProcessBindingDto>();
+                var names = await NamesAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
 
                 foreach (var row in rows)
                 {
                     dtos.Add(ToDto(row, await EntityNameAsync((ProcessBindingEntityKind)row.EntityKindId,
-                        row.EntityGuid, token).ConfigureAwait(false) ?? string.Empty));
+                        row.EntityGuid, token).ConfigureAwait(false) ?? string.Empty, names));
                 }
 
                 op.Rows(dtos.Count);
@@ -144,7 +145,8 @@ namespace Jube.Service.Repository.ProcessBinding
                 op.Entity(row.Id);
 
                 return ToDto(row, await EntityNameAsync((ProcessBindingEntityKind)entityKind, entityGuid, token)
-                    .ConfigureAwait(false) ?? string.Empty);
+                    .ConfigureAwait(false) ?? string.Empty, await NamesAsync([row.DefinitionKey], token)
+                    .ConfigureAwait(false));
             });
         }
 
@@ -321,7 +323,7 @@ namespace Jube.Service.Repository.ProcessBinding
                 op.Entity(row.Id);
                 op.Updated();
 
-                return ToDto(row, name);
+                return ToDto(row, name, await NamesAsync([row.DefinitionKey], token).ConfigureAwait(false));
             });
         }
 
@@ -474,7 +476,13 @@ namespace Jube.Service.Repository.ProcessBinding
             }
         }
 
-        private static ProcessBindingDto ToDto(BindingRow row, string entityName)
+        private Task<Dictionary<string, string>> NamesAsync(IReadOnlyCollection<string> keys, CancellationToken token)
+        {
+            return new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).NamesByKeysAsync(keys, token);
+        }
+
+        private static ProcessBindingDto ToDto(
+            BindingRow row, string entityName, IReadOnlyDictionary<string, string> definitionNames)
         {
             return new ProcessBindingDto
             {
@@ -492,7 +500,8 @@ namespace Jube.Service.Repository.ProcessBinding
                 VariableMapping = ProcessEventVariables.ParseMapping(row.VariableMappingJson)
                     .ToDictionary(pair => pair.Key, pair => pair.Value),
                 ReEntrant = row.ReEntrant,
-                Enabled = row.Enabled
+                Enabled = row.Enabled,
+                DefinitionName = definitionNames.GetValueOrDefault(row.DefinitionKey)
             };
         }
 

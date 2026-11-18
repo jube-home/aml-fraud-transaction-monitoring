@@ -291,6 +291,64 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81);
+            var runAs = await SeedUserAsync(tenant, 1);
+            var approver = await SeedUserAsync(tenant, 44);
+            var engine = new FakeEngine();
+            var authoring = await ServiceAsync(author, engine: engine);
+            var approving = await ServiceAsync(approver, engine: engine);
+
+            var silent = ProcessDocuments.Process(
+                "<bpmn:startEvent id=\"s\"/>"
+                + "<bpmn:userTask id=\"u\" name=\"Check it\" camunda:candidateGroups=\"analysts\"/>"
+                + "<bpmn:userTask id=\"v\" name=\"Then sign\" camunda:candidateGroups=\"analysts\">"
+                + "<bpmn:documentation>  </bpmn:documentation></bpmn:userTask><bpmn:endEvent id=\"e\"/>", "silent");
+
+            var uploaded = await authoring.UploadAsync(Upload(silent));
+
+            uploaded.Accepted.Should().BeTrue("a warning does not stop the upload");
+            uploaded.Version.Should().NotBeNull();
+            uploaded.Findings.Should().HaveCount(2).And.OnlyContain(f => f.IsWarning
+                                                                       && f.Code == "UserTaskNeedsInstruction");
+            uploaded.Findings[0].Message.Should().Contain("'u'").And.Contain("Check it");
+            uploaded.Findings[1].Message.Should().Contain("'v'").And.Contain("Then sign");
+
+            var submitted = await authoring.SubmitAsync(uploaded.Version!.Id, Submit(runAs));
+
+            submitted.Warnings.Should().HaveCount(2).And.OnlyContain(f => f.IsWarning);
+
+            var refused = await Record.ExceptionAsync(() => approving.ApproveAsync(uploaded.Version.Id));
+
+            refused.Should().BeOfType<ValidationException>().Which.Message.Should()
+                .Contain("'u'").And.Contain("Check it").And.Contain("'v'").And.Contain("Then sign");
+
+            engine.Deployments.Should().BeEmpty("a process with an uninstructed person step never reaches the engine");
+
+            (await approving.GetVersionAsync(uploaded.Version.Id)).Status
+                .Should().Be((int)ProcessDefinitionVersionStatus.PendingApproval);
+
+            var documented = silent
+                .Replace("camunda:candidateGroups=\"analysts\"/>", "camunda:candidateGroups=\"analysts\">"
+                         + "<bpmn:documentation>Check the file and press Done.</bpmn:documentation></bpmn:userTask>")
+                .Replace("<bpmn:documentation>  </bpmn:documentation>",
+                    "<bpmn:documentation>Sign it off and press Done.</bpmn:documentation>");
+
+            var fixedUpload = await authoring.UploadAsync(Upload(documented));
+
+            fixedUpload.Findings.Should().BeEmpty();
+
+            await authoring.SubmitAsync(fixedUpload.Version!.Id, Submit(runAs));
+
+            (await approving.ApproveAsync(fixedUpload.Version.Id)).Status
+                .Should().Be((int)ProcessDefinitionVersionStatus.Approved);
+
+            engine.Deployments.Should().ContainSingle();
+        }
+
+        [Fact]
         public async Task AnEngineFailureLeavesTheVersionPendingSoApprovalCanBeRetriedAsync()
         {
             var tenant = await SeedTenantAsync();

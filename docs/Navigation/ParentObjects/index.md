@@ -140,10 +140,10 @@ The Model is not the only parent object. Several of the pages under Administrati
 
 | Page                                  | Parent object  | Children                    |
 |---------------------------------------|----------------|-----------------------------|
-| Administration >> Tenants             | Tenant         | None.                       |
-| Administration >> Security            | User, and Role | Users, beneath a Role.      |
-| Administration >> Visualisation setup | Visualisation  | Parameters and Datasources. |
-| Administration >> Graph setup         | Graph          | Edges.                      |
+| Administration >> Platform >> Tenants             | Tenant         | None.                       |
+| Administration >> Platform >> Security            | User, and Role | Users, beneath a Role.      |
+| Administration >> Data and integration >> Visualisation setup | Visualisation  | Parameters and Datasources. |
+| Administration >> Data and integration >> Graph setup         | Graph          | Edges.                      |
 
 For these pages the address takes the same form, and creating, changing and deleting a record follows the common manner described in [Child Objects](../ChildObjects/index.html). Where a page has something of its own, such as the granting of permissions to a role, it is described in the documentation for that page.
 

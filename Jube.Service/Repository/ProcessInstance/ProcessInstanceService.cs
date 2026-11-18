@@ -12,8 +12,10 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Jube.Data.Context;
+using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessInstance;
@@ -27,7 +29,10 @@ using Jube.Service.Process;
 using Jube.Service.Process.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
+using Jube.Service.Repository.ProcessOffer;
 using Jube.Service.Security;
+using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Repository.ProcessInstance
@@ -41,12 +46,16 @@ namespace Jube.Service.Repository.ProcessInstance
         public const int MaximumVariablesShown = 100;
         public const int MaximumVariableCharactersShown = 500;
         public const int RetryAttempts = 3;
+        public const string AskJoobyStartedVia = "ask-jooby";
+        public const string ApiStartedVia = "api";
+        public const string UiStartedVia = "ui";
 
         private static readonly int[] startPermissions = [StartPermission];
         private static readonly int[] incidentPermissions = [AdministerIncidentsPermission];
         private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         private readonly ILog auditLog;
+        private readonly DynamicEnvironment.DynamicEnvironment? dynamicEnvironment;
         private readonly DbContext dbContext;
         private readonly IProcessEngine engine;
         private readonly ILog log;
@@ -59,8 +68,9 @@ namespace Jube.Service.Repository.ProcessInstance
         private ProcessInstanceService(
             DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation,
             ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
-            IProcessTenantMapper tenantMapper)
+            IProcessTenantMapper tenantMapper, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment)
         {
+            this.dynamicEnvironment = dynamicEnvironment;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -76,16 +86,17 @@ namespace Jube.Service.Repository.ProcessInstance
 
         public static Task<ProcessInstanceService> CreateAsync(
             DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
-            IProcessEngine engine, IProcessTenantMapper tenantMapper, CancellationToken token = default)
+            IProcessEngine engine, IProcessTenantMapper tenantMapper, CancellationToken token = default,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
         {
             return CreateAsync(dbContext, userName, log, serviceChangeBus, engine, tenantMapper,
-                LogManager.GetLogger("Jube.Audit"), token);
+                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
         }
 
         internal static async Task<ProcessInstanceService> CreateAsync(
             DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
             IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
-            CancellationToken token = default)
+            CancellationToken token = default, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
@@ -104,12 +115,18 @@ namespace Jube.Service.Repository.ProcessInstance
                 .ConfigureAwait(false);
 
             return new ProcessInstanceService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, engine, tenantMapper);
+                permissionValidation, log, auditLog, serviceChangeBus, engine, tenantMapper, dynamicEnvironment);
         }
 
         [Description("Starts one instance of an approved BPMN process on the process engine, for the caller. The caller must hold every permission the process requires. A business key says what the instance is about, such as a case id, and a request id makes repeating the call start nothing new. Variables are text, at most 40.")]
         [ServiceOperation("ProcessInstanceStart", OperationKind.Write)]
         public Task<ProcessStartResultDto> StartAsync(ProcessStartRequestDto request, CancellationToken token = default)
+        {
+            return StartFromAsync(request, null, token);
+        }
+
+        public Task<ProcessStartResultDto> StartFromAsync(
+            ProcessStartRequestDto request, string? startedVia, CancellationToken token = default)
         {
             return RunAsync("Start", startPermissions, async op =>
             {
@@ -132,11 +149,15 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 var variables = ValidateVariables(request.Variables ?? []);
 
+                await EnforceOfferAndLimitsAsync(definitionKey, businessKey, token).ConfigureAwait(false);
+
                 var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper)
                     .StartAsync(new StartProcessCommand(
                         definitionKey, businessKey,
                         ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid()),
-                        variables, userName, permissionValidation.HoldsAll), token).ConfigureAwait(false);
+                        variables, userName, permissionValidation.HoldsAll,
+                        StartedVia: AgentInvocationScope.Active ? AskJoobyStartedVia : startedVia ?? ApiStartedVia),
+                    token).ConfigureAwait(false);
 
                 op.Entity((int)Math.Min(started.InstanceId, int.MaxValue));
 
@@ -191,6 +212,9 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 op.Rows(shown.Count);
 
+                var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                    .NamesByKeysAsync(shown.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+
                 return shown.Select(r =>
                 {
                     states.TryGetValue(r.EngineInstanceId ?? string.Empty, out var summary);
@@ -204,7 +228,9 @@ namespace Jube.Service.Repository.ProcessInstance
                         HookId = r.HookId,
                         CreatedDate = r.CreatedDate,
                         State = summary?.State ?? "UNKNOWN",
-                        EndTime = summary?.EndTime
+                        EndTime = summary?.EndTime,
+                        DefinitionName = names.GetValueOrDefault(r.DefinitionKey),
+                        StartedVia = r.StartedVia
                     };
                 }).ToList();
             });
@@ -232,7 +258,11 @@ namespace Jube.Service.Repository.ProcessInstance
                         BusinessKey = row.BusinessKey,
                         StartedUser = row.StartedUser,
                         HookId = row.HookId,
-                        CreatedDate = row.CreatedDate
+                        CreatedDate = row.CreatedDate,
+                        StartedVia = row.StartedVia,
+                        DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                            .NamesByKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
+                            .GetValueOrDefault(row.DefinitionKey)
                     },
                     DiagramXml = version.Content,
                     VersionNumber = version.VersionNumber
@@ -397,6 +427,72 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 return true;
             });
+        }
+
+        private async Task EnforceOfferAndLimitsAsync(string definitionKey, string businessKey, CancellationToken token)
+        {
+            var offers = await ProcessOfferService.CreateAsync(dbContext, userName, log, token, dynamicEnvironment)
+                .ConfigureAwait(false);
+
+            var caseContext = int.TryParse(businessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var caseId)
+                ? await offers.FindCaseAsync(caseId, token).ConfigureAwait(false)
+                : null;
+
+            if (caseContext is not null)
+            {
+                var offered = await offers.OfferedAsync(caseContext, token).ConfigureAwait(false);
+
+                if (!offered.Any(o => o.DefinitionKey == definitionKey))
+                {
+                    throw new ConflictException(offered.Count == 0
+                        ? "No process is offered for this case in its current status, so none can be started on it."
+                        : $"'{definitionKey}' is not offered for this case in its current status. The processes " +
+                          $"offered are: {string.Join(", ", offered.Select(o => o.DefinitionName))}.");
+                }
+            }
+
+            if (!AgentInvocationScope.Active)
+            {
+                return;
+            }
+
+            if (caseContext is not null)
+            {
+                if (caseContext.Closed)
+                {
+                    throw new ConflictException("The case is closed, so Ask Jooby will not start a process on it.");
+                }
+
+                if (caseContext.Locked && !string.IsNullOrEmpty(caseContext.LockedUser)
+                                       && !string.Equals(caseContext.LockedUser, userName,
+                                           StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ConflictException(
+                        $"The case is locked to {caseContext.LockedUser}, so Ask Jooby will not start a process on it for someone else.");
+                }
+            }
+
+            var running = await dbContext.ProcessInstance.AnyAsync(w =>
+                w.TenantRegistryId == tenantRegistryId && w.BusinessKey == businessKey
+                                                       && w.DefinitionKey == definitionKey
+                                                       && w.StateId == ProcessCompletionPolicy.Running, token)
+                .ConfigureAwait(false);
+
+            if (running && !await ReEntrantAsync(definitionKey, token).ConfigureAwait(false))
+            {
+                throw new ConflictException(
+                    $"'{definitionKey}' is already running for this business key, and it does not allow a second one to run at the same time.");
+            }
+        }
+
+        private async Task<bool> ReEntrantAsync(string definitionKey, CancellationToken token)
+        {
+            return await dbContext.ProcessHook.AnyAsync(w => w.TenantRegistryId == tenantRegistryId
+                                                             && w.DefinitionKey == definitionKey && w.ReEntrant, token)
+                       .ConfigureAwait(false)
+                   || await dbContext.ProcessBinding.AnyAsync(w => w.TenantRegistryId == tenantRegistryId
+                                                                   && w.DefinitionKey == definitionKey && w.ReEntrant,
+                       token).ConfigureAwait(false);
         }
 
         private async Task<(Data.Poco.ProcessInstance Row, Data.Poco.ProcessDefinitionVersion Version)>

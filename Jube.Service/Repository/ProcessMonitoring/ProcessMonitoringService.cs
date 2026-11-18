@@ -366,6 +366,7 @@ namespace Jube.Service.Repository.ProcessMonitoring
                 return new ProcessDefinitionSummaryDto
                 {
                     DefinitionKey = d.DefinitionKey,
+                    DefinitionName = d.Name,
                     ApprovedVersion = approved?.VersionNumber,
                     InstancesStarted = summary.Count,
                     LastStarted = summary.DefinitionKey is null ? null : summary.Last

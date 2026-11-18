@@ -173,7 +173,7 @@ The network is drawn upon in three further places on a case, each described on i
 * **Similar cases.** A case is marked Linked in [Similar Cases](../../CaseManagement/WorkingSimilarCases/index.html) where its key sits in the same community of the network as the key of the case in hand.
 * **Case Workflow Displays.** The facts recalled from the network are available to the templates of a [Case Workflow Display](../../CaseManagement/CreatingCaseWorkflowDisplay/index.html) under `Graph`.
 
-Matches proposed by Entity Resolution are not decided on the case page. They are listed and decided under Administration, Entity resolution, as described in [Entity Resolution](../../../Concepts/EntityResolution/index.html).
+Matches proposed by Entity Resolution are not decided on the case page. They are listed and decided under Administration, Data and integration, Entity resolution, as described in [Entity Resolution](../../../Concepts/EntityResolution/index.html).
 
 ## Permissions and security
 

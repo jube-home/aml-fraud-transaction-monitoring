@@ -98,5 +98,17 @@ namespace Jube.Dto.Repository.ProcessTask
         [Description("What the task is about when it is not a case, for example the change being approved. Read-only.")]
         [Key(18)]
         public string? Subject { get; set; }
+
+        [Description("What the person must do, the plain text of the documentation the diagram gives the step, up to 600 characters, or null when it gives none. Read-only.")]
+        [Key(19)]
+        public string? Description { get; set; }
+
+        [Description("The outcomes the diagram offers the person to choose from, empty when it declares none. When there are some, one must be chosen to complete the task. Read-only.")]
+        [Key(20)]
+        public List<ProcessTaskOutcomeDto> Outcomes { get; set; } = [];
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(21)]
+        public string? DefinitionName { get; set; }
     }
 }

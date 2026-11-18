@@ -20,6 +20,10 @@ import {GitBranch} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
+import {definitionLabel} from './definitionName'
+import {useDiagramDetails} from './useDiagramDetails'
+import {searchApi, searchKey, type SearchRow} from './searchApi'
+import {completePermission, taskApi, taskListKey} from './taskApi'
 import {
   formatWhen,
   historyMarkers,
@@ -50,6 +54,35 @@ const detail = useQuery({
 
 const markers = computed(() =>
   detail.data.value ? historyMarkers(detail.data.value) : {completed: [], active: [], incident: []},
+)
+
+const mayComplete = computed(() => hasPermission(me.data.value, completePermission))
+
+const tasks = useQuery({
+  queryKey: taskListKey,
+  queryFn: () => taskApi.list(),
+  enabled: mayComplete,
+  staleTime: 10_000,
+  retry: false,
+})
+
+const running = computed(() => detail.data.value?.instance.state === 'ACTIVE')
+
+const waitingRows = useQuery({
+  queryKey: computed(() => [...searchKey, 'instance', id.value] as const),
+  queryFn: () => searchApi.search({businessKey: detail.data.value!.instance.businessKey, state: 'running', limit: 20}),
+  enabled: computed(() => allowed.value && running.value),
+  staleTime: 10_000,
+  retry: false,
+})
+
+const details = useDiagramDetails(
+  () => detail.data.value,
+  () => (Array.isArray(tasks.data.value) ? tasks.data.value : undefined),
+  () =>
+    (Array.isArray(waitingRows.data.value?.rows) ? (waitingRows.data.value.rows as SearchRow[]) : []).find(
+      (row) => row.instanceId === id.value,
+    ) ?? null,
 )
 
 const mayCancel = computed(() => hasPermission(me.data.value, incidentPermission))
@@ -95,7 +128,7 @@ const retry = useMutation({
     <template v-else-if="detail.data.value">
       <dl class="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-sm" data-testid="instance-summary">
         <dt>{{ t('processInstances.definition') }}</dt>
-        <dd>{{ detail.data.value.instance.definitionKey }}
+        <dd :title="detail.data.value.instance.definitionKey">{{ definitionLabel(detail.data.value.instance.definitionName, detail.data.value.instance.definitionKey) }}
           {{ t('process.versionLabel', {version: detail.data.value.versionNumber}) }}</dd>
         <dt>{{ t('processInstances.businessKey') }}</dt>
         <dd>{{ detail.data.value.instance.businessKey }}</dd>
@@ -122,7 +155,7 @@ const retry = useMutation({
           <span class="text-info">{{ t('processInstances.legendActive') }}</span>
           <span class="text-error">{{ t('processInstances.legendIncident') }}</span>
         </p>
-        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers"/>
+        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers" :details="details"/>
       </section>
 
       <section

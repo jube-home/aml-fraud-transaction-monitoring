@@ -19,6 +19,7 @@ export const incidentPermission = 84
 export interface ProcessInstance {
   instanceId: number
   definitionKey: string
+  definitionName?: string | null
   businessKey: string
   startedUser: string
   hookId: number | null

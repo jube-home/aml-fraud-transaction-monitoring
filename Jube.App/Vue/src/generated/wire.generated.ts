@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'AD0C6D9A1113F3B7'
+export const typesHash = '777C2145A4B16A53'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -7521,6 +7521,7 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto(
     activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto))(a[4] ?? null),
     engineReachable: a[5] ?? null,
     reviewers: ((v) => many(v, d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto))(a[6] ?? null),
+    definitionName: a[7] ?? null,
   }
 }
 
@@ -9145,6 +9146,7 @@ function d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto(value: unknown):
     expireAfterHours: a[11] ?? null,
     requiredApprovers: a[12] ?? null,
     allowOutside: a[13] ?? null,
+    definitionName: a[14] ?? null,
   }
 }
 
@@ -9230,6 +9232,7 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto(val
     createdUser: a[22] ?? null,
     createdDate: a[23] ?? null,
     content: a[24] ?? null,
+    warnings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[25] ?? null),
   }
 }
 
@@ -9241,6 +9244,7 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto(value: u
     message: a[1] ?? null,
     line: a[2] ?? null,
     column: a[3] ?? null,
+    isWarning: a[4] ?? null,
   }
 }
 
@@ -9273,6 +9277,7 @@ function d_Jube_Dto_Repository_ProcessHook_ProcessHookDto(value: unknown): unkno
     maxConcurrentInstances: a[12] ?? null,
     managedByBinding: a[13] ?? null,
     completionPolicy: a[14] ?? null,
+    definitionName: a[15] ?? null,
   }
 }
 
@@ -9338,6 +9343,8 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto(value: unknown
     createdDate: a[5] ?? null,
     state: a[6] ?? null,
     endTime: a[7] ?? null,
+    definitionName: a[8] ?? null,
+    startedVia: a[9] ?? null,
   }
 }
 
@@ -9468,6 +9475,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto(val
     approvedVersion: a[1] ?? null,
     instancesStarted: a[2] ?? null,
     lastStarted: a[3] ?? null,
+    definitionName: a[4] ?? null,
   }
 }
 
@@ -9591,6 +9599,125 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto(value: un
   }
 }
 
+function d_Jube_Dto_Repository_ProcessOffer_ProcessOfferCaseDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    definitionName: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessOffer_ProcessOfferDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    definitionName: a[2] ?? null,
+    sortOrder: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessOffer_ProcessOfferReplaceDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    entityKind: a[0] ?? null,
+    entityGuid: a[1] ?? null,
+    definitionKeys: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchFacetDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    count: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchQuery(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    state: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    businessKey: a[2] ?? null,
+    caseKeyValue: a[3] ?? null,
+    startedUser: a[4] ?? null,
+    waitingOn: a[5] ?? null,
+    stepKey: a[6] ?? null,
+    overdue: a[7] ?? null,
+    hasIncident: a[8] ?? null,
+    startedFrom: a[9] ?? null,
+    startedTo: a[10] ?? null,
+    endedFrom: a[11] ?? null,
+    endedTo: a[12] ?? null,
+    sort: a[13] ?? null,
+    descending: a[14] ?? null,
+    cursor: a[15] ?? null,
+    limit: a[16] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    rows: ((v) => many(v, d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRowDto))(a[0] ?? null),
+    total: a[1] ?? null,
+    nextCursor: a[2] ?? null,
+    byState: ((v) => many(v, d_Jube_Dto_Repository_ProcessSearch_ProcessSearchFacetDto))(a[3] ?? null),
+    byDefinition: ((v) => many(v, d_Jube_Dto_Repository_ProcessSearch_ProcessSearchFacetDto))(a[4] ?? null),
+    byStep: ((v) => many(v, d_Jube_Dto_Repository_ProcessSearch_ProcessSearchFacetDto))(a[5] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRowDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instanceId: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    definitionName: a[2] ?? null,
+    businessKey: a[3] ?? null,
+    caseId: a[4] ?? null,
+    caseKeyValue: a[5] ?? null,
+    state: a[6] ?? null,
+    stepName: a[7] ?? null,
+    waitingOnKind: a[8] ?? null,
+    waitingOnName: a[9] ?? null,
+    waitingSince: a[10] ?? null,
+    dueDate: a[11] ?? null,
+    overdue: a[12] ?? null,
+    hasIncident: a[13] ?? null,
+    startedUser: a[14] ?? null,
+    createdDate: a[15] ?? null,
+    endedDate: a[16] ?? null,
+    outcome: a[17] ?? null,
+    mirroredDate: a[18] ?? null,
+    startedVia: a[19] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessSearch_ProcessStatisticsRowDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    definitionName: a[1] ?? null,
+    stepKey: a[2] ?? null,
+    stepName: a[3] ?? null,
+    running: a[4] ?? null,
+    completedLast24Hours: a[5] ?? null,
+    overdue: a[6] ?? null,
+    incidents: a[7] ?? null,
+    averageMinutesInStep: a[8] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9643,6 +9770,19 @@ function d_Jube_Dto_Repository_ProcessTask_ProcessTaskDto(value: unknown): unkno
     overdue: a[16] ?? null,
     offersOutcome: a[17] ?? null,
     subject: a[18] ?? null,
+    description: a[19] ?? null,
+    outcomes: ((v) => many(v, d_Jube_Dto_Repository_ProcessTask_ProcessTaskOutcomeDto))(a[20] ?? null),
+    definitionName: a[21] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskOutcomeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    label: a[1] ?? null,
+    needsReason: a[2] ?? null,
   }
 }
 
@@ -11530,10 +11670,19 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessMonitoring.ProcessOutboxSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessStepSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto,
+  'Jube.Dto.Repository.ProcessOffer.ProcessOfferCaseDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferCaseDto,
+  'Jube.Dto.Repository.ProcessOffer.ProcessOfferDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferDto,
+  'Jube.Dto.Repository.ProcessOffer.ProcessOfferReplaceDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferReplaceDto,
+  'Jube.Dto.Repository.ProcessSearch.ProcessSearchFacetDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchFacetDto,
+  'Jube.Dto.Repository.ProcessSearch.ProcessSearchQuery': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchQuery,
+  'Jube.Dto.Repository.ProcessSearch.ProcessSearchResultDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchResultDto,
+  'Jube.Dto.Repository.ProcessSearch.ProcessSearchRowDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRowDto,
+  'Jube.Dto.Repository.ProcessSearch.ProcessStatisticsRowDto': d_Jube_Dto_Repository_ProcessSearch_ProcessStatisticsRowDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteResultDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteResultDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskDiagramDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDiagramDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskOutcomeDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskOutcomeDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskReassignDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskReassignDto,
   'Jube.Dto.Repository.RoleRegistry.RoleRegistryDto': d_Jube_Dto_Repository_RoleRegistry_RoleRegistryDto,
   'Jube.Dto.Repository.RoleRegistryPermission.RoleRegistryPermissionDto': d_Jube_Dto_Repository_RoleRegistryPermission_RoleRegistryPermissionDto,

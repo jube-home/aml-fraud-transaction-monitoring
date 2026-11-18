@@ -18,7 +18,7 @@ The Administrator role is created during migrations and has all available permis
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Security, then the Permissions card, which is presented to a user holding permission 36. Permissions can also be reached from the record of a Role, where a Permissions card opens the allocation for that Role alone. There is no longer a tree to expand, and a permission is no longer added to or deleted from a Role as a record of its own: the permissions of a Role are instead presented together as a set of switches.
+Navigate through the menu to Administration, then Platform, then Security, then the Permissions card, which is presented to a user holding permission 36. Permissions can also be reached from the record of a Role, where a Permissions card opens the allocation for that Role alone. There is no longer a tree to expand, and a permission is no longer added to or deleted from a Role as a record of its own: the permissions of a Role are instead presented together as a set of switches.
 
 {% comment %}SHOT id=administration-permissions-allocation
      route=/administration/security

@@ -22,7 +22,7 @@ withDefaults(
     tip?: string
     testid: string
     disabled?: boolean
-    tone?: 'neutral' | 'error'
+    tone?: 'neutral' | 'error' | 'primary'
   }>(),
   {hint: '', tip: '', disabled: false, tone: 'neutral'},
 )
@@ -35,7 +35,7 @@ const emit = defineEmits<{ select: [] }>()
     <button
       type="button"
       class="btn btn-ghost h-auto min-h-0 w-full justify-start gap-3 rounded-box border border-base-300 px-3 py-2 text-start font-medium"
-      :class="tone === 'error' ? 'text-error' : ''"
+      :class="tone === 'error' ? 'text-error' : tone === 'primary' ? 'border-primary text-primary' : ''"
       :disabled="disabled"
       :data-testid="testid"
       @click="emit('select')"

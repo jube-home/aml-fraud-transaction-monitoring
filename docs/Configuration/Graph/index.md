@@ -26,7 +26,7 @@ The pages are best read in the order given, as each relies upon the terms introd
 | Page                                                  | For whom                    | What it covers                                                                                                                                    |
 |-------------------------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | [Graph Concepts](Concepts/index.html)                 | Everyone                    | What a graph is, and every term used thereafter (node, edge, hop, hub, weight, motif and so on), carried through one worked example.              |
-| [Graph Registry](GraphRegistry/index.html)            | Administrators              | The configuration of a graph and of its edges under Administration, Graph setup, and the pointing of a Case Workflow at a graph.                  |
+| [Graph Registry](GraphRegistry/index.html)            | Administrators              | The configuration of a graph and of its edges under Administration, Data and integration, Graph setup, and the pointing of a Case Workflow at a graph.                  |
 | [Exploring a Graph](ExploringAGraph/index.html)       | Analysts and investigators  | The Graph page: every control of the explorer, its states, its limits and its permissions.                                                        |
 | [Graph on a Case](GraphOnACase/index.html)            | Analysts                    | The Network section of the case page, and the manner in which it works together with the Case Key Journal.                                        |
 

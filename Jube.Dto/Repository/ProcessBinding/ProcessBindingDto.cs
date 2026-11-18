@@ -78,5 +78,9 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Description("For a binding that puts a model's approvals in the hands of a process: whether the ordinary Approve and Reject buttons still work beside the process. Leave true for every other kind of binding.")]
         [Key(13)]
         public bool AllowOutside { get; set; } = true;
+
+        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Key(14)]
+        public string? DefinitionName { get; set; }
     }
 }

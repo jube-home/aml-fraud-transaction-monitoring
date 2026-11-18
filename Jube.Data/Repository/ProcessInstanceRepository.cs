@@ -55,6 +55,9 @@ namespace Jube.Data.Repository
             model.TenantRegistryId = tenantRegistryId;
             model.CreatedDate = DateTime.UtcNow;
             model.StateId = 1;
+            model.WaitingOnKindId = 5;
+            model.LastChangeDate = model.CreatedDate;
+            model.MirroredDate = model.CreatedDate;
 
             try
             {
@@ -135,6 +138,72 @@ namespace Jube.Data.Repository
                 .Set(s => s.EndedUser, endedUser)
                 .Set(s => s.EndedNote, note)
                 .UpdateAsync(token);
+        }
+
+        public Task<List<ProcessInstance>> ListRunningForMirrorAsync(int limit, CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == 1 && w.EngineInstanceId != null)
+                .OrderBy(o => o.MirroredDate == null ? 0 : 1)
+                .ThenBy(o => o.MirroredDate)
+                .Take(limit)
+                .ToListAsync(token);
+        }
+
+        public Task<int> ApplyMirrorAsync(long id, ProcessInstanceMirrorValues values,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.StateId == 1)
+                .Set(s => s.CurrentStepKey, values.CurrentStepKey)
+                .Set(s => s.CurrentStepName, values.CurrentStepName)
+                .Set(s => s.WaitingOnKindId, values.WaitingOnKindId)
+                .Set(s => s.WaitingOnName, values.WaitingOnName)
+                .Set(s => s.WaitingSince, values.WaitingSince)
+                .Set(s => s.DueDate, values.DueDate)
+                .Set(s => s.Overdue, values.Overdue)
+                .Set(s => s.HasIncident, values.HasIncident)
+                .Set(s => s.LastChangeDate, values.LastChangeDate)
+                .Set(s => s.MirroredDate, values.MirroredDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> TouchMirroredAsync(IReadOnlyCollection<long> ids, DateTime mirroredDate,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && ids.Contains(w.Id))
+                .Set(s => s.MirroredDate, mirroredDate)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> MarkEndedByEngineAsync(long id, short state, string outcome, DateTime endedDate,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.StateId == 1)
+                .Set(s => s.StateId, state)
+                .Set(s => s.EndedDate, endedDate)
+                .Set(s => s.Outcome, outcome)
+                .Set(s => s.WaitingOnKindId, (short?)5)
+                .Set(s => s.WaitingOnName, (string)null)
+                .Set(s => s.WaitingSince, (DateTime?)null)
+                .Set(s => s.DueDate, (DateTime?)null)
+                .Set(s => s.Overdue, false)
+                .Set(s => s.LastChangeDate, endedDate)
+                .Set(s => s.MirroredDate, endedDate)
+                .UpdateAsync(token);
+        }
+
+        public async Task<HashSet<string>> ListFailedStepInstancesAsync(IReadOnlyCollection<string> engineInstanceIds,
+            CancellationToken token = default)
+        {
+            var found = await dbContext.ProcessStepLedger
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.StatusId == 4
+                                                                   && engineInstanceIds.Contains(w.ProcessInstanceId))
+                .Select(s => s.ProcessInstanceId).Distinct().ToListAsync(token);
+
+            return [.. found];
         }
 
         public Task<int> CountStartedSinceAsync(int hookId, DateTime since, CancellationToken token = default)

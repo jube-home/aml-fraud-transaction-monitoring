@@ -33,4 +33,4 @@ from pg_stat_user_tables
 
 ## Permissions and security
 
-Both endpoints are restricted to the landlord tenant, with any other caller receiving 403, and neither is scoped to a tenant or Model, the tables and indexes of a database being shared infrastructure and not tenant data. Each is also presented in the user interface by navigating through the menu to Administration, then Performance, where Postgres table statistics and Postgres index statistics are found in the Postgres family.
+Both endpoints are restricted to the landlord tenant, with any other caller receiving 403, and neither is scoped to a tenant or Model, the tables and indexes of a database being shared infrastructure and not tenant data. Each is also presented in the user interface by navigating through the menu to Administration, then Platform, then Performance, where Postgres table statistics and Postgres index statistics are found in the Postgres family.

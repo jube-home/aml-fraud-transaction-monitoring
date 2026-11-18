@@ -118,7 +118,7 @@ namespace Jube.Service.Repository.ProcessHook
 
                 op.Rows(rows.Count);
 
-                return rows.Select(ToDto).ToList();
+                return await ToDtosAsync(rows, token).ConfigureAwait(false);
             });
         }
 
@@ -130,7 +130,7 @@ namespace Jube.Service.Repository.ProcessHook
 
                 op.Entity(row.Id);
 
-                return ToDto(row);
+                return (await ToDtosAsync([row], token).ConfigureAwait(false))[0];
             });
         }
 
@@ -165,7 +165,7 @@ namespace Jube.Service.Repository.ProcessHook
 
                 op.Entity(row.Id);
 
-                return ToDto(row);
+                return (await ToDtosAsync([row], token).ConfigureAwait(false))[0];
             });
         }
 
@@ -288,6 +288,21 @@ namespace Jube.Service.Repository.ProcessHook
             row.MaxStartsPerMinute = request.MaxStartsPerMinute;
             row.MaxConcurrentInstances = request.MaxConcurrentInstances;
             row.CompletionPolicyId = (short)request.CompletionPolicy;
+        }
+
+        private async Task<List<ProcessHookDto>> ToDtosAsync(IReadOnlyCollection<HookRow> rows, CancellationToken token)
+        {
+            var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                .NamesByKeysAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+
+            return rows.Select(row =>
+            {
+                var dto = ToDto(row);
+
+                dto.DefinitionName = names.GetValueOrDefault(row.DefinitionKey);
+
+                return dto;
+            }).ToList();
         }
 
         private static ProcessHookDto ToDto(HookRow row)

@@ -30,6 +30,7 @@ export interface GuardFinding {
   message: string
   line: number | null
   column: number | null
+  isWarning?: boolean
 }
 
 export interface ProcessDefinition {

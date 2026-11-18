@@ -20,7 +20,9 @@ import {Activity} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
+import {definitionLabel} from './definitionName'
 import {formatWhen} from './instanceApi'
+import {searchApi, searchLink, searchPermission, statisticsKey, type StepStatistic} from './searchApi'
 import {
   deadKey,
   emissionsKey,
@@ -65,6 +67,29 @@ const emissions = useQuery({
   refetchInterval: 15_000,
   retry: false,
 })
+
+const mayStatistics = computed(() => allowed.value && hasPermission(me.data.value, searchPermission))
+
+const statistics = useQuery({
+  queryKey: statisticsKey,
+  queryFn: () => searchApi.statistics(),
+  enabled: mayStatistics,
+  refetchInterval: 30_000,
+  retry: false,
+})
+
+function minutes(value: number | null): string {
+  return value === null ? t('processStatus.none') : t('processStatus.durations.minutes', {n: Math.round(value)})
+}
+
+function target(row: StepStatistic, extra: Parameters<typeof searchLink>[0]) {
+  return searchLink({
+    state: 'running',
+    definitionKey: row.definitionKey,
+    stepKey: row.stepName,
+    ...extra,
+  })
+}
 
 const requeue = useMutation({
   mutationFn: (id: number) => statusApi.requeue(id),
@@ -286,10 +311,57 @@ function span(seconds: number | null): string {
             </thead>
             <tbody>
             <tr v-for="row in status.data.value.definitions" :key="row.definitionKey">
-              <td>{{ row.definitionKey }}</td>
+              <td :title="row.definitionKey">{{ definitionLabel(row.definitionName, row.definitionKey) }}</td>
               <td>{{ row.approvedVersion ?? '' }}</td>
               <td>{{ row.instancesStarted }}</td>
               <td>{{ formatWhen(row.lastStarted, locale) }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section v-if="mayStatistics" class="flex min-w-0 flex-col gap-1" data-testid="status-processes">
+        <h2 class="text-base font-semibold">{{ t('processStatus.processSteps') }}</h2>
+        <p v-if="statistics.isError.value" role="alert" class="text-sm" data-testid="status-processes-failed">
+          {{ t('processStatus.processStepsFailed') }}
+        </p>
+        <p v-else-if="(statistics.data.value ?? []).length === 0" class="text-base-content/70 text-sm">
+          {{ t('processStatus.noProcessSteps') }}
+        </p>
+        <div v-else class="min-w-0 overflow-auto">
+          <table class="table table-sm">
+            <thead class="text-base-content">
+            <tr>
+              <th>{{ t('processStatus.process') }}</th>
+              <th>{{ t('processStatus.stepColumn') }}</th>
+              <th>{{ t('processStatus.running') }}</th>
+              <th>{{ t('processStatus.completedDay') }}</th>
+              <th>{{ t('processStatus.overdueColumn') }}</th>
+              <th>{{ t('processStatus.incidentsColumn') }}</th>
+              <th>{{ t('processStatus.averageInStep') }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="row in statistics.data.value" :key="`${row.definitionKey}/${row.stepName}`"
+                :class="{'font-semibold': row.stepName === ''}"
+                :data-testid="`status-process-${row.definitionKey}-${row.stepName}`">
+              <td>{{ row.stepName === '' ? (row.definitionName ?? row.definitionKey) : '' }}</td>
+              <td :class="{'ps-6': row.stepName !== ''}">{{ row.stepName }}</td>
+              <td>
+                <RouterLink v-if="row.running > 0" class="link" :to="target(row, {})">{{ row.running }}</RouterLink>
+                <span v-else>{{ row.running }}</span>
+              </td>
+              <td>{{ row.completedLast24Hours }}</td>
+              <td>
+                <RouterLink v-if="row.overdue > 0" class="link" :to="target(row, {overdue: true})">{{ row.overdue }}</RouterLink>
+                <span v-else>{{ row.overdue }}</span>
+              </td>
+              <td>
+                <RouterLink v-if="row.incidents > 0" class="link" :to="target(row, {hasIncident: true})">{{ row.incidents }}</RouterLink>
+                <span v-else>{{ row.incidents }}</span>
+              </td>
+              <td>{{ minutes(row.averageMinutesInStep) }}</td>
             </tr>
             </tbody>
           </table>

@@ -21,7 +21,7 @@ A: Use PostgreSQL JSONB operators. For efficiency, promote the key via Archive K
 
 **Q: What is the visualisation system?**
 
-A: A self-service dashboard tool with a canvas, parameters and SQL data sources rendered as grids, charts, HTML or maps. Dashboards are viewed under Visualisation in the main menu and built under Administration, Visualisation setup. A dashboard can be embedded in the case page, as its Dashboard section, and role permissions can hide data sources or parameters. See [Visualisations](../Configuration/Visualisations/index.html).
+A: A self-service dashboard tool with a canvas, parameters and SQL data sources rendered as grids, charts, HTML or maps. Dashboards are viewed under Visualisation in the main menu and built under Administration, Data and integration, Visualisation setup. A dashboard can be embedded in the case page, as its Dashboard section, and role permissions can hide data sources or parameters. See [Visualisations](../Configuration/Visualisations/index.html).
 
 **Q: Is SQL in visualisations safe?**
 
