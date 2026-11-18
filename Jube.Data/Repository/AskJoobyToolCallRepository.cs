@@ -33,6 +33,17 @@ namespace Jube.Data.Repository
             return model;
         }
 
+        public Task CompleteAsync(int id, string result, byte statusId, long durationMs,
+            CancellationToken token = default)
+        {
+            return dbContext.AskJoobyToolCall
+                .Where(w => w.Id == id)
+                .Set(s => s.Result, result)
+                .Set(s => s.StatusId, statusId)
+                .Set(s => s.DurationMs, durationMs)
+                .UpdateAsync(token);
+        }
+
         public Task<List<AskJoobyToolCall>> ListByRunIdsAsync(IReadOnlyCollection<int> runIds,
             CancellationToken token = default)
         {

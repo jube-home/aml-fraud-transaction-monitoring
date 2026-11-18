@@ -123,5 +123,12 @@ namespace Jube.Dto.AskJoobyConversation
                      "tool name and Detail the exact arguments, so the caller sees precisely what would change.")]
         [Key(17)]
         public string? ApprovalId { get; set; }
+
+        [Description("Kind \"Text\" for a completed Assistant reply only: true when the Text is the complete " +
+                     "final reply and replaces the text already streamed for it, because checking the reply " +
+                     "against the documentation changed it. False or absent means Text, if any, is only " +
+                     "appended to what has already been streamed.")]
+        [Key(18)]
+        public bool Replace { get; set; }
     }
 }

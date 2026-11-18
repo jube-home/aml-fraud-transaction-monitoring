@@ -18,6 +18,7 @@ using Jube.AskJooby.Tools.Compaction.Interfaces;
 using Jube.AskJooby.Tools.Delegation.Interfaces;
 using Jube.AskJooby.Tools.DemoDataset.Interfaces;
 using Jube.AskJooby.Tools.Export.Interfaces;
+using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Prompts.Models;
@@ -85,7 +86,9 @@ namespace Jube.AskJooby.Agents.Models
         IAgentGuardRejectionLedger? GuardRejectionLedger = null,
         IReadOnlyList<AgentGuardRuleSetting>? AgentGuardRules = null,
         PageContext? PageContext = null,
-        IToolApprovalGate? ApprovalGate = null)
+        IToolApprovalGate? ApprovalGate = null,
+        ITurnGovernor? Governor = null,
+        int? MaxIterationsPerChildRequest = null)
     {
         public static readonly RunContext None = new(null, null, null, _ => false);
 

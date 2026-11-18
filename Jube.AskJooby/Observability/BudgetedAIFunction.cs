@@ -12,6 +12,9 @@
  */
 
 using System.Text.Json;
+using Jube.AskJooby.Governance;
+using Jube.AskJooby.Governance.Interfaces;
+using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Observability.Interfaces;
 using Microsoft.Extensions.AI;
 
@@ -19,8 +22,9 @@ namespace Jube.AskJooby.Observability
 {
     public sealed class BudgetedAiFunction(
         AIFunction inner,
-        ITokenBudget budget,
-        ITurnActivityLedger? activity = null) : AIFunction
+        ITokenBudget? budget,
+        ITurnActivityLedger? activity = null,
+        ITurnGovernor? governor = null) : AIFunction
     {
         public override string Name => inner.Name;
         public override string Description => inner.Description;
@@ -31,7 +35,12 @@ namespace Jube.AskJooby.Observability
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (budget.IsExhausted)
+            if (governor?.Assess() is { Level: TurnLevel.Hard, Reason: { } reason })
+            {
+                return TurnGovernorMessages.RefuseTool(reason);
+            }
+
+            if (budget?.IsExhausted == true)
             {
                 return
                     "You have done a lot of digging on this turn, so stop here and take stock rather "
@@ -43,7 +52,24 @@ namespace Jube.AskJooby.Observability
 
             activity?.RecordToolCall();
 
+            if (governor is not null)
+            {
+                governor.RecordToolSignature(Name, Signature(arguments));
+            }
+
             return await inner.InvokeAsync(arguments, cancellationToken);
+        }
+
+        private static string Signature(AIFunctionArguments arguments)
+        {
+            try
+            {
+                return JsonSerializer.Serialize(arguments);
+            }
+            catch (NotSupportedException)
+            {
+                return string.Empty;
+            }
         }
     }
 }

@@ -20,6 +20,8 @@ using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Delegation.Models;
+using Jube.AskJooby.Governance;
+using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Tools.History.Interfaces;
 using Jube.AskJooby.Tools.Memory.Interfaces;
@@ -73,6 +75,11 @@ namespace Jube.AskJooby.Tools.Delegation
             string task,
             CancellationToken token = default)
         {
+            if (RefuseGoverned() is { } governedSingle)
+            {
+                return Task.FromResult(governedSingle);
+            }
+
             if (childContext.TokenBudget?.IsExhausted == true)
             {
                 return Task.FromResult(
@@ -125,6 +132,11 @@ namespace Jube.AskJooby.Tools.Delegation
             {
                 throw new ArgumentException(
                     "SpawnAgents needs at least two independent sub-tasks -- use SpawnAgent for just one.");
+            }
+
+            if (RefuseGoverned() is { } governedBatch)
+            {
+                return governedBatch;
             }
 
             if (childContext.TokenBudget?.IsExhausted == true)
@@ -184,6 +196,24 @@ namespace Jube.AskJooby.Tools.Delegation
             }
 
             return builder.ToString();
+        }
+
+        private string? RefuseGoverned()
+        {
+            if (childContext.Governor is not { } governor)
+            {
+                return null;
+            }
+
+            if (governor.Assess() is { Level: TurnLevel.Hard, Reason: { } reason })
+            {
+                return TurnGovernorMessages.RefuseSpawn(reason);
+            }
+
+            return depth == 0 && governor.TryClaimRetrievalSteer(
+                childContext.RetrievedBiteLedger?.AnyRetrieved == true, childContext.TurnActivity?.AgentCalls ?? 0)
+                ? TurnGovernorMessages.RetrievalSteer
+                : null;
         }
 
         private async Task<string> RunIsolatedAndForwardAsync(

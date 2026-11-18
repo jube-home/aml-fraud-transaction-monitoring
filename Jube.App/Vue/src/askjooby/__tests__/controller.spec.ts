@@ -115,6 +115,53 @@ describe('the Jooby controller', () => {
     expect(meta[0]!.html).not.toContain('jooby-feedback')
   })
 
+  it('keeps the streamed answer in place while it is checked and only replaces it when the check changed it', async () => {
+    const unchanged = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValue(
+          itemsOf(
+            {kind: 'Text', text: 'The answer '},
+            {kind: 'Text', text: 'is 42.'},
+            {kind: 'Validation', text: 'Passing this to the checker.'},
+            {kind: 'Text', text: '', messageId: 5},
+            {kind: 'Stats', inputTokens: 3, outputTokens: 4},
+          ),
+        ),
+    })
+    const first = build(unchanged)
+
+    await first.controller.newConversation(true)
+    await settle()
+
+    expect(first.messages.filter((message) => message.role === 'ai')).toEqual([
+      {role: 'ai', text: 'The answer is 42.'},
+    ])
+    expect(first.messages.filter((message) => message.role === 'meta')).toHaveLength(1)
+    expect(first.messages.filter((message) => message.role === 'meta')[0]!.html).toContain('↑3')
+
+    const revised = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValue(
+          itemsOf(
+            {kind: 'Text', text: 'The answer is 41.'},
+            {kind: 'Validation', text: 'Passing this to the checker.'},
+            {kind: 'Revision', text: 'Revised after the check.'},
+            {kind: 'Text', text: 'The answer is 42.', replace: true, messageId: 6},
+          ),
+        ),
+    })
+    const second = build(revised)
+
+    await second.controller.newConversation(true)
+    await settle()
+
+    expect(second.messages.filter((message) => message.role === 'ai')).toEqual([
+      {role: 'ai', text: 'The answer is 42.'},
+    ])
+  })
+
   it('speaks through the supplied translator and falls back to English for a missing key', async () => {
     const {controller, messages} = build(fakeApi(), {
       t: (key) => (key === 'askJooby.errorFileType' ? 'tłumaczenie' : key),

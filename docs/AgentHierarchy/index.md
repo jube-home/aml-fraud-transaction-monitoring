@@ -26,7 +26,7 @@ resolves there instead.
 | supervisors                          | 33                                                                                                  |
 | leaves attached straight to a domain | 10                                                                                                  |
 | domains                              | 9                                                                                                   |
-| delegation hops                      | root → domain → supervisor → leaf is three, exactly `RunContext.MaxDepth`; a collapsed slice is two |
+| delegation hops                      | root → domain → supervisor → leaf is three hops and the web researcher a fourth, so the default `AskJoobyMaxSpawnDepth` (`RunContext.MaxDepth`) is 4; a collapsed slice is two |
 | widest fan-out                       | 9, counting cross-domain reach; `RunContext.MaxFanOut` caps one spawn call at 8, not the roster     |
 | largest toolbox                      | 15                                                                                                  |
 | shared reads                         | 328 assignments, all idempotent and non-destructive; no change is shared                            |
@@ -5561,8 +5561,8 @@ it holds no change at all.
 
 The tree above is a design, not a wiring. Four things in `Jube.AskJooby` decide whether it can execute as drawn:
 
-* `RunContext.MaxDepth` defaults to 3 and `AgentFactory` only offers a delegation tool while `depth < context.MaxDepth`,
-  so root to domain to supervisor to leaf is exactly the budget and there is no room for a fifth tier; the nine slices
+* `RunContext.MaxDepth` is set from `AskJoobyMaxSpawnDepth`, which defaults to 4, and `AgentFactory` only offers a delegation tool while `depth < context.MaxDepth`,
+  so root to domain to supervisor to leaf, plus the web researcher a hop below a leaf, is exactly the budget and there is no room for a further tier; the nine slices
   that reduced to a single leaf are attached straight to their domain rather than kept behind a supervisor that would
   route to one child, which also buys back a hop for them.
 * `RunContext.MaxFanOut` defaults to 8 and `SpawnAgentTool` rejects a *single spawn call* that exceeds it, which is a

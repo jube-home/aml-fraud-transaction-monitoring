@@ -148,6 +148,34 @@ look done but it is not, "because a wrong inference left standing silently skips
 before starting work on a workflow, and again after any interruption, is how an earlier turn's completed steps are
 not redone and do not waste the budget that stopped the previous turn in the first place.
 
+## The turn governor: limits across the whole turn, and what happens when one is reached
+
+A turn can involve the top-level agent and a tree of Joobriks it has sent out. The per-agent iteration cap passed to
+the model library cannot bound that on its own: it is per agent, and when it is reached the library simply stops
+without producing an answer. `TurnGovernor` (`Jube.AskJooby/Governance/TurnGovernor.cs`) is created once per turn
+and shared by every agent in it, so its limits hold across the whole tree.
+
+It counts model calls (through `GovernedChatClient`, which wraps every agent's chat client), tool calls and agents
+sent out (through the turn activity ledger), hand-backs, the wall clock, the token budget, and identical repeated
+tool calls (through `BudgetedAiFunction`). Each limit is a setting, listed in the environment variables page under
+`AskJoobyRootWallClockSeconds`, `AskJoobyMaxModelCallsPerTurn` and the others that follow it; a value of 0 switches
+that limit off.
+
+Reaching a limit happens in two stages. At `AskJoobyTurnSoftLimitPercent` of a limit, the next model call is given
+one short nudge to answer with what it already has. At the limit itself the next model call has every tool removed
+and is told to answer from what has been gathered, which ends the turn with an answer in place of a cut-off. A tool
+or `SpawnAgent` call made after that is refused with the same instruction. If the top-level run stalls, whether by
+going silent for `AskJoobyRootIdleSeconds` or by exceeding the wall clock, or fails part-way, the evidence the turn
+had already gathered (the documentation retrieved and the tool results) is put to the model once more with no tools
+to write the answer. A turn that has gathered nothing falls back to the empty-reply message instead.
+
+The same call repeated with identical arguments is a loop: the third repeat steers, and one more ends the turn. The
+first time the top-level agent tries to send out a Joobrik after retrieving documentation itself, it is told once to
+answer from that documentation if it covers the question (`AskJoobySteerBeforeFirstSpawn`).
+
+Why a turn ended is recorded on its top-level run as `AskJoobyRun.StopReasonId` (the codes are in the column
+comment), and an early end is shown to the caller as a step saying so.
+
 ## Cross-reference
 
 * `docs/AskJooby/DataPointerCache.md` -- `CacheAssembledTable`, which `HandBack`/`SpawnAgent`/`SpawnAgents` all tell
