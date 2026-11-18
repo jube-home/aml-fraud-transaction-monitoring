@@ -154,9 +154,14 @@ function version(patch: Record<string, unknown> = {}): Record<string, unknown> {
   }
 }
 
+const tools = [
+  {name: 'CaseNoteInsert', group: 'Notes', title: 'Case note insert', description: 'Adds a note.', kind: 'Write', requiredPermissions: [68], parameters: [], output: ''},
+]
+
 function routes(extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
+    ['GET', /\/api\/ProcessTool$/, () => ({status: 200, body: tools})],
     ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [definition]})],
     ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({status: 200, body: version()})],
   ]
@@ -313,6 +318,24 @@ describe('ProcessEditorPage', () => {
     await harness.settle()
 
     expect(select).toHaveBeenCalledWith(documented)
+  })
+
+  it('loads the tool catalogue for the step browser and offers a notes toggle that is display only', async () => {
+    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, {})
+    await ready()
+
+    expect(api.calls.some((call) => call.method === 'GET' && call.path === '/api/ProcessTool')).toBe(true)
+
+    const toggle = harness.byTestId('editor-notes') as HTMLButtonElement
+
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+
+    toggle.click()
+    await harness.settle()
+
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('opens an existing version, keeps its key and name fixed and saves a new version of it', async () => {

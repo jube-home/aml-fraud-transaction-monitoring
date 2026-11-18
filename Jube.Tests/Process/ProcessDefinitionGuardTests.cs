@@ -271,7 +271,7 @@ namespace Jube.Test.Process
         {
             return ProcessDocuments.Bpmn(ProcessDocuments.Process(
                 "<bpmn:startEvent id=\"s\"/><bpmn:userTask id=\"u\" name=\"Check it\" camunda:candidateGroups=\"analysts\">"
-                + inner + "</bpmn:userTask><bpmn:endEvent id=\"e\"/>" + extra
+                + inner + "</bpmn:userTask><bpmn:endEvent id=\"e\" name=\"Done\"/>" + extra
                 + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"u\"/>"
                 + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"u\" targetRef=\"e\"/>"));
         }

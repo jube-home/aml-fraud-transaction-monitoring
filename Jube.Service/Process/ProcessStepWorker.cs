@@ -244,7 +244,7 @@ namespace Jube.Service.Process
             var runAs = Text(task, RunAsVariable);
 
             var identity = await identities.ResolveAsync(tenantRegistryId,
-                executor.IdentityMode == StepIdentityMode.Initiator ? initiator : runAs, token).ConfigureAwait(false);
+                executor.IdentityModeFor(task.TopicName) == StepIdentityMode.Initiator ? initiator : runAs, token).ConfigureAwait(false);
 
             if (identity is null)
             {

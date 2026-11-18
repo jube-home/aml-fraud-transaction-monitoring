@@ -21,6 +21,8 @@ import {
   readDefaultFlowId,
   readDocumentation,
   readInputs,
+  readOutputs,
+  readProcessDocumentation,
   readMessageName,
   readName,
   readProcessProperties,
@@ -33,6 +35,8 @@ import {
   writeDefaultFlow,
   writeDocumentation,
   writeInputs,
+  writeOutputs,
+  writeProcessDocumentation,
   writeMessageName,
   writeName,
   writeProcessProperties,
@@ -304,5 +308,46 @@ describe('moddle access', () => {
 
     expect(readProcessProperties(root)).toEqual({})
     expect(await loaded.xml()).not.toContain('camunda:properties')
+  })
+
+  it('writes the output parameter of a step beside its inputs and keeps each when the other changes', async () => {
+    const loaded = await load()
+    const task = loaded.element('close')
+
+    writeInputs(loaded.services, task, [{name: 'caseId', value: '${caseId}'}])
+    writeOutputs(loaded.services, task, [{name: 'note', value: '${close_result}'}])
+
+    expect(readInputs(task)).toEqual([{name: 'caseId', value: '${caseId}'}])
+    expect(readOutputs(task)).toEqual([{name: 'note', value: '${close_result}'}])
+
+    writeInputs(loaded.services, task, [{name: 'caseId', value: '7'}])
+
+    expect(readOutputs(task)).toEqual([{name: 'note', value: '${close_result}'}])
+
+    writeOutputs(loaded.services, task, [])
+
+    expect(readOutputs(task)).toEqual([])
+    expect(readInputs(task)).toEqual([{name: 'caseId', value: '7'}])
+
+    writeInputs(loaded.services, task, [])
+
+    expect((task.businessObject.extensionElements as unknown) ?? undefined).toBeUndefined()
+    expect(await loaded.xml()).not.toContain('camunda:outputParameter')
+  })
+
+  it('reads and writes the documentation of the whole process', async () => {
+    const loaded = await load()
+    const root = {id: 'review-alert', businessObject: loaded.process}
+
+    expect(readProcessDocumentation(root)).toBe('')
+
+    writeProcessDocumentation(loaded.services, root, 'Purpose: Review an alert.')
+
+    expect(readProcessDocumentation(root)).toBe('Purpose: Review an alert.')
+    expect(await loaded.xml()).toContain('Purpose: Review an alert.')
+
+    writeProcessDocumentation(loaded.services, root, '  ')
+
+    expect(readProcessDocumentation(root)).toBe('')
   })
 })

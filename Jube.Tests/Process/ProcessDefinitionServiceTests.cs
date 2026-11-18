@@ -291,6 +291,47 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task AProcessWithNoPurposeStatementIsWarnedAtUploadAndRefusedAtApprovalUntilItHasOneAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81);
+            var runAs = await SeedUserAsync(tenant, 1);
+            var approver = await SeedUserAsync(tenant, 44);
+            var engine = new FakeEngine();
+            var authoring = await ServiceAsync(author, engine: engine);
+            var approving = await ServiceAsync(approver, engine: engine);
+
+            var purposeless = ProcessDocuments.Process(
+                    "<bpmn:startEvent id=\"s\"/><bpmn:endEvent id=\"e\" name=\"Done\"/>"
+                    + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"e\"/>", "purposeless")
+                .Replace("<bpmn:documentation>Purpose: A test process.</bpmn:documentation>", string.Empty);
+
+            var uploaded = await authoring.UploadAsync(Upload(purposeless));
+
+            uploaded.Accepted.Should().BeTrue();
+            uploaded.Findings.Should().ContainSingle().Which.Code.Should().Be("ProcessNeedsPurpose");
+
+            await authoring.SubmitAsync(uploaded.Version!.Id, Submit(runAs));
+
+            var refused = await Record.ExceptionAsync(() => approving.ApproveAsync(uploaded.Version.Id));
+
+            refused.Should().BeOfType<ValidationException>().Which.Message.Should().Contain("purpose");
+            engine.Deployments.Should().BeEmpty();
+
+            var stated = purposeless.Replace("isExecutable=\"true\" camunda:historyTimeToLive=\"7\">",
+                "isExecutable=\"true\" camunda:historyTimeToLive=\"7\"><bpmn:documentation>Purpose: Ends at once.</bpmn:documentation>");
+
+            var fixedUpload = await authoring.UploadAsync(Upload(stated));
+
+            fixedUpload.Findings.Should().BeEmpty();
+
+            await authoring.SubmitAsync(fixedUpload.Version!.Id, Submit(runAs));
+
+            (await approving.ApproveAsync(fixedUpload.Version.Id)).Status
+                .Should().Be((int)ProcessDefinitionVersionStatus.Approved);
+        }
+
+        [Fact]
         public async Task APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync()
         {
             var tenant = await SeedTenantAsync();
@@ -305,7 +346,7 @@ namespace Jube.Test.Process
                 "<bpmn:startEvent id=\"s\"/>"
                 + "<bpmn:userTask id=\"u\" name=\"Check it\" camunda:candidateGroups=\"analysts\"/>"
                 + "<bpmn:userTask id=\"v\" name=\"Then sign\" camunda:candidateGroups=\"analysts\">"
-                + "<bpmn:documentation>  </bpmn:documentation></bpmn:userTask><bpmn:endEvent id=\"e\"/>", "silent");
+                + "<bpmn:documentation>  </bpmn:documentation></bpmn:userTask><bpmn:endEvent id=\"e\" name=\"Done\"/>", "silent");
 
             var uploaded = await authoring.UploadAsync(Upload(silent));
 

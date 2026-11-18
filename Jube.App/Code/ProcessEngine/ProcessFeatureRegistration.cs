@@ -54,7 +54,7 @@ namespace Jube.App.Code.ProcessEngine
                 ? parsed
                 : 30;
 
-            IProcessDefinitionGuard guard = new ProcessDefinitionGuard();
+            IProcessDefinitionGuard guard = new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
 
             ProcessStartupVerifier.Verify(guard);
 

@@ -80,7 +80,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessDefinitionServiceTests
 
-`Jube.Test.Process.ProcessDefinitionServiceTests` — 17 tests. Category: Service.
+`Jube.Test.Process.ProcessDefinitionServiceTests` — 18 tests. Category: Service.
 
 | Test                                                                                              | Kind   | Verifies |
 |---------------------------------------------------------------------------------------------------|--------|----------|
@@ -90,6 +90,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `SubmittingNeedsARealRunAsUserInTheSameTenantAndRealPermissionIdsAsync`                           | Fact   | Submitting needs areal run as user in the same tenant and real permission ids. |
 | `ADecisionTableNeedsNoRunAsUserAndTheMakerCannotBeTheCheckerAsync`                                | Fact   | ADecision table needs no run as user and the maker cannot be the checker. |
 | `ApprovalDeploysTheGuardedBytesRecordsTheDeploymentAndSupersedesTheOldVersionAsync`               | Fact   | Approval deploys the guarded bytes records the deployment and supersedes the old version. |
+| `AProcessWithNoPurposeStatementIsWarnedAtUploadAndRefusedAtApprovalUntilItHasOneAsync` | Fact   | A process with no purpose statement is warned at upload and refused at approval until it has one. |
 | `APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync` | Fact   | A person step that says nothing is warned at upload and submit and refused at approval until it is documented. |
 | `AnEngineFailureLeavesTheVersionPendingSoApprovalCanBeRetriedAsync`                               | Fact   | An engine failure leaves the version pending so approval can be retried. |
 | `ADocumentTheGuardNoLongerAcceptsCannotBeApprovedAsync`                                           | Fact   | ADocument the guard no longer accepts cannot be approved. |
@@ -593,3 +594,80 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `AskJoobyWillNotStartAProcessOnAClosedCaseOrOneLockedToSomeoneElseAsync`                         | Fact   | Ask jooby will not start a process on a closed case or one locked to someone else. |
 | `AskJoobyWillNotStartASecondRunningInstanceUnlessTheProcessIsReEntrantAsync`                     | Fact   | Ask jooby will not start a second running instance unless the process is re entrant. |
 | `HowAProcessWasStartedIsRecordedAndShownAsync`                                                   | Fact   | How a process was started is recorded and shown. |
+
+### ProcessToolRegistryTests
+
+`Jube.Test.Process.ProcessToolRegistryTests` — 9 tests. Category: Unit.
+
+| Test                                                                               | Kind   | Verifies |
+|------------------------------------------------------------------------------------|--------|----------|
+| `EveryCataloguedToolIsClassifiedReadWriteAllowedOrRefusedWithAReason`              | Fact   | Every catalogued tool is classified read write allowed or refused with a reason. |
+| `EveryToolTheAgentBinderCanBindHasAClassificationSoANewAgentToolCannotBeForgotten` | Fact   | Every tool the agent binder can bind has a classification so a new agent tool cannot be forgotten. |
+| `TheCountsOfEachClassificationAreReviewedWheneverACatalogueChangeMovesThem`        | Fact   | The counts of each classification are reviewed whenever a catalogue change moves them. |
+| `ReadsAreAllowedExceptWhatAgentsCannotBindOrOnlyTheOperatorMayUse`                 | Fact   | Reads are allowed except what agents cannot bind or only the operator may use. |
+| `OnlyTheDeliberatelyListedWritesAreAllowedAndEveryListedWriteIsARealWrite`         | Fact   | Only the deliberately listed writes are allowed and every listed write is a real write. |
+| `TheCaseOperationsNotificationsAndProcessStartsAreTheWritesOnOffer`                | Fact   | The case operations notifications and process starts are the writes on offer. |
+| `NoDeleteAndNothingAdministrativeIsEverOffered`                                    | Fact   | No delete and nothing administrative is ever offered. |
+| `EveryOfferedToolHasAGroupATitleADescriptionAndNoAgentGroupExists`                 | Fact   | Every offered tool has a group a title a description and no agent group exists. |
+| `AToolCarriesItsParametersWithTypesRequirementsAndDescriptions`                    | Fact   | A tool carries its parameters with types requirements and descriptions. |
+
+### ProcessToolGuardTests
+
+`Jube.Test.Process.ProcessToolGuardTests` — 7 tests. Category: Unit.
+
+| Test                                                                            | Kind   | Verifies |
+|---------------------------------------------------------------------------------|--------|----------|
+| `AToolStepWithItsRequiredInputsAndASavedResultIsAccepted`                       | Fact   | A tool step with its required inputs and a saved result is accepted. |
+| `AToolThatIsNotInTheRegistryIsRefusedAndSoIsAnyToolWhenThereIsNoRegistry`       | Fact   | A tool that is not in the registry is refused and so is any tool when there is no registry. |
+| `AnInputTheToolDoesNotTakeAMissingRequiredInputAndARepeatedInputAreEachRefused` | Fact   | An input the tool does not take a missing required input and a repeated input are each refused. |
+| `AResultMayBeSavedUnderOnePlainNameOnly`                                        | Fact   | A result may be saved under one plain name only. |
+| `AnInputExpressionIsHeldToTheSameGrammarAsAnyOther`                             | Fact   | An input expression is held to the same grammar as any other. |
+| `AToolStepNeedsAnErrorPathLikeAnyOtherStepThatCanBeRefused`                     | Fact   | A tool step needs an error path like any other step that can be refused. |
+| `EveryUndocumentedElementIsAWarningThatNamesIt`                                 | Fact   | Every undocumented element is a warning that names it. |
+
+### ProcessToolArgumentsTests
+
+`Jube.Test.Process.ProcessToolArgumentsTests` — 4 tests. Category: Unit.
+
+| Test                                                            | Kind   | Verifies |
+|-----------------------------------------------------------------|--------|----------|
+| `TextIsCoercedToTheTypeTheToolDeclares`                         | Fact   | Text is coerced to the type the tool declares. |
+| `AnObjectOrArrayIsParsedFromJsonTextOrCarriedFromAJsonVariable` | Fact   | An object or array is parsed from json text or carried from a json variable. |
+| `AValueThatIsNotOfTheDeclaredTypeIsRefusedWithoutEchoingIt`     | Theory | A value that is not of the declared type is refused without echoing it. |
+| `OnlyDeclaredParametersAreTakenAndNothingBeginningJubeEverIs`   | Fact   | Only declared parameters are taken and nothing beginning jube ever is. |
+
+### ProcessLibraryDocumentationTests
+
+`Jube.Test.Process.ProcessLibraryDocumentationTests` — 4 tests. Category: Unit.
+
+| Test                                                                    | Kind   | Verifies |
+|-------------------------------------------------------------------------|--------|----------|
+| `EveryLibraryDiagramPassesTheGuardWithNoFindingsAndNoWarnings`          | Fact   | Every library diagram passes the guard with no findings and no warnings. |
+| `EveryLibraryProcessStatesItsPurposeStartAndProductInLabelledLines`     | Fact   | Every library process states its purpose start and product in labelled lines. |
+| `TheStepsTableIsGeneratedFromTheDiagramDocumentationAndIsDeterministic` | Fact   | The steps table is generated from the diagram documentation and is deterministic. |
+| `TheDesignersGuideEmbedsTheSameStepsTableForEveryLibraryProcess`        | Fact   | The designers guide embeds the same steps table for every library process. |
+
+### ToolStepExecutorTests
+
+`Jube.Test.Process.ToolStepExecutorTests` — 7 tests. Category: Service.
+
+| Test                                                                             | Kind   | Verifies |
+|----------------------------------------------------------------------------------|--------|----------|
+| `OnlyKnownToolTopicsAreHandledAndANativeKeepsItsIdentityMode`                    | Fact   | Only known tool topics are handled and a native keeps its identity mode. |
+| `AReadToolRunsAsTheRunAsUserAndItsResultReturnsAsJsonAsync`                      | Fact   | A read tool runs as the run as user and its result returns as json. |
+| `ARunAsUserWhoLacksThePermissionIsRefusedBeforeTheToolRunsAsAnAgentWouldBeAsync` | Fact   | A run as user who lacks the permission is refused before the tool runs as an agent would be. |
+| `AToolThatIsNotOnOfferIsAModelledRefusalNotACrashAsync`                          | Fact   | A tool that is not on offer is a modelled refusal not a crash. |
+| `AValueOfTheWrongTypeIsAModelledRefusalThatDoesNotEchoTheValueAsync`             | Fact   | A value of the wrong type is a modelled refusal that does not echo the value. |
+| `ANotificationToolDelegatesToTheExistingExecutorUnderItsOwnTopicAsync`           | Fact   | A notification tool delegates to the existing executor under its own topic. |
+| `AMessageToAnotherProcessNeedsTheStartPermissionAndNamesTheMessageAsync`         | Fact   | A message to another process needs the start permission and names the message. |
+
+### ProcessToolAndTriggerServiceTests
+
+`Jube.Test.Process.ProcessToolAndTriggerServiceTests` — 4 tests. Category: Service.
+
+| Test                                                                           | Kind   | Verifies |
+|--------------------------------------------------------------------------------|--------|----------|
+| `TheCatalogueNeedsThePermissionToAuthorProcessesAndListsEveryOfferedToolAsync` | Fact   | The catalogue needs the permission to author processes and lists every offered tool. |
+| `TriggersListTheHooksAndBindingsOfOneProcessAndNoOtherAsync`                   | Fact   | Triggers list the hooks and bindings of one process and no other. |
+| `AddingAHookGoesThroughTheHookServicesValidationAndPermissionAsync`            | Fact   | Adding a hook goes through the hook services validation and permission. |
+| `AMessageHookNamesTheMessageAndReportsItInItsSummaryAsync`                     | Fact   | A message hook names the message and reports it in its summary. |

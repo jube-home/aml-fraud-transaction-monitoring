@@ -14,6 +14,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {mountWith, type Harness} from '../../../cases/checklist/__tests__/support'
 import ElementPropertiesPanel from '../ElementPropertiesPanel.vue'
+import type {ProcessTool} from '../../toolApi'
 import {
   hasErrorBoundary,
   readAttr,
@@ -35,6 +36,19 @@ let harness: Harness | undefined
 let loaded: Loaded
 let revision = 0
 let createShape: ReturnType<typeof vi.fn>
+
+const tools: ProcessTool[] = [
+  {
+    name: 'CaseNoteInsert',
+    group: 'Notes',
+    title: 'Case note insert',
+    description: 'Adds a note to a case. Notes are append-only.',
+    kind: 'Write',
+    requiredPermissions: [68],
+    parameters: [{name: 'model', description: 'The note.', jsonType: 'object', required: true, values: []}],
+    output: 'Returns case note as JSON.',
+  },
+]
 
 afterEach(() => {
   harness?.unmount()
@@ -284,15 +298,20 @@ describe('ElementPropertiesPanel', () => {
     expect(readProcessProperties(element)).toEqual({})
   })
 
-  it('chooses what Jube does by plain name and warns that a case step needs an error path', async () => {
-    const element = await mount('close')
+  it('chooses a tool from the browser, writes its topic and warns that a step needs an error path', async () => {
+    const element = await mount('close', {tools})
 
     expect(harness!.byTestId('editor-boundary-warning')).not.toBeNull()
+    expect(harness!.byTestId('editor-step-current')?.textContent).toContain('Closes the case')
 
-    await pick('editor-step', 'jube.case.add-note')
+    await click('editor-tool-browse')
+    await click('editor-tool-CaseNoteInsert')
 
-    expect(readStep(element)).toBe('jube.case.add-note')
+    expect(readStep(element)).toBe('jube.tool.CaseNoteInsert')
     expect(readAttr(element.businessObject, 'type')).toBe('external')
+    expect(harness!.byTestId('editor-tool-browser')).toBeNull()
+    expect(harness!.byTestId('editor-tool-form')).not.toBeNull()
+    expect(readDocumentation(element)).toContain('Adds a note to a case.')
 
     await click('editor-add-error-path')
 
@@ -301,9 +320,10 @@ describe('ElementPropertiesPanel', () => {
   })
 
   it('asks an agent with an instruction written as the prompt input', async () => {
-    const element = await mount('close')
+    const element = await mount('close', {tools})
 
-    await pick('editor-step', '__agent__')
+    await click('editor-tool-browse')
+    await click('editor-tool-agent')
 
     expect(harness!.byTestId('editor-agent-name')).not.toBeNull()
     expect(readStep(element)).toBe('jube.case.close')
@@ -322,6 +342,24 @@ describe('ElementPropertiesPanel', () => {
       {name: 'prompt', value: 'Review the alert.'},
       {name: 'subject', value: 'Hello'},
     ])
+  })
+
+  it('writes a note on any element and the purpose of the whole process', async () => {
+    const gateway = await mount('route')
+
+    await type('editor-note', 'Decides whether the alert is approved.')
+
+    expect(readDocumentation(gateway)).toBe('Decides whether the alert is approved.')
+
+    const process = await mount('review-alert')
+
+    expect(harness!.byTestId('editor-docs-missing')).not.toBeNull()
+
+    await type('editor-doc-purpose', 'Review an alert.')
+    await type('editor-doc-starts', 'An alert is raised.')
+
+    expect(readDocumentation(process)).toBe('Purpose: Review an alert.\nStarts when: An alert is raised.')
+    expect(harness!.byTestId('editor-docs-missing')).toBeNull()
   })
 
   it('lists the flows leaving an exclusive gateway and fills in a condition for a task outcome', async () => {

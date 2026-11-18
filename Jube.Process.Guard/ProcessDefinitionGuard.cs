@@ -14,14 +14,16 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 
 namespace Jube.Process.Guard
 {
-    public sealed class ProcessDefinitionGuard(GuardLimits? limits = null) : IProcessDefinitionGuard
+    public sealed class ProcessDefinitionGuard(GuardLimits? limits = null, IProcessToolCatalogue? tools = null)
+        : IProcessDefinitionGuard
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         private readonly GuardLimits limits = limits ?? GuardLimits.Default;
 
@@ -75,6 +77,8 @@ namespace Jube.Process.Guard
                     + " does not say what the person must do. Add documentation to it, in plain words, as an order.",
                     t.Line, t.Column, true))
                 .ToList();
+
+            warnings.AddRange(DocumentationWarnings(state));
 
             if (findings.Count > 0 || state.DefinitionKey is null)
             {
@@ -132,6 +136,25 @@ namespace Jube.Process.Guard
                             owner.Documented = true;
                         }
 
+                        if (state.Frames.Count >= 2
+                            && state.Frames[^1].Namespace == GuardVocabulary.BpmnModel
+                            && state.Frames[^1].Local == "documentation"
+                            && state.Frames[^2].Element is { } documented
+                            && !string.IsNullOrWhiteSpace(reader.Value))
+                        {
+                            documented.Documented = true;
+                        }
+
+                        if (state.Frames.Count >= 4
+                            && state.Frames[^1].Local == "inputParameter"
+                            && state.Frames[^1].Namespace is GuardVocabulary.Camunda or GuardVocabulary.Fluxnova
+                            && state.Frames[^4].Element?.Tool is { Inputs.Count: > 0 } toolStep)
+                        {
+                            var last = toolStep.Inputs[^1];
+
+                            toolStep.Inputs[^1] = (last.Name, reader.Value);
+                        }
+
                         break;
                     case XmlNodeType.EndElement:
                         if (state.Frames.Count > 0)
@@ -152,10 +175,11 @@ namespace Jube.Process.Guard
 
                         if (!isEmpty)
                         {
-                            state.Frames.Add(new Frame(ns, local, state.PendingAttachedTo));
+                            state.Frames.Add(new Frame(ns, local, state.PendingAttachedTo, state.PendingElement));
                         }
 
                         state.PendingAttachedTo = null;
+                        state.PendingElement = null;
 
                         break;
                 }
@@ -450,6 +474,31 @@ namespace Jube.Process.Guard
                 return;
             }
 
+            if (local is "inputParameter" or "outputParameter")
+            {
+                var frames = state.Frames;
+
+                var step = frames.Count >= 3 && frames[^3].Local == "serviceTask"
+                    ? frames[^3].Element?.Tool
+                    : null;
+
+                if (step is not null)
+                {
+                    var parameterName = attributes.GetValueOrDefault("name") ?? string.Empty;
+
+                    if (local == "inputParameter")
+                    {
+                        step.Inputs.Add((parameterName, string.Empty));
+                    }
+                    else
+                    {
+                        step.Outputs.Add(parameterName);
+                    }
+                }
+
+                return;
+            }
+
             if (local is not ("in" or "out"))
             {
                 return;
@@ -482,11 +531,37 @@ namespace Jube.Process.Guard
                 case "process":
                     state.Processes++;
                     state.DefinitionKey ??= attributes.GetValueOrDefault("id");
+                    Track(state, "process", attributes, lineInfo);
                     CheckHistoryTimeToLive(attributes, findings, lineInfo, state);
 
                     break;
                 case "boundaryEvent":
                     state.PendingAttachedTo = attributes.GetValueOrDefault("attachedToRef");
+                    Track(state, "boundaryEvent", attributes, lineInfo);
+
+                    break;
+                case "startEvent":
+                case "intermediateCatchEvent":
+                case "intermediateThrowEvent":
+                    Track(state, local, attributes, lineInfo);
+
+                    break;
+                case "endEvent":
+                case "exclusiveGateway":
+                case "inclusiveGateway":
+                case "eventBasedGateway":
+                    Track(state, local, attributes, lineInfo);
+
+                    break;
+                case "sequenceFlow":
+                    Track(state, "sequenceFlow", attributes, lineInfo);
+
+                    break;
+                case "timerEventDefinition":
+                    if (state.Frames.Count > 0 && state.Frames[^1].Element is { } timerOwner)
+                    {
+                        timerOwner.IsTimer = true;
+                    }
 
                     break;
                 case "errorEventDefinition":
@@ -508,16 +583,28 @@ namespace Jube.Process.Guard
                     {
                         findings.Add(Finding("ServiceTaskNotAllowed",
                             "A service task must be an external task whose topic is in the jube namespace: " +
-                            "jube.agent, jube.step, jube.case, jube.notify, jube.decision or jube.approval followed by a name.", lineInfo));
+                            "jube.agent, jube.step, jube.case, jube.notify, jube.decision, jube.approval or jube.tool followed by a name.", lineInfo));
 
                         break;
                     }
 
                     state.Topics.Add(topic!);
 
+                    var stepId = attributes.GetValueOrDefault("id") ?? string.Empty;
+                    var stepElement = Track(state, "serviceTask", attributes, lineInfo);
+
+                    if (match.Groups["family"].Value == GuardVocabulary.ToolFamily)
+                    {
+                        stepElement.Tool = new ToolStepState(stepId,
+                            topic![ProcessTopicCatalogue.ToolPrefix.Length..], lineInfo.LineNumber,
+                            lineInfo.LinePosition);
+
+                        state.ToolSteps.Add(stepElement.Tool);
+                    }
+
                     if (GuardVocabulary.ErrorHandledTopicFamilies.Contains(match.Groups["family"].Value))
                     {
-                        state.ErrorHandledTasks.Add((attributes.GetValueOrDefault("id") ?? string.Empty, topic!));
+                        state.ErrorHandledTasks.Add((stepId, topic!));
                     }
 
                     break;
@@ -648,7 +735,131 @@ namespace Jube.Process.Guard
             }
         }
 
-        private static void Conclude(
+        private static Tracked Track(
+            WalkState state, string kind, Dictionary<string, string> attributes, IXmlLineInfo lineInfo)
+        {
+            var tracked = new Tracked(kind, attributes.GetValueOrDefault("id") ?? string.Empty,
+                attributes.GetValueOrDefault("name"), attributes.GetValueOrDefault("sourceRef"),
+                lineInfo.LineNumber, lineInfo.LinePosition);
+
+            state.Tracked.Add(tracked);
+            state.PendingElement = tracked;
+
+            return tracked;
+        }
+
+        private static IEnumerable<GuardFinding> DocumentationWarnings(WalkState state)
+        {
+            var gateways = state.Tracked
+                .Where(t => t.Kind is "exclusiveGateway" or "inclusiveGateway")
+                .Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+
+            foreach (var element in state.Tracked)
+            {
+                var label = string.IsNullOrWhiteSpace(element.Name) ? string.Empty : $" ({element.Name})";
+
+                switch (element.Kind)
+                {
+                    case "process" when !element.Documented:
+                        yield return new GuardFinding("ProcessNeedsPurpose",
+                            $"The process '{element.Id}'{label} does not say what it is for. Document the process " +
+                            "itself with a Purpose: line, and optionally Starts when:, Produces: and Owner: lines, " +
+                            "so that the file explains itself wherever it travels.",
+                            element.Line, element.Column, true);
+
+                        break;
+                    case "serviceTask" when !element.Documented:
+                        yield return new GuardFinding("StepNeedsDocumentation",
+                            $"The step '{element.Id}'{label} does not say in a plain sentence what Jube does here. " +
+                            "Add documentation to it.", element.Line, element.Column, true);
+
+                        break;
+                    case "exclusiveGateway" or "inclusiveGateway" or "eventBasedGateway" when !element.Documented:
+                        yield return new GuardFinding("GatewayNeedsDocumentation",
+                            $"The gateway '{element.Id}'{label} does not say what it decides. Add documentation to it.",
+                            element.Line, element.Column, true);
+
+                        break;
+                    case "startEvent" or "intermediateCatchEvent" or "boundaryEvent"
+                        when element.IsTimer && !element.Documented:
+                        yield return new GuardFinding("TimerNeedsDocumentation",
+                            $"The timer '{element.Id}'{label} does not say what it waits for. Add documentation to it.",
+                            element.Line, element.Column, true);
+
+                        break;
+                    case "endEvent" when !element.Documented && string.IsNullOrWhiteSpace(element.Name):
+                        yield return new GuardFinding("EndEventNeedsOutcome",
+                            $"The end '{element.Id}' does not say what the outcome is. Name it or document it.",
+                            element.Line, element.Column, true);
+
+                        break;
+                    case "sequenceFlow" when element.SourceRef is not null && gateways.Contains(element.SourceRef)
+                                             && string.IsNullOrWhiteSpace(element.Name):
+                        yield return new GuardFinding("GatewayFlowNeedsName",
+                            $"The arrow '{element.Id}' leaving a gateway does not have a name saying when it is followed.",
+                            element.Line, element.Column, true);
+
+                        break;
+                }
+            }
+        }
+
+        private void CheckTools(List<GuardFinding> findings, WalkState state)
+        {
+            foreach (var step in state.ToolSteps)
+            {
+                var spec = tools?.Find(step.Tool);
+
+                if (spec is null)
+                {
+                    findings.Add(new GuardFinding("ToolNotAllowed",
+                        $"The step '{step.Id}' names the tool '{step.Tool}', which is not a tool a process may " +
+                        "call. Choose one from the tool browser.", step.Line, step.Column));
+
+                    continue;
+                }
+
+                var declared = new HashSet<string>(StringComparer.Ordinal);
+
+                foreach (var (name, _) in step.Inputs)
+                {
+                    if (!declared.Add(name))
+                    {
+                        findings.Add(new GuardFinding("ToolInputDuplicate",
+                            $"The step '{step.Id}' gives '{name}' to {step.Tool} more than once.", step.Line,
+                            step.Column));
+
+                        continue;
+                    }
+
+                    if (spec.Parameters.All(p => p.Name != name))
+                    {
+                        findings.Add(new GuardFinding("ToolInputUnknown",
+                            $"The step '{step.Id}' gives '{name}' to {step.Tool}, which does not take it. It takes: " +
+                            (spec.Parameters.Count == 0
+                                ? "nothing"
+                                : string.Join(", ", spec.Parameters.Select(p => p.Name))) + ".", step.Line,
+                            step.Column));
+                    }
+                }
+
+                foreach (var parameter in spec.Parameters.Where(p => p.Required && !declared.Contains(p.Name)))
+                {
+                    findings.Add(new GuardFinding("ToolInputMissing",
+                        $"The step '{step.Id}' does not give '{parameter.Name}', which {step.Tool} needs.",
+                        step.Line, step.Column));
+                }
+
+                if (step.Outputs.Count > 1 || step.Outputs.Any(o => !GuardVocabulary.Identifier.IsMatch(o)))
+                {
+                    findings.Add(new GuardFinding("ToolOutputNotAllowed",
+                        $"The step '{step.Id}' may save its result under one plain variable name.", step.Line,
+                        step.Column));
+                }
+            }
+        }
+
+        private void Conclude(
             ProcessDefinitionSubmission submission, List<GuardFinding> findings, WalkState state)
         {
             if (!state.RootChecked)
@@ -675,6 +886,8 @@ namespace Jube.Process.Guard
                     "underscores and hyphens, up to 64 characters."));
             }
 
+            CheckTools(findings, state);
+
             foreach (var (id, topic) in state.ErrorHandledTasks)
             {
                 if (!state.ErrorCatches.Contains(id))
@@ -700,7 +913,30 @@ namespace Jube.Process.Guard
             public bool Documented { get; set; }
         }
 
-        private sealed record Frame(string Namespace, string Local, string? AttachedTo);
+        private sealed class ToolStepState(string id, string tool, int line, int column)
+        {
+            public string Id { get; } = id;
+            public string Tool { get; } = tool;
+            public int Line { get; } = line;
+            public int Column { get; } = column;
+            public List<(string Name, string Value)> Inputs { get; } = [];
+            public List<string> Outputs { get; } = [];
+        }
+
+        private sealed class Tracked(string kind, string id, string? name, string? sourceRef, int line, int column)
+        {
+            public string Kind { get; } = kind;
+            public string Id { get; } = id;
+            public string? Name { get; } = name;
+            public string? SourceRef { get; } = sourceRef;
+            public int Line { get; } = line;
+            public int Column { get; } = column;
+            public bool Documented { get; set; }
+            public bool IsTimer { get; set; }
+            public ToolStepState? Tool { get; set; }
+        }
+
+        private sealed record Frame(string Namespace, string Local, string? AttachedTo, Tracked? Element);
 
         private sealed class WalkState
         {
@@ -711,6 +947,9 @@ namespace Jube.Process.Guard
             public string? DefinitionKey { get; set; }
             public int? HistoryTimeToLiveDays { get; set; }
             public string? PendingAttachedTo { get; set; }
+            public Tracked? PendingElement { get; set; }
+            public List<Tracked> Tracked { get; } = [];
+            public List<ToolStepState> ToolSteps { get; } = [];
             public UserTaskState? CurrentUserTask { get; set; }
             public List<UserTaskState> UserTasks { get; } = [];
             public List<Frame> Frames { get; } = [];

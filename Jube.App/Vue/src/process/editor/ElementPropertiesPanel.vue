@@ -16,20 +16,25 @@ import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import DurationField from './DurationField.vue'
 import GatewayFields from './GatewayFields.vue'
+import ProcessDocFields from './ProcessDocFields.vue'
 import ServiceTaskFields from './ServiceTaskFields.vue'
 import StartFormFields from './StartFormFields.vue'
+import TriggersPanel from './TriggersPanel.vue'
 import UserTaskFields from './UserTaskFields.vue'
 import type {ProcessCaseForm} from '../processApi'
+import type {ProcessTool} from '../toolApi'
 import {
   kindOf,
   processBoOf,
   readAttr,
   readCalled,
+  readDocumentation,
   readMessageName,
   readName,
   readTimer,
   writeAttrs,
   writeCalled,
+  writeDocumentation,
   writeMessageName,
   writeName,
   writeProcessProps,
@@ -43,16 +48,33 @@ export interface Choice {
   name: string
 }
 
-const props = defineProps<{
-  services: Services
-  element: ElementLike
-  revision: number
-  roles: string[]
-  processes: Choice[]
-  decisions: Choice[]
-  elements: ElementLike[]
-  forms?: ProcessCaseForm[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    services: Services
+    element: ElementLike
+    revision: number
+    roles: string[]
+    processes: Choice[]
+    decisions: Choice[]
+    elements: ElementLike[]
+    forms?: ProcessCaseForm[]
+    tools?: ProcessTool[]
+    toolsLoading?: boolean
+    toolsFailed?: boolean
+    definitionKey?: string
+    saved?: boolean
+    canAddTriggers?: boolean
+  }>(),
+  {
+    forms: () => [],
+    tools: () => [],
+    toolsLoading: false,
+    toolsFailed: false,
+    definitionKey: '',
+    saved: false,
+    canAddTriggers: false,
+  },
+)
 
 const {t} = useI18n()
 
@@ -112,6 +134,7 @@ const isGateway = computed(() => kind.value.endsWith('Gateway'))
 const isEvent = computed(() => kind.value.endsWith('Event'))
 
 const name = ref(readName(props.element))
+const note = ref(readDocumentation(props.element))
 const history = ref('')
 const message = ref(readMessageName(props.element))
 const result = ref(readAttr(props.element.businessObject, 'resultVariable'))
@@ -120,6 +143,7 @@ watch(
   () => [props.element.id, props.revision] as const,
   () => {
     name.value = readName(props.element)
+    note.value = readDocumentation(props.element)
     message.value = readMessageName(props.element)
     result.value = readAttr(props.element.businessObject, 'resultVariable')
   },
@@ -142,6 +166,10 @@ const historyInvalid = computed(() => {
 
   return historyText.value !== '' && (!Number.isInteger(days) || days < 1 || days > 3650)
 })
+
+function commitNote(): void {
+  writeDocumentation(props.services, props.element, note.value)
+}
 
 function commitName(): void {
   writeName(props.services, props.element, name.value)
@@ -216,6 +244,9 @@ const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][
         <span v-if="historyInvalid" role="alert" class="text-error text-xs">{{ t('editor.historyInvalid') }}</span>
       </label>
       <StartFormFields :services="services" :element="element" :revision="revision" :forms="forms"/>
+      <ProcessDocFields :services="services" :element="element" :revision="revision" :elements="elements"
+                        :tools="tools"/>
+      <TriggersPanel :definition-key="definitionKey" :saved="saved" :can-add="canAddTriggers"/>
     </template>
 
     <template v-else>
@@ -227,10 +258,18 @@ const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][
         <span v-if="kind === 'EndEvent'" class="text-base-content/70 text-xs">{{ t('editor.endHint') }}</span>
       </label>
 
+      <label v-if="kind !== 'UserTask'" class="flex flex-col gap-1 text-sm">
+        <span class="font-semibold">{{ t('editor.docs.note') }}</span>
+        <textarea v-model="note" class="textarea textarea-sm w-full" rows="2" data-testid="editor-note"
+                  @change="commitNote"></textarea>
+        <span class="text-base-content/70 text-xs">{{ t('editor.docs.noteHint') }}</span>
+      </label>
+
       <UserTaskFields v-if="kind === 'UserTask'" :services="services" :element="element" :revision="revision"
                       :roles="roles" :forms="forms"/>
       <ServiceTaskFields v-else-if="kind === 'ServiceTask'" :services="services" :element="element"
-                         :revision="revision"/>
+                         :revision="revision" :tools="tools" :tools-loading="toolsLoading"
+                         :tools-failed="toolsFailed" :elements="elements"/>
       <GatewayFields v-else-if="isGateway" :services="services" :element="element" :revision="revision"
                      :elements="elements"/>
 

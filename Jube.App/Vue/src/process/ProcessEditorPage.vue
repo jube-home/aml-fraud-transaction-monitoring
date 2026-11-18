@@ -30,6 +30,8 @@ import {lintElements, mapFindings, orderFindings, processElementOf, type EditorF
 import {paletteTitleKeys} from './editor/paletteModule'
 import {writeProcessProps, readName, processBoOf} from './editor/moddleAccess'
 import {useBpmnModeler} from './editor/useBpmnModeler'
+import {useNotesOverlay} from './editor/useNotesOverlay'
+import {toolApi, toolsKey, triggerAddPermission} from './toolApi'
 import {
   authorPermission,
   processApi,
@@ -88,6 +90,17 @@ const formQuery = useQuery({
   retry: false,
 })
 
+const toolQuery = useQuery({
+  queryKey: toolsKey,
+  queryFn: () => toolApi.list(),
+  enabled: allowed,
+  staleTime: 60_000,
+  retry: false,
+})
+
+const tools = computed(() => (Array.isArray(toolQuery.data.value) ? toolQuery.data.value : []))
+const canAddTriggers = computed(() => hasPermission(me.data.value, triggerAddPermission))
+
 const caseForms = computed(() => (Array.isArray(formQuery.data.value) ? formQuery.data.value : []))
 
 const roles = computed(() =>
@@ -117,6 +130,9 @@ function titles(): Record<string, string> {
 }
 
 const handle = useBpmnModeler(container, titles)
+const showNotes = ref(false)
+
+useNotesOverlay(handle, showNotes)
 
 const name = ref('')
 const key = ref('')
@@ -333,6 +349,10 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           <button type="button" class="btn btn-sm" :disabled="!ready" data-testid="editor-fit"
                   @click="handle.fit()">{{ t('editor.fit') }}
           </button>
+          <button type="button" class="btn btn-sm" :class="{'btn-active': showNotes}" :disabled="!ready"
+                  :aria-pressed="showNotes" data-testid="editor-notes" @click="showNotes = !showNotes">
+            {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
+          </button>
           <RouterLink class="btn btn-sm btn-ghost" :to="{name: 'adminProcesses'}" data-testid="editor-back">
             {{ t('editor.back') }}
           </RouterLink>
@@ -376,6 +396,12 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
             :decisions="decisions"
             :elements="handle.elements.value"
             :forms="caseForms"
+            :tools="tools"
+            :tools-loading="toolQuery.isLoading.value"
+            :tools-failed="toolQuery.isError.value"
+            :definition-key="key"
+            :saved="editing"
+            :can-add-triggers="canAddTriggers"
           />
         </aside>
       </div>

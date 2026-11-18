@@ -14,6 +14,10 @@
 <script setup vapor lang="ts">
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {topicKeys} from '../diagramExplain'
+import type {ProcessTool} from '../toolApi'
+import ToolBrowser from './ToolBrowser.vue'
+import ToolParameterForm from './ToolParameterForm.vue'
 import {
   agentNamePattern,
   agentPrefix,
@@ -21,28 +25,41 @@ import {
   inputNamePattern,
   maximumInputs,
   needsErrorBoundary,
-  stepChoices,
   stepInputSuggestions,
   stepSelection,
 } from './jubeSteps'
 import {
   attachBoundary,
   hasErrorBoundary,
+  kindOf,
+  readDocumentation,
   readInputs,
+  readOutputs,
   readStep,
+  writeDocumentation,
   writeInputs,
+  writeOutputs,
   writeStep,
   type ElementLike,
   type NameValue,
   type Services,
 } from './moddleAccess'
+import {resultVariable, toolNameOf, toolSentence, toolTopic} from './toolSteps'
 
-const props = defineProps<{ services: Services; element: ElementLike; revision: number }>()
+const props = withDefaults(
+  defineProps<{
+    services: Services
+    element: ElementLike
+    revision: number
+    tools?: ProcessTool[]
+    toolsLoading?: boolean
+    toolsFailed?: boolean
+    elements?: ElementLike[]
+  }>(),
+  {tools: () => [], toolsLoading: false, toolsFailed: false, elements: () => []},
+)
 
 const {t} = useI18n()
-
-const agentChoice = '__agent__'
-const choices = stepChoices()
 
 const topic = computed(() => {
   void props.revision
@@ -51,10 +68,32 @@ const topic = computed(() => {
 })
 
 const selection = computed(() => stepSelection(topic.value))
+const toolName = computed(() => toolNameOf(topic.value))
+const tool = computed(() => props.tools.find((candidate) => candidate.name === toolName.value))
+const isTool = computed(() => toolName.value !== null)
 const agentMode = ref(selection.value.kind === 'agent')
 const agentName = ref(selection.value.agentName)
 const prompt = ref('')
 const rows = ref<NameValue[]>([])
+const browsing = ref(false)
+
+const toolInputs = computed(() => {
+  void props.revision
+
+  return readInputs(props.element)
+})
+
+const toolOutput = computed(() => {
+  void props.revision
+
+  return readOutputs(props.element)[0]?.name ?? ''
+})
+
+const choices = computed(() =>
+  props.elements
+    .filter((candidate) => kindOf(candidate) === 'UserTask')
+    .map((candidate) => ({id: candidate.id, name: String(candidate.businessObject.name ?? candidate.id)})),
+)
 
 function storedInputs(): NameValue[] {
   return readInputs(props.element)
@@ -92,23 +131,64 @@ function capitalise(text: string): string {
   return text.charAt(0).toLocaleUpperCase() + text.slice(1)
 }
 
-const selectValue = computed(() => (isAgent.value ? agentChoice : selection.value.topic))
+const current = computed(() => {
+  if (tool.value !== undefined) return tool.value.title
 
-function chooseStep(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
+  if (isTool.value) return toolName.value ?? ''
 
-  if (value === agentChoice) {
-    agentMode.value = true
+  if (isAgent.value) return t('editor.tools.agentTitle')
 
-    const named = agentTopic(agentName.value)
+  const known = topicKeys[selection.value.topic]
 
-    if (named !== null) writeStep(props.services, props.element, named)
+  if (known !== undefined) return capitalise(t(`processDiagram.topics.${known}`))
 
-    return
+  return selection.value.kind === 'other' ? selection.value.topic : ''
+})
+
+const legacy = computed(() => selection.value.kind === 'known')
+
+function documentWith(sentence: string): void {
+  if (sentence !== '' && readDocumentation(props.element).trim() === '') {
+    writeDocumentation(props.services, props.element, sentence)
   }
+}
+
+function chooseTool(chosen: ProcessTool): void {
+  const changed = toolName.value !== chosen.name
 
   agentMode.value = false
-  writeStep(props.services, props.element, value === '' ? null : value)
+  browsing.value = false
+  writeStep(props.services, props.element, toolTopic(chosen.name))
+
+  if (changed) {
+    writeInputs(props.services, props.element, [])
+    writeOutputs(props.services, props.element, [])
+  }
+
+  documentWith(toolSentence(chosen, changed ? [] : readInputs(props.element), ''))
+}
+
+function chooseAgent(): void {
+  agentMode.value = true
+  browsing.value = false
+
+  const named = agentTopic(agentName.value)
+
+  if (named !== null) writeStep(props.services, props.element, named)
+}
+
+function changeToolInputs(next: NameValue[]): void {
+  writeInputs(props.services, props.element, next)
+
+  if (tool.value !== undefined) documentWith(toolSentence(tool.value, next, toolOutput.value))
+}
+
+function changeToolOutput(name: string): void {
+  writeOutputs(
+    props.services,
+    props.element,
+    name === '' ? [] : [{name, value: `\${${resultVariable(props.element.id)}}`}],
+  )
 }
 
 function commitAgent(): void {
@@ -166,17 +246,34 @@ function addErrorPath(): void {
 
 <template>
   <div class="flex flex-col gap-3" data-testid="editor-service-task">
-    <label class="flex flex-col gap-1 text-sm">
+    <div class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.whatJubeDoes') }}</span>
-      <select class="select select-sm w-full" :value="selectValue" data-testid="editor-step" @change="chooseStep">
-        <option value="">{{ t('editor.chooseStep') }}</option>
-        <option v-for="choice in choices" :key="choice.topic" :value="choice.topic">
-          {{ capitalise(t(choice.messageKey)) }}
-        </option>
-        <option :value="agentChoice">{{ t('editor.askAgent') }}</option>
-        <option v-if="selection.kind === 'other'" :value="selection.topic">{{ selection.topic }}</option>
-      </select>
-    </label>
+      <p v-if="current !== ''" class="flex flex-wrap items-center gap-1" data-testid="editor-step-current">
+        {{ current }}
+        <span v-if="tool !== undefined" class="badge badge-xs" :class="tool.kind === 'Write' ? 'badge-warning' : 'badge-info'">
+          {{ tool.kind === 'Write' ? t('editor.tools.write') : t('editor.tools.read') }}
+        </span>
+        <span v-if="legacy" class="badge badge-xs badge-ghost">{{ t('editor.tools.legacy') }}</span>
+      </p>
+      <p v-else class="text-base-content/70" data-testid="editor-step-none">{{ t('editor.tools.none') }}</p>
+      <p v-if="tool !== undefined" class="text-base-content/70 text-xs" data-testid="editor-step-description">
+        {{ tool.description }}
+      </p>
+      <p v-if="isTool && tool === undefined && !toolsLoading && !toolsFailed" role="alert"
+         class="text-warning text-xs" data-testid="editor-tool-unknown">{{ t('editor.tools.unknown') }}</p>
+      <div>
+        <button type="button" class="btn btn-sm" data-testid="editor-tool-browse" @click="browsing = !browsing">
+          {{ current === '' ? t('editor.tools.browse') : t('editor.tools.change') }}
+        </button>
+      </div>
+    </div>
+
+    <ToolBrowser v-if="browsing" :tools="tools" :current="toolName" :loading="toolsLoading" :failed="toolsFailed"
+                 @choose="chooseTool" @agent="chooseAgent" @close="browsing = false"/>
+
+    <ToolParameterForm v-if="tool !== undefined" :tool="tool" :inputs="toolInputs" :output="toolOutput"
+                       :step-id="element.id" :choices="choices" @inputs="changeToolInputs"
+                       @output="changeToolOutput"/>
 
     <label v-if="isAgent" class="flex flex-col gap-1 text-sm">
       <span class="font-semibold">{{ t('editor.agentName') }}</span>
@@ -192,7 +289,7 @@ function addErrorPath(): void {
       <span class="text-base-content/70 text-xs">{{ t('editor.agentPromptHint') }}</span>
     </label>
 
-    <fieldset class="fieldset" data-testid="editor-inputs">
+    <fieldset v-if="!isTool" class="fieldset" data-testid="editor-inputs">
       <legend class="fieldset-legend">{{ t('editor.stepInputs') }}</legend>
       <p class="text-base-content/70 text-xs">{{ t('editor.stepInputsHint') }}</p>
       <datalist id="editor-input-names">

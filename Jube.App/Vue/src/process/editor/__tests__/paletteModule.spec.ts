@@ -182,4 +182,32 @@ describe('palette module', () => {
     )
     expect(modeling.createShape).toHaveBeenCalledTimes(1)
   })
+
+  it('offers nothing beyond the structure elements, with tools only reachable through the step browser', () => {
+    const offered = [...allowedPaletteKeys, ...paletteAdditions.map((entry) => entry.key)].sort()
+
+    expect(offered).toEqual(
+      [
+        'hand-tool',
+        'lasso-tool',
+        'space-tool',
+        'global-connect-tool',
+        'tool-separator',
+        'create.start-event',
+        'create.end-event',
+        'create.exclusive-gateway',
+        'create.subprocess-expanded',
+        'create.timer-wait',
+        'create.message-wait',
+        'create.parallel-gateway',
+        'create.event-based-gateway',
+        'create.user-task',
+        'create.service-task',
+        'create.business-rule-task',
+        'create.call-activity',
+      ].sort(),
+    )
+    expect(offered.filter((key) => /script|send|receive|manual|data|participant|group|text-annotation/.test(key))).toEqual([])
+    expect(allowedContextPadKeys).toEqual(['delete', 'connect'])
+  })
 })

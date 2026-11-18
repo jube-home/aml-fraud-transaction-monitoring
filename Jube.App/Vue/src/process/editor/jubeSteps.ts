@@ -21,7 +21,7 @@ export interface StepChoice {
 export const agentPrefix = 'jube.agent.'
 export const agentNamePattern = /^[A-Za-z0-9_.-]{1,100}$/
 
-const errorHandledFamilies = new Set(['agent', 'step', 'case', 'decision', 'approval'])
+const errorHandledFamilies = new Set(['agent', 'step', 'case', 'decision', 'approval', 'tool'])
 
 export function stepChoices(): StepChoice[] {
   return Object.entries(topicKeys).map(([topic, key]) => ({topic, messageKey: `processDiagram.topics.${key}`}))

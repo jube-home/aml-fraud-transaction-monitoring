@@ -19,6 +19,11 @@ namespace Jube.Process.Abstractions.Interfaces
     {
         StepIdentityMode IdentityMode { get; }
 
+        StepIdentityMode IdentityModeFor(string topic)
+        {
+            return IdentityMode;
+        }
+
         bool Handles(string topic);
 
         Task<StepOutcome> ExecuteAsync(StepContext context, CancellationToken token);

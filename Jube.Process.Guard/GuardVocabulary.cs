@@ -27,6 +27,7 @@ namespace Jube.Process.Guard
         public const string XmlSchemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
         public const string XmlNamespaces = "http://www.w3.org/2000/xmlns/";
 
+        public const string ToolFamily = "tool";
         public const string StartFormProperty = "jube.startForm";
         public const string StartFormVariablesProperty = "jube.startFormVariables";
         public const int MaximumStartFormVariables = 20;
@@ -91,7 +92,7 @@ namespace Jube.Process.Guard
 
         public static readonly IReadOnlySet<string> ErrorHandledTopicFamilies = new HashSet<string>(StringComparer.Ordinal)
         {
-            "agent", "step", "case", "decision", "approval"
+            "agent", "step", "case", "decision", "approval", "tool"
         };
 
         public static readonly Regex Name = new(@"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,99}$", RegexOptions.Compiled);
@@ -99,7 +100,7 @@ namespace Jube.Process.Guard
         public static readonly Regex Identifier = new(@"^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         public static readonly Regex Topic =
-            new(@"^jube\.(?<family>agent|step|case|notify|decision|approval)\.[A-Za-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
+            new(@"^jube\.(?<family>agent|step|case|notify|decision|approval|tool)\.[A-Za-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
 
         public static readonly Regex FormKey =
             new(@"^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",

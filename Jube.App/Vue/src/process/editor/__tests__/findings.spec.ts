@@ -79,6 +79,7 @@ describe('findings', () => {
     writeProperties(loaded.services, review, {'jube.due': 'PT1H'})
     loaded.services.modeling.updateProperties(review, {'camunda:candidateGroups': 'Reviewer'})
     writeStep(loaded.services, close, 'jube.notify.email')
+    writeDocumentation(loaded.services, close, 'Emails the team.')
 
     const codes = lintElements([review, close]).map((finding) => finding.code)
 
@@ -93,6 +94,7 @@ describe('findings', () => {
 
     expect(lintElements([close]).map((finding) => [finding.code, finding.isWarning])).toEqual([
       ['ServiceTaskNotAllowed', false],
+      ['StepNeedsDocumentation', true],
     ])
   })
 
@@ -100,10 +102,45 @@ describe('findings', () => {
     const loaded = await load()
     const process = {id: 'review-alert', businessObject: loaded.process}
 
+    writeDocumentation(loaded.services, process, 'Purpose: Review an alert.')
+
     expect(lintElements([process])).toEqual([])
 
     loaded.process.set!('camunda:historyTimeToLive', '0')
 
     expect(lintElements([process]).map((finding) => finding.code)).toEqual(['HistoryTimeToLiveRequired'])
+  })
+
+  it('warns about every undocumented element the guard would warn about', async () => {
+    const loaded = await load()
+    const everything = ['start', 'review', 'route', 'close', 'end', 'timer', 'reply'].map((id) => loaded.element(id))
+    const process = {id: 'review-alert', businessObject: loaded.process}
+    const flows = loaded.element('route').outgoing!
+
+    const found = lintElements([process, ...everything, ...flows]).filter((finding) => finding.isWarning)
+    const codes = found.map((finding) => finding.code)
+
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        'ProcessNeedsPurpose',
+        'StepNeedsDocumentation',
+        'GatewayNeedsDocumentation',
+        'TimerNeedsDocumentation',
+        'GatewayFlowNeedsName',
+      ]),
+    )
+    expect(codes).not.toContain('EndEventNeedsOutcome')
+    expect(found.find((finding) => finding.code === 'GatewayFlowNeedsName')?.elementId).toBe('f3')
+  })
+
+  it('wants an end event named or documented', async () => {
+    const loaded = await load()
+    const end = loaded.element('end')
+
+    expect(lintElements([end]).map((finding) => finding.code)).toEqual([])
+
+    end.businessObject.set!('name', undefined)
+
+    expect(lintElements([end]).map((finding) => finding.code)).toEqual(['EndEventNeedsOutcome'])
   })
 })

@@ -52,7 +52,7 @@ The page has the drawing on the left, a panel for the selected step on the right
 
 - **Every step** has a name. An end event's name describes the outcome, for example *Approved*.
 - **A person step** has **What the person must do**, **Who**, **Due after**, **A different person from earlier steps**, **Choices** and an optional **Case form**. Write the instruction as an order: *Contact the customer and record what you asked for in a case note, then press Done.* The panel warns at once when it is empty, because a version with a person step that does not say what to do cannot be approved. **Who** is a role name, with the roles of your tenant suggested. **Due after** is a number and a unit. **Choices** are the outcomes the person picks from, each with a label, a key that a later gateway can test and whether the choice needs a reason. **Case form** is chosen by name from the case forms of your tenant's case workflows, each shown with its workflow, and **Fields that become variables** copies named form fields into process variables; when a form is chosen its field names are suggested as you type, and any other name can still be typed. A form that is not among your tenant's case forms, for example one that has since been deleted, is shown read-only with a warning until you choose another.
-- **A Jube step** has **What Jube does**, chosen by plain name from the topics in *Doing things: topics*, or **Ask an agent** with the agent's name and **Instruction to the agent**. **Information the step needs** adds named values such as the subject and body of an email. A step of the case, agent, step, decision and approval families needs an error path, and the panel offers **Add an error path** when it is missing.
+- **A Jube step** has **What Jube does**, chosen in the tool browser described in *Calling a Jube tool* (the older topics in *Doing things: topics* still run), or **Ask an agent** with the agent's name and **Instruction to the agent**. **Information the step needs** adds named values such as the subject and body of an email. A step of the case, agent, step, decision and approval families needs an error path, and the panel offers **Add an error path** when it is missing.
 - **The process itself**, which is what the panel shows when nothing is selected, has **How long to keep history** and an optional **Start form**: a case form chosen by name, whose fields people fill in when they start the process from a case. Under it, **Fields that become variables** copies named fields of that form into process variables at the start. See *Asking for values when a process starts*.
 - **A gateway** that chooses one way lists the arrows that leave it. Give each a condition, or make one the default. **Fill in a common condition** writes the condition for a person step's outcome, for example `${!empty review_outcome && review_outcome == 'reject'}`, or for the verdict of an agent step.
 - **A wait** takes a number and a unit, or the name of the message that wakes the process. **Another process** is chosen from the approved processes by name.
@@ -62,6 +62,42 @@ The page has the drawing on the left, a panel for the selected step on the right
 **Submit and approval are unchanged.** A saved drawing is a draft. Submit it for approval from the version list, choosing the run-as user and the permissions needed to start it. A different person must approve it before it is deployed, and the guard runs again on approval. Saving never changes a version that is already running.
 
 **Download and upload.** **Download BPMN** on the editor saves the drawing as `<key>.bpmn`. On the Process definitions page every version row and the version viewer have **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A designer who prefers the Camunda Modeler can download a version, change it there and upload it again on the same page with the same process id; it is stored as the next version of that process. The Jube element templates (**Download element templates** on the same page) show the Jube steps in the Camunda Modeler's panel.
+
+## Calling a Jube tool
+
+Fluxnova, the engine, is only the state machine that remembers where a process is. Everything a process *does* is a **Jube tool**, the same tool Ask Jooby's agents use, called by name. Select a Jube step and choose **Browse tools**: a panel lists the tools in groups (Cases, Notes, Notifications, Approvals and decisions, Processes, Models and rules, Data and lists, Graphs and entities, Analytics, Case setup, People and access, Platform and operations) with a search box, a **Reads** or **Changes data** badge and the permission each one needs. A separate **Agent step** group holds one entry, **Ask an agent**, which is an example step and not the usual choice. The list needs the permission to author processes (81).
+
+Choosing a tool writes the topic `jube.tool.<ToolName>` on an external task, and the panel shows one row per parameter of the tool, with its type, its description and whether it is required. Each value has a source:
+
+| Source               | What is written in the diagram                                  |
+|----------------------|-----------------------------------------------------------------|
+| Typed here           | The text, number or true/false itself, or a JSON object or list for a parameter that takes one |
+| A process variable   | `${variableName}`                                               |
+| The case             | `${caseId}`, the case the process was started for               |
+| An earlier choice    | `${<person step>_outcome}`, the outcome a person picked         |
+
+Each value becomes a `camunda:inputParameter` of the step. **Save the result as** names a variable for the tool's result: it becomes a `camunda:outputParameter` copying `${<step id>_result}`, which is where the result is kept anyway, as JSON of at most 100,000 characters. A tool that changes data says so with its badge; reads are always offered, and only these changes are on offer: set a case status, assign, close or reopen a case (`CaseUpdate`), add a case note, run a macro, tick or untick a checklist item, release or refuse a held payment, start another process, send an email, a text message or a web call, apply or reject a decision request, approve or reject a change, and send a message to a process that is waiting. Deleting and anything administrative (users, roles, tenants, preservation) are never offered. A test classifies every tool the agents can be given as read, change-allowed or refused with a reason, so a new agent tool is refused until someone decides.
+
+The step runs **as the run-as user** fixed when the process was approved, and the tool is checked exactly as it is for an agent: the user must hold the permission the tool needs, the tool runs inside the user's tenant, and a refusal, a missing permission or a value of the wrong type is a **modelled error** you route to the step's error path (`not_permitted` or `step_refused`), never database error text. The guard checks each `jube.tool.` step when the diagram is saved: the tool must be on offer, every input must be one the tool takes, every required input must be present, and an input may not repeat. A tool step needs an error path like any other step that can be refused.
+
+Input values read from process variables arrive as text and are converted to the type the tool declares. A parameter that takes a record, for example the note of `CaseNoteInsert`, is a JSON object; type it, or pass a variable that holds one.
+
+## How a process starts
+
+Select nothing in the editor and the panel shows **How this process starts**. It lists everything that starts this process: the hooks on events that happen to a case, and the bindings on a form, macro, status, action or model, each in a plain sentence with whether it is on or off. A process that nothing starts can still be started by hand from a case.
+
+With the permission to administer hooks (85) the panel also adds a hook. Choose the event from the list the Hooks page uses, which says what variables the process will receive; choose **Starts a new instance** or **Sends a message to a waiting instance**, naming the message (the names of messages your existing hooks use are offered); optionally narrow it to one case workflow by its id. The hook goes through the same validation as the Hooks page, so the process must have an approved version and a message hook needs a name. Bindings stay on the pages of the form, macro, status or model they belong to.
+
+## Documenting a process
+
+A diagram travels: it is downloaded, uploaded and opened in the Camunda Modeler. So it explains itself.
+
+- **The process** carries a **purpose statement** as documentation on the process: *Purpose:* (a short sentence), and optionally *Starts when:*, *Produces:* and *Owner:* on their own lines. The editor shows four boxes for them when nothing is selected. A version with no purpose statement can be uploaded and submitted, with a warning, but **cannot be approved**.
+- **Every Jube step** carries a plain sentence (documentation), for example *Adds a note to a case.*, **every gateway** says what it decides, **every timer** says what it waits for, **every end** is named or documented with the outcome, and **every arrow leaving an exclusive or inclusive gateway has a name** saying when it is followed. The guard reports each missing one as a warning that names the element (`StepNeedsDocumentation`, `GatewayNeedsDocumentation`, `TimerNeedsDocumentation`, `EndEventNeedsOutcome`, `GatewayFlowNeedsName`), and so does the list under the drawing as you draw.
+- **Document everything** fills in each missing sentence from the step itself: the tool's description, the topic's plain name, the timer's duration, and a name for each gateway arrow taken from its condition or marked *Otherwise* when it is the default. It never overwrites what you wrote and says how many notes it added.
+- **Show notes** overlays each element's documentation under it on the canvas. The notes are display only: the downloaded file keeps the documentation in the elements, not as annotations.
+
+Every ready-made process below passes with no warnings, and the tables of their steps are generated from the documentation inside each diagram.
 
 ## What the guard accepts, and what it refuses
 
@@ -82,7 +118,7 @@ literal expressions in the restricted grammar, and their requirements.
 | Script tasks and script or expression attributes (`class`, `delegateExpression`, `expression`, `scriptFormat`, `resource`, `implementation`, `language`) | They run arbitrary code inside the engine                                       |
 | Any element or attribute not on the allow-list                                             | The default is no                                                              |
 | A document above 2,000,000 bytes, 5,000 elements, nesting of 64, 4,096 characters in an attribute or 16,384 in a text node | A defence against resource exhaustion                                           |
-| A service task whose topic is not in a known family                                        | Only what Jube can perform may be requested                                    |
+| A service task whose topic is not in a known family, or a `jube.tool.` step naming a tool that is not on offer or inputs the tool does not take | Only what Jube can perform may be requested                                    |
 | A user task whose form key is not a case form key, or whose candidate groups are not plain role names | The task panel only renders case forms, and groups must not be computed         |
 | Names, keys and identifiers outside the allowed shapes                                     | They are used in screens and in the engine's own storage                        |
 | DOCTYPE declarations and processing instructions in the XML                                | They are the route to reading files and calling out during parsing              |
@@ -95,7 +131,7 @@ literal expressions in the restricted grammar, and their requirements.
 assignment, so a condition can only read what the process already holds. An expression anywhere else, such as in an
 attribute, is refused.
 
-Every service task of the `agent`, `step` and `case` families must have an error boundary event. A step that can fail
+Every service task of the `agent`, `step`, `case`, `decision`, `approval` and `tool` families must have an error boundary event. A step that can fail
 without a modelled path would otherwise stop the instance with an incident nobody planned for.
 
 ## Starting a process: hooks
@@ -211,6 +247,7 @@ A service task names a **topic** and Jube performs it. A step's results come bac
 
 | Family       | Topics                                                                                                                                             |
 |--------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `jube.tool.` | Any tool on offer, by name, for example `jube.tool.CaseNoteInsert`. See *Calling a Jube tool*. The older `jube.case.`, `jube.notify.`, `jube.decision.` and `jube.approval.` topics still run. |
 | `jube.case.` | `set-status`, `assign`, `close`, `add-note`, `run-macro`, `check-checklist-item`, `release-hold`, `refuse-hold`                                    |
 | `jube.notify.` | `email`, `sms`, `http`                                                                                                                           |
 | `jube.decision.` | `apply`, `reject`. Used by a process that decides closing a case, see below.                                                                   |
@@ -395,6 +432,125 @@ it was.
 Alongside the library, the demonstration workflow gets **switched-off** bindings: close, reopen, hold release and hold
 refusal to `decision-review`, two **switched-off** hooks, *Escalate on checklist breach* and *Triage new cases*, and one **switched-on** hook, *Information received*, which turns a note added to a case into the message `information-received` for a waiting *Request information* process. The
 demonstration model gets a switched-off approval binding to `approval-review`. Nothing changes until you switch one on.
+
+### The steps of each ready-made process
+
+These tables are generated from the documentation inside each diagram, so the file explains itself wherever it travels and this page cannot drift from it. A test fails if they differ.
+
+**Review and decide** (`decision-review`)
+
+<!-- steps:decision-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | Requested |
+| Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. |
+| Rejected? | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
+| P7D | Wait | Waits seven days for the review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Apply | Jube | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply) |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | Rejected |
+| Applied | End | Applied |
+| Expired | End | Expired |
+<!-- /steps -->
+
+**Two reviews then decide** (`decision-two-reviews`)
+
+<!-- steps:decision-two-reviews -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | Requested |
+| First review | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you. |
+| Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject; Approved by the first reviewer to Second review. |
+| P7D | Wait | Waits seven days for the first review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Second review | Person | Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why. |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | Rejected |
+| Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject; Approved by both reviewers to Apply. |
+| P7D | Wait | Waits seven days for the second review. If nobody has reviewed the request by then it expires. |
+| Expired | End | Expired |
+| Apply | Jube | Applies the requested decision to the case, once both reviewers have approved it. (jube.decision.apply) |
+| Applied | End | Applied |
+<!-- /steps -->
+
+**Approve a change** (`approval-review`)
+
+<!-- steps:approval-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Sent for approval | Start | Sent for approval |
+| Review the change | Person | Check the change and its version. Approve it if it should go live, or reject it and say why. |
+| Rejected? | Choice | Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected to Reject; Approved to Approve. |
+| P7D | Wait | Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval. |
+| Reject | Jube | Rejects the change through the ordinary approval service. (jube.approval.reject) |
+| Approve | Jube | Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused. (jube.approval.approve) |
+| Left for ordinary approval | End | Left for ordinary approval |
+| Rejected | End | Rejected |
+| Approved | End | Approved |
+<!-- /steps -->
+
+**Escalate on breach** (`escalate-on-breach`)
+
+<!-- steps:escalate-on-breach -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Service level missed | Start | Service level missed |
+| Review the breach | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
+| Escalate? | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated. |
+| Reviewed | End | Reviewed |
+| Escalated | End | Escalated |
+<!-- /steps -->
+
+**Request information** (`request-information`)
+
+<!-- steps:request-information -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Information needed | Start | Information needed |
+| Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done. |
+| Reply? | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days. |
+| Reply received | Wait |  |
+| 3 days | Wait | Waits three days for the reply. If none has arrived by then the information is chased. |
+| Review the reply | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome. |
+| Chase the information | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done. |
+| Answered? | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
+| Chased | End | Chased |
+| Reviewed | End | Reviewed |
+<!-- /steps -->
+
+**Platform health review** (`platform-health-review`)
+
+<!-- steps:platform-health-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Health check requested | Start | Health check requested |
+| Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
+| Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
+| No action needed | End | No action needed |
+| Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
+| Review the platform summary | Person | Read the evidence. Fix what you can, then say what you did. |
+| Escalate? | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged. |
+| PT30M | Wait | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated. |
+| Tell engineering it is escalated | Jube | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email) |
+| False alarm | End | False alarm |
+| Acknowledged | End | Acknowledged |
+| Escalated | End | Escalated |
+<!-- /steps -->
+
+**Triage a new case** (`triage-new-case`)
+
+<!-- steps:triage-new-case -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Case created | Start | Case created |
+| Find the queue | Decision table | Applies the decision table review_routing. |
+| Senior? | Choice | Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review. Arrows: Senior to Senior review; Standard to Review. |
+| Senior review | Person | This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done. |
+| Review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
+| Reviewed | End | Reviewed |
+| Reviewed | End | Reviewed |
+<!-- /steps -->
 
 ## Approving a model's changes with a process
 

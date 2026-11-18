@@ -17,6 +17,7 @@ namespace Jube.Process.Abstractions
     {
         public const string AgentPrefix = "jube.agent.";
         public const string StepPrefix = "jube.step.";
+        public const string ToolPrefix = "jube.tool.";
         public const string CasePrefix = "jube.case.";
         public const string NotifyPrefix = "jube.notify.";
         public const string DecisionPrefix = "jube.decision.";

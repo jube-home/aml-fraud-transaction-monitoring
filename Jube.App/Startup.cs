@@ -569,6 +569,8 @@ namespace Jube.App
                     wire.MapProcessBindingEndpoints();
                     wire.MapEntityApprovalProcessEndpoints();
                     wire.MapProcessMapEndpoints();
+                    wire.MapProcessToolEndpoints();
+                    wire.MapProcessTriggerEndpoints();
                     wire.MapProcessOfferEndpoints();
                     wire.MapProcessSearchEndpoints();
                     wire.MapCaseDecisionRequestEndpoints();

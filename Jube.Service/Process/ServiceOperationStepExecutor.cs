@@ -97,7 +97,7 @@ namespace Jube.Service.Process
             }
         }
 
-        private static StepOutcome Classify(ServiceException exception)
+        internal static StepOutcome Classify(ServiceException exception)
         {
             var code = exception.Code;
 

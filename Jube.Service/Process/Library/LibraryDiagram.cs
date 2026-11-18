@@ -26,6 +26,7 @@ namespace Jube.Service.Process.Library
         private readonly List<DiagramFlow> flows = [];
         private readonly StringBuilder extras = new();
         private readonly StringBuilder processProperties = new();
+        private string? purpose;
 
         public LibraryDiagram Node(string id, string kind, int column, int row, string elementXml)
         {
@@ -41,9 +42,16 @@ namespace Jube.Service.Process.Library
             return this;
         }
 
-        public LibraryDiagram Flow(string id, string from, string to, string? conditionXml = null)
+        public LibraryDiagram Flow(string id, string from, string to, string? conditionXml = null, string? name = null)
         {
-            flows.Add(new DiagramFlow(id, from, to, conditionXml));
+            flows.Add(new DiagramFlow(id, from, to, conditionXml, name));
+
+            return this;
+        }
+
+        public LibraryDiagram Purpose(string text)
+        {
+            purpose = text;
 
             return this;
         }
@@ -96,6 +104,12 @@ namespace Jube.Service.Process.Library
             xml.Append($"<bpmn:process id=\"{processId}\" name=\"{processName}\" isExecutable=\"true\" ");
             xml.Append("camunda:historyTimeToLive=\"90\">\n");
 
+            if (purpose is not null)
+            {
+                xml.Append("<bpmn:documentation>").Append(System.Security.SecurityElement.Escape(purpose))
+                    .Append("</bpmn:documentation>\n");
+            }
+
             if (processProperties.Length > 0)
             {
                 xml.Append("<bpmn:extensionElements><camunda:properties>").Append(processProperties)
@@ -110,6 +124,11 @@ namespace Jube.Service.Process.Library
             foreach (var flow in flows)
             {
                 xml.Append($"<bpmn:sequenceFlow id=\"{flow.Id}\" sourceRef=\"{flow.From}\" targetRef=\"{flow.To}\"");
+
+                if (flow.Name is not null)
+                {
+                    xml.Append($" name=\"{System.Security.SecurityElement.Escape(flow.Name)}\"");
+                }
 
                 xml.Append(flow.ConditionXml is null
                     ? "/>\n"
@@ -185,6 +204,6 @@ namespace Jube.Service.Process.Library
         private sealed record DiagramNode(
             string Id, string Kind, int Column, int Row, string? Host, int Slot, string ElementXml);
 
-        private sealed record DiagramFlow(string Id, string From, string To, string? ConditionXml);
+        private sealed record DiagramFlow(string Id, string From, string To, string? ConditionXml, string? Name);
     }
 }

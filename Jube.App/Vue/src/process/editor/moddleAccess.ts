@@ -233,6 +233,38 @@ export function writeInputs(services: Services, element: ElementLike, rows: Name
   services.modeling.updateModdleProperties(element, container, {inputParameters: parameters})
 }
 
+export function readOutputs(element: ElementLike): NameValue[] {
+  return listOf(childOf(element, 'camunda:InputOutput')?.outputParameters).map((parameter) => ({
+    name: text(parameter.name),
+    value: text(parameter.value),
+  }))
+}
+
+export function writeOutputs(services: Services, element: ElementLike, rows: NameValue[]): void {
+  const existing = childOf(element, 'camunda:InputOutput')
+  const usable = rows.filter((row) => row.name.trim() !== '')
+
+  if (existing === undefined && usable.length === 0) return
+
+  const container =
+    existing ?? ensureChild(services, element, 'camunda:InputOutput', {inputParameters: [], outputParameters: []})
+
+  if (usable.length === 0 && listOf(container.inputParameters).length === 0) {
+    dropChild(services, element, container)
+
+    return
+  }
+
+  const parameters = usable.map((row) => {
+    const parameter = services.bpmnFactory.create('camunda:OutputParameter', {name: row.name.trim(), value: row.value})
+    parameter.$parent = container
+
+    return parameter
+  })
+
+  services.modeling.updateModdleProperties(element, container, {outputParameters: parameters})
+}
+
 export function readStep(element: ElementLike): string {
   return readAttr(element.businessObject, 'topic')
 }
@@ -401,6 +433,30 @@ export function writeProcessProps(services: Services, root: ElementLike, propert
   } else {
     services.modeling.updateModdleProperties(root, process, properties)
   }
+}
+
+export function readProcessDocumentation(root: ElementLike): string {
+  const process = processBoOf(root)
+
+  return process === undefined ? '' : text(listOf(process.documentation)[0]?.text)
+}
+
+export function writeProcessDocumentation(services: Services, root: ElementLike, value: string): void {
+  const process = processBoOf(root)
+  const trimmed = value.trim()
+
+  if (process === undefined) return
+
+  if (trimmed === '') {
+    writeProcessProps(services, root, {documentation: []})
+
+    return
+  }
+
+  const documentation = services.bpmnFactory.create('bpmn:Documentation', {text: trimmed})
+  documentation.$parent = process
+
+  writeProcessProps(services, root, {documentation: [documentation]})
 }
 
 function processPropertiesOf(process: Bo): Bo | undefined {

@@ -146,6 +146,8 @@ describe('locale files', () => {
       'editor.units.',
       'editor.outcomeIssue.',
       'editor.variableIssue.',
+      'editor.tools.sources.',
+      'editor.tools.types.',
     ]
 
     const unused = english.keys.filter(

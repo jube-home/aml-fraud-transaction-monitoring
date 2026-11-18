@@ -375,6 +375,17 @@ namespace Jube.Service.Repository.ProcessDefinition
                 var uninstructed = inspected.Findings
                     .Where(f => f.IsWarning && f.Code == "UserTaskNeedsInstruction").ToList();
 
+                var purposeless = inspected.Findings
+                    .Where(f => f.IsWarning && f.Code == "ProcessNeedsPurpose").ToList();
+
+                if (purposeless.Count > 0)
+                {
+                    throw new ValidationException(
+                        "A process cannot go live without a purpose statement. " +
+                        string.Join("; ", purposeless.Select(f => f.Message)) +
+                        " Then upload the corrected document as a new version.");
+                }
+
                 if (uninstructed.Count > 0)
                 {
                     throw new ValidationException(

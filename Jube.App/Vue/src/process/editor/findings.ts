@@ -40,7 +40,21 @@ export interface EditorFinding {
   params: Record<string, string>
 }
 
-const elementCodes = new Set(['UserTaskNeedsInstruction', 'ErrorBoundaryRequired'])
+const elementCodes = new Set([
+  'UserTaskNeedsInstruction',
+  'ErrorBoundaryRequired',
+  'ProcessNeedsPurpose',
+  'StepNeedsDocumentation',
+  'GatewayNeedsDocumentation',
+  'TimerNeedsDocumentation',
+  'EndEventNeedsOutcome',
+  'GatewayFlowNeedsName',
+  'ToolNotAllowed',
+  'ToolInputUnknown',
+  'ToolInputMissing',
+  'ToolInputDuplicate',
+  'ToolOutputNotAllowed',
+])
 
 export function elementIdFromMessage(code: string, message: string): string | null {
   if (!elementCodes.has(code)) return null
@@ -100,6 +114,8 @@ export function lintElements(elements: ElementLike[]): EditorFinding[] {
 
         if (!Number.isInteger(days) || days < 1 || days > 3650) found.push(local('HistoryTimeToLiveRequired', element, false))
 
+        if (readDocumentation(element).trim() === '') found.push(local('ProcessNeedsPurpose', element, true))
+
         break
       }
       case 'UserTask':
@@ -119,6 +135,8 @@ export function lintElements(elements: ElementLike[]): EditorFinding[] {
           found.push(local('ErrorBoundaryRequired', element, false))
         }
 
+        if (readDocumentation(element).trim() === '') found.push(local('StepNeedsDocumentation', element, true))
+
         break
       }
       case 'BusinessRuleTask':
@@ -136,12 +154,37 @@ export function lintElements(elements: ElementLike[]): EditorFinding[] {
       case 'StartEvent':
         if (eventKind(element) === 'Timer' && readTimer(element) === '') found.push(local('TimerNeedsDuration', element, false))
 
+        if (eventKind(element) === 'Timer' && readDocumentation(element).trim() === '') {
+          found.push(local('TimerNeedsDocumentation', element, true))
+        }
+
         if (eventKind(element) === 'Message' && readMessageName(element) === '') {
           found.push(local('MessageNeedsName', element, true))
         }
 
         break
+      case 'EndEvent':
+        if (readName(element).trim() === '' && readDocumentation(element).trim() === '') {
+          found.push(local('EndEventNeedsOutcome', element, true))
+        }
+
+        break
+      case 'SequenceFlow': {
+        const source = (element.businessObject.sourceRef as {$type?: string} | undefined)?.$type ?? ''
+
+        if (/Exclusive|Inclusive/.test(source) && readName(element).trim() === '') {
+          found.push(local('GatewayFlowNeedsName', element, true))
+        }
+
+        break
+      }
+      case 'EventBasedGateway':
+        if (readDocumentation(element).trim() === '') found.push(local('GatewayNeedsDocumentation', element, true))
+
+        break
       case 'ExclusiveGateway': {
+        if (readDocumentation(element).trim() === '') found.push(local('GatewayNeedsDocumentation', element, true))
+
         const flows = outgoingFlows(element)
         const fallback = readDefaultFlowId(element)
 

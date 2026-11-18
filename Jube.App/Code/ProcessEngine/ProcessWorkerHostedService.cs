@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Jube.Service.Process;
+using Jube.Service.Process.Tools;
 using Jube.Service.Process.Models;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
@@ -55,13 +56,19 @@ namespace Jube.App.Code.ProcessEngine
                 applicationServices.GetRequiredService<IStringLocalizerFactory>(),
                 applicationServices.GetRequiredService<IServiceChangeBus>(), null, dynamicEnvironment);
 
+            var notify = new NotifyStepExecutor(dynamicEnvironment, log);
+            var decision = new DecisionStepExecutor(factory, stepServices, log);
+            var approval = new ApprovalStepExecutor(factory, stepServices, log);
+
             var handlers = new List<IStepExecutor>(executors)
             {
                 new ServiceOperationStepExecutor(factory, stepServices,
                     dynamicEnvironment.AppSettings("ConnectionString"), log),
-                new NotifyStepExecutor(dynamicEnvironment, log),
-                new DecisionStepExecutor(factory, stepServices, log),
-                new ApprovalStepExecutor(factory, stepServices, log)
+                notify,
+                decision,
+                approval,
+                new ToolStepExecutor(factory, stepServices, dynamicEnvironment.AppSettings("ConnectionString"), log,
+                    [notify, decision, approval])
             };
 
             var agentRunner = applicationServices.GetService<IAgentTurnRunner>();

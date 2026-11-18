@@ -30,7 +30,8 @@ namespace Jube.Test.Process
 
         public static string Process(string content, string id = "demo", string attributes = "camunda:historyTimeToLive=\"7\"")
         {
-            return BpmnHeader + $"<bpmn:process id=\"{id}\" isExecutable=\"true\" {attributes}>" + content
+            return BpmnHeader + $"<bpmn:process id=\"{id}\" isExecutable=\"true\" {attributes}>"
+                   + "<bpmn:documentation>Purpose: A test process.</bpmn:documentation>" + content
                    + "</bpmn:process>" + BpmnFooter;
         }
 
@@ -38,11 +39,12 @@ namespace Jube.Test.Process
         {
             return Process(
                 "<bpmn:startEvent id=\"s\"/>"
-                + $"<bpmn:serviceTask id=\"t\" camunda:type=\"external\" camunda:topic=\"{topic}\"/>"
+                + $"<bpmn:serviceTask id=\"t\" camunda:type=\"external\" camunda:topic=\"{topic}\">"
+                + "<bpmn:documentation>Does the demonstration step.</bpmn:documentation></bpmn:serviceTask>"
                 + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\">"
                 + "<bpmn:documentation>Review the case and press Done.</bpmn:documentation></bpmn:userTask>"
                 + "<bpmn:boundaryEvent id=\"b\" attachedToRef=\"t\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
-                + "<bpmn:endEvent id=\"e\"/><bpmn:endEvent id=\"e2\"/>"
+                + "<bpmn:endEvent id=\"e\" name=\"Done\"/><bpmn:endEvent id=\"e2\" name=\"Failed\"/>"
                 + "<bpmn:sequenceFlow id=\"f4\" sourceRef=\"b\" targetRef=\"e2\"/>"
                 + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"t\"/>"
                 + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"t\" targetRef=\"u\"/>"

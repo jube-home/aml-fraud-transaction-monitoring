@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '0DD7D67CFBB65923'
+export const typesHash = 'D38FED581D068667'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -9811,6 +9811,61 @@ function d_Jube_Dto_Repository_ProcessTask_ProcessTaskReassignDto(value: unknown
   }
 }
 
+function d_Jube_Dto_Repository_ProcessTool_ProcessToolDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    group: a[1] ?? null,
+    title: a[2] ?? null,
+    description: a[3] ?? null,
+    kind: a[4] ?? null,
+    requiredPermissions: a[5] ?? null,
+    parameters: ((v) => many(v, d_Jube_Dto_Repository_ProcessTool_ProcessToolParameterDto))(a[6] ?? null),
+    output: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTool_ProcessToolParameterDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    description: a[1] ?? null,
+    jsonType: a[2] ?? null,
+    required: a[3] ?? null,
+    values: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTrigger_ProcessTriggerDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kind: a[0] ?? null,
+    id: a[1] ?? null,
+    name: a[2] ?? null,
+    summary: a[3] ?? null,
+    eventKind: a[4] ?? null,
+    mode: a[5] ?? null,
+    messageName: a[6] ?? null,
+    scopeId: a[7] ?? null,
+    enabled: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTrigger_ProcessTriggerRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    eventKind: a[1] ?? null,
+    scopeId: a[2] ?? null,
+    mode: a[3] ?? null,
+    messageName: a[4] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_RoleRegistry_RoleRegistryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -11701,6 +11756,10 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessTask.ProcessTaskDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskOutcomeDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskOutcomeDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskReassignDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskReassignDto,
+  'Jube.Dto.Repository.ProcessTool.ProcessToolDto': d_Jube_Dto_Repository_ProcessTool_ProcessToolDto,
+  'Jube.Dto.Repository.ProcessTool.ProcessToolParameterDto': d_Jube_Dto_Repository_ProcessTool_ProcessToolParameterDto,
+  'Jube.Dto.Repository.ProcessTrigger.ProcessTriggerDto': d_Jube_Dto_Repository_ProcessTrigger_ProcessTriggerDto,
+  'Jube.Dto.Repository.ProcessTrigger.ProcessTriggerRequestDto': d_Jube_Dto_Repository_ProcessTrigger_ProcessTriggerRequestDto,
   'Jube.Dto.Repository.RoleRegistry.RoleRegistryDto': d_Jube_Dto_Repository_RoleRegistry_RoleRegistryDto,
   'Jube.Dto.Repository.RoleRegistryPermission.RoleRegistryPermissionDto': d_Jube_Dto_Repository_RoleRegistryPermission_RoleRegistryPermissionDto,
   'Jube.Dto.Repository.SanctionEntrySource.SanctionEntrySourceDto': d_Jube_Dto_Repository_SanctionEntrySource_SanctionEntrySourceDto,

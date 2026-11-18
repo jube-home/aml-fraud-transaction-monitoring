@@ -275,7 +275,7 @@ namespace Jube.Test.Process
 
             result.IsAccepted.Should().BeTrue(string.Join("; ", result.Findings.Select(f => f.Message)));
             result.Definition!.Topics.Should().Equal("jube.step.zeta");
-            result.Definition.GuardVersion.Should().Be(2);
+            result.Definition.GuardVersion.Should().Be(ProcessDefinitionGuard.CurrentVersion);
         }
 
         [Theory]
