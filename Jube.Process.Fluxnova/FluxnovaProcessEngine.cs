@@ -305,6 +305,7 @@ namespace Jube.Process.Fluxnova
             var query = FluxnovaJson.Query([
                 new KeyValuePair<string, string?>("tenantIdIn", tenantId),
                 new KeyValuePair<string, string?>("candidateGroups", string.Join(",", candidateGroups)),
+                new KeyValuePair<string, string?>("includeAssignedTasks", "true"),
                 new KeyValuePair<string, string?>("processInstanceBusinessKey", businessKey),
                 new KeyValuePair<string, string?>("maxResults", maxResults.ToString())
             ]);
