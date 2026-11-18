@@ -27,6 +27,9 @@ using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.DataCache.Models;
+using Jube.AskJooby.Governance;
+using Jube.AskJooby.Governance.Interfaces;
+using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Memory;
 using Jube.AskJooby.Observability;
@@ -440,13 +443,49 @@ namespace Jube.Service.AskJoobyConversation
             int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxIterationsPerRequest"), out var iterations)
             && iterations > 0
                 ? iterations
-                : 200;
+                : 40;
+
+        private int MaxIterationsPerChildRequest =>
+            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxIterationsPerChildRequest"),
+                out var childIterations)
+            && childIterations > 0
+                ? childIterations
+                : 25;
 
         private int MaxSpawnDepth =>
             int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxSpawnDepth"), out var maxSpawnDepth)
             && maxSpawnDepth > 0
                 ? maxSpawnDepth
-                : 6;
+                : 4;
+
+        private TurnGovernorOptions GovernorOptions
+        {
+            get
+            {
+                var defaults = TurnGovernorOptions.Default;
+
+                var softPercent = NonNegativeSetting("AskJoobyTurnSoftLimitPercent", 70);
+
+                return new TurnGovernorOptions(
+                    NonNegativeSetting("AskJoobyRootWallClockSeconds", defaults.RootWallClockSeconds),
+                    NonNegativeSetting("AskJoobyRootIdleSeconds", defaults.RootIdleSeconds),
+                    NonNegativeSetting("AskJoobyMaxModelCallsPerTurn", defaults.MaxModelCalls),
+                    NonNegativeSetting("AskJoobyMaxToolCallsPerTurn", defaults.MaxToolCalls),
+                    NonNegativeSetting("AskJoobyMaxAgentsPerTurn", defaults.MaxAgentsSpawned),
+                    NonNegativeSetting("AskJoobyMaxHandBacksPerTurn", defaults.MaxHandBacks),
+                    softPercent is >= 1 and <= 99 ? softPercent / 100.0 : defaults.SoftFraction,
+                    NonNegativeSetting("AskJoobyLoopRepeatThreshold", defaults.LoopRepeatThreshold),
+                    !"False".Equals(dynamicEnvironment?.AppSettings("AskJoobySteerBeforeFirstSpawn"),
+                        StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        private int NonNegativeSetting(string key, int fallback)
+        {
+            return int.TryParse(dynamicEnvironment?.AppSettings(key), out var value) && value >= 0
+                ? value
+                : fallback;
+        }
 
         private int ValidationThinkingEffort =>
             int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyValidationThinkingEffort"), out var effort)
@@ -1194,6 +1233,7 @@ namespace Jube.Service.AskJoobyConversation
             var isolatedRunScopeFactory = BuildIsolatedRunScopeFactory(conversationId);
             var exportSink = new ExportSink();
             var retrievedBiteLedger = new RetrievedBiteLedger(maxSearchesPerTurn);
+            var governor = new TurnGovernor(GovernorOptions, turnActivity, tokenBudget, TimeProvider.System);
             Exception? setupFailure = null;
 
             try
@@ -1262,6 +1302,8 @@ namespace Jube.Service.AskJoobyConversation
                     CompactedHistory: BuildCompactedHistoryClient(conversationId),
                     MaxDepth: MaxSpawnDepth,
                     MaxIterationsPerRequest: MaxIterationsPerRequest,
+                    MaxIterationsPerChildRequest: MaxIterationsPerChildRequest,
+                    Governor: governor,
                     LoggerFactory: loggerFactory,
                     GuardRejectionLedger: topLevelScope?.GuardRejectionLedger
                                           ?? new AskJoobyPersistedGuardRejectionLedger(
@@ -1376,8 +1418,13 @@ namespace Jube.Service.AskJoobyConversation
             List<string>? clarificationOptions = null;
             var clarificationAllowFreeText = true;
 
-            await using var enumerator = MergeDelegatedStreamAsync(runnable!, chatHistory, delegationChannel, token)
-                .GetAsyncEnumerator(token);
+            using var runCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+            await using var enumerator = MergeDelegatedStreamAsync(runnable!, chatHistory, delegationChannel,
+                    runCancellation.Token)
+                .GetAsyncEnumerator(runCancellation.Token);
+
+            TurnStopReason? stoppedEarly = null;
 
             while (true)
             {
@@ -1386,16 +1433,29 @@ namespace Jube.Service.AskJoobyConversation
 
                 try
                 {
-                    if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
+                    var move = await MoveNextGovernedAsync(enumerator, governor, runCancellation, token)
+                        .ConfigureAwait(false);
+
+                    if (move == GovernedMove.Ended)
                     {
+                        break;
+                    }
+
+                    if (move == GovernedMove.StoppedEarly)
+                    {
+                        stoppedEarly = governor.HardReason;
+
                         break;
                     }
 
                     item = enumerator.Current;
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
                     op.Outcome("cancelled");
+
+                    await recorder!.RecordStopReasonAsync(runnable!.RunId, (int)TurnStopReason.Cancelled,
+                        CancellationToken.None).ConfigureAwait(false);
 
                     foreach (var pass in thinkingBuilder.CompletedPasses())
                     {
@@ -1436,12 +1496,9 @@ namespace Jube.Service.AskJoobyConversation
                         $"AskJoobyConversation.SendMessage: streaming failed id={conversationId} user={userName}",
                         streamFailure);
 
-                    yield return new AskJoobyStreamItemDto
-                    {
-                        Kind = "Error", Text = "Jooby hit a snag mid-reply -- unlucky, try again in a moment."
-                    };
+                    stoppedEarly = TurnStopReason.Error;
 
-                    yield break;
+                    break;
                 }
 
                 if (item!.Kind == AgentStreamItemKind.Error)
@@ -1451,22 +1508,16 @@ namespace Jube.Service.AskJoobyConversation
                     log.Error($"AskJoobyConversation.SendMessage: run reported an error id={conversationId} " +
                               $"user={userName}: {item.Text}");
 
-                    yield return new AskJoobyStreamItemDto
-                    {
-                        Kind = "Error", Text = "Jooby hit a snag mid-reply -- unlucky, try again in a moment."
-                    };
+                    stoppedEarly = TurnStopReason.Error;
 
-                    yield break;
+                    break;
                 }
 
                 if (item.Kind == AgentStreamItemKind.Text)
                 {
                     replyBuilder.Append(item.Text);
 
-                    if (!enableValidation)
-                    {
-                        yield return new AskJoobyStreamItemDto { Kind = "Text", Text = item.Text };
-                    }
+                    yield return new AskJoobyStreamItemDto { Kind = "Text", Text = item.Text };
                 }
                 else if (item.Kind == AgentStreamItemKind.Thinking)
                 {
@@ -1533,8 +1584,71 @@ namespace Jube.Service.AskJoobyConversation
             var replyText = replyBuilder.ToString();
             var rootRunId = int.Parse(runnable!.RunId, CultureInfo.InvariantCulture);
 
-            var streamedLive = !enableValidation && clarificationOptions is null &&
-                               !string.IsNullOrWhiteSpace(replyText);
+            var streamedLive = clarificationOptions is null && !string.IsNullOrWhiteSpace(replyText);
+            var streamedText = replyText;
+
+            var stopReason = stoppedEarly ?? governor.HardReason;
+            var wrappedUp = false;
+
+            if (clarificationOptions is null && (stoppedEarly is not null || string.IsNullOrWhiteSpace(replyText)))
+            {
+                var wrapUpText = await WrapUpFromEvidenceAsync(
+                        text, replyText, stopReason ?? TurnStopReason.IterationCap, conversationId, rootRunId, token)
+                    .ConfigureAwait(false);
+
+                if (wrapUpText is not null)
+                {
+                    stopReason ??= TurnStopReason.IterationCap;
+                    wrappedUp = true;
+
+                    if (streamedLive)
+                    {
+                        var addition = "\n\n" + wrapUpText;
+
+                        yield return new AskJoobyStreamItemDto { Kind = "Text", Text = addition };
+
+                        replyText += addition;
+                    }
+                    else
+                    {
+                        replyText = wrapUpText;
+                    }
+                }
+                else if (stoppedEarly == TurnStopReason.Error && string.IsNullOrWhiteSpace(replyText))
+                {
+                    yield return new AskJoobyStreamItemDto
+                    {
+                        Kind = "Error", Text = "Jooby hit a snag mid-reply -- unlucky, try again in a moment."
+                    };
+
+                    yield break;
+                }
+            }
+
+            if (stopReason is { } endedBecause)
+            {
+                var wrapUpBanner = TurnGovernorMessages.Banner(endedBecause);
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"AskJoobyConversation.SendMessage: turn ended early id={conversationId} " +
+                             $"user={userName} runId={rootRunId} reason={endedBecause} " +
+                             $"modelCalls={governor.ModelCalls} wrappedUp={wrappedUp}");
+                }
+
+                yield return new AskJoobyStreamItemDto { Kind = "Step", Text = wrapUpBanner };
+
+                await messageRepository.InsertAsync(
+                    new AskJoobyMessage
+                    {
+                        AskJoobyConversationId = conversationId, RoleId = null, Content = wrapUpBanner,
+                        EntryTypeId = AskJoobyMessageRepository.EntryTypeStep
+                    }, token).ConfigureAwait(false);
+            }
+
+            await recorder!.RecordStopReasonAsync(runnable.RunId,
+                    (int)(stopReason ?? TurnStopReason.Completed), token)
+                .ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(replyText))
             {
@@ -1546,7 +1660,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 replyText = strings[AskJoobyConversationResources.EmptyReply];
             }
-            else if (enableValidation)
+            else if (enableValidation && !wrappedUp)
             {
                 var conversationDocs = await retrievedDocsQuery.ExecuteAsync(conversationId, token)
                     .ConfigureAwait(false);
@@ -1754,10 +1868,12 @@ namespace Jube.Service.AskJoobyConversation
                     .ConfigureAwait(false);
             }
 
+            var changedAfterStreaming = streamedLive && !string.Equals(replyText, streamedText, StringComparison.Ordinal);
+
             yield return new AskJoobyStreamItemDto
             {
-                Kind = "Text", Text = streamedLive ? string.Empty : replyText, MessageId = savedMessage.Id,
-                Attachments = attachments
+                Kind = "Text", Text = streamedLive && !changedAfterStreaming ? string.Empty : replyText,
+                Replace = changedAfterStreaming, MessageId = savedMessage.Id, Attachments = attachments
             };
 
             if (clarificationOptions is { Count: > 0 })
@@ -2538,6 +2654,121 @@ namespace Jube.Service.AskJoobyConversation
                                SubAgentTimeoutSeconds, token).ConfigureAwait(false))
             {
                 yield return item.AgentLabel is null ? item with { AgentLabel = validatorLabel } : item;
+            }
+        }
+
+        private enum GovernedMove
+        {
+            Item,
+            Ended,
+            StoppedEarly
+        }
+
+        private static async Task<GovernedMove> MoveNextGovernedAsync(
+            IAsyncEnumerator<AgentStreamItem> enumerator, ITurnGovernor governor,
+            CancellationTokenSource runCancellation, CancellationToken userToken)
+        {
+            var move = enumerator.MoveNextAsync().AsTask();
+
+            var idle = governor.Options.RootIdleSeconds > 0
+                ? TimeSpan.FromSeconds(governor.Options.RootIdleSeconds)
+                : (TimeSpan?)null;
+
+            var wall = governor.WallClockRemaining;
+
+            if (idle is null && wall is null)
+            {
+                return await move.ConfigureAwait(false) ? GovernedMove.Item : GovernedMove.Ended;
+            }
+
+            var wallIsTheLimit = wall is { } remaining && (idle is null || remaining <= idle.Value);
+            var wait = wallIsTheLimit ? wall!.Value : idle!.Value;
+
+            using var delayCancellation = CancellationTokenSource.CreateLinkedTokenSource(userToken);
+            var delay = Task.Delay(wait, delayCancellation.Token);
+            var finished = await Task.WhenAny(move, delay).ConfigureAwait(false);
+
+            if (finished == move || userToken.IsCancellationRequested)
+            {
+                await delayCancellation.CancelAsync().ConfigureAwait(false);
+
+                return await move.ConfigureAwait(false) ? GovernedMove.Item : GovernedMove.Ended;
+            }
+
+            governor.ForceStop(wallIsTheLimit ? TurnStopReason.WallClock : TurnStopReason.Idle);
+
+            await runCancellation.CancelAsync().ConfigureAwait(false);
+
+            try
+            {
+                await move.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+            }
+
+            return GovernedMove.StoppedEarly;
+        }
+
+        private async Task<string?> WrapUpFromEvidenceAsync(
+            string question, string partialReply, TurnStopReason reason, int conversationId, int rootRunId,
+            CancellationToken token)
+        {
+            try
+            {
+                var conversationDocs = await retrievedDocsQuery.ExecuteAsync(conversationId, token)
+                    .ConfigureAwait(false);
+
+                var docs = ValidationDocs.Compact(conversationDocs);
+
+                var toolEvidence = await BuildToolEvidenceAsync(conversationId, rootRunId, token)
+                    .ConfigureAwait(false);
+
+                if (string.IsNullOrWhiteSpace(docs?.ToString()) && string.IsNullOrWhiteSpace(toolEvidence)
+                                                                  && string.IsNullOrWhiteSpace(partialReply))
+                {
+                    return null;
+                }
+
+                var prompt = new StringBuilder();
+                prompt.AppendLine("The question that was asked:");
+                prompt.AppendLine(question);
+                prompt.AppendLine();
+                prompt.AppendLine("Documentation retrieved during this turn:");
+                prompt.AppendLine(string.IsNullOrWhiteSpace(docs?.ToString()) ? "(none)" : docs!.ToString());
+                prompt.AppendLine();
+                prompt.AppendLine("What the tools returned during this turn:");
+                prompt.AppendLine(string.IsNullOrWhiteSpace(toolEvidence) ? "(nothing)" : toolEvidence);
+
+                if (!string.IsNullOrWhiteSpace(partialReply))
+                {
+                    prompt.AppendLine();
+                    prompt.AppendLine("The reply written so far, which you may continue from rather than repeat:");
+                    prompt.AppendLine(partialReply);
+                }
+
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+                timeout.CancelAfter(TimeSpan.FromSeconds(SubAgentTimeoutSeconds));
+
+                var response = await chatClient.GetResponseAsync(
+                    [
+                        new ChatMessage(ChatRole.System, TurnGovernorMessages.WrapUp(reason)),
+                        new ChatMessage(ChatRole.User, prompt.ToString())
+                    ],
+                    UtilityChatOptions(), timeout.Token).ConfigureAwait(false);
+
+                return string.IsNullOrWhiteSpace(response.Text) ? null : response.Text.Trim();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                log.Error(
+                    $"AskJoobyConversation.WrapUpFromEvidence: failed id={conversationId} runId={rootRunId}", ex);
+
+                return null;
             }
         }
 
@@ -3668,7 +3899,10 @@ namespace Jube.Service.AskJoobyConversation
             var toolCalls = await toolCallRepository.ListByRunIdsAsync(treeIds, token).ConfigureAwait(false);
 
             var evidence = toolCalls.Select(call =>
-                new ToolCallEvidence(call.ToolName, call.Arguments, call.Result));
+                new ToolCallEvidence(call.ToolName, call.Arguments,
+                    call.StatusId == (byte)AskJoobyToolCallStatus.Running
+                        ? "(was still running when the turn ended, so there is no result)"
+                        : call.Result));
 
             return ToolEvidence.Compact(evidence);
         }

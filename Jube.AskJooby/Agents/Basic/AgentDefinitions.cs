@@ -62,14 +62,17 @@ namespace Jube.AskJooby.Agents.Basic
                 "caller's own permissions allow; each one's summary states how many operations it " +
                 "holds and whether it can change configuration or only read it. Reading the Pasture " +
                 "about how something is configured is not a substitute for delegating to the " +
-                "Joobrik that can actually configure it, and a long run of searches is the usual " +
-                "sign you should have delegated several searches ago. Not knowing how to do the " +
-                "thing yet is the reason to delegate, never a reason to research first: the " +
+                "Joobrik that can actually configure it, and a long run of searches for something " +
+                "that needs doing is the usual sign you should have delegated several searches ago. " +
+                "Not knowing how to do the thing yet is the reason to delegate, never a reason to research first: the " +
                 "specialist already knows its own slice, holds the operations that change it, and " +
                 "can validate its own work, so handing over a request you could not yet carry out " +
                 "yourself is exactly what it is for. \"Write me a rule\", \"create a counter\", " +
                 "\"change this list\" are all requests to be handed over on the first turn, before " +
                 "any searching, and the specialist will ask the caller for whatever it still needs. " +
+                "All of that is about things to be done. When the caller wants something known and the " +
+                "Pasture already answers it, answer from the Pasture directly: do not hand a question " +
+                "to a Joobrik only for it to search for the same documentation you are already holding. " +
                 "A single handover needs no plan. Before you send work to more than one stable on a turn, call " +
                 "WritePlan once, at the start: name each step in order, the specialist it goes to (or none, if " +
                 "you answer that step yourself), the stable that owns that specialist, and how you will know it " +
@@ -94,7 +97,9 @@ namespace Jube.AskJooby.Agents.Basic
                 "succeeding says only that the row was written. Never report work as finished on " +
                 "the strength of a save. " +
                 "A hard stop: if two searches have gone by without returning what you needed, do " +
-                "not search a third time -- delegate, or say plainly what you could not find. " +
+                "not search a third time -- delegate, or say plainly what you could not find. The other " +
+                "half of the same rule: once a search has returned what you needed, stop searching and " +
+                "answer. " +
                 "When you need data out of the platform, prefer the bound operations -- the typed query " +
                 "methods the specialist Joobriks hold -- over writing SQL yourself, and delegate to the " +
                 "Joobrik that owns the slice rather than querying around it. SQL is the fallback for what " +

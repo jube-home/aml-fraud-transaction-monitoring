@@ -28,6 +28,23 @@ namespace Jube.AskJooby.Observability.Interfaces
         {
         }
 
+        Task RecordStopReasonAsync(string runId, int stopReasonId, CancellationToken token = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        Task<int?> StartToolCallAsync(string runId, string toolName, string? argumentsJson,
+            CancellationToken token = default)
+        {
+            return Task.FromResult<int?>(null);
+        }
+
+        Task CompleteToolCallAsync(int toolCallId, string? result, string status, long durationMs,
+            CancellationToken token = default)
+        {
+            return Task.CompletedTask;
+        }
+
         Task RecordModelCallAsync(string runId, string model, int? inputTokens, int? outputTokens,
             long? cachedInputTokens, string? promptPrefixHash, string? usageCountsJson,
             long? promptDetailCachedTokens,

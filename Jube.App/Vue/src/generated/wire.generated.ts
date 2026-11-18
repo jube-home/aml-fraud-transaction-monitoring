@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'E35D696ABEAD07A3'
+export const typesHash = 'A4DB1631CCFB58CA'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -949,6 +949,7 @@ function d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto(value: unknown): 
     distinctJoobrikCount: a[15] ?? null,
     totalCost: a[16] ?? null,
     approvalId: a[17] ?? null,
+    replace: a[18] ?? null,
   }
 }
 

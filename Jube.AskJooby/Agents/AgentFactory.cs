@@ -17,6 +17,7 @@ using Jube.AskJooby.Agents.Exceptions;
 using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.Tools.Export.Interfaces;
+using Jube.AskJooby.Governance;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Prompts;
@@ -105,6 +106,13 @@ namespace Jube.AskJooby.Agents
             loggedChatClient = new ToolCallAndResultGuardChatClient(
                 loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules);
 
+            if (context.Governor is not null)
+            {
+                loggedChatClient = new GovernedChatClient(
+                    loggedChatClient, context.Governor, context.DelegationChannel,
+                    AgentStreamNarrator.DescribeAgentLabel(agentType));
+            }
+
             if (definition.RequiresPreservationSnapshot && context.PreservationSnapshotTool is { } snapshotTool
                                                         && AgentDefinitions.IsPermitted(
                                                             snapshotTool.RequiredPermissions, context.HasPermission,
@@ -188,10 +196,11 @@ namespace Jube.AskJooby.Agents
                     .ToList();
             }
 
-            if (effectiveBudget is not null)
+            if (effectiveBudget is not null || context.Governor is not null)
             {
                 tools = tools.Select(tool =>
-                        (AIFunction)new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity))
+                        (AIFunction)new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity,
+                            context.Governor))
                     .ToList();
             }
 
@@ -239,7 +248,9 @@ namespace Jube.AskJooby.Agents
                 DisableFileMemory = true,
                 DisableTodoProvider = true,
                 DisableAgentModeProvider = true,
-                MaximumIterationsPerRequest = context.MaxIterationsPerRequest
+                MaximumIterationsPerRequest = depth == 0
+                    ? context.MaxIterationsPerRequest
+                    : context.MaxIterationsPerChildRequest ?? context.MaxIterationsPerRequest
             };
 
             return (loggedChatClient.AsHarnessAgent(options, context.LoggerFactory), runId);

@@ -85,7 +85,7 @@ changes as they move around Jube within one conversation.
 | Snapshot gating        | `IAutoSnapshot.Taken` / `TakeBeforeWriteAsync`, enforced per write-capable agent                                                 |
 | Snapshot and restore   | `PreservationSnapshot` (Write) and `PreservationRecover` (Delete, Destructive) -- real catalogued operations                     |
 | Run and tool telemetry | `IRunRecorder.StartRunAsync` / `CompleteRunAsync` / `RecordToolCallAsync` / `RecordModelCallAsync`                               |
-| Delegation and depth   | `AgentDefinition.AllowedDelegates`, `RunContext.MaxDepth` (3), `RunContext.MaxFanOut` (8)                                        |
+| Delegation and depth   | `AgentDefinition.AllowedDelegates`, `RunContext.MaxDepth` (4), `RunContext.MaxFanOut` (8), `TurnGovernor` per-turn limits         |
 
 Every chat client and tool interception point above is a decorator, or a per-turn signal object carried on `RunContext`,
 matching the same pattern throughout.

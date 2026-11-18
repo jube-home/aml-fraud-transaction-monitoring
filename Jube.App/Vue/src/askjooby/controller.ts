@@ -89,6 +89,8 @@ interface ReplyContext {
   isGreeting: boolean
   assistantIndex: number | null
   assistantText: string
+  streamedIndex: number | null
+  streamedText: string
   assistantAt: Date | null
   metaIndex: number | null
   messageId: number | null
@@ -325,6 +327,11 @@ export function createJoobyController(options: JoobyOptions) {
       context.thinkingPasses.delete(thinkingLabel(label) ?? '')
     }
     const resetAssistant = (): void => {
+      if (context.assistantIndex !== null) {
+        context.streamedIndex = context.assistantIndex
+        context.streamedText = context.assistantText
+      }
+
       context.assistantIndex = null
       context.assistantText = ''
       context.metaIndex = null
@@ -337,8 +344,13 @@ export function createJoobyController(options: JoobyOptions) {
         context.thinkingPasses.clear()
         state.thinking = false
 
+        if (context.assistantIndex === null && context.streamedIndex !== null && (item.replace || !item.text)) {
+          context.assistantIndex = context.streamedIndex
+          context.assistantText = context.streamedText
+        }
+
         if (item.text) {
-          context.assistantText += item.text
+          context.assistantText = item.replace ? item.text : context.assistantText + item.text
 
           if (context.assistantIndex === null) {
             context.assistantAt = now()
@@ -462,6 +474,8 @@ export function createJoobyController(options: JoobyOptions) {
       isGreeting,
       assistantIndex: null,
       assistantText: '',
+      streamedIndex: null,
+      streamedText: '',
       assistantAt: null,
       metaIndex: null,
       messageId: null,

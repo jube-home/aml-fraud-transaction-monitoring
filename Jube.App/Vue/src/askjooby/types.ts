@@ -70,7 +70,7 @@ export type TranscriptEntry =
 
 export type StreamItem =
   | { kind: 'Title' }
-  | { kind: 'Text'; text?: string; messageId?: number; attachments?: Attachment[] }
+  | { kind: 'Text'; text?: string; messageId?: number; attachments?: Attachment[]; replace?: boolean }
   | { kind: 'Thinking'; text?: string; agentLabel?: string }
   | { kind: 'Step'; text: string; detail?: string; iconId?: number; agentLabel?: string }
   | { kind: 'Thought'; text: string; agentLabel?: string }

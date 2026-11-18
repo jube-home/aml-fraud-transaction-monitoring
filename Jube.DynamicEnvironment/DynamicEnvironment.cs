@@ -1323,7 +1323,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyMaxFanOut", "8"
                 },
                 {
-                    "AskJoobyMaxSpawnDepth", "6"
+                    "AskJoobyMaxSpawnDepth", "4"
                 },
                 {
                     "AskJoobyMemoryDecayHalfLifeDays", "30"
@@ -1440,7 +1440,37 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyAgentIdleTimeoutSeconds", "360"
                 },
                 {
-                    "AskJoobyMaxIterationsPerRequest", "200"
+                    "AskJoobyMaxIterationsPerRequest", "40"
+                },
+                {
+                    "AskJoobyMaxIterationsPerChildRequest", "25"
+                },
+                {
+                    "AskJoobyRootWallClockSeconds", "600"
+                },
+                {
+                    "AskJoobyRootIdleSeconds", "180"
+                },
+                {
+                    "AskJoobyMaxModelCallsPerTurn", "150"
+                },
+                {
+                    "AskJoobyMaxToolCallsPerTurn", "120"
+                },
+                {
+                    "AskJoobyMaxAgentsPerTurn", "24"
+                },
+                {
+                    "AskJoobyMaxHandBacksPerTurn", "6"
+                },
+                {
+                    "AskJoobyTurnSoftLimitPercent", "70"
+                },
+                {
+                    "AskJoobyLoopRepeatThreshold", "3"
+                },
+                {
+                    "AskJoobySteerBeforeFirstSpawn", "True"
                 },
                 {
                     "AskJoobyTurnTokenBudget", "10000000"

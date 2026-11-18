@@ -34,6 +34,7 @@ namespace Jube.AskJooby.Observability
         {
             var startedAt = DateTimeOffset.UtcNow;
             var argumentsJson = JsonSerializer.Serialize(arguments);
+            var startedRowId = await recorder.StartToolCallAsync(runId, Name, argumentsJson, cancellationToken);
 
             object? result = null;
             Exception? failure = null;
@@ -49,12 +50,19 @@ namespace Jube.AskJooby.Observability
 
             var durationMs = (long)(DateTimeOffset.UtcNow - startedAt).TotalMilliseconds;
 
-            await recorder.RecordToolCallAsync(
-                runId, Name, argumentsJson,
-                failure is null ? result?.ToString() : failure.Message,
-                failure is null ? "Completed" : "Failed",
-                durationMs,
-                cancellationToken);
+            var recordedResult = failure is null ? result?.ToString() : failure.Message;
+            var recordedStatus = failure is null ? "Completed" : "Failed";
+
+            if (startedRowId is { } rowId)
+            {
+                await recorder.CompleteToolCallAsync(rowId, recordedResult, recordedStatus, durationMs,
+                    CancellationToken.None);
+            }
+            else
+            {
+                await recorder.RecordToolCallAsync(
+                    runId, Name, argumentsJson, recordedResult, recordedStatus, durationMs, cancellationToken);
+            }
 
             if (failure is not null)
             {

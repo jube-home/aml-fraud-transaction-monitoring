@@ -49,6 +49,14 @@ namespace Jube.Data.Repository
             return model;
         }
 
+        public Task UpdateStopReasonAsync(int id, byte stopReasonId, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id)
+                .Set(s => s.StopReasonId, stopReasonId)
+                .UpdateAsync(token);
+        }
+
         public Task CompleteAsync(int id, byte statusId, string result, long durationMs,
             CancellationToken token = default)
         {

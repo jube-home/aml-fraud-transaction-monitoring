@@ -63,6 +63,33 @@ namespace Jube.Service.AskJoobyConversation
                 (byte)MapStatus(status), result, durationMs, token);
         }
 
+        public Task RecordStopReasonAsync(string runId, int stopReasonId, CancellationToken token = default)
+        {
+            return runRepository.UpdateStopReasonAsync(int.Parse(runId, CultureInfo.InvariantCulture),
+                (byte)stopReasonId, token);
+        }
+
+        public async Task<int?> StartToolCallAsync(string runId, string toolName, string? argumentsJson,
+            CancellationToken token = default)
+        {
+            var row = await toolCallRepository.InsertAsync(new AskJoobyToolCall
+            {
+                AskJoobyRunId = int.Parse(runId, CultureInfo.InvariantCulture),
+                ToolName = toolName,
+                Arguments = argumentsJson,
+                StatusId = (byte)AskJoobyToolCallStatus.Running
+            }, token).ConfigureAwait(false);
+
+            return row.Id;
+        }
+
+        public Task CompleteToolCallAsync(int toolCallId, string? result, string status, long durationMs,
+            CancellationToken token = default)
+        {
+            return toolCallRepository.CompleteAsync(toolCallId, result, (byte)MapToolCallStatus(status), durationMs,
+                token);
+        }
+
         public Task RecordToolCallAsync(string runId, string toolName, string? argumentsJson, string? result,
             string status, long durationMs, CancellationToken token = default)
         {
