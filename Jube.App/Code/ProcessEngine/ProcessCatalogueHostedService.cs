@@ -56,6 +56,15 @@ namespace Jube.App.Code.ProcessEngine
                     var result = await new ProcessCatalogueReconciler(dbContext, engine, tenantMapper, guard, log)
                         .ReconcileOnceAsync(stoppingToken).ConfigureAwait(false);
 
+                    if ("True".Equals(dynamicEnvironment.AppSettings("ProcessLibraryInstall"),
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        await new ProcessDemonstrationSeeder(dbContext).SeedAsync(stoppingToken)
+                            .ConfigureAwait(false);
+                        await new ProcessDemonstrationStarter(dbContext, engine, tenantMapper, log)
+                            .StartAsync(stoppingToken).ConfigureAwait(false);
+                    }
+
                     if (result.Redeployed > 0 || result.Suspended > 0 || result.Failed > 0)
                     {
                         log.Info($"ProcessCatalogue: checked {result.Checked}, redeployed {result.Redeployed}, " +

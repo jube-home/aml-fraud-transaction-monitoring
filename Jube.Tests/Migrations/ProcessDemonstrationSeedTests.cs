@@ -14,6 +14,7 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Service.Process.Library;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB.Data;
 using Xunit;
@@ -68,6 +69,8 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync()
         {
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+
             var open = await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-CLOSE-%'");
 

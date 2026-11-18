@@ -11,16 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using FluentMigrator;
+using Jube.Data.Context;
+using LinqToDB.Data;
 
-namespace Jube.Migrations.Branches.Process
+namespace Jube.Service.Process.Library
 {
-    [Migration(2026111731000000)]
-    public class SeedProcessDemonstrationCases : Migration
+    public sealed class ProcessDemonstrationSeeder(DbContext dbContext)
     {
-        public override void Up()
-        {
-            Execute.Sql("""
+        private const string Seed = """
                         DO $seed$
                         DECLARE
                             v_model integer;
@@ -96,11 +94,11 @@ namespace Jube.Migrations.Branches.Process
                             FROM prc p JOIN "Case" c ON c."EntityAnalysisModelInstanceEntryGuid" = p.guid AND c."CaseWorkflowGuid" = v_workflow;
                         END
                         $seed$;
-                        """);
-        }
+                        """;
 
-        public override void Down()
+        public async Task SeedAsync(CancellationToken token = default)
         {
+            await dbContext.ExecuteAsync(Seed, token).ConfigureAwait(false);
         }
     }
 }
