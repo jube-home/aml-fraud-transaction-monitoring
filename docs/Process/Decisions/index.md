@@ -147,8 +147,8 @@ every workflow).
 binding off.** Today it holds `decision-review`, which serves all eight kinds of decision. The installer, not a migration,
 does the work, because the guard has to inspect each definition and a migration cannot call it, and because new tenants
 created after a migration would otherwise be missed. It never overwrites a key a tenant already has, so cloning and editing
-is safe. The one binding it creates, a disabled close binding in the demonstration workflow, is there so the feature can be
-seen working with one switch. *Not done:* the other library processes sketched in the plan (escalate on breach, request
+is safe. The close binding it creates in the demonstration workflow is installed switched on, so the feature can be
+seen working without any switch being thrown. *Not done:* the other library processes sketched in the plan (escalate on breach, request
 information, four eyes with two named reviewers). They need routing the library cannot yet express without a tenant's role
 names, and the two-reviewer form needs the number of approvers set per binding.
 
@@ -161,12 +161,12 @@ so attachments cannot be added to it; the note dialog tells the person their att
 once the note exists. *Rejected:* binding on the note priority (it is not a category of work), and passing the note text as a
 variable (it would copy case content into the engine).
 
-**The library is seven processes, installed switched off.** `decision-review`, `decision-two-reviews`,
+**The library is seven processes, installed approved, with only the demonstration close and model approval bindings switched on.** `decision-review`, `decision-two-reviews`,
 `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case` and the `review_routing` decision table
 are installed approved into every tenant. The two-reviewer process relies on the binding's *Reviewers needed* (1 to 10),
-which the step enforces whatever the diagram says. The demonstration workflow gets disabled close, reopen, hold release
-and hold refusal bindings and two disabled hooks, and the demonstration model a disabled approval binding. *Reason:* the
-product feels process-rich in the designer and the demonstration without changing any tenant's behaviour until something
+which the step enforces whatever the diagram says. The demonstration workflow gets a close binding that is switched on and disabled reopen, hold release
+and hold refusal bindings and two disabled hooks, and the demonstration model an approval binding that is switched on (decided 2026-11-18, because the owner could not otherwise exercise a four-eyes review on the demonstration data, which also seeds a second user, Reviewer, and prepared cases keyed PRC-). *Reason:* the
+product feels process-rich in the designer and the demonstration, and a first start shows a review working, while every other binding and hook changes no behaviour until something
 is switched on.
 
 **Approval of a model's changes can be taken by a process (built).** Model is a binding kind with decision 9. A person
@@ -186,7 +186,7 @@ attached as much as what has. The diagram above the list draws only the connecte
 
 **The Docker quickstart switches the feature on (decided 2026-11-18).** The compose file starts the engine and its database
 and sets `EnableProcess`, so a first start shows the product with processes available and the ready-made library
-installed, switched off. The code default stays False because a bare deployment has no engine to reach.
+installed, with only the demonstration close and model approval bindings switched on. The code default stays False because a bare deployment has no engine to reach.
 *Decisions taken at the same time:* the model response elevation hook is not a process host yet; the completion policies
 that ship are none, informational and blocks closing; the per-entity process setting is the primary entry and the
 tenant-level event hook stays beside it; and a role is told about a task once, then only the person who claims it.

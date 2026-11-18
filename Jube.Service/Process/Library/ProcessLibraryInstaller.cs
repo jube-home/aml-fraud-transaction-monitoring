@@ -159,7 +159,7 @@ namespace Jube.Service.Process.Library
                 ModeId = 2,
                 VariableMappingJson = "{}",
                 ReEntrant = false,
-                Enabled = false,
+                Enabled = true,
                 RequiredApprovers = 1,
                 AllowOutside = true
             }, token).ConfigureAwait(false);
@@ -201,7 +201,7 @@ namespace Jube.Service.Process.Library
                     ModeId = 2,
                     VariableMappingJson = "{}",
                     ReEntrant = false,
-                    Enabled = false,
+                    Enabled = kind == CaseDecisionKind.Close,
                     RequiredApprovers = 1,
                     AllowOutside = true
                 }, token).ConfigureAwait(false);

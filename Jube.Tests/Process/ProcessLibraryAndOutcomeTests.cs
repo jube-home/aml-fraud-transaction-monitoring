@@ -131,7 +131,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task OnlyTheDemonstrationWorkflowIsBoundAndTheBindingIsSwitchedOffAsync()
+        public async Task OnlyTheDemonstrationWorkflowIsBoundAndOnlyTheCloseBindingIsSwitchedOnAsync()
         {
             var world = await SeedAsync(bind: false);
             var other = await SeedAsync(bind: false);
@@ -154,7 +154,10 @@ namespace Jube.Test.Process
             bound.Select(b => (int)b.DecisionKindId).Should().BeEquivalentTo(
                 new[] { 1, 3, 4, 5 }, "close, reopen, hold release and hold refusal are bound");
             bound.Should().OnlyContain(b => b.EntityGuid == world.WorkflowGuid && b.DefinitionKey == ProcessLibrary.DecisionReviewKey);
-            bound.Should().OnlyContain(b => !b.Enabled, "a library process does nothing until someone switches it on");
+            bound.Where(b => b.DecisionKindId == (short)CaseDecisionKind.Close).Should().ContainSingle()
+                .Which.Enabled.Should().BeTrue("the close binding is on so that a prepared case can be taken through a review");
+            bound.Where(b => b.DecisionKindId != (short)CaseDecisionKind.Close).Should()
+                .OnlyContain(b => !b.Enabled, "every other library process does nothing until someone switches it on");
             bound.Should().OnlyContain(b => b.RequiredApprovers == 1 && b.AllowOutside);
 
             var hooks = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
@@ -171,6 +174,8 @@ namespace Jube.Test.Process
             (await work.ProcessHook.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);
 
             (await work.CaseDecisionRequest.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(0);
+            await work.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant)
+                .Set(s => s.Enabled, false).UpdateAsync();
             await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world));
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3, "a switched-off binding does not gate");
         }

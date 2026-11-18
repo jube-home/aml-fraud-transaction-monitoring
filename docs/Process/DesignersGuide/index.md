@@ -328,8 +328,7 @@ as `Administrator`, the house style for seeded rows. The library changes no beha
 
 To use it, open the Case Workflow (or status, form or macro), find the *Decide with a process* panel for the action, type
 `decision-review` as the process key and switch it on. In the demonstration workflow, *Detailed Account Financial
-Transactions Cases*, a close binding to `decision-review` is already present and **switched off**; enable it to see the
-feature end to end.
+Transactions Cases*, a close binding to `decision-review` is already present and **switched on**, and the demonstration model has an approval binding to `approval-review` that is also switched on; the reopen, hold release and hold refusal bindings are present and **switched off**. Close case PRC-CLOSE-1 to see the feature end to end.
 
 The review task is offered to the role named `Administrator`, because a library process cannot know a tenant's role
 names. To use a different role, **clone** the process: open it in the process catalogue, change the candidate group on the

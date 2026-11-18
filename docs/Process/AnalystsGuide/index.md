@@ -166,6 +166,10 @@ process diagram with the steps already taken outlined in green and the step it i
 engine cannot be reached the diagram is shown without progress and says so. You see the decisions of any case you can
 see; you do not need any process permission.
 
+## Trying it with the demonstration data
+
+The demonstration data is prepared so that you can see a review from start to finish with nothing to switch on. Sign in as `Administrator`, open the Cases page and search by case key for `PRC-CLOSE-1`, an open and unassigned case in the *Detailed Account Financial Transactions Cases* workflow that carries no checklist items, so nothing stops it being closed. Move the case to a closed status such as *Reported*. The close is not applied; a banner on the case says that the request is held for review. Sign out and sign in as `Reviewer`, whose password is `Reviewer` and which you must change when you first sign in. Open *My process tasks*, open the review task for `PRC-CLOSE-1` and choose *Approve*. Open the case again and it is closed. The cases `PRC-CLOSE-2` to `PRC-CLOSE-4` are there to repeat the exercise, for example to reject a request instead. The closed cases `PRC-REOPEN-1` and `PRC-REOPEN-2` can be reopened through a review in the same way, but only after the reopen binding of the workflow has been switched on, because it is installed switched off.
+
 ## Things that behave differently on purpose
 
 - Claiming or completing a task takes the case lock for you, and releasing the task gives it back. The exception is a case whose close is waiting for review: the person who asked keeps the lock, and the reviewers work from the task without taking it. Case locks otherwise work exactly as before.
