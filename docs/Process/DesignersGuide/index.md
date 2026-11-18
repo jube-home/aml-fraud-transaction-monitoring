@@ -311,7 +311,7 @@ by the process, so the start is not repeated.
 ## The ready-made processes
 
 Jube installs a small library into every tenant, approved, so a decision can be bound without drawing anything. It is
-installed by the catalogue reconciler (at start-up and every ten minutes), only when `EnableProcess` and
+installed by the catalogue reconciler (at start-up and every two minutes), only when `EnableProcess` and
 `ProcessLibraryInstall` are on, and only once per tenant and key: a process you have since replaced or edited is never
 overwritten, and a library process that no longer passes the deployment guard is logged and skipped. Approval is recorded
 as `Administrator`, the house style for seeded rows. The library changes no behaviour by itself.

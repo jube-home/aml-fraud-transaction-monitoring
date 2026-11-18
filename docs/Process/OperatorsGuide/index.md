@@ -200,7 +200,7 @@ which answers 409 when no approval process is switched on or the version is no l
 ## The catalogue reconciler
 
 Jube's catalogue, not the engine, is the source of truth for which definitions are approved. Twenty seconds after start
-and every ten minutes afterwards, on every node, a reconciler walks every approved definition of every tenant:
+and every two minutes afterwards, on every node, a reconciler walks every approved definition of every tenant:
 
 1. It runs the **guard again** over the stored document. If the document no longer passes (the guard has been made
    stricter, or the stored text no longer matches its recorded hash), the version becomes **Suspended**, the reason is
@@ -210,7 +210,7 @@ and every ten minutes afterwards, on every node, a reconciler walks every approv
    stored document and the new deployment is recorded on the version.
 3. If the engine cannot be reached, nothing changes and the pass is repeated later.
 
-A rebuilt engine therefore needs no manual redeployment; allow up to ten minutes (or restart a node) for it to catch up.
+A rebuilt engine therefore needs no manual redeployment; allow up to two minutes (or restart a node) for it to catch up.
 
 ## When the engine is down
 

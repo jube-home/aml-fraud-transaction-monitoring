@@ -31,7 +31,7 @@ namespace Jube.App.Code.ProcessEngine
         IProcessDefinitionGuard guard) : BackgroundService
     {
         private static readonly TimeSpan startDelay = TimeSpan.FromSeconds(20);
-        private static readonly TimeSpan interval = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan interval = TimeSpan.FromMinutes(2);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
