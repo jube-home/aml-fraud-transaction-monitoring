@@ -51,7 +51,7 @@ namespace Jube.Service.Process.Library
         public async Task<int> InstallAsync(CancellationToken token = default)
         {
             var tenants = await dbContext.TenantRegistry
-                .Where(w => (w.Landlord == 0 || w.Landlord == null) && (w.Deleted == 0 || w.Deleted == null))
+                .Where(w => w.Deleted == 0 || w.Deleted == null)
                 .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
 
             var installed = 0;

@@ -163,7 +163,7 @@ case. The instance list and `ProcessInstance` rows keep the cancellation as the 
 
 With `EnableProcess` and `ProcessLibraryInstall` on, the catalogue reconciler installs the library (`decision-review`,
 `decision-two-reviews`, `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case` and the
-`review_routing` decision table) into every non-landlord tenant before each pass, as an approved version 1 with the approver recorded as
+`review_routing` decision table) into every tenant, the default Administrator tenant included, before each pass, as an approved version 1 with the approver recorded as
 `Administrator`. It is idempotent: an existing key is skipped, so it never overwrites a tenant's edited or replaced process.
 A library process that the current guard refuses is logged at error level and skipped. In the demonstration workflow a
 **disabled** set of bindings (close, reopen, hold release and hold refusal to `decision-review`) and two **disabled** hooks

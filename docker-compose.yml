@@ -92,7 +92,7 @@
       - EnableProcess=${DockerComposeEnableProcess:-True}
       - ProcessEngineUrl=http://process-engine:8080/engine-rest
       - ProcessEngineUser=jubesvc
-      - ProcessEnginePassword=${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
+      - ProcessEnginePassword=${DockerComposeProcessEnginePassword:-${DockerComposePostgresPassword}_Pw1}
     volumes:
       - svirfd:/var/lib/jube/svirfd
     ports:
@@ -131,7 +131,7 @@
       SPRING_DATASOURCE_USERNAME: fluxnova
       SPRING_DATASOURCE_PASSWORD: ${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
-      SVC_PASSWORD: ${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
+      SVC_PASSWORD: ${DockerComposeProcessEnginePassword:-${DockerComposePostgresPassword}_Pw1}
       JAVA_OPTS: -Xms128m -Xmx384m
     volumes:
       - ./Jube.Process/engine/production.yml:/fluxnova/configuration/production.yml:ro
