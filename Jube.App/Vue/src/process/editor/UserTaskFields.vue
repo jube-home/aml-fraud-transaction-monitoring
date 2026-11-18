@@ -15,12 +15,13 @@
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import DurationField from './DurationField.vue'
+import FormPicker from './FormPicker.vue'
+import FormVariablesEditor from './FormVariablesEditor.vue'
+import type {ProcessCaseForm} from '../processApi'
 import {
   formGuidOf,
-  formGuidPattern,
   formKeyOf,
   formVariableIssue,
-  maximumFormVariables,
   maximumOutcomes,
   outcomeIssue,
   parseFormVariables,
@@ -42,7 +43,13 @@ import {
   type Services,
 } from './moddleAccess'
 
-const props = defineProps<{ services: Services; element: ElementLike; revision: number; roles: string[] }>()
+const props = defineProps<{
+  services: Services
+  element: ElementLike
+  revision: number
+  roles: string[]
+  forms?: ProcessCaseForm[]
+}>()
 
 const {t} = useI18n()
 
@@ -92,7 +99,11 @@ function validVariables(): FormVariable[] {
 
 const missingInstruction = computed(() => instruction.value.trim() === '')
 const whoInvalid = computed(() => who.value.trim() !== '' && !groupPattern.test(who.value.trim()))
-const guidInvalid = computed(() => guid.value.trim() !== '' && !formGuidPattern.test(guid.value.trim()))
+const formChoices = computed(() => props.forms ?? [])
+
+const formFields = computed(
+  () => formChoices.value.find((form) => form.formGuid.toLowerCase() === guid.value.trim().toLowerCase())?.fields ?? [],
+)
 
 function commitInstruction(): void {
   writeDocumentation(props.services, props.element, instruction.value)
@@ -161,8 +172,8 @@ function changeReason(index: number, needsReason: boolean): void {
   commitOutcomes()
 }
 
-function commitGuid(): void {
-  if (guidInvalid.value) return
+function commitGuid(next: string): void {
+  guid.value = next.trim()
 
   writeAttrs(props.services, props.element, {formKey: formKeyOf(guid.value)})
 }
@@ -173,21 +184,8 @@ function commitVariables(): void {
   })
 }
 
-function addVariable(): void {
-  variables.value = [...variables.value, {variable: '', field: ''}]
-}
-
-function removeVariable(index: number): void {
-  variables.value = variables.value.filter((_row, position) => position !== index)
-  commitVariables()
-}
-
-function changeVariable(index: number, patch: Partial<FormVariable>): void {
-  const row = variables.value[index]
-
-  if (row === undefined) return
-
-  Object.assign(row, patch)
+function changeVariables(next: FormVariable[]): void {
+  variables.value = next
   commitVariables()
 }
 </script>
@@ -288,56 +286,10 @@ function changeVariable(index: number, patch: Partial<FormVariable>): void {
 
     <fieldset class="fieldset" data-testid="editor-form">
       <legend class="fieldset-legend">{{ t('editor.form') }}</legend>
-      <input
-        v-model="guid"
-        type="text"
-        maxlength="36"
-        class="input input-sm w-full"
-        :aria-label="t('editor.formGuid')"
-        :placeholder="t('editor.formGuid')"
-        :aria-invalid="guidInvalid"
-        data-testid="editor-form-guid"
-        @change="commitGuid"
-      />
+      <FormPicker :forms="formChoices" :guid="guid" testid="editor-form-select" @change="commitGuid"/>
       <p class="text-base-content/70 text-xs">{{ t('editor.formHint') }}</p>
-      <p v-if="guidInvalid" role="alert" class="text-error text-xs">{{ t('editor.formInvalid') }}</p>
-      <p class="text-sm font-semibold">{{ t('editor.formVariables') }}</p>
-      <div v-for="(row, index) in variables" :key="index" class="flex flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-1">
-          <input
-            :value="row.variable"
-            type="text"
-            maxlength="64"
-            class="input input-xs w-32"
-            :aria-label="t('editor.variableName')"
-            :placeholder="t('editor.variableName')"
-            :data-testid="`editor-variable-name-${index}`"
-            @change="changeVariable(index, {variable: ($event.target as HTMLInputElement).value})"
-          />
-          <input
-            :value="row.field"
-            type="text"
-            maxlength="100"
-            class="input input-xs w-40"
-            :aria-label="t('editor.variableField')"
-            :placeholder="t('editor.variableField')"
-            :data-testid="`editor-variable-field-${index}`"
-            @change="changeVariable(index, {field: ($event.target as HTMLInputElement).value})"
-          />
-          <button type="button" class="btn btn-ghost btn-xs" :aria-label="t('editor.remove')"
-                  :data-testid="`editor-variable-remove-${index}`" @click="removeVariable(index)">
-            {{ t('editor.remove') }}
-          </button>
-        </div>
-        <p v-if="formVariableIssue(variables, index) !== null" role="alert" class="text-error text-xs">
-          {{ t(`editor.variableIssue.${formVariableIssue(variables, index)}`) }}
-        </p>
-      </div>
-      <div>
-        <button type="button" class="btn btn-xs" :disabled="variables.length >= maximumFormVariables"
-                data-testid="editor-variable-add" @click="addVariable">{{ t('editor.addVariable') }}
-        </button>
-      </div>
+      <FormVariablesEditor :variables="variables" :fields="formFields" prefix="editor-variable"
+                           list-id="editor-form-fields" @change="changeVariables"/>
     </fieldset>
   </div>
 </template>

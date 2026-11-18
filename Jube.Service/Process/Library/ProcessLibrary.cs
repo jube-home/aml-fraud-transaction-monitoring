@@ -27,6 +27,9 @@ namespace Jube.Service.Process.Library
         public const string PlatformHealthReviewKey = "platform-health-review";
         public const string PlatformHealthAgentTopic = "jube.agent.platform-ops";
         public const string PlatformHealthPrompt = "Review the health of the platform now: the engine and its backlog, the database, the cache, the logs and the containers. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
+        public const string PlatformHealthStartFormGuid = "7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47";
+        public const string PlatformHealthStartFormName = "Platform health review request";
+        public const string PlatformHealthStartFormHtml = "<p>Who should be told if the review finds a problem?</p>\n<label for=\"to\">Email address or addresses to tell</label><br>\n<input type=\"text\" name=\"to\">";
         public const string ReviewerRole = "Administrator";
 
         private static string RejectWhen(string task)
@@ -75,8 +78,8 @@ namespace Jube.Service.Process.Library
                 "VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, and anything else is treated as DEGRADED. " +
                 "OK ends the process. Otherwise a task for the Administrator role to read the summary, due in " +
                 "thirty minutes; CRITICAL also emails first. Silence for thirty minutes, or the escalate outcome, " +
-                "emails and ends as Escalated. Start it with a text variable named to that holds the email address " +
-                "or addresses to tell; the prompt to the agent is fixed in the diagram. Needs Ask Jooby enabled.",
+                "emails and ends as Escalated. Start it from a case with Start a process, which asks for the email address " +
+                "or addresses to tell and passes them to the process as the text variable to; the prompt to the agent is fixed in the diagram. Needs Ask Jooby enabled.",
                 PlatformHealthReview(), ProcessDefinitionKind.Bpmn),
             new(ReviewRoutingKey, "Review routing",
                 "A decision table that names the review queue for a case from its priority: 4 and above is senior, " +
@@ -299,6 +302,8 @@ namespace Jube.Service.Process.Library
         private static string PlatformHealthReview()
         {
             return new LibraryDiagram(PlatformHealthReviewKey, "Platform health review")
+                .ProcessProperty(ProcessStartForm.FormProperty, PlatformHealthStartFormGuid)
+                .ProcessProperty(ProcessStartForm.VariablesProperty, "to=to")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Health check requested\"/>")
                 .Node("assess", "serviceTask", 1, 1, Mapped("assess", "Assess the platform", PlatformHealthAgentTopic,
                     ("prompt", PlatformHealthPrompt)))

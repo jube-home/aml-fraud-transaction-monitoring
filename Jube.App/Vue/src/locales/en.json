@@ -5019,6 +5019,8 @@
     "waitingNothing": "The process is running",
     "waitingFor": "for {duration}",
     "startTitle": "Start a process",
+    "startFormMissing": "This process asks for a form that this case's workflow does not have, so it cannot be started from here.",
+    "startFormFailed": "The form could not be drawn.",
     "doFromDecide": "Do it from Decide: choose Next step."
   },
   "processDiagram": {
@@ -5546,8 +5548,13 @@
     },
     "form": "Case form",
     "formGuid": "Form guid",
-    "formHint": "Optional. Paste the guid of the case form the person fills in when they finish.",
+    "formHint": "Optional. Choose the case form the person fills in when they finish.",
     "formInvalid": "That is not a form guid.",
+    "formNone": "No form",
+    "formReplace": "Choose a form to replace it",
+    "formUnknown": "This form is not one of your case forms. It may have been deleted or belong to another tenant. Choose a form to replace it.",
+    "startForm": "Start form",
+    "startFormHint": "Optional. The case form people fill in when they start this process from a case. Its fields can become variables.",
     "formVariables": "Fields that become variables",
     "variableName": "Variable",
     "variableField": "Form field",

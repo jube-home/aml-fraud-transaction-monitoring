@@ -17,7 +17,9 @@ import {useI18n} from 'vue-i18n'
 import DurationField from './DurationField.vue'
 import GatewayFields from './GatewayFields.vue'
 import ServiceTaskFields from './ServiceTaskFields.vue'
+import StartFormFields from './StartFormFields.vue'
 import UserTaskFields from './UserTaskFields.vue'
+import type {ProcessCaseForm} from '../processApi'
 import {
   kindOf,
   processBoOf,
@@ -49,6 +51,7 @@ const props = defineProps<{
   processes: Choice[]
   decisions: Choice[]
   elements: ElementLike[]
+  forms?: ProcessCaseForm[]
 }>()
 
 const {t} = useI18n()
@@ -212,6 +215,7 @@ const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][
         <span class="text-base-content/70 text-xs">{{ t('editor.historyHint') }}</span>
         <span v-if="historyInvalid" role="alert" class="text-error text-xs">{{ t('editor.historyInvalid') }}</span>
       </label>
+      <StartFormFields :services="services" :element="element" :revision="revision" :forms="forms"/>
     </template>
 
     <template v-else>
@@ -224,7 +228,7 @@ const resultInvalid = computed(() => result.value.trim() !== '' && !/^[A-Za-z_][
       </label>
 
       <UserTaskFields v-if="kind === 'UserTask'" :services="services" :element="element" :revision="revision"
-                      :roles="roles"/>
+                      :roles="roles" :forms="forms"/>
       <ServiceTaskFields v-else-if="kind === 'ServiceTask'" :services="services" :element="element"
                          :revision="revision"/>
       <GatewayFields v-else-if="isGateway" :services="services" :element="element" :revision="revision"

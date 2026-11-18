@@ -5019,6 +5019,8 @@
     "waitingNothing": "Proces jest uruchomiony",
     "waitingFor": "od {duration}",
     "startTitle": "Uruchom proces",
+    "startFormMissing": "Ten proces wymaga formularza, którego nie ma przepływ pracy tej sprawy, więc nie można go stąd uruchomić.",
+    "startFormFailed": "Nie udało się wyświetlić formularza.",
     "doFromDecide": "Zrób to w panelu Decyzja: wybierz Następny krok."
   },
   "processDiagram": {
@@ -5546,8 +5548,13 @@
     },
     "form": "Formularz sprawy",
     "formGuid": "Guid formularza",
-    "formHint": "Opcjonalnie. Wklej guid formularza sprawy, który osoba wypełnia na zakończenie.",
+    "formHint": "Opcjonalnie. Wybierz formularz sprawy, który osoba wypełnia na zakończenie.",
     "formInvalid": "To nie jest guid formularza.",
+    "formNone": "Bez formularza",
+    "formReplace": "Wybierz formularz, aby go zastąpić",
+    "formUnknown": "Ten formularz nie należy do Twoich formularzy spraw. Mógł zostać usunięty lub należeć do innego najemcy. Wybierz formularz, aby go zastąpić.",
+    "startForm": "Formularz startowy",
+    "startFormHint": "Opcjonalnie. Formularz sprawy, który osoby wypełniają, uruchamiając ten proces ze sprawy. Jego pola mogą stać się zmiennymi.",
     "formVariables": "Pola, które stają się zmiennymi",
     "variableName": "Zmienna",
     "variableField": "Pole formularza",

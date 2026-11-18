@@ -27,6 +27,11 @@ namespace Jube.Process.Guard
         public const string XmlSchemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
         public const string XmlNamespaces = "http://www.w3.org/2000/xmlns/";
 
+        public const string StartFormProperty = "jube.startForm";
+        public const string StartFormVariablesProperty = "jube.startFormVariables";
+        public const int MaximumStartFormVariables = 20;
+        public const int MaximumStartFormFieldCharacters = 100;
+
         public static readonly IReadOnlySet<string> DmnModels = new HashSet<string>(StringComparer.Ordinal)
         {
             "https://www.omg.org/spec/DMN/20191111/MODEL/",
@@ -99,6 +104,13 @@ namespace Jube.Process.Guard
         public static readonly Regex FormKey =
             new(@"^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                 RegexOptions.Compiled);
+
+        public static readonly Regex FormGuid =
+            new(@"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                RegexOptions.Compiled);
+
+        public static readonly Regex StartFormVariable =
+            new(@"^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         public static readonly Regex CandidateGroups =
             new(@"^[A-Za-z0-9 _.,\-]{1,200}$", RegexOptions.Compiled);

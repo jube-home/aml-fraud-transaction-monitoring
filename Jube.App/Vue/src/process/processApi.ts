@@ -93,7 +93,15 @@ export interface Caller {
 
 const base = '/api/ProcessDefinition'
 
+export interface ProcessCaseForm {
+  formGuid: string
+  name: string
+  workflowName: string
+  fields: string[]
+}
+
 export const processKey = ['service', 'ProcessDefinition'] as const
+export const processCaseFormsKey = [...processKey, 'caseForms'] as const
 export const processListKey = [...processKey, 'list'] as const
 export const processVersionsKey = (definitionId: number) =>
   [...processKey, 'versions', definitionId] as const
@@ -116,6 +124,7 @@ export const processApi = {
     useApi<ProcessVersion>(`${base}/Version/${versionId}/Reject`, {method: 'POST', body: {reason}}),
   retire: (definitionId: number) =>
     useApi<ProcessDefinition>(`${base}/${definitionId}/Retire`, {method: 'POST'}),
+  caseForms: () => useApi<ProcessCaseForm[]>(`${base}/CaseForms`),
   templatesUrl: () => `${base}/ElementTemplates`,
 }
 

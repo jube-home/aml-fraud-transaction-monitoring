@@ -16,6 +16,9 @@ using System.Text;
 using Jube.AskJooby.Agents.Basic;
 using Jube.Data.Context;
 using Jube.Service.Agent.Models;
+using Jube.Service.Charts.Datasource;
+using Jube.Service.Charts.Datasource.Template;
+using Jube.Service.Charts.Datasource.Template.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -40,6 +43,7 @@ namespace Jube.Service.Repository.ProcessDefinition
         public const int ApprovePermission = EntityApprovalService.AllowApprovalPermission;
         public const int MaximumRequiredPermissions = 10;
         public const int MaximumReasonCharacters = 1000;
+        public const int MaximumCaseForms = 500;
 
         private static readonly int[] authorPermissions = [AuthorPermission];
         private static readonly int[] approvePermissions = [ApprovePermission];
@@ -160,6 +164,33 @@ namespace Jube.Service.Repository.ProcessDefinition
                 op.Entity(version.Id);
 
                 return ProcessDefinitionMapper.ToDto(definition, version, true);
+            });
+        }
+
+        public Task<List<ProcessCaseFormDto>> ListCaseFormsAsync(CancellationToken token = default)
+        {
+            return RunAsync("ListCaseForms", readPermissions, async op =>
+            {
+                var rows = await (from f in dbContext.CaseWorkflowForm
+                                  join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                                  from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
+                                      .DefaultIfEmpty()
+                                  where (f.Deleted == 0 || f.Deleted == null) && f.Active == 1
+                                                                              && (w.Deleted == 0 || w.Deleted == null)
+                                                                              && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                                  orderby w.Name, f.Name, f.Id
+                                  select new { f.Guid, f.Name, WorkflowName = w.Name, f.Html, f.Sql })
+                    .Take(MaximumCaseForms).ToListAsync(token).ConfigureAwait(false);
+
+                op.Rows(rows.Count);
+
+                return rows.Select(r => new ProcessCaseFormDto
+                {
+                    FormGuid = r.Guid,
+                    Name = r.Name ?? string.Empty,
+                    WorkflowName = r.WorkflowName ?? string.Empty,
+                    Fields = FieldNames(r.Html, r.Sql)
+                }).ToList();
             });
         }
 
@@ -576,6 +607,20 @@ namespace Jube.Service.Repository.ProcessDefinition
                 Column = finding.Column,
                 IsWarning = finding.IsWarning
             };
+        }
+
+        private static List<string> FieldNames(string? html, string? sql)
+        {
+            try
+            {
+                return DatasourceTemplate.CompileForm(html,
+                        string.IsNullOrWhiteSpace(sql) ? TemplateDialect.Form : TemplateDialect.FormSql)
+                    .Fields.Select(f => f.Name).Distinct(StringComparer.Ordinal).ToList();
+            }
+            catch (DatasourceChartException)
+            {
+                return [];
+            }
         }
 
         private async Task<T> RunAsync<T>(string operation, int[] required, Func<OperationScope, Task<T>> action)

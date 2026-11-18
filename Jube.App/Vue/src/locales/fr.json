@@ -5019,6 +5019,8 @@
     "waitingNothing": "Le processus est en cours",
     "waitingFor": "depuis {duration}",
     "startTitle": "Démarrer un processus",
+    "startFormMissing": "Ce processus demande un formulaire que le workflow de ce dossier ne possède pas ; il ne peut donc pas être démarré d'ici.",
+    "startFormFailed": "Le formulaire n'a pas pu être affiché.",
     "doFromDecide": "Faites-le depuis Décider : choisissez Prochaine étape."
   },
   "processDiagram": {
@@ -5546,8 +5548,13 @@
     },
     "form": "Formulaire de dossier",
     "formGuid": "Guid du formulaire",
-    "formHint": "Facultatif. Collez le guid du formulaire de dossier que la personne remplit à la fin.",
+    "formHint": "Facultatif. Choisissez le formulaire de dossier que la personne remplit à la fin.",
     "formInvalid": "Ce n'est pas un guid de formulaire.",
+    "formNone": "Aucun formulaire",
+    "formReplace": "Choisir un formulaire pour le remplacer",
+    "formUnknown": "Ce formulaire ne fait pas partie de vos formulaires de dossier. Il a peut-être été supprimé ou appartient à un autre locataire. Choisissez-en un pour le remplacer.",
+    "startForm": "Formulaire de démarrage",
+    "startFormHint": "Facultatif. Le formulaire de dossier que les personnes remplissent lorsqu'elles démarrent ce processus depuis un dossier. Ses champs peuvent devenir des variables.",
     "formVariables": "Champs qui deviennent des variables",
     "variableName": "Variable",
     "variableField": "Champ du formulaire",

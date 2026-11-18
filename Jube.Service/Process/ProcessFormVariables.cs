@@ -95,6 +95,25 @@ namespace Jube.Service.Process
             return result;
         }
 
+        public static Dictionary<string, object?> CollectValues(
+            IReadOnlyList<FormVariableMapping> mappings, IReadOnlyDictionary<string, object?>? payload, ILog log)
+        {
+            var result = new Dictionary<string, object?>(StringComparer.Ordinal);
+
+            foreach (var (name, variable) in Collect(mappings, payload, log))
+            {
+                result[name] = variable.Type switch
+                {
+                    ProcessVariableType.Boolean => bool.Parse(variable.Raw!),
+                    ProcessVariableType.Integer => long.Parse(variable.Raw!, CultureInfo.InvariantCulture),
+                    ProcessVariableType.Decimal => double.Parse(variable.Raw!, CultureInfo.InvariantCulture),
+                    _ => variable.Raw
+                };
+            }
+
+            return result;
+        }
+
         private static ProcessVariable? Convert(object raw)
         {
             if (raw is JValue json)

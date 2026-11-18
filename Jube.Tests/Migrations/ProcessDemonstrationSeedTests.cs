@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -117,7 +118,7 @@ namespace Jube.Test.Migrations
                 return;
             }
 
-            restricted.Should().Be(2);
+            restricted.Should().Be(3);
             (await Db.ExecuteAsync<int>(count, new DataParameter("name", "First Line Review"))).Should().Be(1);
 
             (await Db.ExecuteAsync<int>("""
@@ -130,6 +131,56 @@ namespace Jube.Test.Migrations
             await new ProcessDemonstrationSeeder(Db).SeedAsync();
 
             (await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"")).Should().Be(before);
+        }
+
+        [Fact]
+        public void TheStartFormOfThePlatformHealthReviewIsATemplateThatCollectsOnlyTo()
+        {
+            Jube.Service.Charts.Datasource.Template.DatasourceTemplate
+                .CompileForm(ProcessLibrary.PlatformHealthStartFormHtml).Fields
+                .Select(f => f.Name).Should().Equal("to");
+        }
+
+        [Fact]
+        public async Task TheStartFormIsSeededOnceInTheDemonstrationWorkflowWithRolesAndOffersAsync()
+        {
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+
+            var forms = await Db.ExecuteAsync<int>(
+                "select count(*)::int from \"CaseWorkflowForm\" where \"Guid\" = @guid::uuid",
+                new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid));
+
+            if (forms == 0)
+            {
+                return;
+            }
+
+            forms.Should().Be(1);
+
+            (await Db.ExecuteAsync<int>("""
+                select count(*)::int from "CaseWorkflowForm" f join "CaseWorkflow" w on w."Id" = f."CaseWorkflowId"
+                where f."Guid" = @guid::uuid and f."Active" = 1 and coalesce(f."Deleted", 0) = 0
+                  and w."Name" = 'Detailed Account Financial Transactions Cases'
+                """, new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid))).Should().Be(1);
+
+            (await Db.ExecuteAsync<int>(
+                "select count(*)::int from \"CaseWorkflowFormRole\" where \"CaseWorkflowFormGuid\" = @guid::uuid",
+                new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid))).Should().BeGreaterThan(0);
+
+            const string offers = """
+                select count(*)::int from "ProcessOffer" where "DefinitionKey" = 'platform-health-review'
+                """;
+
+            var before = await Db.ExecuteAsync<int>(offers);
+
+            before.Should().BeGreaterThan(0);
+
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+
+            (await Db.ExecuteAsync<int>(offers)).Should().Be(before);
+            (await Db.ExecuteAsync<int>(
+                "select count(*)::int from \"CaseWorkflowForm\" where \"Guid\" = @guid::uuid",
+                new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid))).Should().Be(1);
         }
 
         [Fact]

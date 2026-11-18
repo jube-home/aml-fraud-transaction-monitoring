@@ -70,6 +70,15 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionGetVersion");
 
+            group.MapGet("CaseForms", (HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
+                    IServiceChangeBus bus, CancellationToken token) =>
+                    ExecuteAsync("GET", $"{Base}/CaseForms", context, log, environment, bus,
+                        async service => TypedResults.Ok(await service.ListCaseFormsAsync(token)), token))
+                .Produces<List<ProcessCaseFormDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessDefinitionCaseForms");
+
             group.MapGet("ElementTemplates", (HttpContext context, ILog log,
                     DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
                     ExecuteAsync("GET", $"{Base}/ElementTemplates", context, log, environment, bus,

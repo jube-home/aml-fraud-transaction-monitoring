@@ -51,8 +51,9 @@ The page has the drawing on the left, a panel for the selected step on the right
 **Describing a step.** Select a step and the panel shows plain-language fields instead of attributes:
 
 - **Every step** has a name. An end event's name describes the outcome, for example *Approved*.
-- **A person step** has **What the person must do**, **Who**, **Due after**, **A different person from earlier steps**, **Choices** and an optional **Case form**. Write the instruction as an order: *Contact the customer and record what you asked for in a case note, then press Done.* The panel warns at once when it is empty, because a version with a person step that does not say what to do cannot be approved. **Who** is a role name, with the roles of your tenant suggested. **Due after** is a number and a unit. **Choices** are the outcomes the person picks from, each with a label, a key that a later gateway can test and whether the choice needs a reason. **Case form** takes the form's guid, and **Fields that become variables** copies named form fields into process variables.
+- **A person step** has **What the person must do**, **Who**, **Due after**, **A different person from earlier steps**, **Choices** and an optional **Case form**. Write the instruction as an order: *Contact the customer and record what you asked for in a case note, then press Done.* The panel warns at once when it is empty, because a version with a person step that does not say what to do cannot be approved. **Who** is a role name, with the roles of your tenant suggested. **Due after** is a number and a unit. **Choices** are the outcomes the person picks from, each with a label, a key that a later gateway can test and whether the choice needs a reason. **Case form** is chosen by name from the case forms of your tenant's case workflows, each shown with its workflow, and **Fields that become variables** copies named form fields into process variables; when a form is chosen its field names are suggested as you type, and any other name can still be typed. A form that is not among your tenant's case forms, for example one that has since been deleted, is shown read-only with a warning until you choose another.
 - **A Jube step** has **What Jube does**, chosen by plain name from the topics in *Doing things: topics*, or **Ask an agent** with the agent's name and **Instruction to the agent**. **Information the step needs** adds named values such as the subject and body of an email. A step of the case, agent, step, decision and approval families needs an error path, and the panel offers **Add an error path** when it is missing.
+- **The process itself**, which is what the panel shows when nothing is selected, has **How long to keep history** and an optional **Start form**: a case form chosen by name, whose fields people fill in when they start the process from a case. Under it, **Fields that become variables** copies named fields of that form into process variables at the start. See *Asking for values when a process starts*.
 - **A gateway** that chooses one way lists the arrows that leave it. Give each a condition, or make one the default. **Fill in a common condition** writes the condition for a person step's outcome, for example `${!empty review_outcome && review_outcome == 'reject'}`, or for the verdict of an agent step.
 - **A wait** takes a number and a unit, or the name of the message that wakes the process. **Another process** is chosen from the approved processes by name.
 
@@ -378,6 +379,7 @@ as `Administrator`, the house style for seeded rows. The library changes no beha
 | `approval-review` | Approve a change | One reviewer other than the maker approves or rejects a change to a model. See *Approving a model's changes with a process*. |
 | `escalate-on-breach` | Escalate on breach | A task for the `Administrator` role, due in four hours, started by a hook on the *case checklist SLA breached* event. |
 | `request-information` | Request information | A task to ask for information, then wait for a message named `information-received`, which starts a review of the reply; three days of silence start a task to chase it. |
+| `platform-health-review` | Platform health review | Asks the Platform Ops agent for the health of the platform, emails first when it is critical, and gives the Administrator role thirty minutes to read the summary. It has a start form, so **Start a process** on a case asks for the email address or addresses to tell and passes them to the process as the variable `to`. The demonstration workflow offers it, with its form *Platform health review request*. Needs Ask Jooby enabled. |
 | `triage-new-case` | Triage a new case | Looks up the review queue in the `review_routing` decision table and creates a review task, with a shorter due time for senior cases. Started by a hook on the *case created* event. |
 | `review_routing` | Review routing | A DMN decision table naming the review queue from a case's priority (4 and above is senior). Edit it to match the tenant, then submit and approve it. |
 
@@ -466,6 +468,28 @@ a gateway can test: `${!empty review_outcome && review_outcome == 'reject'}`.
 Claiming a task of a case locks the case to the claimant. With `ProcessTaskIdleReleaseMinutes` above 0, a claim idle for that
 long is released and the case lock given back; 0 leaves claims alone. A person with permission 84 can **reassign** a task to
 another user, with a mandatory reason.
+
+## Asking for values when a process starts
+
+A process can name a **start form**, a case form whose fields are filled in when a person starts the process by hand from **Start a process** on a case. Choose the form on the process itself in the editor (select nothing on the drawing and use **Start form**), then add rows under **Fields that become variables**: a variable name and the form field it takes. Both are properties of the `bpmn:process`, written as `camunda:property` elements:
+
+```xml
+<bpmn:process id="platform-health-review" name="Platform health review" isExecutable="true" camunda:historyTimeToLive="90">
+  <bpmn:extensionElements>
+    <camunda:properties>
+      <camunda:property name="jube.startForm" value="7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47"/>
+      <camunda:property name="jube.startFormVariables" value="to=to"/>
+    </camunda:properties>
+  </bpmn:extensionElements>
+```
+
+`jube.startForm` is the guid of a case form. `jube.startFormVariables` is up to 20 entries of `variable=Field` separated by `|`, with the same rules as `jube.formVariables` on a person step: a variable name starts with a letter, uses letters, digits and underscores, does not begin with `jube` and is used once. The guard refuses a start form that is not a guid, variables that break those rules, and either property on anything but the process itself.
+
+A case form belongs to one case workflow, so the start form is drawn only for cases in that workflow. For a case in another workflow the dialog says the process asks for a form the workflow does not have and does not start it. The process is offered from **Start a process** in the usual way, by status and workflow.
+
+When the person presses Start, Jube checks the submitted values with the form's own template and validators, files the form on the case exactly as submitting it from the case would, and starts the process with each mapped value as a process variable, a number or a true or false where the value is one. A value the form refuses is refused with the form's own message and nothing is started or filed. A start made through the API without a form entry still works and takes its variables from the request, so a hook or an agent is unaffected. The start call, `POST /api/ProcessInstance/Start`, takes the form entry as `Entry` with the case id, the form id and the `Payload` of field values; an entry for a process that names no start form, for another form or for another case is refused.
+
+The demonstration workflow carries the form that *Platform health review* uses, *Platform health review request*, with one field, `to`. It is created once and is yours to edit.
 
 ## Giving a person a choice of outcomes
 

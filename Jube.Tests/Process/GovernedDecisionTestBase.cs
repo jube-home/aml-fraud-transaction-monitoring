@@ -242,7 +242,7 @@ namespace Jube.Test.Process
                 new NullServiceChangeBus());
         }
 
-        protected async Task SeedProcessAsync(int tenant, string key, string[] topics)
+        protected async Task SeedProcessAsync(int tenant, string key, string[] topics, string content = "<x/>")
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -260,7 +260,7 @@ namespace Jube.Test.Process
                     ProcessDefinitionId = definition.Id,
                     VersionNumber = 1,
                     StatusId = (byte)ProcessDefinitionVersionStatus.Approved,
-                    Content = "<x/>",
+                    Content = content,
                     ContentHash = Guid.NewGuid().ToString("N"),
                     GuardVersion = 2,
                     RunAsUser = "service-account",

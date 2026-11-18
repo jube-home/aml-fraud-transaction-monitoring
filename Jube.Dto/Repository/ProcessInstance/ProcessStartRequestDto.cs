@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using MessagePack;
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -41,5 +42,9 @@ namespace Jube.Dto.Repository.ProcessInstance
                      "characters each.")]
         [Key(3)]
         public Dictionary<string, string> Variables { get; set; } = [];
+
+        [Description("The case form submission for a process that names a start form, for the case it is started on. Null starts the process with the variables alone.")]
+        [Key(4)]
+        public CaseWorkflowFormEntryDto? Entry { get; set; }
     }
 }

@@ -85,13 +85,15 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 
 ### ProcessDemonstrationSeedTests
 
-`Jube.Test.Migrations.ProcessDemonstrationSeedTests` — 4 tests. Category: Service. Collection: Database.
+`Jube.Test.Migrations.ProcessDemonstrationSeedTests` — 6 tests. Category: Service. Collection: Database.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
 | `ReviewerIsSeededOnceInTheTenantAndRoleOfAdministratorWithAnExpiredPasswordAsync`      | Fact   | Reviewer is seeded once in the tenant and role of administrator with an expired password. |
 | `SupervisorAndAnalystAreSeededInTheirOwnRolesWithTheDocumentedPermissionsAsync`        | Fact   | Supervisor and analyst are seeded in their own roles with the documented permissions. |
 | `OffersAreSeededForTheDemonstrationStatusesAndWorkflowAndSeedingAgainAddsNothingAsync` | Fact   | Offers are seeded for the demonstration statuses and workflow and seeding again adds nothing. |
+| `TheStartFormOfThePlatformHealthReviewIsATemplateThatCollectsOnlyTo`                   | Fact   | The start form of the platform health review is a template that collects only to. |
+| `TheStartFormIsSeededOnceInTheDemonstrationWorkflowWithRolesAndOffersAsync`            | Fact   | The start form is seeded once in the demonstration workflow with roles and offers. |
 | `PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync`             | Fact   | Prc cases are seeded once without checklist items and the closed ones are closed. |
 
 ### ScaleSeedScriptTests

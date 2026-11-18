@@ -22,6 +22,7 @@ import {
   readDocumentation,
   readInputs,
   readMessageName,
+  readProcessProperties,
   readProperties,
   readStep,
   readTimer,
@@ -207,24 +208,80 @@ describe('ElementPropertiesPanel', () => {
     expect(harness!.root.textContent).toContain('The key is one lowercase word')
   })
 
-  it('writes the form key from a guid and the fields that become variables', async () => {
-    const element = await mount('review')
-    const guid = '5b7c1d0e-0000-4000-8000-000000000001'
+  const forms = [
+    {formGuid: '5b7c1d0e-0000-4000-8000-000000000001', name: 'Review form', workflowName: 'Alerts', fields: ['Amount', 'Note']},
+    {formGuid: '5b7c1d0e-0000-4000-8000-000000000002', name: 'Other form', workflowName: 'Cases', fields: ['Reason']},
+  ]
 
-    await type('editor-form-guid', 'nope')
+  it('picks a case form by name, writes its form key and offers its fields for the variables', async () => {
+    const element = await mount('review', {forms})
+    const guid = forms[0]!.formGuid
+    const select = harness!.byTestId('editor-form-select') as HTMLSelectElement
 
-    expect(readAttr(element.businessObject, 'formKey')).toBe('')
-    expect(harness!.root.textContent).toContain('That is not a form guid.')
+    expect([...select.options].map((option) => option.textContent?.trim())).toEqual([
+      'No form',
+      'Review form (Alerts)',
+      'Other form (Cases)',
+    ])
 
-    await type('editor-form-guid', guid)
+    await pick('editor-form-select', guid)
 
     expect(readAttr(element.businessObject, 'formKey')).toBe(`jube-case-form:${guid}`)
+
+    const offered = [...harness!.root.querySelectorAll('#editor-form-fields option')].map((option) =>
+      option.getAttribute('value'),
+    )
+
+    expect(offered).toEqual(['Amount', 'Note'])
 
     await click('editor-variable-add')
     await type('editor-variable-name-0', 'amount')
     await type('editor-variable-field-0', 'Amount')
 
     expect(readProperties(element)['jube.formVariables']).toBe('amount=Amount')
+
+    await type('editor-variable-field-0', 'FreeText')
+
+    expect(readProperties(element)['jube.formVariables']).toBe('amount=FreeText')
+
+    await pick('editor-form-select', '')
+
+    expect(readAttr(element.businessObject, 'formKey')).toBe('')
+  })
+
+  it('shows a form guid that is not among the case forms read-only with a warning', async () => {
+    const unknown = '5b7c1d0e-0000-4000-8000-0000000000ff'
+    const element = await mount('review', {forms})
+
+    element.businessObject.set!('camunda:formKey', `jube-case-form:${unknown}`)
+    harness!.mounted.setProps({revision: 1})
+    await harness!.settle()
+
+    const field = harness!.byTestId('editor-form-select-unknown') as HTMLInputElement
+
+    expect(field.value).toBe(unknown)
+    expect(field.readOnly).toBe(true)
+    expect(harness!.byTestId('editor-form-select-warning')).not.toBeNull()
+  })
+
+  it('writes the start form and its variables onto the process itself and removes them with the form', async () => {
+    const element = await mount('review-alert', {forms})
+    const guid = forms[1]!.formGuid
+
+    await pick('editor-start-form-select', guid)
+
+    expect(readProcessProperties(element)['jube.startForm']).toBe(guid)
+
+    await click('editor-start-variable-add')
+    await type('editor-start-variable-name-0', 'to')
+    await type('editor-start-variable-field-0', 'Reason')
+
+    expect(readProcessProperties(element)['jube.startFormVariables']).toBe('to=Reason')
+    expect(readProcessProperties(element)['jube.startForm']).toBe(guid)
+
+    await pick('editor-start-form-select', '')
+
+    expect(readProcessProperties(element)).toEqual({})
   })
 
   it('chooses what Jube does by plain name and warns that a case step needs an error path', async () => {

@@ -5019,6 +5019,8 @@
     "waitingNothing": "Processen pågår",
     "waitingFor": "i {duration}",
     "startTitle": "Starta en process",
+    "startFormMissing": "Processen ber om ett formulär som ärendets arbetsflöde inte har, så den kan inte startas härifrån.",
+    "startFormFailed": "Formuläret kunde inte ritas upp.",
     "doFromDecide": "Gör det från Besluta: välj Nästa steg."
   },
   "processDiagram": {
@@ -5546,8 +5548,13 @@
     },
     "form": "Ärendeformulär",
     "formGuid": "Formulärets guid",
-    "formHint": "Valfritt. Klistra in guiden för det ärendeformulär som personen fyller i när hen är klar.",
+    "formHint": "Valfritt. Välj det ärendeformulär som personen fyller i när hen blir klar.",
     "formInvalid": "Det är inte en formulär-guid.",
+    "formNone": "Inget formulär",
+    "formReplace": "Välj ett formulär som ersättare",
+    "formUnknown": "Det här formuläret finns inte bland dina ärendeformulär. Det kan ha tagits bort eller tillhöra en annan hyresgäst. Välj ett formulär för att ersätta det.",
+    "startForm": "Startformulär",
+    "startFormHint": "Valfritt. Ärendeformuläret som personer fyller i när de startar processen från ett ärende. Dess fält kan bli variabler.",
     "formVariables": "Fält som blir variabler",
     "variableName": "Variabel",
     "variableField": "Formulärfält",

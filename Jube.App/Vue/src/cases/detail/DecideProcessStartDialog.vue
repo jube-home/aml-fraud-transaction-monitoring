@@ -12,18 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {GitBranch} from 'lucide-vue-next'
+import {ApiError} from '../../api/useApi'
+import {useDebounced} from '../../composables/useDebounced'
+import TemplateForm from '../../datasource/TemplateForm.vue'
+import type {FieldValues} from '../../datasource/templateForm'
 import {definitionLabel} from '../../process/definitionName'
 import {instanceApi, instanceKey} from '../../process/instanceApi'
 import {offerKey, type OfferedProcess} from '../../process/offerApi'
 import {searchKey} from '../../process/searchApi'
 import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
+import {operationsApi} from './operationsApi'
 
-const props = defineProps<{ open: boolean; caseId: number; startable: OfferedProcess[] }>()
+const props = defineProps<{
+  open: boolean
+  caseId: number
+  caseKey?: string | null
+  caseKeyValue?: string | null
+  startable: OfferedProcess[]
+}>()
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -31,6 +42,15 @@ const {t} = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const chosen = ref('')
+const requestId = ref(crypto.randomUUID())
+const values = ref<FieldValues>({})
+const errors = ref<Record<string, string>>({})
+const settled = useDebounced(values, 300)
+
+const picked = computed(() => props.startable.find((definition) => definition.definitionKey === chosen.value) ?? null)
+const needsForm = computed(() => picked.value?.startFormGuid != null)
+const formId = computed(() => picked.value?.startFormId ?? null)
+const formMissing = computed(() => needsForm.value && formId.value === null)
 
 watch(
   () => props.open,
@@ -39,8 +59,37 @@ watch(
   },
 )
 
+watch(chosen, () => {
+  requestId.value = crypto.randomUUID()
+  values.value = {}
+  errors.value = {}
+})
+
+const rendered = useQuery({
+  queryKey: computed(() => ['service', 'ProcessInstance', 'startForm', props.caseId, formId.value, settled.value] as const),
+  queryFn: ({signal}) =>
+    operationsApi.renderForm(props.caseId, formId.value as number, settled.value as Record<string, string>, signal),
+  enabled: computed(() => props.open && formId.value !== null),
+  placeholderData: keepPreviousData,
+  retry: false,
+})
+
 const start = useMutation({
-  mutationFn: () => instanceApi.start(chosen.value, String(props.caseId), crypto.randomUUID()),
+  mutationFn: () =>
+    instanceApi.start(
+      chosen.value,
+      String(props.caseId),
+      requestId.value,
+      formId.value === null
+        ? null
+        : {
+            caseWorkflowFormId: formId.value,
+            caseId: props.caseId,
+            caseKey: props.caseKey ?? '',
+            caseKeyValue: props.caseKeyValue ?? '',
+            payload: values.value as Record<string, string>,
+          },
+    ),
   onSuccess: () => {
     toasts.success(t('processInstances.startedToast'))
     void client.invalidateQueries({queryKey: instanceKey})
@@ -49,10 +98,27 @@ const start = useMutation({
     emit('close')
   },
   onError: (error) => {
+    if (error instanceof ApiError && error.kind === 'validation') {
+      const found: Record<string, string> = {}
+
+      for (const [key, messages] of Object.entries(error.fieldErrors)) {
+        found[key.startsWith('Payload.') ? key.slice('Payload.'.length) : key] = messages[0] ?? ''
+      }
+
+      errors.value = found
+
+      return
+    }
+
     toasts.apiError(error)
     void client.invalidateQueries({queryKey: offerKey})
   },
 })
+
+function update(next: FieldValues): void {
+  values.value = {...values.value, ...next}
+  errors.value = {}
+}
 </script>
 
 <template>
@@ -74,9 +140,27 @@ const start = useMutation({
           </option>
         </select>
       </fieldset>
+      <p v-if="formMissing" role="alert" class="alert alert-warning alert-soft text-sm" data-testid="case-process-start-form-missing">
+        {{ t('processInstances.startFormMissing') }}
+      </p>
+      <template v-else-if="needsForm">
+        <div v-if="rendered.isPending.value" class="skeleton h-32 w-full"></div>
+        <p v-else-if="rendered.isError.value" role="alert" class="text-sm" data-testid="case-process-start-form-failed">
+          {{ t('processInstances.startFormFailed') }}
+        </p>
+        <TemplateForm
+          v-else
+          :html="rendered.data.value?.html ?? ''"
+          :visible-fields="rendered.data.value?.visibleFields"
+          :values="values"
+          :errors="errors"
+          :label="picked?.startFormName ?? picked?.definitionName ?? ''"
+          @update:values="update"
+        />
+      </template>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn btn-sm" @click="emit('close')">{{ t('caseDetail.decide.cancel') }}</button>
-        <button type="submit" class="btn btn-sm btn-primary" :disabled="chosen === '' || start.isPending.value"
+        <button type="submit" class="btn btn-sm btn-primary" :disabled="chosen === '' || formMissing || start.isPending.value"
                 data-testid="case-process-start-button">
           {{ t('processInstances.startAction') }}
         </button>

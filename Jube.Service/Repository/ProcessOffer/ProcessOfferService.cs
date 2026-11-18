@@ -15,6 +15,7 @@ using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessOffer;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
 using Jube.Service.Security;
 using LinqToDB;
@@ -173,18 +174,67 @@ namespace Jube.Service.Repository.ProcessOffer
             var offers = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
                 .ListForCaseAsync(context.StatusGuid, context.WorkflowGuid, token).ConfigureAwait(false);
 
-            if (offers.Count > 0)
+            List<(string Key, string Name)> chosen = offers.Count > 0
+                ? [.. offers.Where(o => names.ContainsKey(o.DefinitionKey)).Select(o => (o.DefinitionKey, names[o.DefinitionKey]))]
+                : anyWhenNoneConfigured
+                    ? [.. approved.Select(a => (a.DefinitionKey, a.Name))]
+                    : [];
+
+            var result = new List<ProcessOfferCaseDto>();
+
+            foreach (var (key, name) in chosen)
             {
-                return [.. offers.Where(o => names.ContainsKey(o.DefinitionKey)).Select(o => new ProcessOfferCaseDto
-                {
-                    DefinitionKey = o.DefinitionKey,
-                    DefinitionName = names[o.DefinitionKey]
-                })];
+                var dto = new ProcessOfferCaseDto { DefinitionKey = key, DefinitionName = name };
+
+                await FillStartFormAsync(dto, context.WorkflowGuid, definitions, token).ConfigureAwait(false);
+
+                result.Add(dto);
             }
 
-            return anyWhenNoneConfigured
-                ? [.. approved.Select(a => new ProcessOfferCaseDto { DefinitionKey = a.DefinitionKey, DefinitionName = a.Name })]
-                : [];
+            return result;
+        }
+
+        private async Task FillStartFormAsync(
+            ProcessOfferCaseDto dto, Guid? workflowGuid, ProcessDefinitionRepository definitions,
+            CancellationToken token)
+        {
+            var definition = await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, dto.DefinitionKey,
+                token).ConfigureAwait(false);
+
+            var version = definition is null
+                ? null
+                : await new ProcessDefinitionVersionRepository(dbContext, userName)
+                    .GetLatestApprovedAsync(definition.Id, token).ConfigureAwait(false);
+
+            var declaration = version is null ? null : ProcessStartForm.Of($"version:{version.Id}", version.Content);
+
+            if (declaration is null)
+            {
+                return;
+            }
+
+            dto.StartFormGuid = declaration.FormGuid;
+            dto.StartFormVariables = declaration.Mappings.Count == 0
+                ? null
+                : string.Join('|', declaration.Mappings.Select(m => $"{m.Variable}={m.Field}"));
+
+            var form = workflowGuid is null
+                ? null
+                : await (from f in dbContext.CaseWorkflowForm
+                         join w in dbContext.CaseWorkflow on f.CaseWorkflowId equals w.Id
+                         where f.Guid == declaration.FormGuid && w.Guid == workflowGuid
+                                                              && (f.Deleted == 0 || f.Deleted == null)
+                                                              && f.Active == 1
+                         orderby f.Id descending
+                         select new { f.Id, f.Name }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            if (form is null)
+            {
+                return;
+            }
+
+            dto.StartFormId = form.Id;
+            dto.StartFormName = form.Name;
         }
 
         private async Task<List<ProcessOfferDto>> ToDtosAsync(

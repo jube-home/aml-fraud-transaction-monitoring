@@ -650,6 +650,8 @@ function reopen(): void {
     <DecideProcessStartDialog
       :open="panel === 'processStart'"
       :case-id="detail.id"
+      :case-key="detail.caseKey"
+      :case-key-value="detail.caseKeyValue"
       :startable="startable"
       @close="panel = null"
     />

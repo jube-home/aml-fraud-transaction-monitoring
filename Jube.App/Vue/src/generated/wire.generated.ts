@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '777C2145A4B16A53'
+export const typesHash = '0DD7D67CFBB65923'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -9150,6 +9150,17 @@ function d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto(value: unknown):
   }
 }
 
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    formGuid: a[0] ?? null,
+    name: a[1] ?? null,
+    workflowName: a[2] ?? null,
+    fields: a[3] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9356,6 +9367,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto(value: unk
     businessKey: a[1] ?? null,
     requestId: a[2] ?? null,
     variables: a[3] ?? null,
+    entry: d_Jube_Dto_Repository_CaseWorkflowFormEntry_CaseWorkflowFormEntryDto(a[4] ?? null),
   }
 }
 
@@ -9605,6 +9617,10 @@ function d_Jube_Dto_Repository_ProcessOffer_ProcessOfferCaseDto(value: unknown):
   return {
     definitionKey: a[0] ?? null,
     definitionName: a[1] ?? null,
+    startFormGuid: a[2] ?? null,
+    startFormId: a[3] ?? null,
+    startFormName: a[4] ?? null,
+    startFormVariables: a[5] ?? null,
   }
 }
 
@@ -11636,6 +11652,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotRequestDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotRequestDto,
   'Jube.Dto.Repository.ProcessBinding.ProcessBindingDto': d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessCaseFormDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionSubmitRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionSubmitRequestDto,

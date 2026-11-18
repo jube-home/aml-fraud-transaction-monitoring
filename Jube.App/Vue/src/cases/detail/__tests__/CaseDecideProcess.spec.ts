@@ -265,4 +265,80 @@ describe('CaseDecide process tiles', () => {
     expect(body).toMatchObject({definitionKey: 'request-information', businessKey: '9041'})
     expect(typeof body.requestId).toBe('string')
   })
+
+  const withForm = [
+    {
+      definitionKey: 'platform-health-review',
+      definitionName: 'Platform health review',
+      startFormGuid: '7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47',
+      startFormId: 61,
+      startFormName: 'Request',
+      startFormVariables: 'to=to',
+    },
+  ]
+
+  async function chooseHealth(extra: StubRoute[]): Promise<void> {
+    offered = withForm
+    harness = await mount([82], [], [
+      ['POST', /\/api\/CaseWorkflowDisplayExecution\/Form$/, () => ({status: 200, body: {html: '<input name="to">', visibleFields: ['to']}})],
+      ...extra,
+    ])
+    harness.byTestId('case-decide-tab-process')!.click()
+    await settle()
+
+    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
+
+    choice.value = 'platform-health-review'
+    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    await settle()
+  }
+
+  it('draws the start form of the chosen process and starts it with the submitted form entry', async () => {
+    await chooseHealth([
+      ['POST', /\/api\/ProcessInstance\/Start$/, () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}})],
+    ])
+
+    expect(harness!.byTestId('template-form')?.textContent).toContain('name="to"')
+    expect(stub!.calls.find((c) => c.path.endsWith('/CaseWorkflowDisplayExecution/Form'))?.body).toMatchObject({
+      caseId: 9041,
+      caseWorkflowFormId: 61,
+    })
+    ;(harness!.byTestId('case-process-start-button') as HTMLButtonElement).click()
+    await settle()
+
+    const body = stub!.calls.find((c) => c.path.endsWith('/Start'))?.body as Record<string, unknown>
+
+    expect(body).toMatchObject({definitionKey: 'platform-health-review', businessKey: '9041'})
+    expect(body.entry).toMatchObject({caseWorkflowFormId: 61, caseId: 9041})
+  })
+
+  it('shows a refused start form value on the form and not as a toast', async () => {
+    await chooseHealth([
+      [
+        'POST',
+        /\/api\/ProcessInstance\/Start$/,
+        () => ({status: 400, body: {errors: {'Payload.to': ['The to is required.']}}}),
+      ],
+    ])
+    ;(harness!.byTestId('case-process-start-button') as HTMLButtonElement).click()
+    await settle()
+
+    expect(useToastStore(harness!.pinia).items).toEqual([])
+  })
+
+  it('refuses to start a process whose start form the case workflow does not have', async () => {
+    offered = [{...withForm[0], startFormId: null, startFormName: null}]
+    harness = await mount([82], [])
+    harness.byTestId('case-decide-tab-process')!.click()
+    await settle()
+
+    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
+
+    choice.value = 'platform-health-review'
+    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    await settle()
+
+    expect(harness.byTestId('case-process-start-form-missing')).not.toBeNull()
+    expect((harness.byTestId('case-process-start-button') as HTMLButtonElement).disabled).toBe(true)
+  })
 })

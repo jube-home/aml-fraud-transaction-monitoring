@@ -23,6 +23,7 @@ using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.CaseWorkflowFormEntry;
 using Jube.Service.Repository.ProcessInstance;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -30,6 +31,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using FormExceptions = Jube.Service.Exceptions.Repository.CaseWorkflowFormEntry;
 
 namespace Jube.App.Endpoints.Repository
 {
@@ -101,12 +104,20 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapPost("Start", ([FromBody] ProcessStartRequestDto request, HttpContext context, ILog log,
                     DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
-                    CancellationToken token) =>
+                    IStringLocalizerFactory stringLocalizerFactory,
+                    Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token) =>
                     ExecuteAsync("POST", $"{Base}/Start", context, log, environment, bus,
-                        async service => TypedResults.Ok(await service.StartFromAsync(request,
+                        async (service, dbContext) => TypedResults.Ok(await service.StartFromAsync(request,
                             CookieSessionRequest.IsCookieSessionOnly(context.Request)
                                 ? ProcessInstanceService.UiStartedVia
-                                : ProcessInstanceService.ApiStartedVia, token)), token))
+                                : ProcessInstanceService.ApiStartedVia, async entry =>
+                            {
+                                var forms = await CaseWorkflowFormEntryService.CreateAsync(dbContext,
+                                    context.User.Identity?.Name, log, stringLocalizerFactory, bus, environment,
+                                    jsonSerializationHelper, token);
+
+                                return await forms.InsertAsync(entry, token);
+                            }, token)), token))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessStartResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -117,9 +128,17 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessInstanceStart");
         }
 
-        private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
+        private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
             Func<ProcessInstanceService, Task<IResult>> action, CancellationToken token)
+        {
+            return ExecuteAsync(method, route, httpContext, log, dynamicEnvironment, serviceChangeBus,
+                (service, _) => action(service), token);
+        }
+
+        private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus serviceChangeBus,
+            Func<ProcessInstanceService, DbContext, Task<IResult>> action, CancellationToken token)
         {
             var engine = httpContext.RequestServices.GetService<IProcessEngine>();
             var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();
@@ -139,7 +158,27 @@ namespace Jube.App.Endpoints.Repository
                 var service = await ProcessInstanceService.CreateAsync(dbContext, user, log, serviceChangeBus, engine,
                     tenants, token, dynamicEnvironment);
 
-                return await action(service);
+                return await action(service, dbContext);
+            }
+            catch (FormExceptions.DtoValidationException ex)
+            {
+                return TypedResults.BadRequest(ex.Result);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return DecisionResults.Pending(ex, route, user, log);
+            }
+            catch (FormExceptions.CaseLockedException ex)
+            {
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
+            }
+            catch (FormExceptions.NotFoundException ex)
+            {
+                return TypedResults.BadRequest(ex.Message);
+            }
+            catch (Exception ex) when (ex is FormExceptions.ForbiddenException or FormExceptions.NotAuthenticatedException)
+            {
+                return TypedResults.Forbid();
             }
             catch (NotAuthenticatedException)
             {

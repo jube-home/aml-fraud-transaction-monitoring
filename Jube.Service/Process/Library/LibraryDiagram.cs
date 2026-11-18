@@ -25,6 +25,7 @@ namespace Jube.Service.Process.Library
         private readonly List<DiagramNode> nodes = [];
         private readonly List<DiagramFlow> flows = [];
         private readonly StringBuilder extras = new();
+        private readonly StringBuilder processProperties = new();
 
         public LibraryDiagram Node(string id, string kind, int column, int row, string elementXml)
         {
@@ -50,6 +51,13 @@ namespace Jube.Service.Process.Library
         public LibraryDiagram Extra(string xml)
         {
             extras.Append(xml);
+
+            return this;
+        }
+
+        public LibraryDiagram ProcessProperty(string name, string value)
+        {
+            processProperties.Append($"<camunda:property name=\"{name}\" value=\"{System.Security.SecurityElement.Escape(value)}\"/>");
 
             return this;
         }
@@ -87,6 +95,12 @@ namespace Jube.Service.Process.Library
             xml.Append(extras);
             xml.Append($"<bpmn:process id=\"{processId}\" name=\"{processName}\" isExecutable=\"true\" ");
             xml.Append("camunda:historyTimeToLive=\"90\">\n");
+
+            if (processProperties.Length > 0)
+            {
+                xml.Append("<bpmn:extensionElements><camunda:properties>").Append(processProperties)
+                    .Append("</camunda:properties></bpmn:extensionElements>\n");
+            }
 
             foreach (var node in nodes)
             {

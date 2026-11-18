@@ -23,6 +23,7 @@ import {
   readInputs,
   readMessageName,
   readName,
+  readProcessProperties,
   readProperties,
   readStep,
   readTimer,
@@ -34,6 +35,7 @@ import {
   writeInputs,
   writeMessageName,
   writeName,
+  writeProcessProperties,
   writeProcessProps,
   writeProperties,
   writeStep,
@@ -277,5 +279,30 @@ describe('moddle access', () => {
         attachers: [{id: 'b', businessObject: {$type: 'bpmn:BoundaryEvent', eventDefinitions: [{$type: 'bpmn:ErrorEventDefinition'}]}}],
       }),
     ).toBe(true)
+  })
+
+  it('reads, writes and removes properties on the process itself as camunda properties', async () => {
+    const loaded = await load()
+    const root = {id: 'review-alert', businessObject: loaded.process}
+
+    expect(readProcessProperties(root)).toEqual({})
+
+    writeProcessProperties(loaded.services, root, {'jube.startForm': 'a-guid', 'jube.startFormVariables': 'to=To'})
+
+    expect(readProcessProperties(root)).toEqual({'jube.startForm': 'a-guid', 'jube.startFormVariables': 'to=To'})
+
+    const xml = await loaded.xml()
+
+    expect(xml).toContain('<camunda:property name="jube.startForm" value="a-guid"')
+    expect(xml.indexOf('<bpmn:extensionElements>')).toBeLessThan(xml.indexOf('<bpmn:startEvent'))
+
+    writeProcessProperties(loaded.services, root, {'jube.startForm': 'b-guid', 'jube.startFormVariables': null})
+
+    expect(readProcessProperties(root)).toEqual({'jube.startForm': 'b-guid'})
+
+    writeProcessProperties(loaded.services, root, {'jube.startForm': null})
+
+    expect(readProcessProperties(root)).toEqual({})
+    expect(await loaded.xml()).not.toContain('camunda:properties')
   })
 })

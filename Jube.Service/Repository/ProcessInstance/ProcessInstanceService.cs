@@ -18,6 +18,7 @@ using Jube.Data.Context;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
 using Jube.Data.Repository;
+using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Exceptions;
@@ -128,6 +129,14 @@ namespace Jube.Service.Repository.ProcessInstance
         public Task<ProcessStartResultDto> StartFromAsync(
             ProcessStartRequestDto request, string? startedVia, CancellationToken token = default)
         {
+            return StartFromAsync(request, startedVia, null, token);
+        }
+
+        public Task<ProcessStartResultDto> StartFromAsync(
+            ProcessStartRequestDto request, string? startedVia,
+            Func<CaseWorkflowFormEntryDto, Task<CaseWorkflowFormEntryDto>>? submit,
+            CancellationToken token = default)
+        {
             return RunAsync("Start", startPermissions, async op =>
             {
                 var definitionKey = request.DefinitionKey?.Trim() ?? string.Empty;
@@ -151,10 +160,17 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 await EnforceOfferAndLimitsAsync(definitionKey, businessKey, token).ConfigureAwait(false);
 
+                var dedupKey = ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid());
+
+                if (request.Entry is not null)
+                {
+                    await AddStartFormVariablesAsync(definitionKey, businessKey, request.Entry, submit, dedupKey,
+                        variables, token).ConfigureAwait(false);
+                }
+
                 var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper)
                     .StartAsync(new StartProcessCommand(
-                        definitionKey, businessKey,
-                        ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid()),
+                        definitionKey, businessKey, dedupKey,
                         variables, userName, permissionValidation.HoldsAll,
                         StartedVia: AgentInvocationScope.Active ? AskJoobyStartedVia : startedVia ?? ApiStartedVia),
                     token).ConfigureAwait(false);
@@ -537,6 +553,63 @@ namespace Jube.Service.Repository.ProcessInstance
                 log.Warn($"ProcessInstance.List: the engine could not be asked for state ({ex.GetType().Name}).");
 
                 return [];
+            }
+        }
+
+        private async Task AddStartFormVariablesAsync(
+            string definitionKey, string businessKey, CaseWorkflowFormEntryDto entry,
+            Func<CaseWorkflowFormEntryDto, Task<CaseWorkflowFormEntryDto>>? submit, string dedupKey,
+            Dictionary<string, object?> variables, CancellationToken token)
+        {
+            var definition = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                .GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, definitionKey, token).ConfigureAwait(false);
+
+            var version = definition is null
+                ? null
+                : await new ProcessDefinitionVersionRepository(dbContext, userName)
+                    .GetLatestApprovedAsync(definition.Id, token).ConfigureAwait(false);
+
+            var declaration = version is null ? null : ProcessStartForm.Of($"version:{version.Id}", version.Content);
+
+            if (declaration is null)
+            {
+                throw new ValidationException("This process does not take a start form.");
+            }
+
+            if (!int.TryParse(businessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var caseId)
+                || entry.CaseId != caseId)
+            {
+                throw new ValidationException("The start form can only be submitted for the case the process is started on.");
+            }
+
+            var formGuid = await dbContext.CaseWorkflowForm.Where(w => w.Id == entry.CaseWorkflowFormId)
+                .Select(s => (Guid?)s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            if (formGuid != declaration.FormGuid)
+            {
+                throw new ValidationException("The submission is not for the start form of this process.");
+            }
+
+            if (submit is null)
+            {
+                throw new ValidationException("A start form cannot be submitted in this way.");
+            }
+
+            if (await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .GetByDedupKeyAsync(dedupKey, token).ConfigureAwait(false) is null)
+            {
+                await submit(entry).ConfigureAwait(false);
+            }
+
+            foreach (var (name, value) in ProcessFormVariables.CollectValues(declaration.Mappings, entry.Payload, log))
+            {
+                variables[name] = value;
+            }
+
+            if (variables.Count > ProcessEventCatalogue.MaximumVariables)
+            {
+                throw new ValidationException(
+                    $"At most {ProcessEventCatalogue.MaximumVariables} variables can be supplied.");
             }
         }
 

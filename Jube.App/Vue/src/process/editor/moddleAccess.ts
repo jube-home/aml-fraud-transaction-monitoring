@@ -402,3 +402,78 @@ export function writeProcessProps(services: Services, root: ElementLike, propert
     services.modeling.updateModdleProperties(root, process, properties)
   }
 }
+
+function processPropertiesOf(process: Bo): Bo | undefined {
+  return listOf((process.extensionElements as Bo | undefined)?.values).find((value) => value.$type === 'camunda:Properties')
+}
+
+export function readProcessProperties(root: ElementLike): Record<string, string> {
+  const process = processBoOf(root)
+  const found: Record<string, string> = {}
+
+  if (process === undefined) return found
+
+  for (const property of listOf(processPropertiesOf(process)?.values)) {
+    const name = text(property.name)
+
+    if (name !== '') found[name] = text(property.value)
+  }
+
+  return found
+}
+
+export function writeProcessProperties(
+  services: Services,
+  root: ElementLike,
+  updates: Record<string, string | null>,
+): void {
+  const process = processBoOf(root)
+
+  if (process === undefined) return
+
+  let container = processPropertiesOf(process)
+
+  if (container === undefined && Object.values(updates).every((value) => value === null || value === '')) return
+
+  if (container === undefined) {
+    let extension = process.extensionElements as Bo | undefined
+
+    if (extension === undefined) {
+      extension = services.bpmnFactory.create('bpmn:ExtensionElements', {values: []})
+      extension.$parent = process
+      services.modeling.updateModdleProperties(root, process, {extensionElements: extension})
+    }
+
+    container = services.bpmnFactory.create('camunda:Properties', {values: []})
+    container.$parent = extension
+    services.modeling.updateModdleProperties(root, extension, {values: [...listOf(extension.values), container]})
+  }
+
+  let values = listOf(container.values)
+
+  for (const [name, value] of Object.entries(updates)) {
+    const current = values.find((property) => property.name === name)
+
+    if (value === null || value === '') {
+      values = values.filter((property) => property.name !== name)
+    } else if (current === undefined || current.value !== value) {
+      const created = services.bpmnFactory.create('camunda:Property', {name, value})
+      created.$parent = container
+      values = current === undefined ? [...values, created] : values.map((property) => (property === current ? created : property))
+    }
+  }
+
+  const extension = process.extensionElements as Bo
+
+  if (values.length === 0) {
+    const remaining = listOf(extension.values).filter((value) => value !== container)
+
+    if (remaining.length === 0) {
+      services.modeling.updateModdleProperties(root, process, {extensionElements: undefined})
+    } else {
+      services.modeling.updateModdleProperties(root, extension, {values: remaining})
+    }
+  } else {
+    services.modeling.updateModdleProperties(root, container, {values})
+  }
+}

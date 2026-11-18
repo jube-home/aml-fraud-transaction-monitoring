@@ -233,7 +233,7 @@ namespace Jube.Process.Guard
             }
             else if (ns is GuardVocabulary.Camunda or GuardVocabulary.Fluxnova)
             {
-                CheckExtensionElement(local, attributes, findings, lineInfo);
+                CheckExtensionElement(local, attributes, findings, lineInfo, state);
             }
 
             return true;
@@ -363,9 +363,93 @@ namespace Jube.Process.Guard
             return attributes;
         }
 
-        private static void CheckExtensionElement(
-            string local, Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo)
+        private static void CheckStartFormProperty(
+            Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
+            WalkState state)
         {
+            var name = attributes.GetValueOrDefault("name");
+
+            if (name is not (GuardVocabulary.StartFormProperty or GuardVocabulary.StartFormVariablesProperty))
+            {
+                return;
+            }
+
+            var value = attributes.GetValueOrDefault("value") ?? string.Empty;
+            var frames = state.Frames;
+
+            var atProcessLevel = frames.Count >= 3
+                                 && frames[^1].Local == "properties"
+                                 && frames[^2].Local == "extensionElements"
+                                 && frames[^3].Local == "process"
+                                 && frames[^3].Namespace == GuardVocabulary.BpmnModel;
+
+            if (!atProcessLevel)
+            {
+                findings.Add(Finding("StartFormNotAllowed",
+                    $"The property '{name}' belongs on the process itself, not on an element inside it.", lineInfo));
+
+                return;
+            }
+
+            if (name == GuardVocabulary.StartFormProperty)
+            {
+                if (!GuardVocabulary.FormGuid.IsMatch(value))
+                {
+                    findings.Add(Finding("StartFormNotAllowed",
+                        "The start form must be the guid of a case form.", lineInfo));
+                }
+
+                return;
+            }
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var parts = value.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var valid = parts.Length <= GuardVocabulary.MaximumStartFormVariables;
+
+            foreach (var part in parts)
+            {
+                var equals = part.IndexOf('=');
+
+                if (equals <= 0)
+                {
+                    valid = false;
+
+                    break;
+                }
+
+                var variable = part[..equals].Trim();
+                var field = part[(equals + 1)..].Trim();
+
+                if (!GuardVocabulary.StartFormVariable.IsMatch(variable)
+                    || variable.StartsWith("jube", StringComparison.OrdinalIgnoreCase)
+                    || field.Length is 0 or > GuardVocabulary.MaximumStartFormFieldCharacters
+                    || !seen.Add(variable))
+                {
+                    valid = false;
+
+                    break;
+                }
+            }
+
+            if (!valid)
+            {
+                findings.Add(Finding("StartFormVariablesNotAllowed",
+                    "Start form variables must be up to 20 entries of variable=Field separated by |, each variable " +
+                    "a plain name that does not begin with jube, used once.", lineInfo));
+            }
+        }
+
+        private static void CheckExtensionElement(
+            string local, Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
+            WalkState state)
+        {
+            if (local == "property")
+            {
+                CheckStartFormProperty(attributes, findings, lineInfo, state);
+
+                return;
+            }
+
             if (local is not ("in" or "out"))
             {
                 return;

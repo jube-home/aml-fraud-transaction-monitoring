@@ -34,6 +34,7 @@ import {
   authorPermission,
   processApi,
   processKey,
+  processCaseFormsKey,
   processListKey,
   processVersionKey,
 } from './processApi'
@@ -78,6 +79,16 @@ const roleQuery = useQuery({
   staleTime: 60_000,
   retry: false,
 })
+
+const formQuery = useQuery({
+  queryKey: processCaseFormsKey,
+  queryFn: () => processApi.caseForms(),
+  enabled: allowed,
+  staleTime: 60_000,
+  retry: false,
+})
+
+const caseForms = computed(() => (Array.isArray(formQuery.data.value) ? formQuery.data.value : []))
 
 const roles = computed(() =>
   (Array.isArray(roleQuery.data.value) ? roleQuery.data.value : [])
@@ -364,6 +375,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
             :processes="processes.filter((process) => process.key !== key)"
             :decisions="decisions"
             :elements="handle.elements.value"
+            :forms="caseForms"
           />
         </aside>
       </div>

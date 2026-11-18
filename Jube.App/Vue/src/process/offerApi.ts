@@ -20,6 +20,10 @@ export const offerCasePermission = 82
 export interface OfferedProcess {
   definitionKey: string
   definitionName?: string | null
+  startFormGuid?: string | null
+  startFormId?: number | null
+  startFormName?: string | null
+  startFormVariables?: string | null
 }
 
 export interface Offer extends OfferedProcess {

@@ -12,6 +12,7 @@
  */
 
 import {useApi} from '../api/useApi'
+import type {FormSubmission} from '../cases/detail/operationsApi'
 
 export const startPermission = 82
 export const incidentPermission = 84
@@ -101,10 +102,10 @@ export const instanceApi = {
     return useApi<ProcessInstance[]>(text ? `${base}?${text}` : base)
   },
   get: (id: number) => useApi<ProcessInstanceDetail>(`${base}/${id}`),
-  start: (definitionKey: string, businessKey: string, requestId: string) =>
+  start: (definitionKey: string, businessKey: string, requestId: string, entry: FormSubmission | null = null) =>
     useApi<{instanceId: number; alreadyStarted: boolean}>(`${base}/Start`, {
       method: 'POST',
-      body: {definitionKey, businessKey, requestId, variables: {}},
+      body: {definitionKey, businessKey, requestId, variables: {}, entry},
     }),
   cancel: (id: number, reason: string) =>
     useApi<void>(`${base}/${id}/Cancel`, {method: 'POST', body: {reason}}),

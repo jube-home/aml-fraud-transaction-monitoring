@@ -136,10 +136,65 @@ namespace Jube.Service.Process.Library
                         $offers$;
                         """;
 
+        private const string StartForm = """
+                        DO $startform$
+                        DECLARE
+                            v_model integer;
+                            v_tenant integer;
+                            v_workflow_id integer;
+                            v_workflow uuid;
+                            v_form uuid := {formGuid}::uuid;
+                            v_now timestamp := now() at time zone 'utc';
+                        BEGIN
+                            SELECT m."Id", m."TenantRegistryId" INTO v_model, v_tenant FROM "EntityAnalysisModel" m WHERE m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc' AND coalesce(m."Deleted", 0) = 0;
+
+                            IF v_model IS NULL OR v_tenant IS NULL THEN
+                                RETURN;
+                            END IF;
+
+                            IF EXISTS (SELECT 1 FROM "CaseWorkflowForm" WHERE "Guid" = v_form) THEN
+                                RETURN;
+                            END IF;
+
+                            SELECT w."Id", w."Guid" INTO v_workflow_id, v_workflow FROM "CaseWorkflow" w
+                            WHERE w."EntityAnalysisModelId" = v_model AND w."Name" = 'Detailed Account Financial Transactions Cases' AND coalesce(w."Deleted", 0) = 0 ORDER BY w."Id" LIMIT 1;
+
+                            IF v_workflow IS NULL THEN
+                                RETURN;
+                            END IF;
+
+                            INSERT INTO "CaseWorkflowForm" ("CaseWorkflowId", "Name", "Active", "Locked", "CreatedDate", "CreatedUser", "Deleted", "Version", "Html", "EnableHttpEndpoint", "EnableNotification", "Guid")
+                            VALUES (v_workflow_id, {formName}, 1, 0, v_now, 'Administrator', 0, 1, {formHtml}, 0, 0, v_form);
+
+                            INSERT INTO "CaseWorkflowFormRole" ("Guid", "CaseWorkflowFormGuid", "RoleRegistryGuid", "CreatedDate", "CreatedUser", "Deleted", "Version")
+                            SELECT gen_random_uuid(), v_form, r.role, v_now, 'Administrator', 0, 1
+                            FROM (SELECT DISTINCT u."RoleRegistryGuid" AS role FROM "UserRegistry" u JOIN "UserInTenant" t ON t."User" = u."Name"
+                                  WHERE t."TenantRegistryId" = v_tenant AND u."Name" IN ('Administrator', 'Reviewer', 'Supervisor', 'Analyst') AND u."RoleRegistryGuid" IS NOT NULL) r;
+
+                            INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
+                            SELECT gen_random_uuid(), v_tenant, o.kind, o.entity, 'platform-health-review', 10, 'Administrator', v_now
+                            FROM (VALUES (4::smallint, v_workflow),
+                                         (3::smallint, (SELECT s."Guid" FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Restricted' AND coalesce(s."Deleted", 0) = 0 LIMIT 1))) AS o(kind, entity)
+                            WHERE o.entity IS NOT NULL
+                            ON CONFLICT DO NOTHING;
+                        END
+                        $startform$;
+                        """;
+
         public async Task SeedAsync(CancellationToken token = default)
         {
             await dbContext.ExecuteAsync(Seed, token).ConfigureAwait(false);
             await dbContext.ExecuteAsync(Offers, token).ConfigureAwait(false);
+            await dbContext.ExecuteAsync(StartForm
+                .Replace("{formGuid}", Literal(ProcessLibrary.PlatformHealthStartFormGuid))
+                .Replace("{formName}", Literal(ProcessLibrary.PlatformHealthStartFormName))
+                .Replace("{formHtml}", Literal(ProcessLibrary.PlatformHealthStartFormHtml)), token)
+                .ConfigureAwait(false);
+        }
+
+        private static string Literal(string value)
+        {
+            return $"'{value.Replace("'", "''")}'";
         }
     }
 }

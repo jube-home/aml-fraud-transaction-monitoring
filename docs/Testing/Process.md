@@ -148,6 +148,37 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `CountersMoveWhenWorkHappensAndTheMetricsReadBackAsync`                                   | Fact   | Counters move when work happens and the metrics read back. |
 | `EmissionsAreCountedListedByProblemAndFoundByBusinessKeyForTheTenantOnlyAsync`            | Fact   | Emissions are counted listed by problem and found by business key for the tenant only. |
 
+### ProcessStartFormDeclarationTests
+
+`Jube.Test.Process.ProcessStartFormDeclarationTests` — 9 tests. Category: Unit.
+
+| Test                                                                              | Kind   | Verifies |
+|-----------------------------------------------------------------------------------|--------|----------|
+| `TheStartFormAndItsVariablesAreReadFromThePropertiesOfTheProcess`                 | Fact   | The start form and its variables are read from the properties of the process. |
+| `AProcessWithoutAStartFormOrWithAFormOnATaskInsteadHasNone`                       | Fact   | A process without a start form or with a form on a task instead has none. |
+| `AFormWithoutVariablesCollectsNothingIntoTheProcess`                              | Fact   | A form without variables collects nothing into the process. |
+| `TheGuardAcceptsAStartFormAndItsVariables`                                        | Fact   | The guard accepts a start form and its variables. |
+| `TheGuardRefusesAStartFormThatIsNotAGuidAndVariablesThatBreakTheRules`            | Theory | The guard refuses a start form that is not a guid and variables that break the rules. |
+| `TheGuardRefusesMoreThanTwentyStartFormVariables`                                 | Fact   | The guard refuses more than twenty start form variables. |
+| `TheGuardRefusesAStartFormPropertyOnATaskBecauseItBelongsOnTheProcess`            | Fact   | The guard refuses a start form property on a task because it belongs on the process. |
+| `ThePlatformHealthReviewAsksForItsRecipientsOnItsStartFormAndStillPassesTheGuard` | Fact   | The platform health review asks for its recipients on its start form and still passes the guard. |
+| `TheValuesOfAStartFormReachTheProcessWithTheirTypes`                              | Fact   | The values of a start form reach the process with their types. |
+
+### ProcessStartFormTests
+
+`Jube.Test.Process.ProcessStartFormTests` — 8 tests. Category: Service. Collection: Database.
+
+| Test                                                                                     | Kind   | Verifies |
+|------------------------------------------------------------------------------------------|--------|----------|
+| `TheOfferedProcessCarriesItsStartFormWhenTheWorkflowOfTheCaseHasItAsync`                 | Fact   | The offered process carries its start form when the workflow of the case has it. |
+| `AFormThatTheWorkflowOfTheCaseDoesNotOwnIsNamedButNotOfferedForSubmissionAsync`          | Fact   | A form that the workflow of the case does not own is named but not offered for submission. |
+| `StartingWithAFormSubmitsItOnceAndHandsItsValuesToTheEngineAsync`                        | Fact   | Starting with a form submits it once and hands its values to the engine. |
+| `AFormValueTheFormRefusesStopsTheStartBeforeAnythingIsStartedAsync`                      | Fact   | A form value the form refuses stops the start before anything is started. |
+| `ASubmissionForAnotherFormAnotherCaseOrAProcessWithoutAStartFormIsRefusedAsync`          | Fact   | A submission for another form another case or a process without a start form is refused. |
+| `StartingWithoutAnEntryWorksAsBeforeEvenForAProcessThatNamesAStartFormAsync`             | Fact   | Starting without an entry works as before even for a process that names a start form. |
+| `TheCaseFormsOfTheTenantAreListedWithTheirWorkflowAndFieldsAndOtherTenantsAreNotAsync`   | Fact   | The case forms of the tenant are listed with their workflow and fields and other tenants are not. |
+| `ListingCaseFormsNeedsAPermissionToAuthorOrApproveAndSurvivesAFormThatCannotBeReadAsync` | Fact   | Listing case forms needs a permission to author or approve and survives a form that cannot be read. |
+
 ### ProcessTaskTests
 
 `Jube.Test.Process.ProcessTaskTests` — 14 tests. Category: Service.

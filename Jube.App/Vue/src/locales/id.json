@@ -5019,6 +5019,8 @@
     "waitingNothing": "Proses sedang berjalan",
     "waitingFor": "selama {duration}",
     "startTitle": "Mulai proses",
+    "startFormMissing": "Proses ini meminta formulir yang tidak dimiliki alur kerja kasus ini, sehingga tidak dapat dimulai dari sini.",
+    "startFormFailed": "Formulir tidak dapat ditampilkan.",
     "doFromDecide": "Kerjakan dari Putuskan: pilih Langkah berikutnya."
   },
   "processDiagram": {
@@ -5546,8 +5548,13 @@
     },
     "form": "Formulir kasus",
     "formGuid": "Guid formulir",
-    "formHint": "Opsional. Tempel guid formulir kasus yang diisi orang itu setelah selesai.",
+    "formHint": "Opsional. Pilih formulir kasus yang diisi orang saat menyelesaikannya.",
     "formInvalid": "Itu bukan guid formulir.",
+    "formNone": "Tanpa formulir",
+    "formReplace": "Pilih formulir sebagai pengganti",
+    "formUnknown": "Formulir ini bukan salah satu formulir kasus Anda. Mungkin sudah dihapus atau milik tenant lain. Pilih formulir untuk menggantinya.",
+    "startForm": "Formulir awal",
+    "startFormHint": "Opsional. Formulir kasus yang diisi orang saat memulai proses ini dari sebuah kasus. Kolomnya dapat menjadi variabel.",
     "formVariables": "Kolom yang menjadi variabel",
     "variableName": "Variabel",
     "variableField": "Kolom formulir",
