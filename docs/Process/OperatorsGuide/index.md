@@ -17,7 +17,7 @@ own Postgres database, and performs the work the engine hands out. The recipe is
 
 - The engine is bound to `127.0.0.1` on `PROCESS_ENGINE_PORT` (default 8090). Do not publish it beyond the host: Jube
   is its only intended client, and the guard is not a substitute for network isolation.
-- It uses a **separate database** (`fluxnova`, schema `jubeprocess`) and its own role, never Jube's application database.
+- In the compose quickstart it keeps its tables in the schema `jubeprocess` of the Jube database, created by a migration, and connects with the Postgres account Jube uses. To keep it apart, point `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` of the `fluxnova` service at a database and role of its own.
 - The image is pinned by digest, and the container is memory-limited (768 MB).
 
 Nothing in this recipe is needed unless processes are enabled.

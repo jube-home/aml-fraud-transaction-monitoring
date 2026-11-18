@@ -47,8 +47,7 @@ way to do more than a person could. *Rejected:* acting as the system, with its o
 **A step's outcome is recorded before it is reported.** Redelivery replays the ledger; an unknown outcome fails for a
 person. *Reason:* a retry must never send a second email or close a case twice.
 
-**The engine runs in its own database and role.** *Reason:* it should hold nothing of Jube's data and Jube should hold
-nothing of its. *Rejected:* a schema in Jube's database.
+**The engine keeps its tables in their own schema of the Jube database (decided 2026-11-18).** The compose quickstart runs the engine, as the container `fluxnova`, against the Jube Postgres database with `currentSchema=jubeprocess`, which a migration creates. *Reason:* a second database is a second thing to provision, back up, monitor and secure, and for the owner that is a heavier cost than the separation it buys. *Consequences:* the engine's tables (`ACT_*`) sit beside Jube's but in a schema of their own, and the engine connects with the same Postgres account as Jube, so a deployment that wants the engine kept apart should give it its own database and role by changing `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. *Earlier decision, reversed:* a separate database and role for the engine.
 
 **Host services live in `Jube.Service`; `Jube.Process` holds only what is specific to the engine.** The original plan
 kept the host services in `Jube.Process`, depending on abstractions alone. *Reason:* they need the repositories and the
