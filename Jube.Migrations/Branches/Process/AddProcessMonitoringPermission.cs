@@ -1,0 +1,43 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using FluentMigrator;
+
+namespace Jube.Migrations.Branches.Process
+{
+    [Migration(2026111716000000)]
+    public class AddProcessMonitoringPermission : Migration
+    {
+        public const int ViewMonitoringId = 86;
+
+        public override void Up()
+        {
+            Insert.IntoTable("PermissionSpecification").Row(new { Id = ViewMonitoringId, Name = "View Process Monitoring" });
+
+            Insert.IntoTable("RoleRegistryPermission").Row(new
+            {
+                RoleRegistryId = 1,
+                PermissionSpecificationId = ViewMonitoringId,
+                Active = 1,
+                CreatedDate = System.DateTime.UtcNow,
+                CreatedUser = "Administrator",
+                Version = 1,
+                Guid = System.Guid.NewGuid()
+            });
+        }
+
+        public override void Down()
+        {
+        }
+    }
+}

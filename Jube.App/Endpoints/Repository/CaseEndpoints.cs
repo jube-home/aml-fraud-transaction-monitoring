@@ -426,6 +426,42 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.Conflict(new { code = ex.Code, message = ex.Message, openItems = ex.OpenItems });
             }
+            catch (ProcessBlocksActionException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 409 (process blocks the {ex.Action}) user={user}");
+                }
+
+                return TypedResults.Conflict(new
+                {
+                    code = ex.Code,
+                    message = ex.Message,
+                    processes = ex.Processes,
+                    action = ex.Action
+                });
+            }
+            catch (DecisionPendingException ex)
+            {
+                if (log.IsInfoEnabled)
+                {
+                    log.Info($"PUT {Base}: 202 (decision pending) user={user} request={ex.RequestId}");
+                }
+
+                return TypedResults.Json(
+                    new { code = ex.Code, message = ex.Message, requestId = ex.RequestId, kind = ex.Kind },
+                    statusCode: StatusCodes.Status202Accepted);
+            }
+            catch (DecisionGateUnavailableException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 503 (decision gate unavailable) user={user}");
+                }
+
+                return TypedResults.Json(new { code = ex.Code, message = ex.Message },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
             catch (ConflictException)
             {
                 return TypedResults.Conflict();

@@ -17,6 +17,7 @@
         <ProjectReference Include="..\Jube.Data\Jube.Data.csproj"/>
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
         <ProjectReference Include="..\Jube.Graph\Jube.Graph.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
         <ProjectReference Include="..\Jube.GraphRecallProtocol\Jube.GraphRecallProtocol.csproj"/>

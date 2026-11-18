@@ -12,6 +12,9 @@
  */
 import type {Component} from 'vue'
 import ExhaustiveResults from '../components/ExhaustiveResults.vue'
+import ProcessBindingPanels from '../process/ProcessBindingPanels.vue'
+import {kindAction, kindForm, kindMacro, kindStatus, kindWorkflow} from '../process/bindingApi'
+import ModelProcessPanels from '../process/ModelProcessPanels.vue'
 import {resultsFromStatus} from '../exhaustive/model'
 
 export type FormValues = Record<string, unknown>
@@ -36,7 +39,23 @@ function sourceLabel(id: unknown, t: Translate): string {
   }
 }
 
+function bindingExtra(kind: number): RecordExtra {
+  return {
+    component: ProcessBindingPanels,
+    propsOf: (values) => ({kind, guid: String(values.guid ?? '')}),
+  }
+}
+
 export const recordExtras: Record<string, RecordExtra> = {
+  CaseWorkflowForm: bindingExtra(kindForm),
+  CaseWorkflowMacro: bindingExtra(kindMacro),
+  CaseWorkflowStatus: bindingExtra(kindStatus),
+  CaseWorkflow: bindingExtra(kindWorkflow),
+  CaseWorkflowAction: bindingExtra(kindAction),
+  EntityAnalysisModel: {
+    component: ModelProcessPanels,
+    propsOf: (values) => ({guid: String(values.guid ?? '')}),
+  },
   ExhaustiveSearchInstance: {
     component: ExhaustiveResults,
     propsOf: (values) => ({instanceId: Number(values.id)}),

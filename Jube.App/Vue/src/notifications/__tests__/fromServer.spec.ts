@@ -91,6 +91,45 @@ describe('fromServer', () => {
     expect(mapped.severity).toBe('info')
   })
 
+  it('turns an overdue process task into a warning that opens the tasks page', () => {
+    const mapped = fromServer(item({kindId: 11, caseId: null, argumentsJson: '{"task":"Review","taskId":"t1","caseId":null}'}), t)
+
+    expect(mapped.title).toContain('notifications.kinds.11')
+    expect(mapped.severity).toBe('warning')
+    expect(mapped.route).toBe('/tasks')
+  })
+
+  it('turns a decision that was not applied into a notice that names the action, the outcome and the reason', () => {
+    const mapped = fromServer(
+      item({kindId: 10, caseId: 12, argumentsJson: '{"caseId":12,"kind":1,"state":5,"detail":"Case changed"}'}),
+      t,
+    )
+
+    expect(mapped.title).toContain('notifications.kinds.10')
+    expect(mapped.title).toContain('caseDetail.decision.kinds.1')
+    expect(mapped.title).toContain('caseDetail.decision.states.5')
+    expect(mapped.title).toContain('Case changed')
+    expect(mapped.caseId).toBe(12)
+    expect(mapped.severity).toBe('warning')
+  })
+
+  it('shows a rejected decision as plain information', () => {
+    const mapped = fromServer(
+      item({kindId: 10, caseId: 12, argumentsJson: '{"caseId":12,"kind":2,"state":3,"detail":"No"}'}),
+      t,
+    )
+
+    expect(mapped.severity).toBe('info')
+  })
+
+  it('turns a waiting process task into a notice that opens the tasks page', () => {
+    const mapped = fromServer(item({kindId: 9, caseId: null, argumentsJson: '{"task":"Review the case","taskId":"t1"}'}), t)
+
+    expect(mapped.title).toContain('notifications.kinds.9')
+    expect(mapped.route).toBe('/tasks')
+    expect(mapped.severity).toBe('info')
+  })
+
   it('falls back for a kind it does not know', () => {
     expect(fromServer(item({kindId: 99}), t).title).toBe('notifications.kinds.unknown')
   })

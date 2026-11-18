@@ -1,0 +1,42 @@
+services:
+  process-engine-db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fluxnova
+      POSTGRES_DB: fluxnova
+      POSTGRES_PASSWORD: ${PROCESS_ENGINE_DB_PASSWORD:?Set PROCESS_ENGINE_DB_PASSWORD}
+    volumes:
+      - process-engine-data:/var/lib/postgresql/data
+      - ./Jube.Process/engine/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - process-engine
+
+  process-engine:
+    image: finos/fluxnova-bpm-platform:3.1.1-corretto21@sha256:cfa6492f9dd15df6e2c4ada5e537fb34c2ed93784414f7e8e1e7eca2060db075
+    restart: unless-stopped
+    depends_on:
+      - process-engine-db
+    entrypoint: ["/fluxnova/start.sh"]
+    command: ["--rest", "--production"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://process-engine-db:5432/fluxnova?currentSchema=jubeprocess
+      SPRING_DATASOURCE_USERNAME: fluxnova
+      SPRING_DATASOURCE_PASSWORD: ${PROCESS_ENGINE_DB_PASSWORD:?Set PROCESS_ENGINE_DB_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SVC_PASSWORD: ${PROCESS_ENGINE_SVC_PASSWORD:?Set PROCESS_ENGINE_SVC_PASSWORD}
+      JAVA_OPTS: -Xms128m -Xmx384m
+    volumes:
+      - ./Jube.Process/engine/production.yml:/fluxnova/configuration/production.yml:ro
+    ports:
+      - "127.0.0.1:${PROCESS_ENGINE_PORT:-8090}:8080"
+    mem_limit: 768m
+    networks:
+      - process-engine
+
+volumes:
+  process-engine-data:
+
+networks:
+  process-engine:
+    internal: false

@@ -13,6 +13,8 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Process.Abstractions.Models;
+using Jube.Data.Process;
 using Jube.Data.Poco;
 using Jube.Data.Query;
 using Jube.Data.Query.GetCaseSuppressionActiveOverrideQuery;
@@ -200,33 +202,43 @@ namespace Jube.Service.Repository.CaseSuppression
                     .ConfigureAwait(false);
 
                 var saved = await repository.InsertAsync(new SuppressionPoco
-                    {
-                        CaseId = scope.Case.Id,
-                        CaseKey = scope.Case.CaseKey,
-                        CaseKeyValue = scope.Case.CaseKeyValue,
-                        OverrideKey = model.OverrideKey,
-                        OverrideKeyValue = value,
-                        PathId = model.PathId,
-                        Reason = HtmlSanitiser.Sanitise(model.Reason.Trim()),
-                        ExpiryDate = expiry,
-                        SourceId = (int)(AgentInvocationScope.Active
+                {
+                    CaseId = scope.Case.Id,
+                    CaseKey = scope.Case.CaseKey,
+                    CaseKeyValue = scope.Case.CaseKeyValue,
+                    OverrideKey = model.OverrideKey,
+                    OverrideKeyValue = value,
+                    PathId = model.PathId,
+                    Reason = HtmlSanitiser.Sanitise(model.Reason.Trim()),
+                    ExpiryDate = expiry,
+                    SourceId = (int)(AgentInvocationScope.Active
                             ? CaseSuppressionSource.AskJooby
                             : CaseSuppressionSource.User),
-                        CountInCase = counts.CountInCase,
-                        FirstSeenDate = counts.FirstSeenDate?.UtcDateTime,
-                        LastSeenDate = counts.LastSeenDate?.UtcDateTime,
-                        WiderCountStateId = counts.WiderCountStateId,
-                        WiderTransactions = counts.WiderTransactions,
-                        WiderKeys = counts.WiderKeys,
-                        WiderCapped = (byte)(counts.WiderCapped ? 1 : 0)
-                    }, targets,
+                    CountInCase = counts.CountInCase,
+                    FirstSeenDate = counts.FirstSeenDate?.UtcDateTime,
+                    LastSeenDate = counts.LastSeenDate?.UtcDateTime,
+                    WiderCountStateId = counts.WiderCountStateId,
+                    WiderTransactions = counts.WiderTransactions,
+                    WiderKeys = counts.WiderKeys,
+                    WiderCapped = (byte)(counts.WiderCapped ? 1 : 0)
+                }, targets,
                     evidence.Select(e => new CaseSuppressionTransaction
                     {
-                        ArchiveId = e.ArchiveId, ReferenceDate = e.ReferenceDate?.UtcDateTime, LaneKey = e.LaneKey
+                        ArchiveId = e.ArchiveId,
+                        ReferenceDate = e.ReferenceDate?.UtcDateTime,
+                        LaneKey = e.LaneKey
                     }).ToList(), token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Created();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, saved.CaseId,
+                    ProcessEventKind.CaseOverrideRequested,
+                    new Dictionary<string, object>
+                    {
+                        ["overrideId"] = (long)saved.Id,
+                        ["overrideKey"] = saved.OverrideKey
+                    }, userName, token).ConfigureAwait(false);
 
                 return (await BuildAsync([saved], false, token).ConfigureAwait(false))[0];
             }
@@ -381,6 +393,19 @@ namespace Jube.Service.Repository.CaseSuppression
                 op.Entity(saved.Id);
                 op.Updated();
 
+                if (saved.StateId is (int)CaseSuppressionState.Approved or (int)CaseSuppressionState.Rejected)
+                {
+                    await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, saved.CaseId,
+                        ProcessEventKind.CaseOverrideDecided,
+                        new Dictionary<string, object>
+                        {
+                            ["overrideId"] = (long)saved.Id,
+                            ["decision"] = saved.StateId == (int)CaseSuppressionState.Approved
+                                ? "approved"
+                                : "rejected"
+                        }, userName, token).ConfigureAwait(false);
+                }
+
                 return (await BuildAsync([saved], true, token).ConfigureAwait(false))[0];
             }
             catch (Exception ex) when (Outcome(op, ex))
@@ -414,6 +439,19 @@ namespace Jube.Service.Repository.CaseSuppression
 
                 op.Entity(saved.Id);
                 op.Updated();
+
+                if (saved.StateId is (int)CaseSuppressionState.Approved or (int)CaseSuppressionState.Rejected)
+                {
+                    await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, saved.CaseId,
+                        ProcessEventKind.CaseOverrideDecided,
+                        new Dictionary<string, object>
+                        {
+                            ["overrideId"] = (long)saved.Id,
+                            ["decision"] = saved.StateId == (int)CaseSuppressionState.Approved
+                                ? "approved"
+                                : "rejected"
+                        }, userName, token).ConfigureAwait(false);
+                }
 
                 return (await BuildAsync([saved], true, token).ConfigureAwait(false))[0];
             }

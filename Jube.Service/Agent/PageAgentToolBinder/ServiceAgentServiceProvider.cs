@@ -68,6 +68,21 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 return jsonSerializationHelper ??= new JsonSerializationHelper();
             }
 
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessEngine))
+            {
+                return Process.ProcessServiceRegistry.Engine;
+            }
+
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessTenantMapper))
+            {
+                return Process.ProcessServiceRegistry.TenantMapper;
+            }
+
+            if (serviceType == typeof(Jube.Process.Abstractions.Interfaces.IProcessDefinitionGuard))
+            {
+                return Process.ProcessServiceRegistry.Guard;
+            }
+
             if (serviceType == typeof(RServerClient) && dynamicEnvironment is not null)
             {
                 return RServerClient.FromSettings(dynamicEnvironment.AppSettings);

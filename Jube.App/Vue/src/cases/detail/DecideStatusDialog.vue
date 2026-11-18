@@ -18,6 +18,7 @@ import {useMutation, useQueryClient} from '@tanstack/vue-query'
 import {ArrowRightLeft, ChevronsUp} from 'lucide-vue-next'
 import {useToasts} from '../../stores/toasts'
 import {handleChecklistRefusal} from '../checklist/refusal'
+import {noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
 import {useChecklistGate} from '../checklist/useCaseChecklist'
 import DecideDialog from './DecideDialog.vue'
@@ -69,12 +70,20 @@ const gated = computed(() => gate.value.blocked)
 
 const change = useMutation({
   mutationFn: (patch: Partial<CaseRecord>) => operationsApi.change(props.detail.id, patch),
-  onSuccess: () => {
+  onSuccess: (result) => {
+    if (noteDecision(result, toasts, t, client, props.detail.id)) {
+      emit('close')
+
+      return
+    }
+
     toasts.success(t('caseDetail.decide.saved'))
     void client.invalidateQueries({queryKey: ['service', 'Case']})
     emit('close')
   },
   onError: (error) => {
+    if (noteGateRefusal(error, toasts, t) || noteBlocked(error, toasts, t)) return
+
     const handled = handleChecklistRefusal(error, {
       client,
       error: toasts.error,

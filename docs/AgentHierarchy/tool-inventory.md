@@ -20,12 +20,12 @@ each agent's whole toolbox.
 
 |                                                               |      |
 |---------------------------------------------------------------|------|
-| operations                                                    | 959  |
-| read                                                          | 647  |
-| write                                                         | 247  |
+| operations                                                    | 975  |
+| read                                                          | 662  |
+| write                                                         | 248  |
 | delete                                                        | 65   |
 | landlord only                                                 | 86   |
-| owning agents                                                 | 191  |
+| owning agents                                                 | 193  |
 | read assignments including an Author's reads of its own slice | 1000 |
 
 ## Index
@@ -143,6 +143,22 @@ each agent's whole toolbox.
 | `CaseTagMerge`                                                                      | Write  | `graph-patterns`                                              | 1                                                                                               |
 | `CaseTagListByCaseId`                                                               | Read   | `graph-patterns`                                              | 1                                                                                               |
 | `CaseTagChoices`                                                                    | Read   | `graph-patterns`                                              | 1                                                                                               |
+| `ProcessDefinitionList`                                                             | Read   | `process-operations`                                          | 81, 44                                                                                          |
+| `ProcessDefinitionListVersions`                                                     | Read   | `process-operations`                                          | 81, 44                                                                                          |
+| `ProcessHookList`                                                                   | Read   | `process-operations`                                          | 85                                                                                              |
+| `ProcessHookListEvents`                                                             | Read   | `process-operations`                                          | 85                                                                                              |
+| `ProcessBindingList`                                                                | Read   | `process-operations`                                          | 85                                                                                              |
+| `ProcessBindingGet`                                                                 | Read   | `process-operations`                                          | 85                                                                                              |
+| `ProcessInstanceList`                                                               | Read   | `process-operations`                                          | 82                                                                                              |
+| `ProcessInstanceStart`                                                              | Write  | `process-operations`                                          | 82                                                                                              |
+| `CaseDecisionRequestList`                                                              | Read   | `process-operations`                                          | 1                                                                                               |
+| `CaseDecisionRequestGet`                                                              | Read   | `process-operations`                                          | 1                                                                                               |
+| `ProcessEngineStatusGet`                                                            | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessBacklogGet`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessOutboxList`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessEmissionList`                                                               | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMetricsGet`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessInstanceGet`                                                                | Read   | `process-observer`                                            | 82                                                                                              |
 | `CaseUpdate`                                                                        | Write  | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseWorkflowActionCount`                                                           | Read   | `case-workflow-action-inspector`                              | 22                                                                                              |
 | `CaseWorkflowActionCreate`                                                          | Write  | `case-workflow-action-author`                                 | 22                                                                                              |
@@ -2396,6 +2412,200 @@ Lists the tag names a case may carry, from its model's tag vocabulary.
 - **Permission source:** `CaseTagService.RequiredPermissions`
 - **Service:** `CaseTagService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseTag.cs`
+
+### ProcessDefinitionList
+
+`ProcessDefinitionList` is a **read** operation, idempotent, non-destructive.
+
+Lists the BPMN processes and DMN decision tables in the catalogue with their newest version, its approval state and the version currently approved.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 81, 44
+- **Permission source:** `ProcessDefinitionService.RequiredPermissions`
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessDefinitionListVersions
+
+`ProcessDefinitionListVersions` is a **read** operation, idempotent, non-destructive.
+
+Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions and deployment state.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 81, 44
+- **Permission source:** `ProcessDefinitionService.RequiredPermissions`
+- **Service:** `ProcessDefinitionService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessDefinition.cs`
+
+### ProcessHookList
+
+`ProcessHookList` is a **read** operation, idempotent, non-destructive.
+
+Lists the process hooks: which platform event starts which process, the variable mapping, whether each is enabled, and its start rate and concurrency caps.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Permission source:** `ProcessHookService.RequiredPermissions`
+- **Service:** `ProcessHookService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessHook.cs`
+
+### ProcessHookListEvents
+
+`ProcessHookListEvents` is a **read** operation, idempotent, non-destructive.
+
+Lists the platform events a process hook can listen to and the variables each event exposes to the process it starts.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Permission source:** `ProcessHookService.RequiredPermissions`
+- **Service:** `ProcessHookService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessHook.cs`
+
+### ProcessBindingList
+
+`ProcessBindingList` is a **read** operation, idempotent, non-destructive.
+
+Lists the processes attached to case workflow forms, macros, statuses, workflows and actions: which entity, which process, whether it is enabled and how its variables are mapped.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Permission source:** `ProcessBindingService.RequiredPermissions`
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessBindingGet
+
+`ProcessBindingGet` is a **read** operation, idempotent, non-destructive.
+
+Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 85
+- **Permission source:** `ProcessBindingService.RequiredPermissions`
+- **Service:** `ProcessBindingService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessBinding.cs`
+
+### ProcessInstanceList
+
+`ProcessInstanceList` is a **read** operation, idempotent, non-destructive.
+
+Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessInstanceService.RequiredPermissions`
+- **Service:** `ProcessInstanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
+
+### ProcessInstanceStart
+
+`ProcessInstanceStart` is a **write** operation, not idempotent, non-destructive.
+
+Starts one instance of an approved BPMN process on the process engine, for the caller, who must hold every permission the process requires.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessInstanceService.RequiredPermissions`
+- **Service:** `ProcessInstanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
+- **Confirmation:** required before the call runs; `AgentToolDefinition.RequiresSnapshot` wraps it through
+  `SnapshotOnWriteAiFunction`
+
+### CaseDecisionRequestGet
+
+`CaseDecisionRequestGet` is a **read** operation, idempotent, non-destructive.
+
+Returns one decision request with exactly what it would apply, who asked, its state and the process instance driving it.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Permission source:** `CaseDecisionRequestService.RequiredPermissions`
+- **Service:** `CaseDecisionRequestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
+
+### CaseDecisionRequestList
+
+`CaseDecisionRequestList` is a **read** operation, idempotent, non-destructive.
+
+Lists the decisions on cases that were asked for and are being driven to a final state by a process rather than taking effect at once, optionally for one case, state or kind, with what was asked, by whom and whether each is pending, applied, rejected, expired, failed or withdrawn.
+
+- **Owning agent:** `process-operations` (Process Operations) in the Case Workflow Governance domain
+- **Access:** permission 1
+- **Permission source:** `CaseDecisionRequestService.RequiredPermissions`
+- **Service:** `CaseDecisionRequestService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.CaseDecisionRequest.cs`
+
+### ProcessEngineStatusGet
+
+`ProcessEngineStatusGet` is a **read** operation, idempotent, non-destructive.
+
+Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Permission source:** `ProcessMonitoringService.RequiredPermissions`
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessBacklogGet
+
+`ProcessBacklogGet` is a **read** operation, idempotent, non-destructive.
+
+Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Permission source:** `ProcessMonitoringService.RequiredPermissions`
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessOutboxList
+
+`ProcessOutboxList` is a **read** operation, idempotent, non-destructive.
+
+Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Permission source:** `ProcessMonitoringService.RequiredPermissions`
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessEmissionList
+
+`ProcessEmissionList` is a **read** operation, idempotent, non-destructive.
+
+Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Permission source:** `ProcessMonitoringService.RequiredPermissions`
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessMetricsGet
+
+`ProcessMetricsGet` is a **read** operation, idempotent, non-destructive.
+
+Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 86
+- **Permission source:** `ProcessMonitoringService.RequiredPermissions`
+- **Service:** `ProcessMonitoringService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessInstanceGet
+
+`ProcessInstanceGet` is a **read** operation, idempotent, non-destructive.
+
+Traces one process instance: engine state, activities, incidents, the steps Jube ran with outcome codes, and variables.
+
+- **Owning agent:** `process-observer` (Process Observer) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessInstanceService.RequiredPermissions`
+- **Service:** `ProcessInstanceService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessInstance.cs`
 
 ### CaseUpdate
 

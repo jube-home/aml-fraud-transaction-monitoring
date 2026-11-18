@@ -14,9 +14,14 @@
 import type {Component} from 'vue'
 import {
   Activity,
+  ListTodo,
+  Webhook,
   Archive,
   Eraser,
   ClipboardCheck,
+  Workflow,
+  Map,
+  GitBranch,
   GitMerge,
   History,
   Inbox,
@@ -64,6 +69,13 @@ export const menuTree: MenuNode[] = [
     icon: FolderOpen,
     routeName: 'cases',
     permissions: [1],
+  },
+  {
+    key: 'process-tasks',
+    labelKey: 'nav.processTasks',
+    icon: ListTodo,
+    routeName: 'processTasks',
+    permissions: [83],
   },
   {
     key: 'override',
@@ -121,7 +133,7 @@ export const menuTree: MenuNode[] = [
     key: 'admin',
     labelKey: 'nav.admin',
     icon: Settings,
-    permissions: [6, 18, 31, 32, 33, 34, 35, 36, 38, 49, 51, 78, 79, 80],
+    permissions: [6, 18, 31, 32, 33, 34, 35, 36, 38, 44, 49, 51, 78, 79, 80, 81, 82, 85, 86],
     landlord: 'any',
     children: [
       {
@@ -187,6 +199,41 @@ export const menuTree: MenuNode[] = [
         icon: ClipboardCheck,
         routeName: 'adminGovernance',
         permissions: [6],
+      },
+      {
+        key: 'admin-processes',
+        labelKey: 'nav.adminProcesses',
+        icon: Workflow,
+        routeName: 'adminProcesses',
+        permissions: [44, 81],
+      },
+      {
+        key: 'admin-process-hooks',
+        labelKey: 'nav.adminProcessHooks',
+        icon: Webhook,
+        routeName: 'adminProcessHooks',
+        permissions: [85],
+      },
+      {
+        key: 'admin-process-status',
+        labelKey: 'nav.adminProcessStatus',
+        icon: Activity,
+        routeName: 'adminProcessStatus',
+        permissions: [86],
+      },
+      {
+        key: 'admin-process-map',
+        labelKey: 'nav.adminProcessMap',
+        icon: Map,
+        routeName: 'adminProcessMap',
+        permissions: [82],
+      },
+      {
+        key: 'admin-process-instances',
+        labelKey: 'nav.adminProcessInstances',
+        icon: GitBranch,
+        routeName: 'adminProcessInstances',
+        permissions: [82],
       },
       {
         key: 'admin-queue',

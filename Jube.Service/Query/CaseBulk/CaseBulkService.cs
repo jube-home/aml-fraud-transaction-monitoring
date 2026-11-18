@@ -48,7 +48,9 @@ namespace Jube.Service.Query.CaseBulk
         {
             return new CaseBulkResultDto
             {
-                Items = items, Done = items.Count(i => i.Done), Skipped = items.Count(i => !i.Done)
+                Items = items,
+                Done = items.Count(i => i.Done),
+                Skipped = items.Count(i => !i.Done)
             };
         }
 
@@ -113,6 +115,18 @@ namespace Jube.Service.Query.CaseBulk
                 catch (CaseExceptions.ChecklistIncompleteException)
                 {
                     items.Add(Skip(id, CaseBulkSkipReason.ChecklistIncomplete));
+                }
+                catch (CaseExceptions.ProcessBlocksActionException)
+                {
+                    items.Add(Skip(id, CaseBulkSkipReason.ProcessRunning));
+                }
+                catch (CaseExceptions.DecisionPendingException)
+                {
+                    items.Add(Skip(id, CaseBulkSkipReason.DecisionPending));
+                }
+                catch (CaseExceptions.DecisionGateUnavailableException)
+                {
+                    items.Add(Skip(id, CaseBulkSkipReason.DecisionUnavailable));
                 }
                 catch (CaseExceptions.ConflictException)
                 {

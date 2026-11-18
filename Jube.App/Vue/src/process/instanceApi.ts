@@ -1,0 +1,150 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+import {useApi} from '../api/useApi'
+
+export const startPermission = 82
+export const incidentPermission = 84
+
+export interface ProcessInstance {
+  instanceId: number
+  definitionKey: string
+  businessKey: string
+  startedUser: string
+  hookId: number | null
+  createdDate: string
+  state: string
+  endTime: string | null
+}
+
+export interface ProcessActivity {
+  activityId: string
+  name: string | null
+  type: string
+  canceled: boolean
+  startTime: string | null
+  endTime: string | null
+}
+
+export interface ProcessIncident {
+  id: string
+  type: string
+  message: string | null
+  activityId: string | null
+  timestamp: string | null
+  open: boolean
+  canRetry: boolean
+}
+
+export interface ProcessStep {
+  topic: string
+  activityId: string | null
+  status: number
+  attempts: number
+  errorCode: string | null
+  startedDate: string
+  finishedDate: string | null
+  acknowledgedDate: string | null
+  correlationId: string | null
+}
+
+export interface ProcessVariable {
+  name: string
+  type: string
+  value: string | null
+}
+
+export interface ProcessInstanceDetail {
+  instance: ProcessInstance
+  diagramXml: string | null
+  versionNumber: number
+  activities: ProcessActivity[]
+  incidents: ProcessIncident[]
+  steps: ProcessStep[]
+  variables: ProcessVariable[]
+  engineReachable: boolean
+}
+
+export interface HistoryMarkers {
+  completed: string[]
+  active: string[]
+  incident: string[]
+}
+
+const base = '/api/ProcessInstance'
+
+export const instanceKey = ['service', 'ProcessInstance'] as const
+export const instanceListKey = (businessKey: string, definitionKey: string) =>
+  [...instanceKey, 'list', businessKey, definitionKey] as const
+export const instanceDetailKey = (id: number) => [...instanceKey, 'detail', id] as const
+
+export const instanceApi = {
+  list: (businessKey: string, definitionKey: string) => {
+    const query = new URLSearchParams()
+
+    if (businessKey.trim()) query.set('businessKey', businessKey.trim())
+    if (definitionKey.trim()) query.set('definitionKey', definitionKey.trim())
+
+    const text = query.toString()
+
+    return useApi<ProcessInstance[]>(text ? `${base}?${text}` : base)
+  },
+  get: (id: number) => useApi<ProcessInstanceDetail>(`${base}/${id}`),
+  cancel: (id: number, reason: string) =>
+    useApi<void>(`${base}/${id}/Cancel`, {method: 'POST', body: {reason}}),
+  retry: (id: number, incidentId: string) =>
+    useApi<void>(`${base}/${id}/Incident/${encodeURIComponent(incidentId)}/Retry`, {method: 'POST'}),
+}
+
+export function historyMarkers(detail: ProcessInstanceDetail): HistoryMarkers {
+  const completed = new Set<string>()
+  const active = new Set<string>()
+  const incident = new Set<string>()
+
+  for (const activity of detail.activities) {
+    if (activity.canceled) continue
+    if (activity.endTime === null) active.add(activity.activityId)
+    else completed.add(activity.activityId)
+  }
+
+  for (const item of detail.incidents) {
+    if (item.open && item.activityId) incident.add(item.activityId)
+  }
+
+  for (const id of incident) {
+    completed.delete(id)
+    active.delete(id)
+  }
+
+  for (const id of active) completed.delete(id)
+
+  return {completed: [...completed], active: [...active], incident: [...incident]}
+}
+
+export function stateClass(state: string): string {
+  switch (state) {
+    case 'ACTIVE':
+      return 'badge-info'
+    case 'COMPLETED':
+      return 'badge-success'
+    case 'EXTERNALLY_TERMINATED':
+    case 'INTERNALLY_TERMINATED':
+      return 'badge-warning'
+    default:
+      return 'badge-ghost'
+  }
+}
+
+export function formatWhen(value: string | null, locale: string): string {
+  return value === null ? '' : new Date(value).toLocaleString(locale)
+}

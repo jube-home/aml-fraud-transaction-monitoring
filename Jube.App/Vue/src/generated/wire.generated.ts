@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'E35D696ABEAD07A3'
+export const typesHash = 'CD8130B7DB196CAA'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -2085,6 +2085,16 @@ function d_Jube_Dto_EntityApproval_EntityApprovalDto(value: unknown): unknown {
     returnedNote: a[10] ?? null,
     returnKindId: a[11] ?? null,
     carriedForwardFromVersion: a[12] ?? null,
+  }
+}
+
+function d_Jube_Dto_EntityApproval_EntityApprovalProcessStartedDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instanceId: a[0] ?? null,
+    alreadyStarted: a[1] ?? null,
+    definitionKey: a[2] ?? null,
   }
 }
 
@@ -7521,6 +7531,68 @@ function d_Jube_Dto_Repository_CaseAnalystAssessment_CaseAnalystAssessmentWithdr
   }
 }
 
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestCreateDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    kind: a[1] ?? null,
+    payloadJson: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    request: d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto(a[0] ?? null),
+    definitionKey: a[1] ?? null,
+    versionNumber: a[2] ?? null,
+    diagramXml: a[3] ?? null,
+    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto))(a[4] ?? null),
+    engineReachable: a[5] ?? null,
+    reviewers: ((v) => many(v, d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto))(a[6] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    caseId: a[1] ?? null,
+    kind: a[2] ?? null,
+    state: a[3] ?? null,
+    payloadJson: a[4] ?? null,
+    requester: a[5] ?? null,
+    processInstanceId: a[6] ?? null,
+    decidedUser: a[7] ?? null,
+    decidedDate: a[8] ?? null,
+    decisionReason: a[9] ?? null,
+    errorCode: a[10] ?? null,
+    createdDate: a[11] ?? null,
+    expiresDate: a[12] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    reason: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    user: a[0] ?? null,
+    date: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_CaseFile_CaseFileDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9074,6 +9146,534 @@ function d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotRequestD
   }
 }
 
+function d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    entityKind: a[1] ?? null,
+    entityGuid: a[2] ?? null,
+    entityName: a[3] ?? null,
+    definitionKey: a[4] ?? null,
+    mode: a[5] ?? null,
+    variableMapping: a[6] ?? null,
+    reEntrant: a[7] ?? null,
+    enabled: a[8] ?? null,
+    decision: a[9] ?? null,
+    completionPolicy: a[10] ?? null,
+    expireAfterHours: a[11] ?? null,
+    requiredApprovers: a[12] ?? null,
+    allowOutside: a[13] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    reason: a[0] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    kind: a[2] ?? null,
+    name: a[3] ?? null,
+    latestVersionNumber: a[4] ?? null,
+    latestStatus: a[5] ?? null,
+    approvedVersionNumber: a[6] ?? null,
+    createdUser: a[7] ?? null,
+    createdDate: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionSubmitRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    runAsUser: a[0] ?? null,
+    requiredPermissions: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kind: a[0] ?? null,
+    name: a[1] ?? null,
+    content: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    accepted: a[0] ?? null,
+    version: d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto(a[1] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    processDefinitionId: a[1] ?? null,
+    definitionKey: a[2] ?? null,
+    kind: a[3] ?? null,
+    versionNumber: a[4] ?? null,
+    status: a[5] ?? null,
+    contentHash: a[6] ?? null,
+    guardVersion: a[7] ?? null,
+    historyTimeToLiveDays: a[8] ?? null,
+    topics: a[9] ?? null,
+    calledDefinitionKeys: a[10] ?? null,
+    decisionKeys: a[11] ?? null,
+    runAsUser: a[12] ?? null,
+    requiredPermissions: a[13] ?? null,
+    submittedUser: a[14] ?? null,
+    submittedDate: a[15] ?? null,
+    decidedUser: a[16] ?? null,
+    decidedDate: a[17] ?? null,
+    decisionReason: a[18] ?? null,
+    deploymentId: a[19] ?? null,
+    engineDefinitionId: a[20] ?? null,
+    deployedDate: a[21] ?? null,
+    createdUser: a[22] ?? null,
+    createdDate: a[23] ?? null,
+    content: a[24] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    code: a[0] ?? null,
+    message: a[1] ?? null,
+    line: a[2] ?? null,
+    column: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessHook_ProcessEventDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kind: a[0] ?? null,
+    name: a[1] ?? null,
+    variables: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessHook_ProcessHookDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    name: a[1] ?? null,
+    eventKind: a[2] ?? null,
+    scopeId: a[3] ?? null,
+    mode: a[4] ?? null,
+    definitionKey: a[5] ?? null,
+    messageName: a[6] ?? null,
+    variableMapping: a[7] ?? null,
+    reEntrant: a[8] ?? null,
+    enabled: a[9] ?? null,
+    dedupePerBusinessKey: a[10] ?? null,
+    maxStartsPerMinute: a[11] ?? null,
+    maxConcurrentInstances: a[12] ?? null,
+    managedByBinding: a[13] ?? null,
+    completionPolicy: a[14] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    activityId: a[0] ?? null,
+    name: a[1] ?? null,
+    type: a[2] ?? null,
+    canceled: a[3] ?? null,
+    startTime: a[4] ?? null,
+    endTime: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    type: a[1] ?? null,
+    message: a[2] ?? null,
+    activityId: a[3] ?? null,
+    timestamp: a[4] ?? null,
+    open: a[5] ?? null,
+    canRetry: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceCancelDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    reason: a[0] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDetailDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instance: d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto(a[0] ?? null),
+    diagramXml: a[1] ?? null,
+    versionNumber: a[2] ?? null,
+    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto))(a[3] ?? null),
+    incidents: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto))(a[4] ?? null),
+    steps: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto))(a[5] ?? null),
+    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto))(a[6] ?? null),
+    engineReachable: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instanceId: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    businessKey: a[2] ?? null,
+    startedUser: a[3] ?? null,
+    hookId: a[4] ?? null,
+    createdDate: a[5] ?? null,
+    state: a[6] ?? null,
+    endTime: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    businessKey: a[1] ?? null,
+    requestId: a[2] ?? null,
+    variables: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessStartResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instanceId: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    businessKey: a[2] ?? null,
+    alreadyStarted: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    topic: a[0] ?? null,
+    activityId: a[1] ?? null,
+    status: a[2] ?? null,
+    attempts: a[3] ?? null,
+    errorCode: a[4] ?? null,
+    startedDate: a[5] ?? null,
+    finishedDate: a[6] ?? null,
+    acknowledgedDate: a[7] ?? null,
+    correlationId: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    type: a[1] ?? null,
+    value: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMap_ProcessCaseStateDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    running: a[1] ?? null,
+    waitingOnMe: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMap_ProcessMapDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    nodes: ((v) => many(v, d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto))(a[0] ?? null),
+    edges: ((v) => many(v, d_Jube_Dto_Repository_ProcessMap_ProcessMapEdgeDto))(a[1] ?? null),
+    hosts: ((v) => many(v, d_Jube_Dto_Repository_ProcessMap_ProcessMapHostDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMap_ProcessMapEdgeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    from: a[0] ?? null,
+    to: a[1] ?? null,
+    label: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMap_ProcessMapHostDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    hostKind: a[0] ?? null,
+    hostName: a[1] ?? null,
+    workflowName: a[2] ?? null,
+    starts: a[3] ?? null,
+    processKey: a[4] ?? null,
+    enabled: a[5] ?? null,
+    running: a[6] ?? null,
+    runs24Hours: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    kind: a[1] ?? null,
+    name: a[2] ?? null,
+    detail: a[3] ?? null,
+    enabled: a[4] ?? null,
+    running: a[5] ?? null,
+    runs24Hours: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    topic: a[0] ?? null,
+    waiting: a[1] ?? null,
+    locked: a[2] ?? null,
+    oldestWaiting: a[3] ?? null,
+    oldestWaitingSeconds: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    approvedVersion: a[1] ?? null,
+    instancesStarted: a[2] ?? null,
+    lastStarted: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    eventKind: a[1] ?? null,
+    businessKey: a[2] ?? null,
+    status: a[3] ?? null,
+    outboxId: a[4] ?? null,
+    reasonCode: a[5] ?? null,
+    eventJson: a[6] ?? null,
+    createdDate: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    recorded: a[0] ?? null,
+    failed: a[1] ?? null,
+    skipped: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    reachable: a[0] ?? null,
+    authenticated: a[1] ?? null,
+    version: a[2] ?? null,
+    roundTripMilliseconds: a[3] ?? null,
+    problem: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    activeInstances: a[0] ?? null,
+    completedLastDay: a[1] ?? null,
+    openIncidents: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    since: a[0] ?? null,
+    instancesStarted: a[1] ?? null,
+    stepsCompleted: a[2] ?? null,
+    stepsModelledError: a[3] ?? null,
+    stepsFailed: a[4] ?? null,
+    eventsDone: a[5] ?? null,
+    eventsDeferred: a[6] ?? null,
+    eventsRetried: a[7] ?? null,
+    eventsDead: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxRowDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    eventKind: a[1] ?? null,
+    businessKey: a[2] ?? null,
+    status: a[3] ?? null,
+    attempts: a[4] ?? null,
+    reasonCode: a[5] ?? null,
+    createdDate: a[6] ?? null,
+    nextAttemptDate: a[7] ?? null,
+    hooksMatched: a[8] ?? null,
+    hooksFired: a[9] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    pending: a[0] ?? null,
+    processing: a[1] ?? null,
+    done: a[2] ?? null,
+    dead: a[3] ?? null,
+    oldestPendingSeconds: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    engine: d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto(a[0] ?? null),
+    load: d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto(a[1] ?? null),
+    backlog: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto))(a[2] ?? null),
+    outbox: d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto(a[3] ?? null),
+    steps: d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto(a[4] ?? null),
+    enabledHooks: a[5] ?? null,
+    definitions: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto))(a[6] ?? null),
+    metrics: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(a[7] ?? null),
+    emissions: d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(a[100] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    completed: a[0] ?? null,
+    modelledErrors: a[1] ?? null,
+    failed: a[2] ?? null,
+    running: a[3] ?? null,
+    unacknowledged: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    entry: d_Jube_Dto_Repository_CaseWorkflowFormEntry_CaseWorkflowFormEntryDto(a[0] ?? null),
+    outcome: a[1] ?? null,
+    reason: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    alreadyCompleted: a[0] ?? null,
+    formEntryId: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskDiagramDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    diagramXml: a[0] ?? null,
+    versionNumber: a[1] ?? null,
+    activityId: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    taskId: a[0] ?? null,
+    name: a[1] ?? null,
+    created: a[2] ?? null,
+    instanceId: a[3] ?? null,
+    definitionKey: a[4] ?? null,
+    businessKey: a[5] ?? null,
+    caseId: a[6] ?? null,
+    caseKey: a[7] ?? null,
+    caseKeyValue: a[8] ?? null,
+    caseWorkflowFormId: a[9] ?? null,
+    formName: a[10] ?? null,
+    assignee: a[11] ?? null,
+    claimedByMe: a[12] ?? null,
+    decisionRequestId: a[13] ?? null,
+    decisionKind: a[14] ?? null,
+    dueDate: a[15] ?? null,
+    overdue: a[16] ?? null,
+    offersOutcome: a[17] ?? null,
+    subject: a[18] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessTask_ProcessTaskReassignDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    user: a[0] ?? null,
+    reason: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_RoleRegistry_RoleRegistryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -10407,6 +11007,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.EntityApproval.EntityApprovalChangesDto': d_Jube_Dto_EntityApproval_EntityApprovalChangesDto,
   'Jube.Dto.EntityApproval.EntityApprovalDecisionDto': d_Jube_Dto_EntityApproval_EntityApprovalDecisionDto,
   'Jube.Dto.EntityApproval.EntityApprovalDto': d_Jube_Dto_EntityApproval_EntityApprovalDto,
+  'Jube.Dto.EntityApproval.EntityApprovalProcessStartedDto': d_Jube_Dto_EntityApproval_EntityApprovalProcessStartedDto,
   'Jube.Dto.EntityApproval.EntityApprovalStatusDto': d_Jube_Dto_EntityApproval_EntityApprovalStatusDto,
   'Jube.Dto.EntityApproval.PendingApprovalDto': d_Jube_Dto_EntityApproval_PendingApprovalDto,
   'Jube.Dto.EtcdClusterEvent.EtcdClusterEventDto': d_Jube_Dto_EtcdClusterEvent_EtcdClusterEventDto,
@@ -10806,6 +11407,11 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentDto': d_Jube_Dto_Repository_CaseAnalystAssessment_CaseAnalystAssessmentDto,
   'Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentStateDto': d_Jube_Dto_Repository_CaseAnalystAssessment_CaseAnalystAssessmentStateDto,
   'Jube.Dto.Repository.CaseAnalystAssessment.CaseAnalystAssessmentWithdrawDto': d_Jube_Dto_Repository_CaseAnalystAssessment_CaseAnalystAssessmentWithdrawDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestCreateDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestCreateDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestDetailDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWithdrawDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionReviewerDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto,
   'Jube.Dto.Repository.CaseFile.CaseFileDto': d_Jube_Dto_Repository_CaseFile_CaseFileDto,
   'Jube.Dto.Repository.CaseFile.CaseFileUploadRequestDto': d_Jube_Dto_Repository_CaseFile_CaseFileUploadRequestDto,
   'Jube.Dto.Repository.CaseLink.CaseLinkDto': d_Jube_Dto_Repository_CaseLink_CaseLinkDto,
@@ -10909,6 +11515,46 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.Preservation.PreservationSummarySectionDto': d_Jube_Dto_Repository_Preservation_PreservationSummarySectionDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotRequestDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotRequestDto,
+  'Jube.Dto.Repository.ProcessBinding.ProcessBindingDto': d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionSubmitRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionSubmitRequestDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadRequestDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadResultDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadResultDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionVersionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessGuardFindingDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto,
+  'Jube.Dto.Repository.ProcessHook.ProcessEventDto': d_Jube_Dto_Repository_ProcessHook_ProcessEventDto,
+  'Jube.Dto.Repository.ProcessHook.ProcessHookDto': d_Jube_Dto_Repository_ProcessHook_ProcessHookDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessActivityDto': d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessIncidentDto': d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceCancelDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceCancelDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceDetailDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDetailDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessStartRequestDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessStartResultDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStartResultDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessStepDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessVariableDto': d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto': d_Jube_Dto_Repository_ProcessMap_ProcessCaseStateDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessMapDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessMapEdgeDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapEdgeDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessMapHostDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapHostDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessMapNodeDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessBacklogDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessDefinitionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessEngineStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessLoadDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMetricsDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessOutboxRowDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxRowDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessOutboxSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessStepSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteResultDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteResultDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskDiagramDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDiagramDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDto,
+  'Jube.Dto.Repository.ProcessTask.ProcessTaskReassignDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskReassignDto,
   'Jube.Dto.Repository.RoleRegistry.RoleRegistryDto': d_Jube_Dto_Repository_RoleRegistry_RoleRegistryDto,
   'Jube.Dto.Repository.RoleRegistryPermission.RoleRegistryPermissionDto': d_Jube_Dto_Repository_RoleRegistryPermission_RoleRegistryPermissionDto,
   'Jube.Dto.Repository.SanctionEntrySource.SanctionEntrySourceDto': d_Jube_Dto_Repository_SanctionEntrySource_SanctionEntrySourceDto,

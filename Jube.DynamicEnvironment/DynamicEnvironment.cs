@@ -1515,6 +1515,42 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyOpenCorporatesMaxResults", "5"
                 },
                 {
+                    "EnableProcess", "False"
+                },
+                {
+                    "ProcessEngineUrl", "http://localhost:8090/engine-rest"
+                },
+                {
+                    "ProcessEngineUser", "jubesvc"
+                },
+                {
+                    "ProcessEnginePassword", null
+                },
+                {
+                    "ProcessEngineTimeoutSeconds", "30"
+                },
+                {
+                    "ProcessWorkerEnabled", "True"
+                },
+                {
+                    "ProcessLibraryInstall", "True"
+                },
+                {
+                    "ProcessTaskIdleReleaseMinutes", "0"
+                },
+                {
+                    "ProcessWorkerBatchSize", "10"
+                },
+                {
+                    "ProcessWorkerLockSeconds", "120"
+                },
+                {
+                    "ProcessWorkerMaxConcurrency", "8"
+                },
+                {
+                    "ProcessWorkerMaxConcurrencyPerTenant", "4"
+                },
+                {
                     "JUBE_HOOK_ALLOWED_HOSTS", ""
                 },
                 {
@@ -1535,10 +1571,10 @@ namespace Jube.DynamicEnvironment
 
             foreach (var environmentVariable in from DictionaryEntry environmentVariable in
                          Environment.GetEnvironmentVariables()
-                     where appSettings.ContainsKey(Convert.ToString(environmentVariable.Key) ?? string.Empty)
-                     where Convert.ToString(environmentVariable.Value) !=
-                           appSettings[environmentVariable.Key.ToString() ?? string.Empty]
-                     select environmentVariable)
+                                                where appSettings.ContainsKey(Convert.ToString(environmentVariable.Key) ?? string.Empty)
+                                                where Convert.ToString(environmentVariable.Value) !=
+                                                      appSettings[environmentVariable.Key.ToString() ?? string.Empty]
+                                                select environmentVariable)
             {
                 var replaced = Convert.ToString(environmentVariable.Value);
 

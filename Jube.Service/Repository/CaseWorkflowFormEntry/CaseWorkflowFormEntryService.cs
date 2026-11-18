@@ -11,6 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Process;
+using LinqToDB;
+using LinqToDB.Async;
+using Jube.Process.Abstractions.Models;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -35,6 +39,7 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using FluentValidation.Results;
 using Jube.Dto.Options;
+using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Validations.Repository.CaseWorkflowFormEntry;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -154,8 +159,20 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
         [Description("Submits a CaseWorkflowForm entry for a case -- persists one row per non-null payload field " +
                      "and dispatches the form's notification and/or HTTP endpoint, if either is enabled.")]
         [ServiceOperation("CaseWorkflowFormEntryInsert", OperationKind.Write, Idempotent = false)]
-        public async Task<CaseWorkflowFormEntryDto> InsertAsync(CaseWorkflowFormEntryDto? model,
+        public Task<CaseWorkflowFormEntryDto> InsertAsync(CaseWorkflowFormEntryDto? model,
             CancellationToken token = default)
+        {
+            return InsertCoreAsync(model, true, token);
+        }
+
+        internal Task<CaseWorkflowFormEntryDto> ApplyDecidedAsync(
+            CaseWorkflowFormEntryDto model, CancellationToken token = default)
+        {
+            return InsertCoreAsync(model, false, token);
+        }
+
+        private async Task<CaseWorkflowFormEntryDto> InsertCoreAsync(
+            CaseWorkflowFormEntryDto? model, bool gated, CancellationToken token)
         {
             using var op = OperationScope.Start("CaseWorkflowFormEntry", "Insert", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -240,6 +257,23 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                 var (formPayload, rows) = await AcceptedAsync(model, existingCase, caseWorkflowStatus,
                     caseWorkflowForm, token).ConfigureAwait(false);
 
+                if (gated && ProcessEventOrigin.Current is null)
+                {
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var binding = await gate.FindBindingAsync(CaseDecisionKind.Form, caseWorkflowForm.Guid, token)
+                        .ConfigureAwait(false);
+
+                    if (binding is not null)
+                    {
+                        throw await gate.RequestAsync(CaseDecisionKind.Form, existingCase, model, binding,
+                            new Dictionary<string, object?>
+                            {
+                                ["formGuid"] = caseWorkflowForm.Guid.ToString(),
+                                ["formId"] = (long)caseWorkflowForm.Id
+                            }, token).ConfigureAwait(false);
+                    }
+                }
+
                 var toInsert = CaseWorkflowFormEntryMapper.ToPoco(model);
                 toInsert.CaseKey = existingCase.CaseKey;
                 toInsert.CaseKeyValue = existingCase.CaseKeyValue;
@@ -270,6 +304,16 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
 
                 op.Entity(saved.Id);
                 op.Created();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, model.CaseId,
+                    ProcessEventKind.CaseFormSubmitted,
+                    new Dictionary<string, object>
+                    {
+                        ["formId"] = (long)model.CaseWorkflowFormId,
+                        ["formGuid"] = (await dbContext.CaseWorkflowForm.Where(w => w.Id == model.CaseWorkflowFormId)
+                            .Select(s => s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false)).ToString(),
+                        ["formEntryId"] = (long)saved.Id
+                    }, userName, token).ConfigureAwait(false);
 
                 if (log.IsInfoEnabled)
                 {
@@ -316,6 +360,16 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
             catch (NotFoundException)
             {
                 op.Outcome("not_found");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException)
+            {
+                op.Outcome("pending");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException)
+            {
+                op.Outcome("refused");
                 throw;
             }
             catch (CaseLockedException)

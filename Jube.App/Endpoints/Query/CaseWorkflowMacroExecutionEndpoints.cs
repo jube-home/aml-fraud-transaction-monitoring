@@ -96,6 +96,14 @@ namespace Jube.App.Endpoints.Query
 
                 return TypedResults.BadRequest();
             }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return Jube.App.Code.DecisionResults.Pending(ex, $"POST {Base}", user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
+            {
+                return Jube.App.Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

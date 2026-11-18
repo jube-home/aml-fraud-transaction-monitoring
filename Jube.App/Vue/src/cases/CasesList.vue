@@ -14,7 +14,9 @@
 <script setup vapor lang="ts">
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import {mapApi, mapKey, mapPermission, type CaseState} from '../process/mapApi'
 import DataGrid from '../components/DataGrid.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
 import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
@@ -55,6 +57,49 @@ const toasts = useToasts()
 const client = useQueryClient()
 const selection = useCaseSelection()
 const panel = ref<'close' | 'reassign' | null>(null)
+const me = useQuery(meQueryOptions)
+const processFilter = ref<'all' | 'waitingOnMe' | 'running'>('all')
+const showsProcess = computed(() => hasPermission(me.data.value, mapPermission))
+const pageIds = computed(() => props.page.rows.map((row) => (row as CaseRow).caseId).slice(0, 200))
+
+const states = useQuery({
+  queryKey: computed(() => [...mapKey, 'cases', pageIds.value] as const),
+  queryFn: () => mapApi.caseStates(pageIds.value),
+  enabled: computed(() => showsProcess.value && pageIds.value.length > 0),
+  staleTime: 10_000,
+  retry: false,
+})
+
+const stateOf = computed(() => {
+  const map = new Map<number, CaseState>()
+
+  for (const state of Array.isArray(states.data.value) ? states.data.value : []) map.set(state.caseId, state)
+
+  return map
+})
+
+const visibleRows = computed(() => {
+  if (processFilter.value === 'all') return props.page.rows
+
+  return props.page.rows.filter((row) => {
+    const state = stateOf.value.get((row as CaseRow).caseId)
+
+    return processFilter.value === 'waitingOnMe' ? state?.waitingOnMe === true : (state?.running ?? 0) > 0
+  })
+})
+
+function processCell(row: CaseRow): HTMLElement {
+  const state = stateOf.value.get(row.caseId)
+  const chip = document.createElement('span')
+
+  if (!state || (state.running === 0 && !state.waitingOnMe)) return chip
+
+  chip.className = state.waitingOnMe ? 'badge badge-sm badge-warning' : 'badge badge-sm badge-info'
+  chip.dataset.testid = 'cases-process-chip'
+  chip.textContent = state.waitingOnMe ? t('cases.process.waitingOnMe') : t('cases.process.running')
+
+  return chip
+}
 
 watch(
   () => props.page.rows,
@@ -178,6 +223,16 @@ const columns = computed<GridColumn[]>(() => [
     width: 160,
     draw: (row) => lockCell(row as CaseRow, context.value),
   },
+  ...(showsProcess.value
+    ? [
+        {
+          field: 'process',
+          title: t('cases.column.process'),
+          width: 140,
+          draw: (row: unknown) => processCell(row as CaseRow),
+        },
+      ]
+    : []),
   {
     field: 'actions',
     title: t('cases.column.actions'),
@@ -232,6 +287,14 @@ function pick(event: Event): void {
         @csv="emit('exportCsv')"
         @excel="emit('exportExcel')"
       />
+      <label v-if="showsProcess" class="flex items-center gap-2">
+        <span class="text-xs">{{ t('cases.process.filter') }}</span>
+        <select v-model="processFilter" class="select select-sm" data-testid="cases-process-filter">
+          <option value="all">{{ t('cases.process.all') }}</option>
+          <option value="waitingOnMe">{{ t('cases.process.waitingOnMe') }}</option>
+          <option value="running">{{ t('cases.process.running') }}</option>
+        </select>
+      </label>
       <label class="flex items-center gap-2">
         <span class="text-xs">{{ t('cases.sort.label') }}</span>
         <select class="select select-sm" :value="sort" data-testid="cases-sort" @change="pick">
@@ -296,7 +359,7 @@ function pick(event: Event): void {
       <DataGrid
         fill
         :columns="columns"
-        :rows="page.rows"
+        :rows="visibleRows"
         :empty-text="t('cases.list.empty')"
         :label="t('cases.list.label')"
         :page-size="100"

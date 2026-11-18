@@ -56,6 +56,7 @@
         <ProjectReference Include="..\Accord.Statistics\Accord.Statistics.csproj"/>
         <ProjectReference Include="..\Jube.Analytics\Jube.Analytics.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
         <ProjectReference Include="..\Jube.Extensions\Jube.Extensions.csproj"/>
         <ProjectReference Include="..\Jube.GraphRecallProtocol\Jube.GraphRecallProtocol.csproj"/>
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>

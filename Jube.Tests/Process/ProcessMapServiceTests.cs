@@ -1,0 +1,120 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Jube.Data.Poco;
+using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Repository.ProcessMap;
+using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.DatabaseFixture;
+using LinqToDB;
+using LinqToDB.Async;
+using Xunit;
+
+namespace Jube.Test.Process
+{
+    [Trait("Category", "Service")]
+    [Collection("Database")]
+    public sealed class ProcessMapServiceTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
+    {
+        private async Task<ProcessMapService> ServiceAsync(string user)
+        {
+            return await ProcessMapService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+        }
+
+        private async Task<Guid> ModelGuidAsync(World world)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId).Select(s => s.Guid)
+                .FirstAsync();
+        }
+
+        [Fact]
+        public async Task TheMapShowsTheModelItsWorkflowTheBoundProcessAndWhoStartsOrDecidesAsync()
+        {
+            var world = await SeedAsync();
+            var map = await (await ServiceAsync(world.Administrator)).GetAsync(await ModelGuidAsync(world));
+
+            map.Nodes.Select(n => n.Kind).Should().Contain(["model", "workflow", "process"]);
+            map.Nodes.Should().Contain(n => n.Kind == "process" && n.Name == ProcessKey);
+            map.Hosts.Should().Contain(h => h.HostKind == "Workflow" && h.ProcessKey == ProcessKey
+                                            && h.Starts == "Decides closing the case" && h.Enabled);
+            map.Edges.Should().Contain(e => e.To == $"process:{ProcessKey}");
+            map.Nodes.Should().Contain(n => n.Kind == "status", "every status is shown whether or not it has a process");
+        }
+
+        [Fact]
+        public async Task AMapForAModelWithNothingAttachedIsEmptyAndAnotherTenantsModelIsNeverShownAsync()
+        {
+            var world = await SeedAsync(bind: false);
+            var service = await ServiceAsync(world.Administrator);
+
+            (await service.GetAsync(await ModelGuidAsync(world))).Hosts.Should().BeEmpty();
+            (await service.GetAsync(Guid.NewGuid())).Nodes.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task TheCaseStatesCountRunningInstancesAndMarkWhatWaitsOnTheCallerAsync()
+        {
+            var world = await SeedAsync();
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                var version = await dbContext.ProcessDefinitionVersion
+                    .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                     && d.TenantRegistryId == world.Tenant))
+                    .Select(s => s.Id).FirstAsync();
+
+                await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
+                {
+                    Guid = Guid.NewGuid(),
+                    TenantRegistryId = world.Tenant,
+                    DefinitionKey = ProcessKey,
+                    DefinitionVersionId = version,
+                    BusinessKey = world.CaseId.ToString(),
+                    DedupKey = $"map:{Guid.NewGuid():N}",
+                    EngineInstanceId = $"map-{Guid.NewGuid():N}",
+                    StartedUser = world.Requester,
+                    CreatedDate = DateTime.UtcNow,
+                    StateId = 1
+                });
+            }
+
+            var service = await ServiceAsync(world.Administrator);
+            var states = await service.CaseStatesAsync([world.CaseId, world.CaseId + 1000],
+                new HashSet<int> { world.CaseId + 1000 });
+
+            states.Single(s => s.CaseId == world.CaseId).Should().Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(
+                s => s.Running == 1 && !s.WaitingOnMe);
+            states.Single(s => s.CaseId == world.CaseId + 1000).Should()
+                .Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(s => s.Running == 0 && s.WaitingOnMe);
+        }
+
+        [Fact]
+        public async Task AskingAboutTooManyCasesOrWithoutThePermissionIsRefusedAsync()
+        {
+            var world = await SeedAsync();
+
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Administrator)).CaseStatesAsync(
+                Enumerable.Range(1, 201).ToList(), new HashSet<int>()))).Should().BeOfType<ValidationException>();
+
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).GetAsync(null)))
+                .Should().BeOfType<ForbiddenException>();
+        }
+    }
+}

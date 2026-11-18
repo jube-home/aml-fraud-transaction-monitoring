@@ -70,6 +70,12 @@ export function createAppRouter(
             meta: {titleKey: 'nav.cases'},
           },
           {
+            path: '/tasks',
+            name: 'processTasks',
+            component: () => import('../process/ProcessTasksPage.vue'),
+            meta: {titleKey: 'nav.processTasks'},
+          },
+          {
             path: '/cases/:caseId(\\d+)',
             name: 'caseDetail',
             component: () => import('../pages/CaseDetailPage.vue'),
@@ -152,6 +158,42 @@ export function createAppRouter(
             name: 'adminGovernance',
             component: () => import('../governance/GovernancePage.vue'),
             meta: {titleKey: 'nav.adminGovernance'},
+          },
+          {
+            path: '/administration/processes',
+            name: 'adminProcesses',
+            component: () => import('../process/ProcessDefinitionsPage.vue'),
+            meta: {titleKey: 'nav.adminProcesses'},
+          },
+          {
+            path: '/administration/processes/hooks',
+            name: 'adminProcessHooks',
+            component: () => import('../process/ProcessHooksPage.vue'),
+            meta: {titleKey: 'nav.adminProcessHooks'},
+          },
+          {
+            path: '/administration/processes/status',
+            name: 'adminProcessStatus',
+            component: () => import('../process/ProcessStatusPage.vue'),
+            meta: {titleKey: 'nav.adminProcessStatus'},
+          },
+          {
+            path: '/administration/processes/map',
+            name: 'adminProcessMap',
+            component: () => import('../process/ProcessMapPage.vue'),
+            meta: {titleKey: 'nav.adminProcessMap'},
+          },
+          {
+            path: '/administration/processes/instances',
+            name: 'adminProcessInstances',
+            component: () => import('../process/ProcessInstancesPage.vue'),
+            meta: {titleKey: 'nav.adminProcessInstances'},
+          },
+          {
+            path: '/administration/processes/instances/:id',
+            name: 'adminProcessInstance',
+            component: () => import('../process/ProcessInstancePage.vue'),
+            meta: {titleKey: 'nav.adminProcessInstances'},
           },
           {
             path: '/administration/queue',

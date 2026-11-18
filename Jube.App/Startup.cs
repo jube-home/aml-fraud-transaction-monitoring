@@ -222,6 +222,7 @@ namespace Jube.App
             AddSingletonForAskJooby(services, dynamicEnvironment, log);
             AddSingletonForAskJoobyWebSearch(services, dynamicEnvironment, log);
             AddSingletonForAskJoobyOpenCorporates(services, dynamicEnvironment, log);
+            Code.ProcessEngine.ProcessFeatureRegistration.AddProcessFeature(services, dynamicEnvironment, log);
 
             AddOpenTelemetry(services, dynamicEnvironment, cacheService, openTelemetryExcludeCache, log,
                 taskCoordinator);
@@ -557,6 +558,15 @@ namespace Jube.App
                     wire.MapCaseSuppressionEndpoints();
                     wire.MapCaseNoteEndpoints();
                     wire.MapCaseTagEndpoints();
+                    wire.MapProcessDefinitionEndpoints();
+                    wire.MapProcessInstanceEndpoints();
+                    wire.MapProcessHookEndpoints();
+                    wire.MapProcessBindingEndpoints();
+                    wire.MapEntityApprovalProcessEndpoints();
+                    wire.MapProcessMapEndpoints();
+                    wire.MapCaseDecisionRequestEndpoints();
+                    wire.MapProcessMonitoringEndpoints();
+                    wire.MapProcessTaskEndpoints();
                     wire.MapEntityAnalysisModelGraphRecallEndpoints();
                     wire.MapEntityAnalysisModelSvirfdEndpoints();
                     wire.MapSvirfdEndpoints();
@@ -1209,6 +1219,7 @@ namespace Jube.App
                 })
                 .WithMetrics(m => m
                     .AddMeter(ServiceDiagnostics.Name)
+                    .AddMeter(Jube.Service.Process.ProcessMetrics.Name)
                     .AddMeter(EngineDiagnostics.Name)
                     .AddMeter(DataDiagnostics.Name)
                     .AddMeter(CacheDiagnostics.Name)

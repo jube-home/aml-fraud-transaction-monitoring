@@ -86,6 +86,8 @@ namespace Jube.Data.Reporting
             "ExhaustiveInstanceCsv", "ExhaustiveInstanceCsvRow", "ExhaustiveInstanceJson",
             "ExhaustiveInstanceJsonRow",
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
+            "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
+            "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskClaim", "ProcessEmission", "CaseDecisionRequest", "ProcessBinding",
             "CacheAbstraction", "CachePayload", "CachePayloadLatest",
             "CachePayloadLatestRemovalBatch", "CachePayloadLatestRemovalBatchEntry",
             "CachePayloadLatestRemovalBatchResponseTime",

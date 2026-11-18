@@ -66,6 +66,18 @@ namespace Jube.Data.Context
 
         public ITable<AskJoobyToolCall> AskJoobyToolCall => this.GetTable<AskJoobyToolCall>();
         public ITable<AskJoobyWorkflowStep> AskJoobyWorkflowStep => this.GetTable<AskJoobyWorkflowStep>();
+        public ITable<ProcessDefinition> ProcessDefinition => this.GetTable<ProcessDefinition>();
+        public ITable<ProcessDefinitionVersion> ProcessDefinitionVersion =>
+            this.GetTable<ProcessDefinitionVersion>();
+        public ITable<ProcessHook> ProcessHook => this.GetTable<ProcessHook>();
+        public ITable<ProcessOutbox> ProcessOutbox => this.GetTable<ProcessOutbox>();
+        public ITable<ProcessInstance> ProcessInstance => this.GetTable<ProcessInstance>();
+        public ITable<ProcessStepLedger> ProcessStepLedger => this.GetTable<ProcessStepLedger>();
+        public ITable<ProcessEmission> ProcessEmission => this.GetTable<ProcessEmission>();
+        public ITable<CaseDecisionRequest> CaseDecisionRequest => this.GetTable<CaseDecisionRequest>();
+        public ITable<ProcessBinding> ProcessBinding => this.GetTable<ProcessBinding>();
+        public ITable<ProcessTaskClaim> ProcessTaskClaim => this.GetTable<ProcessTaskClaim>();
+        public ITable<ProcessTaskCompletion> ProcessTaskCompletion => this.GetTable<ProcessTaskCompletion>();
         public ITable<AskJoobyErrata> AskJoobyErrata => this.GetTable<AskJoobyErrata>();
         public ITable<AskJoobyCompaction> AskJoobyCompaction => this.GetTable<AskJoobyCompaction>();
         public ITable<AskJoobyModelCall> AskJoobyModelCall => this.GetTable<AskJoobyModelCall>();

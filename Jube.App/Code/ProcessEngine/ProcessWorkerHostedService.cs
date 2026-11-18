@@ -1,0 +1,115 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
+using Jube.Data.Context;
+using Jube.Process.Abstractions.Interfaces;
+using Jube.Service.Agent.PageAgentToolBinder;
+using Jube.Service.Process;
+using Jube.Service.Process.Models;
+using Jube.Service.Reactivity.Interfaces;
+using log4net;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Localization;
+
+namespace Jube.App.Code.ProcessEngine
+{
+    public sealed class ProcessWorkerHostedService(
+        DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+        ILog log,
+        IExternalTaskSource source,
+        IProcessTenantMapper tenantMapper,
+        IEnumerable<IStepExecutor> executors,
+        IServiceProvider applicationServices) : BackgroundService
+    {
+        private static readonly TimeSpan failureDelay = TimeSpan.FromSeconds(5);
+        private static readonly TimeSpan idleDelay = TimeSpan.FromSeconds(5);
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            if (!"True".Equals(dynamicEnvironment.AppSettings("ProcessWorkerEnabled"),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Func<DbContext> factory = () => DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            var stepServices = new ServiceAgentServiceProvider(log,
+                applicationServices.GetRequiredService<IStringLocalizerFactory>(),
+                applicationServices.GetRequiredService<IServiceChangeBus>(), null, dynamicEnvironment);
+
+            var handlers = new List<IStepExecutor>(executors)
+            {
+                new ServiceOperationStepExecutor(factory, stepServices,
+                    dynamicEnvironment.AppSettings("ConnectionString"), log),
+                new NotifyStepExecutor(dynamicEnvironment, log),
+                new DecisionStepExecutor(factory, stepServices, log),
+                new ApprovalStepExecutor(factory, stepServices, log)
+            };
+
+            var agentRunner = applicationServices.GetService<IAgentTurnRunner>();
+
+            if (agentRunner is not null)
+            {
+                handlers.Add(new AgentStepExecutor(agentRunner));
+            }
+
+            var options = new ProcessWorkerOptions
+            {
+                BatchSize = Integer("ProcessWorkerBatchSize", 10),
+                LockDuration = TimeSpan.FromSeconds(Integer("ProcessWorkerLockSeconds", 120)),
+                MaxConcurrency = Integer("ProcessWorkerMaxConcurrency", 8),
+                MaxConcurrencyPerTenant = Integer("ProcessWorkerMaxConcurrencyPerTenant", 4)
+            };
+
+            var worker = new ProcessStepWorker(factory, source, tenantMapper,
+                new ProcessIdentityResolver(factory, log), handlers, options, log);
+
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                try
+                {
+                    if (await worker.RunOnceAsync(stoppingToken).ConfigureAwait(false) == 0)
+                    {
+                        await Task.Delay(idleDelay, stoppingToken).ConfigureAwait(false);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    log.Warn($"ProcessWorker: a poll failed ({ex.GetType().Name}); trying again shortly.");
+
+                    await Task.Delay(failureDelay, stoppingToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private int Integer(string name, int fallback)
+        {
+            return int.TryParse(dynamicEnvironment.AppSettings(name), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out var value) && value > 0
+                ? value
+                : fallback;
+        }
+    }
+}

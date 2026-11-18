@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using Jube.Data.Concurrency;
 using System.ComponentModel;
 using System.Globalization;
@@ -32,7 +34,9 @@ using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseChecklist;
 using Jube.Service.Query.CaseChecklist.Interfaces;
+using Jube.Service.Process;
 using Jube.Service.Query.CaseSupervision;
+using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Repository.CaseWorkflowFormValidator;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
@@ -653,9 +657,65 @@ namespace Jube.Service.Repository.Case
                      "human-driven update would. Idempotent for an unchanged payload; a changed payload can send " +
                      "notifications/webhooks on every call.")]
         [ServiceOperation("CaseUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<RulePoco> UpdateAsync(
+        public Task<RulePoco> UpdateAsync(
             [Description("The case's desired closed status, lock, diary, rating, workflow status and form payload.")]
             CaseDto? model, CancellationToken token = default)
+        {
+            return UpdateCoreAsync(model, true, token);
+        }
+
+        private async Task GateAsync(RulePoco existing, CaseDto model, bool closing, CancellationToken token)
+        {
+            var candidates = new List<(CaseDecisionKind Kind, Guid Entity, Dictionary<string, object?> Extra)>();
+
+            if (closing)
+            {
+                candidates.Add((CaseDecisionKind.Close, existing.CaseWorkflowGuid, new Dictionary<string, object?>
+                {
+                    ["closedReasonId"] = model.ClosedReasonId,
+                    ["closedReasonNote"] = model.ClosedReasonNote
+                }));
+            }
+
+            if (existing.ClosedStatusId == 3 && model.ClosedStatusId != 3)
+            {
+                candidates.Add((CaseDecisionKind.Reopen, existing.CaseWorkflowGuid, []));
+            }
+
+            if (existing.CaseWorkflowStatusGuid != model.CaseWorkflowStatusGuid)
+            {
+                candidates.Add((CaseDecisionKind.StatusMove, model.CaseWorkflowStatusGuid,
+                    new Dictionary<string, object?>
+                    {
+                        ["statusGuid"] = model.CaseWorkflowStatusGuid.ToString(),
+                        ["previousStatusGuid"] = existing.CaseWorkflowStatusGuid.ToString()
+                    }));
+            }
+
+            if (candidates.Count == 0)
+            {
+                return;
+            }
+
+            var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+
+            foreach (var (kind, entity, extra) in candidates)
+            {
+                var binding = await gate.FindBindingAsync(kind, entity, token).ConfigureAwait(false);
+
+                if (binding is not null)
+                {
+                    throw await gate.RequestAsync(kind, existing, model, binding, extra, token).ConfigureAwait(false);
+                }
+            }
+        }
+
+        internal Task<RulePoco> ApplyDecidedAsync(CaseDto model, CancellationToken token = default)
+        {
+            return UpdateCoreAsync(model, false, token);
+        }
+
+        private async Task<RulePoco> UpdateCoreAsync(CaseDto? model, bool gated, CancellationToken token)
         {
             using var op = OperationScope.Start("Case", "Update", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -756,6 +816,20 @@ namespace Jube.Service.Repository.Case
                                 open.Select(s => s.Name).ToList());
                         }
                     }
+                }
+
+                var leavingNow = existing.CaseWorkflowStatusGuid != model.CaseWorkflowStatusGuid;
+
+                if (closing || leavingNow)
+                {
+                    await new ProcessCompletionPolicy(dbContext, tenantRegistryId, log)
+                        .EnsureAllowedAsync(existing.Id, existing.CaseWorkflowStatusGuid, closing, leavingNow, token)
+                        .ConfigureAwait(false);
+                }
+
+                if (gated)
+                {
+                    await GateAsync(existing, model, closing, token).ConfigureAwait(false);
                 }
 
                 var caseEvents = new List<CaseEvent>();
@@ -1049,6 +1123,18 @@ namespace Jube.Service.Repository.Case
                 var saved = await repository.UpdateCaseAsync(existing, token).ConfigureAwait(false);
                 await caseEventRepository.BulkInsertAsync(caseEvents, token).ConfigureAwait(false);
 
+                if (!string.Equals(readLockedUser, existing.LockedUser, StringComparison.Ordinal))
+                {
+                    await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, saved.Id,
+                        ProcessEventKind.CaseAssigned,
+                        new Dictionary<string, object>
+                        {
+                            ["assignedTo"] = existing.LockedUser ?? string.Empty,
+                            ["previousAssignee"] = readLockedUser ?? string.Empty,
+                            ["locked"] = existing.Locked == 1
+                        }, userName, token).ConfigureAwait(false);
+                }
+
                 if (closing)
                 {
                     await MarkKeyForRiskRecheckAsync(existing, token).ConfigureAwait(false);
@@ -1131,6 +1217,21 @@ namespace Jube.Service.Repository.Case
             catch (ChecklistIncompleteException)
             {
                 op.Outcome("conflict");
+                throw;
+            }
+            catch (DecisionPendingException)
+            {
+                op.Outcome("pending");
+                throw;
+            }
+            catch (ProcessBlocksActionException)
+            {
+                op.Outcome("blocked");
+                throw;
+            }
+            catch (DecisionGateUnavailableException)
+            {
+                op.Outcome("refused");
                 throw;
             }
             catch (ConflictException)

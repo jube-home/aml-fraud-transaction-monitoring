@@ -58,10 +58,13 @@
         condition: service_started
       jube-r:
         condition: service_started
+      process-engine:
+        condition: service_started
     links:
       - resp
       - postgres
       - jube-r
+      - process-engine
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
       - ConnectionString=Host=postgres;Port=5432;Database=postgres;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;
@@ -86,6 +89,10 @@
       - OpenTelemetryBackendEndpoint=http://jube-otel-listener:4318
       - RServerUrl=http://jube-r:8080
       - DockerMonitoringProxyUrl=http://jube-monitoring:8081
+      - EnableProcess=${DockerComposeEnableProcess:-True}
+      - ProcessEngineUrl=http://process-engine:8080/engine-rest
+      - ProcessEngineUser=jubesvc
+      - ProcessEnginePassword=${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
     volumes:
       - svirfd:/var/lib/jube/svirfd
     ports:
@@ -96,6 +103,42 @@
     build:
       context: .
       dockerfile: Jube.App/Dockerfile
+
+  process-engine-db:
+    image: postgres:17
+    container_name: "process-engine-db"
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fluxnova
+      POSTGRES_DB: fluxnova
+      POSTGRES_PASSWORD: ${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
+    volumes:
+      - process-engine-data:/var/lib/postgresql/data
+      - ./Jube.Process/engine/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - process-engine
+
+  process-engine:
+    image: finos/fluxnova-bpm-platform:3.1.1-corretto21@sha256:cfa6492f9dd15df6e2c4ada5e537fb34c2ed93784414f7e8e1e7eca2060db075
+    container_name: "process-engine"
+    restart: unless-stopped
+    depends_on:
+      - process-engine-db
+    entrypoint: ["/fluxnova/start.sh"]
+    command: ["--rest", "--production"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://process-engine-db:5432/fluxnova?currentSchema=jubeprocess
+      SPRING_DATASOURCE_USERNAME: fluxnova
+      SPRING_DATASOURCE_PASSWORD: ${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SVC_PASSWORD: ${DockerComposeProcessEnginePassword:-$DockerComposePostgresPassword}
+      JAVA_OPTS: -Xms128m -Xmx384m
+    volumes:
+      - ./Jube.Process/engine/production.yml:/fluxnova/configuration/production.yml:ro
+    mem_limit: 768m
+    networks:
+      - process-engine
+      - default
 
   jube-monitoring:
     image: jube.monitoring
@@ -153,7 +196,11 @@ networks:
   rsandbox:
     driver: bridge
     internal: true
+  process-engine:
+    driver: bridge
 volumes:
+  process-engine-data:
+    external: false
   postgres:
     external: false
   resp:

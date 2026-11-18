@@ -24,6 +24,9 @@ namespace Jube.Dto.Options
         [Description("Entity risk reviews due")] EntityRiskReviewDue = 5,
         [Description("Report awaiting approval")] CaseReportAwaitingApproval = 6,
         [Description("Report decided")] CaseReportDecided = 7,
-        [Description("Report answered by the FIU")] CaseReportFeedback = 8
+        [Description("Report answered by the FIU")] CaseReportFeedback = 8,
+        [Description("Process task waiting")] ProcessTaskWaiting = 9,
+        [Description("A decision on a case was settled without being applied")] DecisionSettled = 10,
+        [Description("Process task overdue")] ProcessTaskOverdue = 11
     }
 }

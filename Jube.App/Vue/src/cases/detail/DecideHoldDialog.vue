@@ -22,6 +22,7 @@ import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
 import HoldLegs from './HoldLegs.vue'
 import {rangeText, stateClass, stateText} from './holdText'
+import {noteDecision, noteGateRefusal} from './decisionApi'
 import {holdState, operationsApi, type HoldView} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -74,7 +75,14 @@ const decide = useMutation({
     request.release
       ? operationsApi.releaseHold(props.detail.id, request.guid, reason.value.trim())
       : operationsApi.refuseHold(props.detail.id, request.guid, reason.value.trim()),
-  onSuccess: (_, request) => {
+  onSuccess: (result, request) => {
+    if (noteDecision(result, toasts, t, client, props.detail.id)) {
+      deciding.value = null
+      reason.value = ''
+
+      return
+    }
+
     toasts.success(
       t(request.release ? 'caseDetail.hold.releasedToast' : 'caseDetail.hold.refusedToast'),
     )
@@ -83,7 +91,7 @@ const decide = useMutation({
     void client.invalidateQueries({queryKey: ['service', 'Case']})
   },
   onError: (error) => {
-    toasts.apiError(error)
+    if (!noteGateRefusal(error, toasts, t)) toasts.apiError(error)
     void client.invalidateQueries({queryKey: ['service', 'Case', 'holds', props.detail.id]})
   },
 })

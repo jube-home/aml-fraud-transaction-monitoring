@@ -101,12 +101,18 @@ describe('visibleMenu', () => {
     expect(found).toEqual(['admin-security'])
   })
 
+  it('shows My process tasks as its own menu item to anyone who can complete them, not under Administration', () => {
+    expect(keys(me({permissions: [83]}))).toEqual(['process-tasks'])
+    expect(keysUnder(me({permissions: [83]}), 'admin')).toEqual([])
+    expect(keys(me({permissions: [1]}))).not.toContain('process-tasks')
+  })
+
   it('keeps Administration one level deep, every entry a routed page', () => {
     const entries = visibleMenu(
       me({landlord: true, permissions: Array.from({length: 80}, (_, i) => i + 1)}),
     ).find((node) => node.key === 'admin')?.children
 
-    expect(entries?.length).toBe(14)
+    expect(entries?.length).toBe(15)
     expect(entries?.every((node) => node.routeName && !node.children)).toBe(true)
   })
 })

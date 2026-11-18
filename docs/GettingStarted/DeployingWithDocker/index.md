@@ -24,6 +24,7 @@ Jube can be up and running in minutes with the following shell script:
 git clone https://github.com/jube-home/aml-fraud-transaction-monitoring
 cd aml-fraud-transaction-monitoring
 export DockerComposePostgresPassword='IMPORTANT:_ChangeThisKey_SuperSecretPasswordToChangeForPg'
+export DockerComposeProcessEnginePassword='IMPORTANT:_ChangeThisKey_SuperSecretPasswordToChangeForTheProcessEngine'
 export DockerComposeJWTKey='IMPORTANT:_ChangeThisKey_et8WMyVE3qE0Fxie4dDMGMGLf5nOFaVjQ1UmLQ8L0ouKJoN8ADRaXmcWU1DpeoAu0njC4F4ASCxreCgucaM85dHKV4vIZa3zzDqkkrAzRdAd3sTtXRLhj1U3GPUA9BEL_UsingThisKeyIsDangerous'
 export DockerComposeApiHmacKey='IMPORTANT:_ChangeThisKey_et8WMyVE3qE0Fxie4dDMGMGLf5nOFaVjQ1UmLQ8L0ouKJoN8ADRaXmcWU1DpeoAu0njC4F4ASCxreCgucaM85dHKV4vIZa3zzDqkkrAzRdAd3sTtXRLhj1U3GPUA9BEL_UsingThisKeyIsDangerous'
 export DockerComposePasswordHashingKey='IMPORTANT:_ChangeThisKey_et8WMyVE3qE0Fxie4dDMGMGLf5nOFaVjQ1UmLQ8L0ouKJoN8ADRaXmcWU1DpeoAu0njC4F4ASCxreCgucaM85dHKV4vIZa3zzDqkkrAzRdAd3sTtXRLhj1U3GPUA9BEL_UsingThisKeyIsDangerous'
@@ -36,6 +37,14 @@ docker compose up -d
 This quickstart leaves the mock HTTP Adaptation endpoints (`EnableMockEndpoints`, default True) mapped so the seeded
 example model works, and the mock RSA MFA verifier unmapped (`EnableMockMfaEndpoint`, default False). Both are anonymous
 test doubles: for anything beyond evaluation set `EnableMockEndpoints=False`, as the Jube Cluster compose files do.
+
+`DockerComposeProcessEnginePassword` is the password of the process engine and of the engine's own database: the compose
+file starts both (`process-engine` and `process-engine-db`, on a network of their own that only the engine and Jube share)
+and sets `EnableProcess` to `True`, so [Processes](../../Process/index.html) are available from the first start. It is
+optional: when it is not exported the Postgres password is used, and `DockerComposeEnableProcess=False` leaves the feature
+off (the engine containers still start but are not used). The ready-made processes are installed switched off, so nothing
+about how cases behave changes until someone switches a binding on. The engine needs about 768 MB of memory, and a minute
+or two after the first start before processes can run.
 
 Every value above must be changed from the example shown - these are placeholders, not defaults you can leave in
 place. `DockerComposePostgresPassword` bootstraps the `postgres` container's own superuser password on first

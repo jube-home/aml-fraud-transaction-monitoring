@@ -13,6 +13,8 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Query.CaseWorkflowMacroExecution;
@@ -20,6 +22,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Resources;
 using Jube.Dto.Options;
+using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Agent.Models;
 using Jube.Service.CaseDispatch;
 using Jube.Service.CaseDispatch.Models;
@@ -42,6 +45,7 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
     public sealed class CaseWorkflowMacroExecutionService
     {
         private static readonly int[] permissions = [1];
+        private readonly DbContext dbContext;
         private readonly ILog auditLog;
         private readonly CaseDispatcher dispatcher;
         private readonly CaseRepository caseRepository;
@@ -60,6 +64,7 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
             IStringLocalizer strings, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             EngineJsonSerializationHelper jsonSerializationHelper)
         {
+            this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -133,10 +138,22 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
                      "Delivery failures are logged, not raised. Fails as not found when the case, the macro or " +
                      "the case's status is unknown or not visible. Echoes the request back on success.")]
         [ServiceOperation("CaseWorkflowMacroExecutionExecute", OperationKind.Write, Idempotent = false)]
-        public async Task<CaseWorkflowMacroExecutionDto> ExecuteAsync(
+        public Task<CaseWorkflowMacroExecutionDto> ExecuteAsync(
             [Description("The case and the macro to execute against it.")]
             CaseWorkflowMacroExecutionDto model,
             CancellationToken token = default)
+        {
+            return ExecuteCoreAsync(model, true, token);
+        }
+
+        internal Task<CaseWorkflowMacroExecutionDto> ApplyDecidedAsync(
+            CaseWorkflowMacroExecutionDto model, CancellationToken token = default)
+        {
+            return ExecuteCoreAsync(model, false, token);
+        }
+
+        private async Task<CaseWorkflowMacroExecutionDto> ExecuteCoreAsync(
+            CaseWorkflowMacroExecutionDto model, bool gated, CancellationToken token)
         {
             using var op = OperationScope.Start("CaseWorkflowMacroExecution", "Execute", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -177,6 +194,23 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
                     throw NotFound();
                 }
 
+                if (gated)
+                {
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var binding = await gate.FindBindingAsync(CaseDecisionKind.Macro, caseWorkflowMacro.Guid, token)
+                        .ConfigureAwait(false);
+
+                    if (binding is not null)
+                    {
+                        throw await gate.RequestAsync(CaseDecisionKind.Macro, existingCase, model, binding,
+                            new Dictionary<string, object?>
+                            {
+                                ["macroGuid"] = caseWorkflowMacro.Guid.ToString(),
+                                ["macroId"] = (long)caseWorkflowMacro.Id
+                            }, token).ConfigureAwait(false);
+                    }
+                }
+
                 await dispatcher.DispatchAsync(new DispatchSource(CaseDispatchSourceKind.Macro, caseWorkflowMacro.Id,
                         caseWorkflowMacro.Name ?? string.Empty, caseWorkflowMacro.Sql,
                         caseWorkflowMacro.EnableNotification == 1, caseWorkflowMacro.NotificationTypeId ?? 1,
@@ -193,6 +227,15 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
                         $"CaseWorkflowMacroExecution.Execute: executed macroId={model.CaseWorkflowMacroId} caseId={model.CaseId} user={userName}");
                 }
 
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existingCase.Id,
+                    ProcessEventKind.CaseMacroRun,
+                    new Dictionary<string, object>
+                    {
+                        ["macroId"] = (long)caseWorkflowMacro.Id,
+                        ["macroGuid"] = caseWorkflowMacro.Guid.ToString(),
+                        ["macroName"] = caseWorkflowMacro.Name
+                    }, userName, token).ConfigureAwait(false);
+
                 op.Rows(1);
 
                 return model;
@@ -205,6 +248,16 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
             catch (NotFoundException)
             {
                 op.Outcome("not_found");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException)
+            {
+                op.Outcome("pending");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException)
+            {
+                op.Outcome("refused");
                 throw;
             }
             catch (OperationCanceledException)

@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -27,6 +29,7 @@ using Jube.Service.CaseDispatch;
 using Jube.Service.CaseDispatch.Models;
 using Jube.Service.Exceptions.Repository.CaseNote;
 using Jube.Service.Observability;
+using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Repository.CaseNote;
@@ -140,7 +143,17 @@ namespace Jube.Service.Repository.CaseNote
                      "no update or delete. A note written through this tool by an agent is flagged as written by " +
                      "AskJooby, though still authored by the calling user.")]
         [ServiceOperation("CaseNoteInsert", OperationKind.Write, Idempotent = false)]
-        public async Task<CaseNoteDto> InsertAsync(CaseNoteDto? model, CancellationToken token = default)
+        public Task<CaseNoteDto> InsertAsync(CaseNoteDto? model, CancellationToken token = default)
+        {
+            return InsertCoreAsync(model, true, token);
+        }
+
+        internal Task<CaseNoteDto> ApplyDecidedAsync(CaseNoteDto model, CancellationToken token = default)
+        {
+            return InsertCoreAsync(model, false, token);
+        }
+
+        private async Task<CaseNoteDto> InsertCoreAsync(CaseNoteDto? model, bool gated, CancellationToken token)
         {
             using var op = OperationScope.Start("CaseNote", "Insert", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -221,6 +234,23 @@ namespace Jube.Service.Repository.CaseNote
                     throw new NotFoundException(strings[CaseNoteResources.CaseWorkflowActionNotFound]);
                 }
 
+                if (gated)
+                {
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var binding = await gate.FindBindingAsync(CaseDecisionKind.Note, caseWorkflowAction.Guid, token)
+                        .ConfigureAwait(false);
+
+                    if (binding is not null)
+                    {
+                        throw await gate.RequestAsync(CaseDecisionKind.Note, existingCase, model, binding,
+                            new Dictionary<string, object?>
+                            {
+                                ["actionGuid"] = caseWorkflowAction.Guid.ToString(),
+                                ["actionId"] = (long)caseWorkflowAction.Id
+                            }, token).ConfigureAwait(false);
+                    }
+                }
+
                 var poco = CaseNoteMapper.ToPoco(model);
                 poco.CaseKey = existingCase.CaseKey;
                 poco.CaseKeyValue = existingCase.CaseKeyValue;
@@ -229,6 +259,16 @@ namespace Jube.Service.Repository.CaseNote
                 var saved = await repository.InsertAsync(poco, token).ConfigureAwait(false);
                 op.Entity(saved.Id);
                 op.Created();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existingCase.Id,
+                    ProcessEventKind.CaseNoteAdded,
+                    new Dictionary<string, object>
+                    {
+                        ["noteId"] = (long)saved.Id,
+                        ["actionId"] = (long)caseWorkflowAction.Id,
+                        ["actionGuid"] = caseWorkflowAction.Guid.ToString()
+                    },
+                    userName, token).ConfigureAwait(false);
 
                 if (log.IsInfoEnabled)
                 {
@@ -281,6 +321,16 @@ namespace Jube.Service.Repository.CaseNote
             catch (CaseLockedException)
             {
                 op.Outcome("locked");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException)
+            {
+                op.Outcome("pending");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException)
+            {
+                op.Outcome("refused");
                 throw;
             }
             catch (OperationCanceledException)

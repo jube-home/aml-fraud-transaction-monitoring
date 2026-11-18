@@ -18,12 +18,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
+using Jube.Process;
+using Jube.Process.Guard;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
 using Jube.Service.EntityAnalysisModelTag;
+using Jube.Service.Process;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Process;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -45,6 +49,9 @@ namespace Jube.Test.Service.Agent
 
         private static ServiceAgentBindingContext Context(DatabaseFixture fx, bool readOnly)
         {
+            ProcessServiceRegistry.Register(new RecordingProcessEngine(), new ProcessTenantMapper(),
+                new ProcessDefinitionGuard());
+
             var services = new ServiceAgentServiceProvider(TestLog.NoOp,
                 new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                     NullLoggerFactory.Instance),
@@ -135,6 +142,32 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
+        public void TheProcessEngineToolsAreOfferedOnlyWhileTheProcessFeatureIsRegistered()
+        {
+            var context = Context(fx, false);
+            var names = AgentDefinitions.HierarchyToolNames["process-operations"];
+
+            PageAgentToolBinder.Bind(context, names, TestLog.NoOp).Select(t => t.Function.Name)
+                .Should().BeEquivalentTo(names);
+
+            ProcessServiceRegistry.Clear();
+
+            try
+            {
+                PageAgentToolBinder.Bind(context, AgentDefinitions.HierarchyToolNames["process-observer"], TestLog.NoOp)
+                    .Should().BeEmpty("every observer tool reads the engine or needs it to be built");
+
+                PageAgentToolBinder.Bind(context, names, TestLog.NoOp).Select(t => t.Function.Name)
+                    .Should().BeEquivalentTo(new[] { "ProcessHookList", "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "CaseDecisionRequestList", "CaseDecisionRequestGet" },
+                        "only the tools that need the engine disappear when the feature is off");
+            }
+            finally
+            {
+                Context(fx, false);
+            }
+        }
+
+        [Fact]
         public void TheOnlyUnbindableToolsAreTheSevenWhoseDependenciesAreNotYetSupplied()
         {
             var boundNames = BindAll(fx, false).SelectMany(p => p.Value).ToHashSet();
@@ -145,7 +178,7 @@ namespace Jube.Test.Service.Agent
             skipped.Should().BeEquivalentTo(notBindableYet,
                 "narrowing this set is progress and widening it is a regression, so it is asserted exactly");
 
-            boundNames.Count.Should().Be(918);
+            boundNames.Count.Should().Be(935);
         }
 
         private static ServiceAgentBindingContext ContextWith(DatabaseFixture fx,

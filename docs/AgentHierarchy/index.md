@@ -868,7 +868,7 @@ it holds no change at all.
   and never touches a live case.
 - **Semantic Routing Keywords:** case workflow, status, queue, routing, form, macro, action, display, XPath extraction,
   workflow role
-- **Toolbox (Max 15):** none — routes to 7 supervisors covering 147 tools
+- **Toolbox (Max 15):** none — routes to 7 supervisors covering 164 tools
 - **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.entitlement`,
   `case-workflow-admin.interaction.actions`, `case-workflow-admin.interaction.forms`,
   `case-workflow-admin.interaction.macros`, `case-workflow-admin.routing.extraction`,
@@ -881,9 +881,9 @@ it holds no change at all.
 - **Semantic Persona:** Routes within the definition slice of case workflow governance. Holds no tools; it exists so the
   domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** definition, case, workflow
-- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 36 tools
+- **Toolbox (Max 15):** none — routes to 7 leaf agents covering 53 tools
 - **Downstream Dependencies:** `case-workflow-inspector`, `case-workflow-test-bench`, `case-workflow-author`,
-  `graph-registry-author`, `graph-edge-author`
+  `graph-registry-author`, `graph-edge-author`, `process-operations`, `process-observer`
 
 #### Case Workflow Inspector (`case-workflow-inspector`)
 
@@ -1020,6 +1020,45 @@ it holds no change at all.
       confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
     * `GraphRegistryEdgeDelete`: Soft-deletes a Graph Registry Edge; reversible only by direct database action.
       **Write — confirmation required** _(permissions from `GraphRegistryEdgeService.WritePermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Process Operations (`process-operations`)
+
+- **Hierarchy Placement:** Level 4, child of Definition Supervisor
+- **Semantic Persona:** Owns the process slice end to end: the BPMN processes and DMN decision tables in the catalogue
+  with their versions and approval state, the hooks that start a process when a platform event happens, and the
+  instances that have been started. It holds one mutating tool, starting an instance, so a confirmation is required
+  before it runs. It never uploads, approves or retires a definition.
+- **Semantic Routing Keywords:** process, BPMN, DMN, decision table, hook, instance, workflow engine, Fluxnova, start
+- **Toolbox (Max 15):**
+    * `ProcessDefinitionList`: Lists the BPMN processes and DMN decision tables in the catalogue with their newest version, its approval state and the version currently approved. _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessDefinitionListVersions`: Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions and deployment state. _(permissions from `ProcessDefinitionService.RequiredPermissions`)_
+    * `ProcessHookList`: Lists the process hooks: which platform event starts which process, the variable mapping, whether each is enabled, and its start rate and concurrency caps. _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessHookListEvents`: Lists the platform events a process hook can listen to and the variables each event exposes to the process it starts. _(permissions from `ProcessHookService.RequiredPermissions`)_
+    * `ProcessBindingList`: Lists the processes attached to case workflow forms, macros, statuses, workflows and actions: which entity, which process, whether it is enabled and how its variables are mapped. _(permissions from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessBindingGet`: Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is. _(permissions from `ProcessBindingService.RequiredPermissions`)_
+    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessInstanceStart`: Starts one instance of an approved BPMN process on the process engine, for the caller, who must hold every permission the process requires. **Write — confirmation required** _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `CaseDecisionRequestList`: Lists the decisions on cases that were asked for and are being driven to a final state by a process rather than taking effect at once, optionally for one case, state or kind, with what was asked, by whom and whether each is pending, applied, rejected, expired, failed or withdrawn. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+    * `CaseDecisionRequestGet`: Returns one decision request with exactly what it would apply, who asked, its state and the process instance driving it. _(permissions from `CaseDecisionRequestService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
+#### Process Observer (`process-observer`)
+
+- **Hierarchy Placement:** Level 4, child of Definition Supervisor
+- **Semantic Persona:** Reads the process engine on the platform's behalf: whether it answers, how much work it holds,
+  the external task backlog and the oldest wait, the event queue and its dead letters, the steps Jube ran, and the trace
+  of one process instance. Everything it holds is read-only, so no confirmation is ever needed. It never retries,
+  requeues, starts or approves anything.
+- **Semantic Routing Keywords:** process, stuck, engine, backlog, incident, dead letter, outbox, trace, instance, step
+- **Toolbox (Max 15):**
+    * `ProcessEngineStatusGet`: Reports the process engine's health and load, the external task backlog, the event queue and dead letters, step outcomes, hooks and per-process counts in one view. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessBacklogGet`: Lists the external task backlog per topic with tasks waiting, tasks held by a worker and the oldest wait in seconds. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessOutboxList`: Lists the events waiting to be matched to process hooks, optionally by status, with attempts, reason codes and hooks fired; dead rows need a person. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessEmissionList`: Lists the attempts to hand platform events to the process machinery, optionally only failures or one business key, each with the event as it was. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessMetricsGet`: Returns this node's process counters since it started: instances started, steps by outcome and events handled, held back, retried or dead. _(permissions from `ProcessMonitoringService.RequiredPermissions`)_
+    * `ProcessInstanceList`: Lists the process instances the caller may see, newest first, optionally for one business key such as a case id, with the engine's state for each. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
+    * `ProcessInstanceGet`: Traces one process instance: engine state, activities, incidents, the steps Jube ran with outcome codes, and variables. _(permissions from `ProcessInstanceService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
 #### Entitlement Supervisor

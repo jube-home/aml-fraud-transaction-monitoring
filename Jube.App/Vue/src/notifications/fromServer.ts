@@ -25,6 +25,9 @@ const entityRiskReviewDue = 5
 const reportAwaitingApproval = 6
 const reportDecided = 7
 const reportFeedback = 8
+const processTaskWaiting = 9
+const decisionSettled = 10
+const processTaskOverdue = 11
 
 function numberArgument(argumentsJson: string | null, name: string): number {
   if (!argumentsJson) return 0
@@ -75,6 +78,46 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
       severity: 'info',
       at: item.createdDate,
       read: item.read,
+    }
+  }
+
+  if (item.kindId === decisionSettled) {
+    const state = numberArgument(item.argumentsJson, 'state')
+
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.10', {
+        action: t(`caseDetail.decision.kinds.${numberArgument(item.argumentsJson, 'kind')}`),
+        id: caseLabel(numberArgument(item.argumentsJson, 'caseId')),
+        outcome: t(`caseDetail.decision.states.${state}`),
+        detail: stringArgument(item.argumentsJson, 'detail'),
+      }),
+      severity: state === 5 ? 'warning' : 'info',
+      at: item.createdDate,
+      read: item.read,
+      caseId: item.caseId ?? undefined,
+    }
+  }
+
+  if (item.kindId === processTaskOverdue) {
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.11', {task: stringArgument(item.argumentsJson, 'task')}),
+      severity: 'warning',
+      at: item.createdDate,
+      read: item.read,
+      route: '/tasks',
+    }
+  }
+
+  if (item.kindId === processTaskWaiting) {
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.9', {task: stringArgument(item.argumentsJson, 'task')}),
+      severity: 'info',
+      at: item.createdDate,
+      read: item.read,
+      route: '/tasks',
     }
   }
 

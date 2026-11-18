@@ -138,6 +138,14 @@ namespace Jube.App.Endpoints.Query
                     TypedResults.Json(new { code = ex.Code, message = ex.Message, httpStatus = ex.HttpStatus },
                         statusCode: (int)HttpStatusCode.BadGateway));
             }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
+            {
+                return Jube.App.Code.DecisionResults.Pending(ex, what, user, log);
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
+            {
+                return Jube.App.Code.DecisionResults.Unavailable(ex, what, user, log);
+            }
             catch (OperationCanceledException)
             {
                 if (log.IsDebugEnabled)

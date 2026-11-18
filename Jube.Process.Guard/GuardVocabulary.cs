@@ -1,0 +1,106 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System.Text.RegularExpressions;
+
+namespace Jube.Process.Guard
+{
+    internal static class GuardVocabulary
+    {
+        public const string BpmnModel = "http://www.omg.org/spec/BPMN/20100524/MODEL";
+        public const string BpmnDi = "http://www.omg.org/spec/BPMN/20100524/DI";
+        public const string DiagramCommon = "http://www.omg.org/spec/DD/20100524/DC";
+        public const string DiagramInterchange = "http://www.omg.org/spec/DD/20100524/DI";
+        public const string Camunda = "http://camunda.org/schema/1.0/bpmn";
+        public const string CamundaDmn = "http://camunda.org/schema/1.0/dmn";
+        public const string Fluxnova = "http://fluxnova.finos.org/schema/1.0/bpmn";
+        public const string XmlSchemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
+        public const string XmlNamespaces = "http://www.w3.org/2000/xmlns/";
+
+        public static readonly IReadOnlySet<string> DmnModels = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "https://www.omg.org/spec/DMN/20191111/MODEL/",
+            "http://www.omg.org/spec/DMN/20180521/MODEL/",
+            "http://www.omg.org/spec/DMN/20151101/dmn.xsd"
+        };
+
+        public static readonly IReadOnlySet<string> DmnDiagramNamespaces = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "https://www.omg.org/spec/DMN/20191111/DMNDI/",
+            "http://www.omg.org/spec/DMN/20180521/DMNDI/",
+            "http://www.omg.org/spec/DMN/20180521/DI/",
+            "http://www.omg.org/spec/DMN/20180521/DC/",
+            "https://www.omg.org/spec/DMN/20191111/DC/"
+        };
+
+        public static readonly IReadOnlySet<string> BpmnElements = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "definitions", "process", "startEvent", "endEvent", "intermediateCatchEvent", "intermediateThrowEvent",
+            "boundaryEvent", "serviceTask", "userTask", "businessRuleTask", "callActivity", "exclusiveGateway",
+            "parallelGateway", "inclusiveGateway", "eventBasedGateway", "subProcess", "sequenceFlow", "incoming",
+            "outgoing", "extensionElements", "documentation", "messageEventDefinition", "timerEventDefinition",
+            "timeDuration", "timeDate", "timeCycle", "errorEventDefinition", "terminateEventDefinition", "message",
+            "error", "laneSet", "lane", "flowNodeRef", "textAnnotation", "text", "association",
+            "conditionExpression", "collaboration", "participant"
+        };
+
+        public static readonly IReadOnlySet<string> DmnElements = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "definitions", "decision", "decisionTable", "input", "inputExpression", "inputValues", "output",
+            "outputValues", "rule", "inputEntry", "outputEntry", "description", "informationRequirement",
+            "requiredDecision", "requiredInput", "variable", "inputData", "text", "question", "allowedAnswers",
+            "extensionElements", "literalExpression"
+        };
+
+        public static readonly IReadOnlySet<string> ExtensionElements = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "properties", "property", "inputOutput", "inputParameter", "outputParameter", "in", "out"
+        };
+
+        public static readonly IReadOnlySet<string> ExtensionAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "historyTimeToLive", "type", "topic", "formKey", "candidateGroups", "decisionRef", "decisionRefBinding",
+            "mapDecisionResult", "resultVariable", "calledElementBinding"
+        };
+
+        public static readonly IReadOnlySet<string> DeniedAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "class", "delegateExpression", "expression", "scriptFormat", "resource", "implementation", "language",
+            "variableMappingClass", "variableMappingDelegateExpression", "expressionLanguage"
+        };
+
+        public static readonly IReadOnlySet<string> DecisionResultMappings = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "singleEntry", "singleResult", "collectEntries", "resultList"
+        };
+
+        public static readonly IReadOnlySet<string> ErrorHandledTopicFamilies = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "agent", "step", "case", "decision", "approval"
+        };
+
+        public static readonly Regex Name = new(@"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,99}$", RegexOptions.Compiled);
+        public static readonly Regex Key = new(@"^[A-Za-z][A-Za-z0-9_\-]{0,63}$", RegexOptions.Compiled);
+        public static readonly Regex Identifier = new(@"^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+
+        public static readonly Regex Topic =
+            new(@"^jube\.(?<family>agent|step|case|notify|decision|approval)\.[A-Za-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
+
+        public static readonly Regex FormKey =
+            new(@"^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                RegexOptions.Compiled);
+
+        public static readonly Regex CandidateGroups =
+            new(@"^[A-Za-z0-9 _.,\-]{1,200}$", RegexOptions.Compiled);
+    }
+}

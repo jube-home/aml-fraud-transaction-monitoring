@@ -16,6 +16,8 @@ using Jube.Case;
 using Jube.Case.Outbound;
 using CaseRow = Jube.Data.Poco.Case;
 using Jube.Data.Context;
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseHoldTransactionsQuery;
 using Jube.Data.Repository;
@@ -30,6 +32,7 @@ using Jube.Service.Exceptions.Query.CaseHold;
 using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Security;
 using Jube.Validations.Query.CaseHold;
 using log4net;
@@ -194,7 +197,7 @@ namespace Jube.Service.Query.CaseHold
             CaseHoldDecisionDto? model,
             CancellationToken token = default)
         {
-            return DecideAsync(true, model, "Release", token);
+            return DecideAsync(true, model, "Release", true, token);
         }
 
         [Description("Refuses a payment held on a transaction of a case: records it as Refused, with who, when " +
@@ -209,11 +212,17 @@ namespace Jube.Service.Query.CaseHold
             CaseHoldDecisionDto? model,
             CancellationToken token = default)
         {
-            return DecideAsync(false, model, "Refuse", token);
+            return DecideAsync(false, model, "Refuse", true, token);
+        }
+
+        internal Task<CaseHoldDecisionResultDto> ApplyDecidedAsync(
+            bool release, CaseHoldDecisionDto model, CancellationToken token = default)
+        {
+            return DecideAsync(release, model, release ? "Release" : "Refuse", false, token);
         }
 
         private async Task<CaseHoldDecisionResultDto> DecideAsync(bool release, CaseHoldDecisionDto? model,
-            string operation, CancellationToken token)
+            string operation, bool gated, CancellationToken token)
         {
             using var op = OperationScope.Start(Area, operation, userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -258,6 +267,24 @@ namespace Jube.Service.Query.CaseHold
                 if (release && !calls)
                 {
                     throw new NoReleaseHookException(strings[CaseHoldResources.NoReleaseHook]);
+                }
+
+                if (gated)
+                {
+                    var kind = release ? CaseDecisionKind.HoldRelease : CaseDecisionKind.HoldRefuse;
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var binding = await gate.FindBindingAsync(kind, existingCase.CaseWorkflowGuid, token)
+                        .ConfigureAwait(false);
+
+                    if (binding is not null)
+                    {
+                        throw await gate.RequestAsync(kind, existingCase, model, binding,
+                            new Dictionary<string, object?>
+                            {
+                                ["holdEntryGuid"] = model.EntityAnalysisModelInstanceEntryGuid.ToString(),
+                                ["reason"] = model.Reason
+                            }, token).ConfigureAwait(false);
+                    }
                 }
 
                 Failure? failure = null;
@@ -337,6 +364,14 @@ namespace Jube.Service.Query.CaseHold
                 op.Version(update.Archive.Version.GetValueOrDefault());
                 op.Updated();
 
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, model.CaseId,
+                    ProcessEventKind.CaseHoldDecided,
+                    new Dictionary<string, object>
+                    {
+                        ["decision"] = release ? "released" : "refused",
+                        ["holdState"] = (long)update.Hold!.StateId
+                    }, userName, token).ConfigureAwait(false);
+
                 if (log.IsInfoEnabled)
                 {
                     log.Info($"{Area}.{operation}: caseId={model.CaseId} " +
@@ -384,6 +419,16 @@ namespace Jube.Service.Query.CaseHold
             }
             catch (HoldHookException)
             {
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException)
+            {
+                op.Outcome("pending");
+                throw;
+            }
+            catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException)
+            {
+                op.Outcome("refused");
                 throw;
             }
             catch (OperationCanceledException)

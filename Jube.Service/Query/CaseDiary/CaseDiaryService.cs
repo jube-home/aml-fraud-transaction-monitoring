@@ -14,6 +14,8 @@
 using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Data.Context;
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -162,6 +164,14 @@ namespace Jube.Service.Query.CaseDiary
 
                 op.Entity(existing.Id);
                 op.Updated();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existing.Id,
+                    ProcessEventKind.CaseDiaryChanged,
+                    new Dictionary<string, object>
+                    {
+                        ["diaryDate"] = due.ToString("o", System.Globalization.CultureInfo.InvariantCulture),
+                        ["cleared"] = false
+                    }, userName, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (Classify(op, ex))
             {
@@ -213,6 +223,11 @@ namespace Jube.Service.Query.CaseDiary
 
                 op.Entity(existing.Id);
                 op.Updated();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existing.Id,
+                    ProcessEventKind.CaseDiaryChanged,
+                    new Dictionary<string, object> { ["diaryDate"] = null, ["cleared"] = true },
+                    userName, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (Classify(op, ex))
             {

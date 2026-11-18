@@ -22,6 +22,7 @@ import TemplateForm from '../../datasource/TemplateForm.vue'
 import type {FieldValues} from '../../datasource/templateForm'
 import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
+import {noteDecision, noteGateRefusal} from './decisionApi'
 import {operationsApi} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -65,12 +66,20 @@ const submit = useMutation({
       caseKeyValue: props.detail.caseKeyValue ?? '',
       payload: values.value,
     }),
-  onSuccess: () => {
+  onSuccess: (result) => {
+    if (noteDecision(result, toasts, t, client, props.detail.id)) {
+      emit('close')
+
+      return
+    }
+
     toasts.success(t('caseDetail.forms.submitted'))
     void client.invalidateQueries({queryKey: ['service', 'Case']})
     emit('close')
   },
   onError: (error) => {
+    if (noteGateRefusal(error, toasts, t)) return
+
     if (error instanceof ApiError && error.kind === 'validation') {
       const found: Record<string, string> = {}
 

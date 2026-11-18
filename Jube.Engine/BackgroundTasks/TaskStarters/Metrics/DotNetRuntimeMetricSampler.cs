@@ -24,7 +24,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
         public DotNetRuntimeMetric Sample()
         {
             var gcMemoryInfo = GC.GetGCMemoryInfo();
-            using var process = Process.GetCurrentProcess();
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
             var containerLimits = ContainerResourceLimitReader.Read();
 
             ThreadPool.GetAvailableThreads(out var workerAvailable, out var completionPortAvailable);

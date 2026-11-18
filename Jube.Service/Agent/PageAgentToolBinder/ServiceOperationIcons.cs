@@ -36,6 +36,8 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 "OverlayNetwork", "DotNetRuntime", "CaptureQueue", "HttpProcessing"), AgentToolIcon.Server),
             (name => StartsWithAny(name, "AskJooby"), AgentToolIcon.Bot),
             (name => StartsWithAny(name, "Case", "SessionCase"), AgentToolIcon.Briefcase),
+            (name => StartsWithAny(name, "ProcessDefinition", "ProcessHook", "ProcessBinding", "ProcessInstance", "ProcessEngine",
+                "ProcessBacklog", "ProcessOutbox", "ProcessMetrics", "ProcessEmission"), AgentToolIcon.GitBranch),
             (name => StartsWithAny(name, "Preservation", "Archive"), AgentToolIcon.Archive),
             (name => StartsWithAny(name, "User", "Role", "Tenant", "PermissionSpecification"), AgentToolIcon.KeyRound),
             (name => StartsWithAny(name, "Visualisation"), AgentToolIcon.LayoutDashboard),

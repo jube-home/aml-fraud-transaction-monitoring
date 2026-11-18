@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Repository.Models;
+using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval.Models;
 
 namespace Jube.Service.EntityApproval
@@ -32,6 +33,8 @@ namespace Jube.Service.EntityApproval
     using Data.Query.Models;
     using Data.Repository;
     using Exceptions.EntityApproval;
+    using LinqToDB;
+    using LinqToDB.Async;
     using log4net;
     using Parser.Dependency;
     using Security;
@@ -40,6 +43,7 @@ namespace Jube.Service.EntityApproval
     {
         public const int AllowApprovalPermission = 44;
         public const int ViewPendingApprovalsPermission = 45;
+        public const short ApprovalDecision = 9;
         private const int MaxNoteLength = 1000;
         private static readonly int[] approvePermissions = [AllowApprovalPermission];
         private static readonly int[] viewPermissions = [ViewPendingApprovalsPermission, AllowApprovalPermission];
@@ -86,13 +90,67 @@ namespace Jube.Service.EntityApproval
             repository = new EntityApprovalRepository(dbContext, tenantRegistryId);
         }
 
-        public async Task<EntityApproval> ApproveAsync(EntityApprovalKind kind, int entityId, int version,
+        public Task<EntityApproval> ApproveAsync(EntityApprovalKind kind, int entityId, int version,
             string? note = null, CancellationToken token = default)
+        {
+            return ApproveCoreAsync(kind, entityId, version, note, false, token);
+        }
+
+        internal Task<EntityApproval> ApproveViaProcessAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, CancellationToken token = default)
+        {
+            return ApproveCoreAsync(kind, entityId, version, note, true, token);
+        }
+
+        public Task<EntityApproval> RejectAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note = null, CancellationToken token = default)
+        {
+            return RejectCoreAsync(kind, entityId, version, note, false, token);
+        }
+
+        internal Task<EntityApproval> RejectViaProcessAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, CancellationToken token = default)
+        {
+            return RejectCoreAsync(kind, entityId, version, note, true, token);
+        }
+
+        private async Task RefuseWhenOnlyAProcessMayDecideAsync(
+            EntityApprovalSubject subject, bool viaProcess, CancellationToken token)
+        {
+            if (viaProcess)
+            {
+                return;
+            }
+
+            var guid = await dbContext.EntityAnalysisModel.Where(w => w.Id == subject.ModelId)
+                .Select(s => s.Guid).FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            if (guid == Guid.Empty)
+            {
+                return;
+            }
+
+            var binding = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName)
+                .GetByEntityAsync((short)ProcessBindingEntityKind.Model, guid, ApprovalDecision, token)
+                .ConfigureAwait(false);
+
+            if (binding is { Enabled: true, AllowOutside: false })
+            {
+                throw Refused("The approvals of this model go through a process.",
+                    $"{subject.Name} belongs to a model whose changes are approved by the process " +
+                    $"'{binding.DefinitionKey}'. Send the change to that process instead of approving it here.");
+            }
+        }
+
+        private async Task<EntityApproval> ApproveCoreAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, bool viaProcess, CancellationToken token)
         {
             RequirePermission(approvePermissions);
             RefuseLongNote(note);
 
             var subject = await LoadCurrentAsync(kind, entityId, version, token).ConfigureAwait(false);
+
+            await RefuseWhenOnlyAProcessMayDecideAsync(subject, viaProcess, token).ConfigureAwait(false);
 
             RefuseOwnChange(subject, "approve");
 
@@ -133,13 +191,16 @@ namespace Jube.Service.EntityApproval
             return approval;
         }
 
-        public async Task<EntityApproval> RejectAsync(EntityApprovalKind kind, int entityId, int version,
-            string? note = null, CancellationToken token = default)
+        private async Task<EntityApproval> RejectCoreAsync(EntityApprovalKind kind, int entityId, int version,
+            string? note, bool viaProcess, CancellationToken token)
         {
             RequirePermission(approvePermissions);
             RefuseLongNote(note);
 
             var subject = await LoadCurrentAsync(kind, entityId, version, token).ConfigureAwait(false);
+
+            await RefuseWhenOnlyAProcessMayDecideAsync(subject, viaProcess, token).ConfigureAwait(false);
+
             RefuseOwnChange(subject, "reject");
 
             var rows = await repository.GetRowsByKindAndEntityIdsAsync(kind, [entityId], token)

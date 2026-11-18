@@ -24,6 +24,7 @@ export interface AppNotification {
   at: string
   read: boolean
   caseId?: number
+  route?: string
 }
 
 export function parseNotification(payload: unknown): AppNotification | undefined {
@@ -51,33 +52,37 @@ export function parseNotification(payload: unknown): AppNotification | undefined
 }
 
 export const useNotificationStore = defineStore('notifications', () => {
-  const items = ref<AppNotification[]>([])
+  const delivered = ref<AppNotification[]>([])
+
+  const items = computed<AppNotification[]>(() => delivered.value)
+
   const unread = computed(() => items.value.filter((notification) => !notification.read).length)
 
   function receive(notification: AppNotification): void {
-    if (items.value.some((existing) => existing.id === notification.id)) return
+    if (delivered.value.some((existing) => existing.id === notification.id)) return
 
-    items.value = [notification, ...items.value].slice(0, 50)
+    delivered.value = [notification, ...delivered.value].slice(0, 50)
   }
 
   function replace(next: AppNotification[]): void {
-    items.value = next.slice(0, 50)
+    delivered.value = next.slice(0, 50)
   }
 
   function markRead(id: string): void {
-    const notification = items.value.find((existing) => existing.id === id)
+    const notification = delivered.value.find((existing) => existing.id === id)
 
     if (notification) notification.read = true
   }
 
   function markAllRead(): void {
-    items.value.forEach((notification) => {
+    delivered.value.forEach((notification) => {
       notification.read = true
     })
+
   }
 
   function clear(): void {
-    items.value = []
+    delivered.value = []
   }
 
   return {items, unread, receive, replace, markRead, markAllRead, clear}

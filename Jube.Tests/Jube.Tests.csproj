@@ -54,6 +54,10 @@
         <ProjectReference Include="..\Jube.ResilientRespConnection\Jube.ResilientRespConnection.csproj"/>
         <ProjectReference Include="..\Jube.Resources\Jube.Resources.csproj"/>
         <ProjectReference Include="..\Jube.Service\Jube.Service.csproj"/>
+        <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Fluxnova\Jube.Process.Fluxnova.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>
         <ProjectReference Include="..\Jube.TaskCancellation\Jube.TaskCancellation.csproj"/>
         <ProjectReference Include="..\Jube.Validations\Jube.Validations.csproj"/>

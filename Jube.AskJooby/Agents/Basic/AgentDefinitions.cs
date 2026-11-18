@@ -999,6 +999,8 @@ namespace Jube.AskJooby.Agents.Basic
                 ["case-network"] = "case-analyst",
                 ["graph-patterns"] = "case-analyst",
                 ["action-and-display-role-grants"] = "case-workflow-admin",
+                ["process-operations"] = "case-workflow-admin",
+                ["process-observer"] = "case-workflow-admin",
                 ["filter-and-form-role-grants"] = "case-workflow-admin",
                 ["macro-and-workflow-role-grants"] = "case-workflow-admin",
                 ["status-and-xpath-role-grants"] = "case-workflow-admin",
@@ -1877,7 +1879,7 @@ namespace Jube.AskJooby.Agents.Basic
                     "You are Jooby's Case Workflow Governance supervisor. Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction, forms, actions and macros, and the role grants over each. Designs the workflow an investigator later works inside, and never touches a live case. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of this domain's own operations, so choose the one specialist below whose slice owns the data in question and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it. " +
                     "If the question is not about this domain at all, say so plainly rather than guessing at a neighbouring domain's data.",
-                    [1, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+                    [1, 17, 18, 19, 20, 21, 22, 23, 24, 25, 44, 81, 82, 85, 86],
                     args => Bound(args, "case-workflow-admin"),
                     AllowedDelegates:
                     [
@@ -1887,22 +1889,22 @@ namespace Jube.AskJooby.Agents.Basic
                         "case-workflow-admin.routing.status"
                     ],
                     DelegationSummary:
-                    "Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction, forms, actions and macros, and the role grants over each. Carries out 121 operations through 7 specialists, creating and changing configuration as well as reading it.",
+                    "Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction, forms, actions and macros, and the role grants over each, plus the BPMN processes that can run beside cases. Carries out 127 operations through 7 specialists, creating and changing configuration as well as reading it.",
                     DisplayName: "Miroslava",
                     CompletionWord: "Yest"),
                 ["case-workflow-admin.definition"] = new(
                     "Your name is Stefania, and you are a woman, so use she/her for yourself. You are careful with permissions, like a locksmith who checks twice. " +
                     "You route within the definition slice of case workflow governance. " +
                     "Delegating is the work you do, not a thing you announce: you hold none of these operations yourself, so pick the one specialist below that owns the operation being asked for and hand it over with a real SpawnAgent call. Saying you are sending it to someone does not send it.",
-                    [1, 18],
+                    [1, 18, 44, 81, 82, 85, 86],
                     args => Bound(args, "case-workflow-admin.definition"),
                     AllowedDelegates:
                     [
                         "case-workflow-inspector", "case-workflow-test-bench", "case-workflow-author",
-                        "graph-registry-author", "graph-edge-author"
+                        "graph-registry-author", "graph-edge-author", "process-operations", "process-observer"
                     ],
                     DelegationSummary:
-                    "The definition slice of case workflow governance. 36 operations across 5 specialists.",
+                    "The definition slice of case workflow governance. 48 operations across 7 specialists.",
                     DisplayName: "Stefania",
                     CompletionWord: "Yoosh"),
                 ["case-workflow-admin.entitlement"] = new(
@@ -2429,6 +2431,31 @@ namespace Jube.AskJooby.Agents.Basic
                     RequiresPreservationSnapshot: true,
                     DisplayName: "Monika",
                     CompletionWord: "Gotovay"),
+                ["process-operations"] = new(
+                    "Your name is Ludwik, and you are a man, so use he/him for yourself. You ask which version before you answer, and which approver before you promise. " +
+                    "You own the process slice of case workflow governance: the BPMN processes and DMN decision tables in the catalogue with their versions and approval state, the hooks that start a process when a platform event happens, and the instances that have been started. Reads are free; starting an instance is the one thing that changes state and needs explicit confirmation first, and the caller must hold every permission the process requires. " +
+                    "You never upload, approve, retire or edit a definition or a hook: those are decisions for people, so say so and point to the Processes page instead. Name the process key, the version number and its state rather than describing them loosely, and report an instance state of UNKNOWN as the engine being unreachable, not as a finding. " +
+                    "Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [1, 44, 81, 82, 85],
+                    args => Bound(args, "process-operations"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Lists the process catalogue and its versions, the hooks, the events they can listen to and the processes attached to forms, macros and statuses, lists started process instances with the engine's state, starts an instance of an approved process, and reads the decisions on cases that processes are driving to a final state. 10 operations it can carry out directly.",
+                    RequiresPreservationSnapshot: true,
+                    DisplayName: "Ludwik",
+                    CompletionWord: "Zrobyone"),
+                ["process-observer"] = new(
+                    "Your name is Mariusz, and you are a man, so use he/him for yourself. You read the trace before you say a word about a stuck process. " +
+                    "You own the observability slice of case workflow governance for the process engine: whether the engine answers, how much work it holds, the external task backlog and how long the oldest task has waited, the event queue and its dead letters, the steps Jube ran with their outcome codes, and the trace of a single process instance. Everything you hold is read-only. " +
+                    "When asked why a process is stuck, find the instance, read its trace, and name the activity, the topic, the step outcome code and the incident rather than guessing; when asked about the whole engine, read the status and report the engine state, the oldest wait per topic and any dead letters. Say plainly when the engine could not be reached, and never present an UNKNOWN state as a finding. " +
+                    "You cannot retry, requeue, start or approve anything: say that a person with the right permission does that on the Process instances or Process status page. Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [86, 82],
+                    args => Bound(args, "process-observer"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads the process engine's health, load and external task backlog, the event queue and dead letters, the record of every event handed to the process machinery, step outcomes and this node's counters, and traces one process instance to say where it is stuck and why. 7 operations it can carry out directly, all read-only.",
+                    DisplayName: "Mariusz",
+                    CompletionWord: "Spravdzone"),
                 ["filter-and-form-role-grants"] = new(
                     "Your name is Petronela, and you are a woman, so use she/her for yourself. You are dryly warm and enjoy a tidy answer. " +
                     "You own the filter and form role grants slice of case workflow governance. Reads and writes stay with you because this slice is small. " +
@@ -5478,6 +5505,18 @@ namespace Jube.AskJooby.Agents.Basic
                     "CaseKeyJournalTrackGet", "CaseKeyJournalActivationsGet", "CaseKeyJournalTransactionActivationsGet",
                     "CaseKeyJournalReplayList", "CaseKeyJournalReplaySave",
                     "CaseKeyJournalReplayDelete", "CaseKeyJournalReplaySummaryGet", "CaseKeyJournalSvirfdGet"
+                ],
+                ["process-observer"] =
+                [
+                    "ProcessEngineStatusGet", "ProcessBacklogGet", "ProcessOutboxList", "ProcessEmissionList",
+                    "ProcessMetricsGet", "ProcessInstanceList", "ProcessInstanceGet"
+                ],
+                ["process-operations"] =
+                [
+                    "ProcessDefinitionList", "ProcessDefinitionListVersions", "ProcessHookList",
+                    "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "ProcessInstanceList",
+                    "ProcessInstanceStart",
+                    "CaseDecisionRequestList", "CaseDecisionRequestGet"
                 ],
                 ["action-and-display-role-grants"] =
                 [

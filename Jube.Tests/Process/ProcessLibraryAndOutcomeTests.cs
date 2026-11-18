@@ -1,0 +1,549 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
+using Jube.Dto.Options;
+using Jube.Dto.Repository.ProcessBinding;
+using Jube.Process;
+using Jube.Process.Abstractions;
+using Jube.Process.Abstractions.Models;
+using Jube.Process.Fluxnova;
+using Jube.Process.Guard;
+using Jube.Service.Exceptions.Repository.Case;
+using Jube.Service.Process;
+using Jube.Service.Process.Library;
+using Jube.Service.Repository.ProcessTask;
+using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.DatabaseFixture;
+using LinqToDB;
+using LinqToDB.Async;
+using Xunit;
+using ValidationException = Jube.Service.Exceptions.Repository.ProcessDefinition.ValidationException;
+
+namespace Jube.Test.Process
+{
+    [Trait("Category", "Service")]
+    [Collection("Database")]
+    public sealed class ProcessLibraryAndOutcomeTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
+    {
+        private static readonly ProcessDefinitionGuard guard = new();
+
+        [Fact]
+        public void EveryLibraryProcessPassesTheDeploymentGuardAndUsesOnlyTheDecisionTopicsItNeeds()
+        {
+            ProcessLibrary.Definitions.Should().NotBeEmpty();
+
+            foreach (var library in ProcessLibrary.Definitions)
+            {
+                var submission = library.Kind == ProcessDefinitionKind.Dmn
+                    ? ProcessDocuments.DmnSubmission(library.Xml, library.Name)
+                    : ProcessDocuments.Bpmn(library.Xml, library.Name);
+
+                var result = guard.Inspect(submission);
+
+                result.IsAccepted.Should().BeTrue($"{library.Key}: " + string.Join("; ", result.Findings.Select(f => f.Message)));
+                result.Definition!.DefinitionKey.Should().Be(library.Key);
+            }
+
+            Topics(ProcessLibrary.DecisionTwoReviewsKey).Should().BeEquivalentTo(ProcessTopicCatalogue.DecisionApply,
+                ProcessTopicCatalogue.DecisionReject, ProcessTopicCatalogue.DecisionExpire);
+            Topics(ProcessLibrary.EscalateOnBreachKey).Should().BeEmpty("it is all human steps");
+            Topics(ProcessLibrary.RequestInformationKey).Should().BeEmpty();
+
+            guard.Inspect(ProcessDocuments.Bpmn(Xml(ProcessLibrary.TriageNewCaseKey))).Definition!.DecisionKeys
+                .Should().Equal(ProcessLibrary.ReviewRoutingKey);
+
+            var review = guard.Inspect(ProcessDocuments.Bpmn(ProcessLibrary.Definitions[0].Xml)).Definition!;
+
+            review.Topics.Should().BeEquivalentTo(ProcessTopicCatalogue.DecisionApply,
+                ProcessTopicCatalogue.DecisionReject, ProcessTopicCatalogue.DecisionExpire);
+        }
+
+        private static string Xml(string key)
+        {
+            return ProcessLibrary.Definitions.Single(d => d.Key == key).Xml;
+        }
+
+        private static IReadOnlyList<string> Topics(string key)
+        {
+            return guard.Inspect(ProcessDocuments.Bpmn(Xml(key))).Definition!.Topics;
+        }
+
+        [Fact]
+        public async Task TheLibraryIsInstalledOncePerTenantApprovedAndReadyToBindAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.ProcessDefinitionVersion
+                    .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                     && d.TenantRegistryId == world.Tenant))
+                    .DeleteAsync();
+                await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
+            }
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(ProcessLibrary.Definitions.Count);
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0, "installing again changes nothing");
+
+            var version = await (from v in work.ProcessDefinitionVersion
+                                 join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                                 where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessLibrary.DecisionReviewKey
+                                 select v).SingleAsync();
+
+            version.StatusId.Should().Be((byte)ProcessDefinitionVersionStatus.Approved);
+            version.VersionNumber.Should().Be(1);
+            version.DecidedUser.Should().Be(ProcessLibraryInstaller.Installer);
+            version.TopicsJson.Should().Contain(ProcessTopicCatalogue.DecisionApply);
+
+            var bindings = await BindingServiceAsync(world.Administrator);
+
+            (await bindings.SaveAsync(new ProcessBindingDto
+            {
+                EntityKind = (int)ProcessBindingEntityKind.Workflow,
+                EntityGuid = world.WorkflowGuid,
+                DefinitionKey = ProcessLibrary.DecisionReviewKey,
+                Mode = 2,
+                Decision = 1,
+                Enabled = true
+            })).DefinitionKey.Should().Be(ProcessLibrary.DecisionReviewKey);
+        }
+
+        [Fact]
+        public async Task OnlyTheDemonstrationWorkflowIsBoundAndTheBindingIsSwitchedOffAsync()
+        {
+            var world = await SeedAsync(bind: false);
+            var other = await SeedAsync(bind: false);
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.CaseWorkflow.Where(w => w.Id == world.WorkflowId)
+                    .Set(s => s.Name, ProcessLibraryInstaller.DemonstrationWorkflow).UpdateAsync();
+            }
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+            await installer.InstallTenantAsync(world.Tenant);
+            await installer.InstallTenantAsync(other.Tenant);
+
+            var bound = await work.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
+
+            bound.Select(b => (int)b.DecisionKindId).Should().BeEquivalentTo(
+                new[] { 1, 3, 4, 5 }, "close, reopen, hold release and hold refusal are bound");
+            bound.Should().OnlyContain(b => b.EntityGuid == world.WorkflowGuid && b.DefinitionKey == ProcessLibrary.DecisionReviewKey);
+            bound.Should().OnlyContain(b => !b.Enabled, "a library process does nothing until someone switches it on");
+            bound.Should().OnlyContain(b => b.RequiredApprovers == 1 && b.AllowOutside);
+
+            var hooks = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
+
+            hooks.Select(h => h.DefinitionKey).Should().BeEquivalentTo(ProcessLibrary.EscalateOnBreachKey,
+                ProcessLibrary.TriageNewCaseKey);
+            hooks.Should().OnlyContain(h => !h.Enabled && h.ScopeId == world.WorkflowId);
+            hooks.Select(h => (int)h.EventKindId).Should().BeEquivalentTo(new[]
+            {
+                (int)ProcessEventKind.CaseChecklistBreached, (int)ProcessEventKind.CaseCreated
+            });
+
+            (await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);
+            (await work.ProcessHook.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);
+
+            (await work.CaseDecisionRequest.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(0);
+            await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world));
+            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3, "a switched-off binding does not gate");
+        }
+
+        [Fact]
+        public async Task ACompletionCarriesItsOutcomeAndReasonToTheProcessAndAnInvalidOutcomeIsRefusedAsync()
+        {
+            var world = await SeedAsync();
+            var request = await RequestCloseAsync(world);
+
+            await using var dbContext = fx.GetDbContext();
+
+            var role = await (from u in dbContext.UserRegistry
+                              join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                              where u.Name == world.Approver
+                              select r.Name).FirstAsync();
+
+            engine.Tasks.Add((new ProcessTask("review-1", "Review the request", null, "review", "engine-1",
+                new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow), role));
+
+            var service = await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), world.Approver, TestLog.NoOp,
+                new Jube.Service.Reactivity.NullServiceChangeBus(), engine, new ProcessTenantMapper());
+
+            var listed = (await service.ListAsync()).Should().ContainSingle().Subject;
+
+            listed.DecisionRequestId.Should().Be(request.Id);
+            listed.DecisionKind.Should().Be((int)CaseDecisionKind.Close);
+            listed.CaseId.Should().Be(world.CaseId, "a decision task opens its case");
+
+            foreach (var bad in new[] { "Reject", "reject now", "9x", new string('a', 40) })
+            {
+                (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
+                        _ => throw new InvalidOperationException(), null, CancellationToken.None, bad, null)))
+                    .Should().BeOfType<ValidationException>(bad);
+            }
+
+            (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
+                    _ => throw new InvalidOperationException(), null, CancellationToken.None, "reject",
+                    new string('x', 1001)))).Should().BeOfType<ValidationException>();
+
+            await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null,
+                CancellationToken.None, "reject", "Needs the invoice");
+
+            var completed = engine.CompletedTasks.Should().ContainSingle().Subject;
+
+            completed.Variables!["review_outcome"].Raw.Should().Be("reject");
+            completed.Variables["review_reason"].Raw.Should().Be("Needs the invoice");
+        }
+
+        [Fact]
+        public async Task ARejectStepWithNoReasonOfItsOwnUsesTheReviewersReasonAsync()
+        {
+            var world = await SeedAsync();
+            var request = await RequestCloseAsync(world);
+
+            await CompleteTaskAsync(world, request, world.Approver);
+
+            var outcome = await DecideAsync(world, request, ProcessTopicCatalogue.DecisionReject,
+                new Dictionary<string, ProcessVariable> { ["review_reason"] = ProcessVariable.Text("Needs the invoice") });
+
+            outcome.Kind.Should().Be(StepOutcomeKind.Completed);
+            (await RequestsAsync(world)).Single().DecisionReason.Should().Be("Needs the invoice");
+        }
+
+        [FactIfEngine]
+        public async Task TheLibraryProcessAppliesOnApprovalAndRejectsWithTheReviewersReasonOnARealEngineAsync()
+        {
+            var options = new FluxnovaOptions
+            {
+                BaseUri = new Uri(Environment.GetEnvironmentVariable(FactIfEngineAttribute.UrlVariable)!),
+                Username = Environment.GetEnvironmentVariable(FactIfEngineAttribute.UserVariable) ?? "jubesvc",
+                Password = Environment.GetEnvironmentVariable(FactIfEngineAttribute.PasswordVariable)!
+            };
+
+            var client = new FluxnovaClient(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, options,
+                TimeProvider.System);
+            var real = new FluxnovaProcessEngine(client, new ProcessTenantMapper());
+            var source = new FluxnovaExternalTaskSource(client, options);
+
+            ProcessServiceRegistry.Register(real, new ProcessTenantMapper(), guard);
+
+            foreach (var approve in new[] { true, false })
+            {
+                var world = await SeedAsync(bind: false);
+
+                await using (var dbContext = fx.GetDbContext())
+                {
+                    await dbContext.ProcessDefinitionVersion
+                        .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                         && d.TenantRegistryId == world.Tenant))
+                        .DeleteAsync();
+                    await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
+                }
+
+                await using (var work = fx.GetDbContext())
+                {
+                    await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(world.Tenant);
+                }
+
+                var inspected = guard.Inspect(ProcessDocuments.Bpmn(ProcessLibrary.Definitions[0].Xml, "Review",
+                    world.Tenant));
+
+                await real.DeployAsync(inspected.Definition!);
+
+                await (await BindingServiceAsync(world.Administrator)).SaveAsync(new ProcessBindingDto
+                {
+                    EntityKind = (int)ProcessBindingEntityKind.Workflow,
+                    EntityGuid = world.WorkflowGuid,
+                    DefinitionKey = ProcessLibrary.DecisionReviewKey,
+                    Mode = 2,
+                    Decision = 1,
+                    Enabled = true
+                });
+
+                (await Record.ExceptionAsync(async () =>
+                        await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
+                    .Should().BeOfType<DecisionPendingException>();
+
+                var request = (await RequestsAsync(world)).Single();
+                var tenantId = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
+
+                var task = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], world.CaseId.ToString(),
+                    10)).Should().ContainSingle().Subject;
+
+                await using (var dbContext = fx.GetDbContext())
+                {
+                    await dbContext.InsertAsync(new ProcessTaskCompletion
+                    {
+                        TenantRegistryId = world.Tenant,
+                        EngineTaskId = task.Id,
+                        ProcessInstanceId = task.ProcessInstanceId,
+                        CompletedUser = world.Approver,
+                        StartedDate = DateTime.UtcNow
+                    });
+                }
+
+                var variables = new Dictionary<string, ProcessVariable>
+                {
+                    ["review_outcome"] = ProcessVariable.Text(approve ? "approve" : "reject")
+                };
+
+                if (!approve)
+                {
+                    variables["review_reason"] = ProcessVariable.Text("Needs the invoice");
+                }
+
+                await real.CompleteTaskAsync(task.Id, variables);
+
+                Func<Jube.Data.Context.DbContext> factory = () => fx.GetDbContext();
+
+                var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
+                    new ProcessIdentityResolver(factory, TestLog.NoOp),
+                    [
+                        new DecisionStepExecutor(factory,
+                            new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp,
+                                Localizers, new Jube.Service.Reactivity.NullServiceChangeBus(), null,
+                                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                                {
+                                    ["ConnectionString"] = fx.ConnectionString
+                                })), TestLog.NoOp)
+                    ],
+                    new Jube.Service.Process.Models.ProcessWorkerOptions { LongPoll = TimeSpan.FromMilliseconds(500) },
+                    TestLog.NoOp);
+
+                var wanted = approve ? CaseDecisionState.Applied : CaseDecisionState.Rejected;
+
+                for (var attempt = 0; attempt < 40
+                                      && (await RequestsAsync(world)).Single().StateId != (short)wanted; attempt++)
+                {
+                    await worker.RunOnceAsync();
+                    await Task.Delay(200);
+                }
+
+                var settled = (await RequestsAsync(world)).Single();
+
+                settled.StateId.Should().Be((short)wanted);
+                (await ReadCaseAsync(world)).ClosedStatusId.Should().Be((byte)(approve ? 3 : 0));
+
+                if (!approve)
+                {
+                    settled.DecisionReason.Should().Be("Needs the invoice");
+                }
+
+                request.Id.Should().Be(settled.Id);
+            }
+        }
+
+        [FactIfEngine]
+        public async Task TheOtherLibraryProcessesDeployAndRunOnARealEngineAsync()
+        {
+            var (real, _, world) = await InstallAndDeployAsync();
+            var tenantId = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
+
+            async Task<string> OnlyTaskAsync(string businessKey)
+            {
+                return (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], businessKey, 10))
+                    .Should().ContainSingle().Subject.Name;
+            }
+
+            await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.TriageNewCaseKey, "senior-case",
+                new Dictionary<string, ProcessVariable> { ["priority"] = ProcessVariable.Integer(5) }));
+            await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.TriageNewCaseKey, "standard-case",
+                new Dictionary<string, ProcessVariable> { ["priority"] = ProcessVariable.Integer(1) }));
+
+            (await OnlyTaskAsync("senior-case")).Should().Be("Senior review", "the decision table routes priority 5 to senior");
+            (await OnlyTaskAsync("standard-case")).Should().Be("Review");
+
+            await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.EscalateOnBreachKey, "breach-case",
+                new Dictionary<string, ProcessVariable>()));
+
+            (await OnlyTaskAsync("breach-case")).Should().Be("Review the breach");
+
+            await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.RequestInformationKey, "info-case",
+                new Dictionary<string, ProcessVariable>()));
+
+            var ask = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], "info-case", 10)).Single();
+
+            ask.Name.Should().Be("Ask for the information");
+
+            await real.CompleteTaskAsync(ask.Id, null);
+
+            (await real.CorrelateMessageAsync(tenantId, "information-received", "info-case", null)).Should().BeTrue();
+            (await OnlyTaskAsync("info-case")).Should().Be("Review the reply");
+        }
+
+        [FactIfEngine]
+        public async Task TwoReviewsApplyOnlyWhenTwoDifferentPeopleApprovedAsync()
+        {
+            var (real, source, world) = await InstallAndDeployAsync();
+
+            foreach (var distinct in new[] { true, false })
+            {
+                var round = await SeedAsync(bind: false);
+
+                await using (var work = fx.GetDbContext())
+                {
+                    await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(round.Tenant);
+                }
+
+                foreach (var library in ProcessLibrary.Definitions)
+                {
+                    await real.DeployAsync(guard.Inspect(library.Kind == ProcessDefinitionKind.Dmn
+                        ? ProcessDocuments.DmnSubmission(library.Xml, library.Name, round.Tenant)
+                        : ProcessDocuments.Bpmn(library.Xml, library.Name, round.Tenant)).Definition!);
+                }
+
+                await (await BindingServiceAsync(round.Administrator)).SaveAsync(new ProcessBindingDto
+                {
+                    EntityKind = (int)ProcessBindingEntityKind.Workflow,
+                    EntityGuid = round.WorkflowGuid,
+                    DefinitionKey = ProcessLibrary.DecisionTwoReviewsKey,
+                    Mode = 2,
+                    Decision = 1,
+                    Enabled = true,
+                    RequiredApprovers = 2
+                });
+
+                (await Record.ExceptionAsync(async () =>
+                        await (await CaseServiceAsync(round.Requester)).UpdateAsync(CloseModel(round))))
+                    .Should().BeOfType<Jube.Service.Exceptions.Repository.Case.DecisionPendingException>();
+
+                var tenantId = new ProcessTenantMapper().ToEngineTenantId(round.Tenant);
+                var first = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
+                    .Should().ContainSingle().Subject;
+
+                first.Name.Should().Be("First review");
+
+                await FinishReviewAsync(real, round, first, round.Approver);
+
+                var second = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
+                    .Should().ContainSingle().Subject;
+
+                second.Name.Should().Be("Second review");
+
+                await FinishReviewAsync(real, round, second, distinct ? round.Administrator : round.Approver);
+
+                var wanted = distinct ? CaseDecisionState.Applied : CaseDecisionState.Rejected;
+
+                await RunWorkerUntilAsync(source, async () =>
+                    (await RequestsAsync(round)).Single().StateId == (short)wanted);
+
+                (await ReadCaseAsync(round)).ClosedStatusId.Should().Be((byte)(distinct ? 3 : 0),
+                    distinct ? "two different approvers" : "one person approved twice, so apply fell short and the request was rejected");
+            }
+
+            world.Should().NotBeNull();
+        }
+
+        private async Task FinishReviewAsync(
+            Jube.Process.Fluxnova.FluxnovaProcessEngine real, World round, Jube.Process.Abstractions.Models.ProcessTask task,
+            string user)
+        {
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.InsertAsync(new ProcessTaskCompletion
+                {
+                    TenantRegistryId = round.Tenant,
+                    EngineTaskId = task.Id,
+                    ProcessInstanceId = task.ProcessInstanceId,
+                    CompletedUser = user,
+                    StartedDate = DateTime.UtcNow
+                });
+            }
+
+            await real.CompleteTaskAsync(task.Id, new Dictionary<string, ProcessVariable>
+            {
+                [$"{task.TaskDefinitionKey}_outcome"] = ProcessVariable.Text("approve")
+            });
+        }
+
+        private async Task RunWorkerUntilAsync(Jube.Process.Fluxnova.FluxnovaExternalTaskSource source, Func<Task<bool>> done)
+        {
+            Func<Jube.Data.Context.DbContext> factory = () => fx.GetDbContext();
+
+            var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
+                new ProcessIdentityResolver(factory, TestLog.NoOp),
+                [
+                    new DecisionStepExecutor(factory,
+                        new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp, Localizers,
+                            new Jube.Service.Reactivity.NullServiceChangeBus(), null,
+                            TestDynamicEnvironment.Create(new Dictionary<string, string>
+                            {
+                                ["ConnectionString"] = fx.ConnectionString
+                            })), TestLog.NoOp)
+                ],
+                new Jube.Service.Process.Models.ProcessWorkerOptions { LongPoll = TimeSpan.FromMilliseconds(500) },
+                TestLog.NoOp);
+
+            for (var attempt = 0; attempt < 40 && !await done(); attempt++)
+            {
+                await worker.RunOnceAsync();
+                await Task.Delay(200);
+            }
+
+            (await done()).Should().BeTrue("the worker should have handled the step");
+        }
+
+        private async Task<(FluxnovaProcessEngine Real, FluxnovaExternalTaskSource Source, World World)>
+            InstallAndDeployAsync()
+        {
+            var options = new FluxnovaOptions
+            {
+                BaseUri = new Uri(Environment.GetEnvironmentVariable(FactIfEngineAttribute.UrlVariable)!),
+                Username = Environment.GetEnvironmentVariable(FactIfEngineAttribute.UserVariable) ?? "jubesvc",
+                Password = Environment.GetEnvironmentVariable(FactIfEngineAttribute.PasswordVariable)!
+            };
+
+            var client = new FluxnovaClient(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, options,
+                TimeProvider.System);
+            var real = new FluxnovaProcessEngine(client, new ProcessTenantMapper());
+
+            ProcessServiceRegistry.Register(real, new ProcessTenantMapper(), guard);
+
+            var world = await SeedAsync(bind: false);
+
+            await using (var work = fx.GetDbContext())
+            {
+                await new ProcessLibraryInstaller(work, guard, TestLog.NoOp).InstallTenantAsync(world.Tenant);
+            }
+
+            foreach (var library in ProcessLibrary.Definitions)
+            {
+                await real.DeployAsync(guard.Inspect(library.Kind == ProcessDefinitionKind.Dmn
+                    ? ProcessDocuments.DmnSubmission(library.Xml, library.Name, world.Tenant)
+                    : ProcessDocuments.Bpmn(library.Xml, library.Name, world.Tenant)).Definition!);
+            }
+
+            return (real, new FluxnovaExternalTaskSource(client, options), world);
+        }
+
+        private static readonly Microsoft.Extensions.Localization.IStringLocalizerFactory Localizers =
+            new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
+                Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Localization.LocalizationOptions()),
+                Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+    }
+}

@@ -89,6 +89,25 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task<List<UserNotification>> ListActiveByDedupePrefixAsync(int tenantRegistryId, string prefix,
+            CancellationToken token = default)
+        {
+            return dbContext.UserNotification
+                .Where(w => w.TenantRegistryId == tenantRegistryId
+                            && w.DedupeKey.StartsWith(prefix)
+                            && w.ResolvedDate == null
+                            && w.DismissedDate == null)
+                .ToListAsync(token);
+        }
+
+        public Task<int> ResolveAsync(IReadOnlyCollection<long> ids, CancellationToken token = default)
+        {
+            return dbContext.UserNotification
+                .Where(w => ids.Contains(w.Id) && w.ResolvedDate == null)
+                .Set(s => s.ResolvedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
+        }
+
         public Task<int> ResolveForCaseAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.UserNotification

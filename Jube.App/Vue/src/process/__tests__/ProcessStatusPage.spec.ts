@@ -1,0 +1,212 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {defineComponent, h} from 'vue'
+import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import ProcessStatusPage from '../ProcessStatusPage.vue'
+import {duration, engineHealthy, keepingUp} from '../statusApi'
+
+const me = vi.fn()
+
+vi.mock('vue-router', () => ({
+  RouterLink: defineComponent({
+    props: {to: {type: [Object, String], default: ''}},
+    setup: (_props, {slots}) => () => h('a', slots.default?.()),
+  }),
+}))
+
+vi.mock('../../auth/me', async (original) => ({
+  ...(await original<typeof import('../../auth/me')>()),
+  meQueryOptions: {queryKey: ['me-status-test'], queryFn: () => me()},
+}))
+
+let harness: Harness | undefined
+let api: ReturnType<typeof stubApi> | undefined
+
+afterEach(() => {
+  harness?.unmount()
+  harness = undefined
+  api?.restore()
+  api = undefined
+  vi.clearAllMocks()
+})
+
+const emissionRoute: StubRoute = [
+  'GET',
+  /\/Emissions\?problems=true$/,
+  () => ({
+    status: 200,
+    body: [
+      {id: 5, eventKind: 1, businessKey: '42', status: 3, outboxId: null, reasonCode: 'TenantUnresolved', eventJson: '{}', createdDate: '2026-11-17T09:00:00Z'},
+    ],
+  }),
+]
+
+function status(patch: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    engine: {reachable: true, authenticated: true, version: '3.2.0', roundTripMilliseconds: 12, problem: null},
+    load: {activeInstances: 4, completedLastDay: 9, openIncidents: 2},
+    backlog: [
+      {topic: 'jube.step.a', waiting: 3, locked: 1, oldestWaiting: '2026-11-17T09:00:00Z', oldestWaitingSeconds: 90},
+      {topic: 'jube.step.b', waiting: 0, locked: 0, oldestWaiting: null, oldestWaitingSeconds: null},
+    ],
+    outbox: {pending: 1, processing: 0, done: 8, dead: 2, oldestPendingSeconds: 30},
+    steps: {completed: 5, modelledErrors: 1, failed: 2, running: 1, unacknowledged: 0},
+    emissions: {recorded: 11, failed: 1, skipped: 2},
+    enabledHooks: 3,
+    definitions: [{definitionKey: 'review', approvedVersion: 2, instancesStarted: 7, lastStarted: '2026-11-17T09:00:00Z'}],
+    metrics: {
+      since: '2026-11-17T08:00:00Z', instancesStarted: 7, stepsCompleted: 5, stepsModelledError: 1, stepsFailed: 2,
+      eventsDone: 8, eventsDeferred: 1, eventsRetried: 0, eventsDead: 2,
+    },
+    ...patch,
+  }
+}
+
+const dead = {
+  id: 41,
+  eventKind: 1,
+  businessKey: 'case-9',
+  status: 4,
+  attempts: 8,
+  reasonCode: 'NotApproved',
+  createdDate: '2026-11-17T09:00:00Z',
+  nextAttemptDate: '2026-11-17T09:00:00Z',
+  hooksMatched: null,
+  hooksFired: null,
+}
+
+async function click(testId: string): Promise<void> {
+  const element = harness!.byTestId(testId) as HTMLElement
+
+  expect(element, testId).not.toBeNull()
+  element.click()
+  await harness!.settle()
+}
+
+describe('ProcessStatusPage', () => {
+  it('denies someone without permission 86 and loads nothing', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('status-denied')).not.toBeNull()
+    expect(api.calls.filter((c) => c.path.startsWith('/api/ProcessMonitoring'))).toEqual([])
+  })
+
+  it('shows the engine, load, backlog, queue, steps, definitions and counters', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('status-engine')?.textContent).toContain('3.2.0')
+    expect(harness.byTestId('status-load')?.textContent).toContain('9')
+    expect(harness.byTestId('status-backlog')?.textContent).toContain('jube.step.a')
+    expect(harness.byTestId('status-queue')?.textContent).toContain('30')
+    expect(harness.byTestId('status-steps')?.textContent).toContain('5')
+    expect(harness.byTestId('status-definitions')?.textContent).toContain('review')
+    expect(harness.byTestId('status-metrics')?.textContent).toContain('7')
+    expect(harness.byTestId('status-dead')?.textContent).toContain('NotApproved')
+    expect(harness.byTestId('status-emissions')?.textContent).toContain('TenantUnresolved')
+    expect(harness.byTestId('status-emissions')?.textContent).toContain('11')
+  })
+
+  it('offers requeue only to someone who also holds permission 84', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('requeue-41')).toBeNull()
+  })
+
+  it('requeues a dead event for an administrator', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86, 84], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+      ['GET', /\/Outbox\?status=4$/, () => ({status: 200, body: [dead]})],
+      ['POST', /\/Outbox\/41\/Requeue$/, () => ({status: 204})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+    await click('requeue-41')
+
+    expect(api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/Outbox/41/Requeue'))).toBe(true)
+  })
+
+  it('says so in words when the engine is down and shows no load', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([
+      [
+        'GET',
+        /\/Status$/,
+        () => ({
+          status: 200,
+          body: status({
+            engine: {reachable: false, authenticated: false, version: null, roundTripMilliseconds: 5, problem: 'The engine could not be reached.'},
+            load: null,
+            backlog: [],
+          }),
+        }),
+      ],
+      ['GET', /\/Outbox/, () => ({status: 200, body: []})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('status-problem')?.textContent).toContain('could not be reached')
+    expect(harness.byTestId('status-load')?.textContent).not.toContain('Running instances')
+  })
+
+  it('shows a plain failure when the status cannot be loaded', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([['GET', /\/Status$/, () => ({status: 500})]])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('status-failed')).not.toBeNull()
+  })
+})
+
+describe('status helpers', () => {
+  it('expresses waits in the largest sensible unit', () => {
+    expect(duration(45)).toEqual({unit: 'seconds', value: 45})
+    expect(duration(600)).toEqual({unit: 'minutes', value: 10})
+    expect(duration(7200)).toEqual({unit: 'hours', value: 2})
+    expect(duration(400000)).toEqual({unit: 'days', value: 5})
+    expect(duration(-3)).toEqual({unit: 'seconds', value: 0})
+  })
+
+  it('needs both reachability and accepted credentials to call the engine healthy', () => {
+    const base = {reachable: true, authenticated: true, version: null, roundTripMilliseconds: 1, problem: null}
+
+    expect(engineHealthy(base)).toBe(true)
+    expect(engineHealthy({...base, authenticated: false})).toBe(false)
+    expect(engineHealthy({...base, reachable: false})).toBe(false)
+  })
+
+  it('judges whether the worker keeps up by the oldest wait', () => {
+    const row = (oldestWaitingSeconds: number | null) => ({
+      topic: 't', waiting: 1, locked: 0, oldestWaiting: null, oldestWaitingSeconds,
+    })
+
+    expect(keepingUp([row(10), row(null)], 60)).toBe(true)
+    expect(keepingUp([row(10), row(90)], 60)).toBe(false)
+  })
+})

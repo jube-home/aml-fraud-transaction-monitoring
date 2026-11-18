@@ -18,6 +18,7 @@ import {useMutation, useQueryClient} from '@tanstack/vue-query'
 import {NotebookPen} from 'lucide-vue-next'
 import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
+import {decisionAllKey, decisionKey, decisionPending, noteGateRefusal} from './decisionApi'
 import {operationsApi, type Choice} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -67,12 +68,16 @@ const save = useMutation({
       caseId: props.detail.id,
     })
 
+    if (decisionPending(saved)) {
+      return {pending: true, unattached: files.value.length}
+    }
+
     let unattached = 0
 
     for (const file of files.value) {
       try {
         await operationsApi.attachFile(
-          {caseKey, caseKeyValue, caseId: props.detail.id, caseNoteId: saved.id},
+          {caseKey, caseKeyValue, caseId: props.detail.id, caseNoteId: (saved as {id: number}).id},
           file,
         )
       } catch {
@@ -80,10 +85,16 @@ const save = useMutation({
       }
     }
 
-    return unattached
+    return {pending: false, unattached}
   },
-  onSuccess: (unattached) => {
-    if (unattached > 0) {
+  onSuccess: ({pending, unattached}) => {
+    if (pending) {
+      toasts.info(t('caseDetail.decision.sent'))
+      void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
+      void client.invalidateQueries({queryKey: decisionAllKey(props.detail.id)})
+
+      if (unattached > 0) toasts.error(t('caseDetail.decision.filesNotCarried', {n: unattached}))
+    } else if (unattached > 0) {
       toasts.error(t('caseDetail.decide.notAttached', {n: unattached}))
     } else {
       toasts.success(t('caseDetail.decide.noteAdded'))
@@ -92,7 +103,9 @@ const save = useMutation({
     void client.invalidateQueries({queryKey: ['service', 'Case']})
     emit('close')
   },
-  onError: (error) => toasts.apiError(error),
+  onError: (error) => {
+    if (!noteGateRefusal(error, toasts, t)) toasts.apiError(error)
+  },
 })
 
 function pick(event: Event) {

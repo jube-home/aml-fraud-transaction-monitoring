@@ -1,0 +1,525 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System.ComponentModel;
+using System.Text.RegularExpressions;
+using Jube.Data.Context;
+using Jube.Service.Agent.Models;
+using Jube.Data.Repository;
+using Jube.Dto.Repository.ProcessInstance;
+using Jube.Process.Abstractions;
+using Jube.Process.Abstractions.Exceptions;
+using Jube.Process.Abstractions.Interfaces;
+using Jube.Process.Abstractions.Models;
+using Jube.Service.Exceptions.Repository.ProcessDefinition;
+using Jube.Service.Observability;
+using Jube.Service.Process;
+using Jube.Service.Process.Models;
+using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.ProcessDefinition;
+using Jube.Service.Security;
+using log4net;
+
+namespace Jube.Service.Repository.ProcessInstance
+{
+    public sealed class ProcessInstanceService
+    {
+        public const int StartPermission = 82;
+        public const int MaximumVariableValueCharacters = ProcessVariable.MaxTextCharacters;
+        public const int MaximumListed = 100;
+        public const int AdministerIncidentsPermission = 84;
+        public const int MaximumVariablesShown = 100;
+        public const int MaximumVariableCharactersShown = 500;
+        public const int RetryAttempts = 3;
+
+        private static readonly int[] startPermissions = [StartPermission];
+        private static readonly int[] incidentPermissions = [AdministerIncidentsPermission];
+        private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+
+        private readonly ILog auditLog;
+        private readonly DbContext dbContext;
+        private readonly IProcessEngine engine;
+        private readonly ILog log;
+        private readonly PermissionValidation permissionValidation;
+        private readonly IServiceChangeBus serviceChangeBus;
+        private readonly int tenantRegistryId;
+        private readonly IProcessTenantMapper tenantMapper;
+        private readonly string userName;
+
+        private ProcessInstanceService(
+            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation,
+            ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper)
+        {
+            this.dbContext = dbContext;
+            this.userName = userName;
+            this.tenantRegistryId = tenantRegistryId;
+            this.permissionValidation = permissionValidation;
+            this.log = log;
+            this.auditLog = auditLog;
+            this.serviceChangeBus = serviceChangeBus;
+            this.engine = engine;
+            this.tenantMapper = tenantMapper;
+        }
+
+        public static IReadOnlyList<int> RequiredPermissions => startPermissions;
+
+        public static Task<ProcessInstanceService> CreateAsync(
+            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
+            IProcessEngine engine, IProcessTenantMapper tenantMapper, CancellationToken token = default)
+        {
+            return CreateAsync(dbContext, userName, log, serviceChangeBus, engine, tenantMapper,
+                LogManager.GetLogger("Jube.Audit"), token);
+        }
+
+        internal static async Task<ProcessInstanceService> CreateAsync(
+            DbContext dbContext, string? userName, ILog log, IServiceChangeBus serviceChangeBus,
+            IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
+            CancellationToken token = default)
+        {
+            if (string.IsNullOrWhiteSpace(userName))
+            {
+                throw new NotAuthenticatedException("The request is not authenticated.");
+            }
+
+            var resolvedTenantRegistryId = await UserInTenantRepository
+                .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
+
+            if (resolvedTenantRegistryId is null)
+            {
+                throw new NotAuthenticatedException("The request is not authenticated.");
+            }
+
+            var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
+                .ConfigureAwait(false);
+
+            return new ProcessInstanceService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log, auditLog, serviceChangeBus, engine, tenantMapper);
+        }
+
+        [Description("Starts one instance of an approved BPMN process on the process engine, for the caller. The caller must hold every permission the process requires. A business key says what the instance is about, such as a case id, and a request id makes repeating the call start nothing new. Variables are text, at most 40.")]
+        [ServiceOperation("ProcessInstanceStart", OperationKind.Write)]
+        public Task<ProcessStartResultDto> StartAsync(ProcessStartRequestDto request, CancellationToken token = default)
+        {
+            return RunAsync("Start", startPermissions, async op =>
+            {
+                var definitionKey = request.DefinitionKey?.Trim() ?? string.Empty;
+
+                if (definitionKey.Length is 0 or > 64)
+                {
+                    throw new ValidationException("DefinitionKey must be 1 to 64 characters.");
+                }
+
+                var businessKey = string.IsNullOrWhiteSpace(request.BusinessKey)
+                    ? Guid.NewGuid().ToString("N")
+                    : request.BusinessKey.Trim();
+
+                if (businessKey.Length > ProcessEventCatalogue.MaximumBusinessKeyCharacters)
+                {
+                    throw new ValidationException(
+                        $"BusinessKey must be at most {ProcessEventCatalogue.MaximumBusinessKeyCharacters} characters.");
+                }
+
+                var variables = ValidateVariables(request.Variables ?? []);
+
+                var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper)
+                    .StartAsync(new StartProcessCommand(
+                        definitionKey, businessKey,
+                        ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid()),
+                        variables, userName, permissionValidation.HoldsAll), token).ConfigureAwait(false);
+
+                op.Entity((int)Math.Min(started.InstanceId, int.MaxValue));
+
+                if (!started.AlreadyStarted)
+                {
+                    op.Created();
+                }
+
+                return new ProcessStartResultDto
+                {
+                    InstanceId = started.InstanceId,
+                    DefinitionKey = started.DefinitionKey,
+                    BusinessKey = started.BusinessKey,
+                    AlreadyStarted = started.AlreadyStarted
+                };
+            });
+        }
+
+        [Description("Lists the process instances Jube started that the caller is permitted to see, newest first, optionally for one business key (for example a case id) or one process, with the engine's state for each. A state of UNKNOWN means the engine could not be asked. Read-only.")]
+        [ServiceOperation("ProcessInstanceList", OperationKind.Read, Idempotent = true)]
+        public Task<List<ProcessInstanceDto>> ListAsync(
+            string? businessKey, string? definitionKey, CancellationToken token = default)
+        {
+            return RunAsync("List", startPermissions, async op =>
+            {
+                var rows = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
+                    .ListAsync(string.IsNullOrWhiteSpace(businessKey) ? null : businessKey.Trim(),
+                        string.IsNullOrWhiteSpace(definitionKey) ? null : definitionKey.Trim(), MaximumListed * 3,
+                        token).ConfigureAwait(false);
+
+                var versionRepository = new ProcessDefinitionVersionRepository(dbContext, userName);
+                var versions = new List<Data.Poco.ProcessDefinitionVersion>();
+
+                foreach (var id in rows.Select(r => r.DefinitionVersionId).Distinct())
+                {
+                    var version = await versionRepository.GetByIdAsync(id, token).ConfigureAwait(false);
+
+                    if (version is not null)
+                    {
+                        versions.Add(version);
+                    }
+                }
+
+                var visible = versions
+                    .Where(v => permissionValidation.HoldsAll(
+                        ProcessDefinitionMapper.ToIntList(v.RequiredPermissionsJson)))
+                    .Select(v => v.Id)
+                    .ToHashSet();
+
+                var shown = rows.Where(r => visible.Contains(r.DefinitionVersionId)).Take(MaximumListed).ToList();
+                var states = await StatesAsync(shown, businessKey, definitionKey, token).ConfigureAwait(false);
+
+                op.Rows(shown.Count);
+
+                return shown.Select(r =>
+                {
+                    states.TryGetValue(r.EngineInstanceId ?? string.Empty, out var summary);
+
+                    return new ProcessInstanceDto
+                    {
+                        InstanceId = r.Id,
+                        DefinitionKey = r.DefinitionKey,
+                        BusinessKey = r.BusinessKey,
+                        StartedUser = r.StartedUser,
+                        HookId = r.HookId,
+                        CreatedDate = r.CreatedDate,
+                        State = summary?.State ?? "UNKNOWN",
+                        EndTime = summary?.EndTime
+                    };
+                }).ToList();
+            });
+        }
+
+        [Description("Traces one process instance: the version it runs, the engine's state, the activities in " +
+                     "the order they ran with the ones still waiting, incidents with their activity and message, the " +
+                     "steps Jube ran with outcome code, attempts and whether the engine was told, and the instance " +
+                     "variables. Use it to say where an instance is stuck and why. Only instances of processes the " +
+                     "caller may start are visible. Read-only.")]
+        [ServiceOperation("ProcessInstanceGet", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessInstanceDetailDto> GetAsync(
+            [Description("The Jube process instance id, from ProcessInstanceList.")] long instanceId,
+            CancellationToken token = default)
+        {
+            return RunAsync("Get", startPermissions, async op =>
+            {
+                var (row, version) = await RequireVisibleAsync(instanceId, token).ConfigureAwait(false);
+                var detail = new ProcessInstanceDetailDto
+                {
+                    Instance = new ProcessInstanceDto
+                    {
+                        InstanceId = row.Id,
+                        DefinitionKey = row.DefinitionKey,
+                        BusinessKey = row.BusinessKey,
+                        StartedUser = row.StartedUser,
+                        HookId = row.HookId,
+                        CreatedDate = row.CreatedDate
+                    },
+                    DiagramXml = version.Content,
+                    VersionNumber = version.VersionNumber
+                };
+
+                var steps = row.EngineInstanceId is null
+                    ? []
+                    : await new ProcessStepLedgerRepository(dbContext)
+                        .ListByTenantAsync(tenantRegistryId, row.EngineInstanceId, 200, token).ConfigureAwait(false);
+
+                detail.Steps = [.. steps.OrderBy(s => s.Id).Select(s => new ProcessStepDto
+                {
+                    Topic = s.Topic,
+                    ActivityId = s.ActivityId,
+                    Status = s.StatusId,
+                    Attempts = s.Attempts,
+                    ErrorCode = s.ErrorCode,
+                    StartedDate = s.StartedDate,
+                    FinishedDate = s.FinishedDate,
+                    AcknowledgedDate = s.AcknowledgedDate,
+                    CorrelationId = s.Topic.StartsWith(ProcessTopicCatalogue.AgentPrefix, StringComparison.Ordinal)
+                        ? $"process:{s.ProcessInstanceId}:{s.ExternalTaskId}"
+                        : null
+                })];
+
+                if (row.EngineInstanceId is null)
+                {
+                    detail.EngineReachable = false;
+
+                    return detail;
+                }
+
+                try
+                {
+                    var found = await engine.FindInstancesAsync(tenantMapper.ToEngineTenantId(tenantRegistryId),
+                        row.BusinessKey, row.DefinitionKey, MaximumListed, token).ConfigureAwait(false);
+
+                    var summary = found.FirstOrDefault(f => f.Id == row.EngineInstanceId);
+
+                    detail.Instance.State = summary?.State ?? "UNKNOWN";
+                    detail.Instance.EndTime = summary?.EndTime;
+
+                    detail.Activities = [.. (await engine.GetActivityHistoryAsync(row.EngineInstanceId, token)
+                        .ConfigureAwait(false)).Select(a => new ProcessActivityDto
+                    {
+                        ActivityId = a.ActivityId,
+                        Name = a.ActivityName,
+                        Type = a.ActivityType,
+                        Canceled = a.Canceled,
+                        StartTime = a.StartTime,
+                        EndTime = a.EndTime
+                    })];
+
+                    var mayRetry = permissionValidation.Holds(AdministerIncidentsPermission);
+
+                    detail.Incidents = [.. (await engine.GetIncidentsAsync(row.EngineInstanceId, token)
+                        .ConfigureAwait(false)).Select(i => new ProcessIncidentDto
+                    {
+                        Id = i.Id,
+                        Type = i.IncidentType,
+                        Message = i.Message,
+                        ActivityId = i.ActivityId,
+                        Timestamp = i.Timestamp,
+                        Open = i.Open,
+                        CanRetry = mayRetry && i.Open && i.ExternalTaskId is not null
+                    })];
+
+                    detail.Variables = [.. (await engine.GetVariablesAsync(row.EngineInstanceId,
+                            MaximumVariablesShown + 20, token).ConfigureAwait(false))
+                        .Where(v => !v.Key.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(v => v.Key, StringComparer.Ordinal)
+                        .Take(MaximumVariablesShown)
+                        .Select(v => new ProcessVariableDto
+                        {
+                            Name = v.Key,
+                            Type = v.Value.Type.ToString(),
+                            Value = v.Value.Raw is { Length: > MaximumVariableCharactersShown } raw
+                                ? raw[..MaximumVariableCharactersShown]
+                                : v.Value.Raw
+                        })];
+                }
+                catch (ProcessEngineException ex)
+                {
+                    log.Warn($"ProcessInstance.Get: the engine could not be asked ({ex.GetType().Name}).");
+                    detail.EngineReachable = false;
+                }
+
+                op.Entity((int)Math.Min(instanceId, int.MaxValue));
+
+                return detail;
+            });
+        }
+
+        public Task CancelAsync(long instanceId, string? reason, CancellationToken token = default)
+        {
+            return RunAsync("Cancel", incidentPermissions, async op =>
+            {
+                var note = reason?.Trim() ?? string.Empty;
+
+                if (note.Length is 0 or > 2000)
+                {
+                    throw new ValidationException("A reason of 1 to 2000 characters is needed to cancel an instance.");
+                }
+
+                var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
+                var row = await instances.GetByIdAsync(instanceId, token).ConfigureAwait(false)
+                          ?? throw new NotFoundException("There is no such process instance.");
+
+                if (row.StateId != ProcessCompletionPolicy.Running)
+                {
+                    throw new ConflictException("The instance is no longer running, so it cannot be cancelled.");
+                }
+
+                if (!string.IsNullOrEmpty(row.EngineInstanceId))
+                {
+                    try
+                    {
+                        await engine.CancelInstanceAsync(row.EngineInstanceId, note, token).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log.Warn($"ProcessInstance.Cancel: instance {instanceId} is cancelled in Jube, but the " +
+                                 $"engine could not be told ({ex.GetType().Name}).");
+                    }
+                }
+
+                await instances.MarkEndedAsync(instanceId, ProcessCompletionPolicy.Cancelled, userName, note, token)
+                    .ConfigureAwait(false);
+
+                op.Entity((int)Math.Min(instanceId, int.MaxValue));
+                op.Updated();
+
+                return true;
+            });
+        }
+
+        public Task RetryIncidentAsync(long instanceId, string incidentId, CancellationToken token = default)
+        {
+            return RunAsync("RetryIncident", incidentPermissions, async op =>
+            {
+                var (row, _) = await RequireVisibleAsync(instanceId, token).ConfigureAwait(false);
+
+                if (row.EngineInstanceId is null)
+                {
+                    throw new ConflictException("The engine has not confirmed this instance, so it has no incident.");
+                }
+
+                var incident = (await engine.GetIncidentsAsync(row.EngineInstanceId, token).ConfigureAwait(false))
+                    .FirstOrDefault(i => i.Id == incidentId)
+                               ?? throw new NotFoundException("There is no such incident on this instance.");
+
+                if (!incident.Open || incident.ExternalTaskId is null)
+                {
+                    throw new ConflictException("Only an open incident on a failed step can be retried.");
+                }
+
+                await engine.SetExternalTaskRetriesAsync(incident.ExternalTaskId, RetryAttempts, token)
+                    .ConfigureAwait(false);
+
+                op.Entity((int)Math.Min(instanceId, int.MaxValue));
+                op.Updated();
+
+                return true;
+            });
+        }
+
+        private async Task<(Data.Poco.ProcessInstance Row, Data.Poco.ProcessDefinitionVersion Version)>
+            RequireVisibleAsync(long instanceId, CancellationToken token)
+        {
+            var row = await new ProcessInstanceRepository(dbContext, tenantRegistryId).GetByIdAsync(instanceId, token)
+                .ConfigureAwait(false);
+
+            var version = row is null
+                ? null
+                : await new ProcessDefinitionVersionRepository(dbContext, userName)
+                    .GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
+
+            if (row is null || version is null
+                || !permissionValidation.HoldsAll(ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)))
+            {
+                throw new NotFoundException("There is no such process instance.");
+            }
+
+            return (row, version);
+        }
+
+        private async Task<Dictionary<string, ProcessInstanceSummary>> StatesAsync(
+            List<Data.Poco.ProcessInstance> rows, string? businessKey, string? definitionKey, CancellationToken token)
+        {
+            if (rows.Count == 0)
+            {
+                return [];
+            }
+
+            try
+            {
+                var found = await engine.FindInstancesAsync(tenantMapper.ToEngineTenantId(tenantRegistryId),
+                    string.IsNullOrWhiteSpace(businessKey) ? null : businessKey.Trim(),
+                    string.IsNullOrWhiteSpace(definitionKey) ? null : definitionKey.Trim(), MaximumListed * 3,
+                    token).ConfigureAwait(false);
+
+                return found.GroupBy(f => f.Id).ToDictionary(g => g.Key, g => g.First());
+            }
+            catch (ProcessEngineException ex)
+            {
+                log.Warn($"ProcessInstance.List: the engine could not be asked for state ({ex.GetType().Name}).");
+
+                return [];
+            }
+        }
+
+        private static Dictionary<string, object?> ValidateVariables(Dictionary<string, string> supplied)
+        {
+            if (supplied.Count > ProcessEventCatalogue.MaximumVariables)
+            {
+                throw new ValidationException(
+                    $"At most {ProcessEventCatalogue.MaximumVariables} variables can be supplied.");
+            }
+
+            var result = new Dictionary<string, object?>(StringComparer.Ordinal);
+
+            foreach (var (name, value) in supplied)
+            {
+                if (!variableName.IsMatch(name) || name.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ValidationException(
+                        $"The variable name '{name}' is not allowed: use a letter then letters, digits or " +
+                        "underscores, up to 64 characters, and not a name starting with 'jube'.");
+                }
+
+                if ((value ?? string.Empty).Length > MaximumVariableValueCharacters)
+                {
+                    throw new ValidationException(
+                        $"The variable '{name}' is longer than {MaximumVariableValueCharacters} characters.");
+                }
+
+                result[name] = value ?? string.Empty;
+            }
+
+            return result;
+        }
+
+        private async Task<T> RunAsync<T>(string operation, int[] required, Func<OperationScope, Task<T>> action)
+        {
+            using var op = OperationScope.Start("ProcessInstance", operation, userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                if (!permissionValidation.ActiveUser || !permissionValidation.Validate(required))
+                {
+                    throw new ForbiddenException("The permission needed for this is not held.", required);
+                }
+
+                return await action(op).ConfigureAwait(false);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (ConflictException)
+            {
+                op.Outcome("conflict");
+                throw;
+            }
+            catch (ValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ProcessInstance.{operation}: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+    }
+}

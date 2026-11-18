@@ -39,6 +39,8 @@ import CaseLede from '../cases/detail/CaseLede.vue'
 import CaseNotesSection from '../cases/detail/CaseNotesSection.vue'
 import CaseResearchSection from '../cases/detail/CaseResearchSection.vue'
 import CaseDispatches from '../cases/detail/CaseDispatches.vue'
+import CaseDecisions from '../cases/detail/CaseDecisions.vue'
+import CaseProcesses from '../cases/detail/CaseProcesses.vue'
 import CaseFormEntries from '../cases/detail/CaseFormEntries.vue'
 import CaseNetwork from '../cases/detail/CaseNetwork.vue'
 import CaseDashboard from '../cases/detail/CaseDashboard.vue'
@@ -622,6 +624,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             :help="helpOf('messages')"
           >
             <CaseDispatches :case-id="detail.data.value.id"/>
+            <CaseDecisions :case-id="detail.data.value.id"/>
+            <CaseProcesses :case-id="detail.data.value.id"/>
           </CanvasSection>
         </div>
 

@@ -76,6 +76,10 @@
         <ProjectReference Include="..\Jube.Migrations\Jube.Migrations.csproj"/>
         <ProjectReference Include="..\Jube.Parser\Jube.Parser.csproj"/>
         <ProjectReference Include="..\Jube.Preservation\Jube.Preservation.csproj"/>
+        <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Fluxnova\Jube.Process.Fluxnova.csproj"/>
+        <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
         <ProjectReference Include="..\Jube.Service\Jube.Service.csproj"/>
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>

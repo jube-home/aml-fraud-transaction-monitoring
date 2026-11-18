@@ -13,6 +13,8 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Process;
+using Jube.Process.Abstractions.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseResearch;
@@ -170,6 +172,14 @@ namespace Jube.Service.Repository.CaseResearch
 
                 op.Entity(saved.Id);
                 op.Created();
+
+                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, model.CaseId,
+                    ProcessEventKind.CaseResearchRecorded,
+                    new Dictionary<string, object>
+                    {
+                        ["researchId"] = (long)saved.Id,
+                        ["source"] = AgentInvocationScope.Active ? "AskJooby" : "User"
+                    }, userName, token).ConfigureAwait(false);
 
                 return CaseResearchMapper.ToDto(saved, sources);
             }

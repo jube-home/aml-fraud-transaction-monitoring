@@ -45,19 +45,19 @@ namespace Jube.Data.Repository
         private IQueryable<CaseChecklistItem> Visible()
         {
             return from i in dbContext.CaseChecklistItem
-                join c in dbContext.Case on i.CaseId equals c.Id
-                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                where (w.Deleted == 0 || w.Deleted == null) && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                select i;
+                   join c in dbContext.Case on i.CaseId equals c.Id
+                   join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                   where (w.Deleted == 0 || w.Deleted == null) && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                   select i;
         }
 
         private Task<bool> CaseInTenantAsync(int caseId, CancellationToken token)
         {
             return (from c in dbContext.Case
-                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
-                      && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                select c.Id).AnyAsync(token);
+                    join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                    where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
+                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                    select c.Id).AnyAsync(token);
         }
 
         public Task<List<CaseChecklistItem>> ListForCaseAsync(int caseId, CancellationToken token = default)
@@ -91,6 +91,23 @@ namespace Jube.Data.Repository
                 .Where(w => w.Id == id && w.CaseId == caseId && w.SlaBreachedDate == null)
                 .Set(s => s.SlaBreachedDate, now)
                 .UpdateAsync(token).ConfigureAwait(false);
+
+            if (updated == 1 && Process.ProcessEventEmitter.Enabled)
+            {
+                var item = await dbContext.CaseChecklistItem.Where(w => w.Id == id)
+                    .Select(s => new { s.ItemName, s.ChecklistName, s.DueDate }).FirstOrDefaultAsync(token)
+                    .ConfigureAwait(false);
+
+                await Process.ProcessEventEmitter.EmitCaseActivityAsync(dbContext, caseId,
+                    Jube.Process.Abstractions.Models.ProcessEventKind.CaseChecklistBreached,
+                    new Dictionary<string, object>
+                    {
+                        ["itemId"] = id,
+                        ["itemName"] = item?.ItemName ?? string.Empty,
+                        ["checklistName"] = item?.ChecklistName ?? string.Empty,
+                        ["dueDate"] = item?.DueDate?.ToString("O") ?? string.Empty
+                    }, "system", token).ConfigureAwait(false);
+            }
 
             return updated == 1;
         }

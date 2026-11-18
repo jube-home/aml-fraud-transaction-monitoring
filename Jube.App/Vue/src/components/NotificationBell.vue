@@ -24,11 +24,13 @@ const {t} = useI18n()
 const notifications = useNotificationStore()
 const router = useRouter()
 
-function open(id: string, caseId: number | undefined): void {
+function open(id: string, caseId: number | undefined, route: string | undefined): void {
   notifications.markRead(id)
+
   void notificationApi.markRead(id).catch(() => undefined)
 
-  if (caseId !== undefined) void router.push(`/cases/${caseId}`)
+  if (route !== undefined) void router.push(route)
+  else if (caseId !== undefined) void router.push(`/cases/${caseId}`)
 }
 
 function readAll(): void {
@@ -97,7 +99,7 @@ const severityLabels = computed(() => ({
           <button
             type="button"
             class="w-full text-start"
-            @click="open(notification.id, notification.caseId)"
+            @click="open(notification.id, notification.caseId, notification.route)"
           >
             <span class="flex items-center justify-between gap-2">
               <strong :class="{ 'font-normal': notification.read }">{{

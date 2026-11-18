@@ -46,6 +46,7 @@ import {progressOf} from '../checklist/gate'
 import {handleChecklistRefusal} from '../checklist/refusal'
 import {useChecklistGate} from '../checklist/useCaseChecklist'
 import CaseAgentRecommendation from './CaseAgentRecommendation.vue'
+import CaseDecisionBanner from './CaseDecisionBanner.vue'
 import CaseLinks from './CaseLinks.vue'
 import CaseReports from './CaseReports.vue'
 import CaseLegalHold from './CaseLegalHold.vue'
@@ -62,6 +63,7 @@ import DecideTile from './DecideTile.vue'
 import {caseLabel} from '../labels'
 import type {CaseRow} from '../types'
 import {caseDetailApi} from './api'
+import {decisionKey, decisionPending, gateUnavailable, noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
 import {closedStatus, holdState, operationsApi} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -238,11 +240,25 @@ function openOverride(): void {
 const change = useMutation({
   mutationFn: (patch: Parameters<typeof operationsApi.change>[1]) =>
     operationsApi.change(props.detail.id, patch),
-  onSuccess: () => {
-    toasts.success(t('caseDetail.decide.saved'))
+  onSuccess: (result) => {
+    if (decisionPending(result)) {
+      toasts.info(t('caseDetail.decision.sent'))
+      void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
+    } else {
+      toasts.success(t('caseDetail.decide.saved'))
+    }
+
     refresh()
   },
   onError: (error) => {
+    if (noteBlocked(error, toasts, t)) return
+
+    if (gateUnavailable(error)) {
+      toasts.error(t('caseDetail.decision.unavailable'))
+
+      return
+    }
+
     const handled = handleChecklistRefusal(error, {
       client,
       error: toasts.error,
@@ -259,11 +275,14 @@ const change = useMutation({
 
 const runMacro = useMutation({
   mutationFn: (macroId: number) => operationsApi.runMacro(props.detail.id, macroId),
-  onSuccess: () => {
-    toasts.success(t('caseDetail.decide.macroRan'))
+  onSuccess: (result) => {
+    if (!noteDecision(result, toasts, t, client, props.detail.id)) toasts.success(t('caseDetail.decide.macroRan'))
+
     refresh()
   },
-  onError: (error) => toasts.apiError(error),
+  onError: (error) => {
+    if (!noteGateRefusal(error, toasts, t)) toasts.apiError(error)
+  },
 })
 
 function take(): void {
@@ -352,6 +371,8 @@ function reopen(): void {
         {{ t('caseDetail.decide.tile.release.label') }}
       </button>
     </section>
+
+    <CaseDecisionBanner :case-id="detail.id" :user-name="userName"/>
 
     <div class="flex flex-col gap-2" data-testid="case-decide-actions">
       <DecideTile
