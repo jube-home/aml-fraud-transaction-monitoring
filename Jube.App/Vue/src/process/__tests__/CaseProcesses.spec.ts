@@ -25,6 +25,13 @@ vi.mock('vue-router', () => ({
   }),
 }))
 
+vi.mock('../../process/BpmnPreview.vue', () => ({
+  default: defineComponent({
+    props: {xml: {type: String, default: ''}, markers: {type: Object, default: undefined}},
+    setup: (props) => () => h('div', {'data-testid': 'preview-stub', 'data-xml': props.xml}),
+  }),
+}))
+
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
   meQueryOptions: {queryKey: ['me-case-processes-test'], queryFn: () => me()},
@@ -84,6 +91,41 @@ describe('CaseProcesses', () => {
     expect(harness.byTestId('case-process-next')).not.toBeNull()
     expect(harness.byTestId('case-process-do-it')).not.toBeNull()
     expect(harness.byTestId('case-process-tasks')).toBeNull()
+  })
+
+  it('draws the diagram of the running process under the case with the step it is at', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})],
+      [
+        'GET',
+        /\/api\/ProcessInstance\/5$/,
+        () => ({
+          status: 200,
+          body: {
+            instance,
+            versionNumber: 2,
+            diagramXml: '<definitions/>',
+            activities: [{activityId: 'Task_ask', activityName: 'Ask', activityType: 'userTask', canceled: false, endTime: null}],
+            incidents: [],
+            steps: [],
+            variables: [],
+          },
+        }),
+      ],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-diagram')).not.toBeNull()
+    expect(harness.byTestId('preview-stub')?.getAttribute('data-xml')).toBe('<definitions/>')
+  })
+
+  it('says a process is waiting on someone else when it runs and nothing is waiting for this person', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})]])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    expect(harness.byTestId('case-process-others')).not.toBeNull()
   })
 
   it('renders nothing when the case has no process', async () => {

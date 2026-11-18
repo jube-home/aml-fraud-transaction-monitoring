@@ -4933,7 +4933,8 @@
     "cancelled": "عمل منسوخ کر دیا گیا۔",
     "nextStep": "اگلا قدم: {task}",
     "doItNow": "ابھی کریں",
-    "waitingOnOthers": "ایک عمل جاری ہے اور کسی اور کا منتظر ہے ({count})"
+    "waitingOnOthers": "ایک عمل جاری ہے اور کسی اور کا منتظر ہے ({count})",
+    "caseDiagram": "عمل کا خاکہ: {process}"
   },
   "process": {
     "title": "عمل کی تعریفیں",

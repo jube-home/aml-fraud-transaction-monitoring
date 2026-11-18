@@ -4933,7 +4933,8 @@
     "cancelled": "أُلغيت العملية.",
     "nextStep": "الخطوة التالية: {task}",
     "doItNow": "نفّذها الآن",
-    "waitingOnOthers": "عملية قيد التشغيل وتنتظر شخصًا آخر ({count})"
+    "waitingOnOthers": "عملية قيد التشغيل وتنتظر شخصًا آخر ({count})",
+    "caseDiagram": "مخطط العملية: {process}"
   },
   "process": {
     "title": "تعريفات العمليات",

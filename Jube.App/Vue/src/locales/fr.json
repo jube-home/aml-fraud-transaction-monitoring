@@ -4933,7 +4933,8 @@
     "cancelled": "Le processus a été annulé.",
     "nextStep": "Prochaine étape : {task}",
     "doItNow": "Le faire maintenant",
-    "waitingOnOthers": "Un processus est en cours et attend quelqu’un d’autre ({count})"
+    "waitingOnOthers": "Un processus est en cours et attend quelqu’un d’autre ({count})",
+    "caseDiagram": "Diagramme du processus : {process}"
   },
   "process": {
     "title": "Définitions de processus",

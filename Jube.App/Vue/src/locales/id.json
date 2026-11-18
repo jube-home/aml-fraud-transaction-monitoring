@@ -4933,7 +4933,8 @@
     "cancelled": "Proses dibatalkan.",
     "nextStep": "Langkah berikutnya: {task}",
     "doItNow": "Kerjakan sekarang",
-    "waitingOnOthers": "Sebuah proses berjalan dan menunggu orang lain ({count})"
+    "waitingOnOthers": "Sebuah proses berjalan dan menunggu orang lain ({count})",
+    "caseDiagram": "Diagram proses: {process}"
   },
   "process": {
     "title": "Definisi proses",

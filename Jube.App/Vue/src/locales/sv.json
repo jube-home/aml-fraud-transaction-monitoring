@@ -4933,7 +4933,8 @@
     "cancelled": "Processen avbröts.",
     "nextStep": "Nästa steg: {task}",
     "doItNow": "Gör det nu",
-    "waitingOnOthers": "En process pågår och väntar på någon annan ({count})"
+    "waitingOnOthers": "En process pågår och väntar på någon annan ({count})",
+    "caseDiagram": "Processdiagram: {process}"
   },
   "process": {
     "title": "Processdefinitioner",

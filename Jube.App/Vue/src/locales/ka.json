@@ -4933,7 +4933,8 @@
     "cancelled": "პროცესი გაუქმდა.",
     "nextStep": "შემდეგი ნაბიჯი: {task}",
     "doItNow": "გააკეთე ახლა",
-    "waitingOnOthers": "პროცესი მიმდინარეობს და სხვას ელოდება ({count})"
+    "waitingOnOthers": "პროცესი მიმდინარეობს და სხვას ელოდება ({count})",
+    "caseDiagram": "პროცესის დიაგრამა: {process}"
   },
   "process": {
     "title": "პროცესის განსაზღვრებები",

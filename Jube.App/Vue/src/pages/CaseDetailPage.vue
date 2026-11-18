@@ -493,6 +493,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
             </dl>
           </aside>
 
+          <CaseProcesses :case-id="detail.data.value.id"/>
+
           <CaseDecide
             v-if="!panes.right.value"
             key="decide-story"
@@ -652,7 +654,6 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
           >
             <CaseDispatches :case-id="detail.data.value.id"/>
             <CaseDecisions :case-id="detail.data.value.id"/>
-            <CaseProcesses :case-id="detail.data.value.id"/>
           </CanvasSection>
         </div>
 

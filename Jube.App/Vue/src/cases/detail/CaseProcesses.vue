@@ -18,7 +18,16 @@ import {RouterLink} from 'vue-router'
 import {useQuery} from '@tanstack/vue-query'
 import {GitBranch} from 'lucide-vue-next'
 import {meQueryOptions} from '../../auth/me'
-import {formatWhen, instanceApi, instanceListKey, startPermission, stateClass} from '../../process/instanceApi'
+import BpmnPreview from '../../process/BpmnPreview.vue'
+import {
+  formatWhen,
+  historyMarkers,
+  instanceApi,
+  instanceDetailKey,
+  instanceListKey,
+  startPermission,
+  stateClass,
+} from '../../process/instanceApi'
 import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
 
 const props = defineProps<{ caseId: number }>()
@@ -62,12 +71,25 @@ const waiting = computed(() =>
   (Array.isArray(tasks.data.value) ? tasks.data.value : []).filter((task) => task.caseId === props.caseId),
 )
 
-const runningRows = computed(() => rows.value.filter((row) => row.state === 1))
+const runningRows = computed(() => rows.value.filter((row) => row.state === 'ACTIVE'))
 const first = computed(() => waiting.value[0] ?? null)
+const shown = computed(() => runningRows.value[0] ?? rows.value[0] ?? null)
+
+const detail = useQuery({
+  queryKey: computed(() => instanceDetailKey(shown.value?.instanceId ?? 0)),
+  queryFn: () => instanceApi.get(shown.value!.instanceId),
+  enabled: computed(() => allowed.value && shown.value !== null),
+  refetchInterval: 15_000,
+  retry: false,
+})
+
+const markers = computed(() =>
+  detail.data.value ? historyMarkers(detail.data.value) : {completed: [], active: [], incident: []},
+)
 </script>
 
 <template>
-  <section v-if="(allowed && rows.length > 0) || waiting.length > 0" class="mt-3 flex min-w-0 flex-col gap-1" data-testid="case-processes">
+  <section v-if="(allowed && rows.length > 0) || waiting.length > 0" class="flex min-w-0 flex-col gap-2 rounded-box border border-base-300 bg-base-100 px-4 py-3" data-testid="case-processes">
     <h3 class="flex items-center gap-2 text-sm font-semibold">
       <GitBranch class="size-4" aria-hidden="true"/>
       {{ t('processInstances.caseCard') }}
@@ -102,5 +124,14 @@ const first = computed(() => waiting.value[0] ?? null)
         <span class="text-base-content/60 text-xs">{{ formatWhen(row.createdDate, locale) }}</span>
       </li>
     </ul>
+    <details v-if="detail.data.value?.diagramXml" open class="collapse collapse-arrow rounded-box border border-base-300 bg-base-200"
+             data-testid="case-process-diagram">
+      <summary class="collapse-title text-sm font-semibold">
+        {{ t('processInstances.caseDiagram', {process: detail.data.value.instance.definitionKey}) }}
+      </summary>
+      <div class="collapse-content min-w-0">
+        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers"/>
+      </div>
+    </details>
   </section>
 </template>
