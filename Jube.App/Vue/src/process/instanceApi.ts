@@ -100,6 +100,11 @@ export const instanceApi = {
     return useApi<ProcessInstance[]>(text ? `${base}?${text}` : base)
   },
   get: (id: number) => useApi<ProcessInstanceDetail>(`${base}/${id}`),
+  start: (definitionKey: string, businessKey: string, requestId: string) =>
+    useApi<{instanceId: number; alreadyStarted: boolean}>(`${base}/Start`, {
+      method: 'POST',
+      body: {definitionKey, businessKey, requestId, variables: {}},
+    }),
   cancel: (id: number, reason: string) =>
     useApi<void>(`${base}/${id}/Cancel`, {method: 'POST', body: {reason}}),
   retry: (id: number, incidentId: string) =>

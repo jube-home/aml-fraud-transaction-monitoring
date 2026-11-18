@@ -4934,7 +4934,11 @@
     "nextStep": "الخطوة التالية: {task}",
     "doItNow": "نفّذها الآن",
     "waitingOnOthers": "عملية قيد التشغيل وتنتظر شخصًا آخر ({count})",
-    "caseDiagram": "مخطط العملية: {process}"
+    "caseDiagram": "مخطط العملية: {process}",
+    "startLabel": "ابدأ عملية على هذه القضية",
+    "startPlaceholder": "اختر عملية لبدئها",
+    "startAction": "ابدأ",
+    "startedToast": "بدأت العملية."
   },
   "process": {
     "title": "تعريفات العمليات",

@@ -4934,7 +4934,11 @@
     "nextStep": "Next step: {task}",
     "doItNow": "Do it now",
     "waitingOnOthers": "A process is running and is waiting on someone else ({count})",
-    "caseDiagram": "The process diagram: {process}"
+    "caseDiagram": "The process diagram: {process}",
+    "startLabel": "Start a process on this case",
+    "startPlaceholder": "Choose a process to start",
+    "startAction": "Start",
+    "startedToast": "Process started."
   },
   "process": {
     "title": "Process definitions",

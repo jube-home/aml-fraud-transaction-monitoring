@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {GitBranch} from 'lucide-vue-next'
 import {meQueryOptions} from '../../auth/me'
 import BpmnPreview from '../../process/BpmnPreview.vue'
@@ -28,12 +28,17 @@ import {
   startPermission,
   stateClass,
 } from '../../process/instanceApi'
+import {instanceKey} from '../../process/instanceApi'
+import {processApi} from '../../process/processApi'
+import {useToasts} from '../../stores/toasts'
 import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
 
 const props = defineProps<{ caseId: number }>()
 
 const {t, locale} = useI18n()
 const me = useQuery(meQueryOptions)
+const toasts = useToasts()
+const client = useQueryClient()
 
 const allowed = computed(() => {
   const permissions = me.data.value?.permissions
@@ -83,13 +88,39 @@ const detail = useQuery({
   retry: false,
 })
 
+const definitions = useQuery({
+  queryKey: ['service', 'ProcessDefinition', 'startable'],
+  queryFn: () => processApi.list(),
+  enabled: allowed,
+  staleTime: 60_000,
+  retry: false,
+})
+
+const startable = computed(() =>
+  (Array.isArray(definitions.data.value) ? definitions.data.value : []).filter(
+    (definition) => definition.kind === 1 && definition.approvedVersionNumber !== null,
+  ),
+)
+
+const chosen = ref('')
+
+const start = useMutation({
+  mutationFn: () => instanceApi.start(chosen.value, key.value, crypto.randomUUID()),
+  onSuccess: () => {
+    toasts.success(t('processInstances.startedToast'))
+    chosen.value = ''
+    void client.invalidateQueries({queryKey: instanceKey})
+  },
+  onError: (error) => toasts.apiError(error),
+})
+
 const markers = computed(() =>
   detail.data.value ? historyMarkers(detail.data.value) : {completed: [], active: [], incident: []},
 )
 </script>
 
 <template>
-  <section v-if="(allowed && rows.length > 0) || waiting.length > 0" class="flex min-w-0 flex-col gap-2 rounded-box border border-base-300 bg-base-100 px-4 py-3" data-testid="case-processes">
+  <section v-if="(allowed && (rows.length > 0 || startable.length > 0)) || waiting.length > 0" class="flex min-w-0 flex-col gap-2 rounded-box border border-base-300 bg-base-100 px-4 py-3" data-testid="case-processes">
     <h3 class="flex items-center gap-2 text-sm font-semibold">
       <GitBranch class="size-4" aria-hidden="true"/>
       {{ t('processInstances.caseCard') }}
@@ -124,6 +155,20 @@ const markers = computed(() =>
         <span class="text-base-content/60 text-xs">{{ formatWhen(row.createdDate, locale) }}</span>
       </li>
     </ul>
+    <form v-if="allowed && startable.length > 0" class="flex flex-wrap items-center gap-2"
+          data-testid="case-process-start" @submit.prevent="start.mutate()">
+      <label class="sr-only" for="case-process-choice">{{ t('processInstances.startLabel') }}</label>
+      <select id="case-process-choice" v-model="chosen" class="select select-sm w-64" data-testid="case-process-choice">
+        <option value="" disabled>{{ t('processInstances.startPlaceholder') }}</option>
+        <option v-for="definition in startable" :key="definition.definitionKey" :value="definition.definitionKey">
+          {{ definition.name }}
+        </option>
+      </select>
+      <button type="submit" class="btn btn-sm" :disabled="chosen === '' || start.isPending.value"
+              data-testid="case-process-start-button">
+        {{ t('processInstances.startAction') }}
+      </button>
+    </form>
     <details v-if="detail.data.value?.diagramXml" open class="collapse collapse-arrow rounded-box border border-base-300 bg-base-200"
              data-testid="case-process-diagram">
       <summary class="collapse-title text-sm font-semibold">

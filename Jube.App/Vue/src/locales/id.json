@@ -4934,7 +4934,11 @@
     "nextStep": "Langkah berikutnya: {task}",
     "doItNow": "Kerjakan sekarang",
     "waitingOnOthers": "Sebuah proses berjalan dan menunggu orang lain ({count})",
-    "caseDiagram": "Diagram proses: {process}"
+    "caseDiagram": "Diagram proses: {process}",
+    "startLabel": "Mulai proses pada kasus ini",
+    "startPlaceholder": "Pilih proses untuk dimulai",
+    "startAction": "Mulai",
+    "startedToast": "Proses dimulai."
   },
   "process": {
     "title": "Definisi proses",

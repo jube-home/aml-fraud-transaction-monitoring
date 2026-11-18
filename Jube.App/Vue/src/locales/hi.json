@@ -4934,7 +4934,11 @@
     "nextStep": "अगला चरण: {task}",
     "doItNow": "अभी करें",
     "waitingOnOthers": "एक प्रक्रिया चल रही है और किसी और की प्रतीक्षा में है ({count})",
-    "caseDiagram": "प्रक्रिया आरेख: {process}"
+    "caseDiagram": "प्रक्रिया आरेख: {process}",
+    "startLabel": "इस केस पर प्रक्रिया शुरू करें",
+    "startPlaceholder": "शुरू करने के लिए प्रक्रिया चुनें",
+    "startAction": "शुरू करें",
+    "startedToast": "प्रक्रिया शुरू हुई।"
   },
   "process": {
     "title": "प्रक्रिया परिभाषाएँ",

@@ -4934,7 +4934,11 @@
     "nextStep": "Następny krok: {task}",
     "doItNow": "Zrób to teraz",
     "waitingOnOthers": "Proces trwa i czeka na kogoś innego ({count})",
-    "caseDiagram": "Diagram procesu: {process}"
+    "caseDiagram": "Diagram procesu: {process}",
+    "startLabel": "Uruchom proces dla tej sprawy",
+    "startPlaceholder": "Wybierz proces do uruchomienia",
+    "startAction": "Uruchom",
+    "startedToast": "Proces uruchomiony."
   },
   "process": {
     "title": "Definicje procesów",

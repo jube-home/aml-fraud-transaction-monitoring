@@ -4934,7 +4934,11 @@
     "nextStep": "اگلا قدم: {task}",
     "doItNow": "ابھی کریں",
     "waitingOnOthers": "ایک عمل جاری ہے اور کسی اور کا منتظر ہے ({count})",
-    "caseDiagram": "عمل کا خاکہ: {process}"
+    "caseDiagram": "عمل کا خاکہ: {process}",
+    "startLabel": "اس کیس پر عمل شروع کریں",
+    "startPlaceholder": "شروع کرنے کے لیے عمل چنیں",
+    "startAction": "شروع کریں",
+    "startedToast": "عمل شروع ہو گیا۔"
   },
   "process": {
     "title": "عمل کی تعریفیں",

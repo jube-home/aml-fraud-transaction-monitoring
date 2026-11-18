@@ -4934,7 +4934,11 @@
     "nextStep": "Prochaine étape : {task}",
     "doItNow": "Le faire maintenant",
     "waitingOnOthers": "Un processus est en cours et attend quelqu’un d’autre ({count})",
-    "caseDiagram": "Diagramme du processus : {process}"
+    "caseDiagram": "Diagramme du processus : {process}",
+    "startLabel": "Démarrer un processus sur ce dossier",
+    "startPlaceholder": "Choisir un processus à démarrer",
+    "startAction": "Démarrer",
+    "startedToast": "Processus démarré."
   },
   "process": {
     "title": "Définitions de processus",

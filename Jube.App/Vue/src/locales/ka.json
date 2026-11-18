@@ -4934,7 +4934,11 @@
     "nextStep": "შემდეგი ნაბიჯი: {task}",
     "doItNow": "გააკეთე ახლა",
     "waitingOnOthers": "პროცესი მიმდინარეობს და სხვას ელოდება ({count})",
-    "caseDiagram": "პროცესის დიაგრამა: {process}"
+    "caseDiagram": "პროცესის დიაგრამა: {process}",
+    "startLabel": "პროცესის დაწყება ამ საქმეზე",
+    "startPlaceholder": "აირჩიეთ დასაწყები პროცესი",
+    "startAction": "დაწყება",
+    "startedToast": "პროცესი დაიწყო."
   },
   "process": {
     "title": "პროცესის განსაზღვრებები",

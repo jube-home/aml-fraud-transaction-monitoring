@@ -94,6 +94,8 @@ says that it is waiting on someone else.
 
 ![The case page with the Processes strip listing a running process and a Next step line with a Do it now button](process-case-strip.png)
 
+**Starting a process by hand.** With the permission to start processes, the same card has a **Start a process on this case** list of the approved processes and a **Start** button. Choose one, for example *Request information*, and press Start: the process starts with this case as what it is about, so its tasks and diagram appear on this card straight away. The processes that start by themselves, from a hook or from using a form, macro, status or action that has a process attached, are set up by a designer and need nothing from you.
+
 The cases list carries the same information: with the permission to see processes there is a **Process** column with a
 **Process running** or **Waiting on me** chip, and a **Process** filter above the list to show only the cases where a
 process is running or where something is waiting for you. The filter applies to the cases already loaded on the page.

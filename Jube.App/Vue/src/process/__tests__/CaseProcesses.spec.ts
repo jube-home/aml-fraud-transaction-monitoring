@@ -128,6 +128,42 @@ describe('CaseProcesses', () => {
     expect(harness.byTestId('case-process-others')).not.toBeNull()
   })
 
+  it('offers the approved processes to start on the case and starts the chosen one keyed by the case id', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: []})],
+      [
+        'GET',
+        /\/api\/ProcessDefinition$/,
+        () => ({
+          status: 200,
+          body: [
+            {id: 1, definitionKey: 'request-information', kind: 1, name: 'Request information', latestVersionNumber: 1, latestStatus: 2, approvedVersionNumber: 1, createdUser: 'a'},
+            {id: 2, definitionKey: 'draft-one', kind: 1, name: 'Draft', latestVersionNumber: 1, latestStatus: 1, approvedVersionNumber: null, createdUser: 'a'},
+            {id: 3, definitionKey: 'review_routing', kind: 2, name: 'Routing table', latestVersionNumber: 1, latestStatus: 2, approvedVersionNumber: 1, createdUser: 'a'},
+          ],
+        }),
+      ],
+      ['POST', /\/api\/ProcessInstance\/Start$/, () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}})],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
+
+    expect(Array.from(choice.options).map((o) => o.value)).toEqual(['', 'request-information'])
+
+    choice.value = 'request-information'
+    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    await harness.settle()
+    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
+    await harness.settle()
+
+    expect(api.calls.find((c) => c.path.endsWith('/Start'))?.body).toMatchObject({
+      definitionKey: 'request-information',
+      businessKey: '4812',
+    })
+  })
+
   it('renders nothing when the case has no process', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([['GET', /\/api\/ProcessInstance/, () => ({status: 200, body: []})]])

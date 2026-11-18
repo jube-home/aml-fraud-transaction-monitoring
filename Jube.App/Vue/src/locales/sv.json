@@ -4934,7 +4934,11 @@
     "nextStep": "Nästa steg: {task}",
     "doItNow": "Gör det nu",
     "waitingOnOthers": "En process pågår och väntar på någon annan ({count})",
-    "caseDiagram": "Processdiagram: {process}"
+    "caseDiagram": "Processdiagram: {process}",
+    "startLabel": "Starta en process för det här ärendet",
+    "startPlaceholder": "Välj en process att starta",
+    "startAction": "Starta",
+    "startedToast": "Processen startades."
   },
   "process": {
     "title": "Processdefinitioner",
