@@ -617,6 +617,11 @@ namespace Jube.Service.Repository.ProcessTask
                         .ConfigureAwait(false);
                 }
 
+                if (dto.CaseId is null && int.TryParse(row.BusinessKey, out var businessCaseId))
+                {
+                    await FillCaseAsync(dto, businessCaseId, token).ConfigureAwait(false);
+                }
+
                 visible.Add(new Visible(task, dto));
             }
 
@@ -653,6 +658,26 @@ namespace Jube.Service.Repository.ProcessTask
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.ProcessInstanceId == task.ProcessInstanceId
                             && w.CompletedUser == user)
                 .AnyAsync(token).ConfigureAwait(false);
+        }
+
+        private async Task FillCaseAsync(ProcessTaskDto dto, int caseId, CancellationToken token)
+        {
+            var caseRow = await (from c in dbContext.Case
+                                 join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                                 from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
+                                 where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                                                      && (w.Deleted == 0 || w.Deleted == null)
+                                 select new { c.CaseKey, c.CaseKeyValue })
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            if (caseRow is null)
+            {
+                return;
+            }
+
+            dto.CaseId = caseId;
+            dto.CaseKey = caseRow.CaseKey;
+            dto.CaseKeyValue = caseRow.CaseKeyValue;
         }
 
         private async Task FillFormAsync(ProcessTaskDto dto, Guid formGuid, int caseId, CancellationToken token)

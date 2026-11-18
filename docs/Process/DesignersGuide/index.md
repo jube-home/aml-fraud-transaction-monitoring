@@ -336,7 +336,7 @@ review task, submit it, and have a second person approve it. The clone is a new 
 it was.
 
 Alongside the library, the demonstration workflow gets **switched-off** bindings: close, reopen, hold release and hold
-refusal to `decision-review`, and two **switched-off** hooks, *Escalate on checklist breach* and *Triage new cases*. The
+refusal to `decision-review`, two **switched-off** hooks, *Escalate on checklist breach* and *Triage new cases*, and one **switched-on** hook, *Information received*, which turns a note added to a case into the message `information-received` for a waiting *Request information* process. The
 demonstration model gets a switched-off approval binding to `approval-review`. Nothing changes until you switch one on.
 
 ## Approving a model's changes with a process

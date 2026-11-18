@@ -165,7 +165,7 @@ variable (it would copy case content into the engine).
 `approval-review`, `escalate-on-breach`, `request-information`, `triage-new-case` and the `review_routing` decision table
 are installed approved into every tenant. The two-reviewer process relies on the binding's *Reviewers needed* (1 to 10),
 which the step enforces whatever the diagram says. The demonstration workflow gets a close binding that is switched on and disabled reopen, hold release
-and hold refusal bindings and two disabled hooks, and the demonstration model an approval binding that is switched on (decided 2026-11-18, because the owner could not otherwise exercise a four-eyes review on the demonstration data, which also seeds a second user, Reviewer, and prepared cases keyed PRC-). *Reason:* the
+and hold refusal bindings and two disabled hooks and one enabled message hook (*Information received*, a note added to a case wakes a waiting *Request information* process), and the demonstration model an approval binding that is switched on (decided 2026-11-18, because the owner could not otherwise exercise a four-eyes review on the demonstration data, which also seeds a second user, Reviewer, and prepared cases keyed PRC-). *Reason:* the
 product feels process-rich in the designer and the demonstration, and a first start shows a review working, while every other binding and hook changes no behaviour until something
 is switched on.
 

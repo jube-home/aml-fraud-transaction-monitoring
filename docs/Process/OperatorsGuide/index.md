@@ -167,7 +167,7 @@ With `EnableProcess` and `ProcessLibraryInstall` on, the catalogue reconciler in
 `Administrator`. It is idempotent: an existing key is skipped, so it never overwrites a tenant's edited or replaced process.
 A library process that the current guard refuses is logged at error level and skipped. In the demonstration workflow a
 set of bindings (close, reopen, hold release and hold refusal to `decision-review`) and two **disabled** hooks
-(*Escalate on checklist breach*, *Triage new cases*) are added once, and the demonstration model gets an approval binding to `approval-review`. Of these only the close binding and the demonstration model approval binding are installed **switched on**, so that a prepared demonstration case can be closed and reviewed without any setup; reopen, hold release, hold refusal and both hooks are installed **disabled**. Set `ProcessLibraryInstall` to False to stop installing;
+(*Escalate on checklist breach*, *Triage new cases*) and a message hook (*Information received*) are added once, and the demonstration model gets an approval binding to `approval-review`. Of these only the close binding and the demonstration model approval binding are installed **switched on**, so that a prepared demonstration case can be closed and reviewed without any setup; reopen, hold release, hold refusal and the two start hooks are installed **disabled**, and the *Information received* hook is installed **enabled** because it only delivers a reply to a process that is already waiting for it. Set `ProcessLibraryInstall` to False to stop installing;
 processes already installed stay. The review task is offered to the role named `Administrator`, so in tenants without such a
 role clone the process and change the candidate group.
 

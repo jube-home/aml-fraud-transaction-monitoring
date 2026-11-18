@@ -163,11 +163,19 @@ namespace Jube.Test.Process
             var hooks = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
             hooks.Select(h => h.DefinitionKey).Should().BeEquivalentTo(ProcessLibrary.EscalateOnBreachKey,
-                ProcessLibrary.TriageNewCaseKey);
-            hooks.Should().OnlyContain(h => !h.Enabled && h.ScopeId == world.WorkflowId);
+                ProcessLibrary.TriageNewCaseKey, ProcessLibrary.RequestInformationKey);
+            hooks.Should().OnlyContain(h => h.ScopeId == world.WorkflowId);
+            hooks.Where(h => h.ModeId == (short)ProcessHookMode.Start).Should().OnlyContain(h => !h.Enabled);
+
+            var reply = hooks.Single(h => h.ModeId == (short)ProcessHookMode.Correlate);
+
+            reply.Enabled.Should().BeTrue("a reply only reaches a process that is already waiting for it");
+            reply.MessageName.Should().Be(ProcessLibraryInstaller.InformationReceivedMessage);
+            reply.EventKindId.Should().Be((short)ProcessEventKind.CaseNoteAdded);
             hooks.Select(h => (int)h.EventKindId).Should().BeEquivalentTo(new[]
             {
-                (int)ProcessEventKind.CaseChecklistBreached, (int)ProcessEventKind.CaseCreated
+                (int)ProcessEventKind.CaseChecklistBreached, (int)ProcessEventKind.CaseCreated,
+                (int)ProcessEventKind.CaseNoteAdded
             });
 
             (await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);

@@ -41,11 +41,17 @@ namespace Jube.Service.Process.Library
 
         public const string DemonstrationModel = "90c425fd-101a-420b-91d1-cb7a24a969cc";
 
-        private static readonly (string Name, ProcessEventKind Event, string Process)[] demonstrationHooks =
+        public const string InformationReceivedMessage = "information-received";
+
+        private static readonly (string Name, ProcessEventKind Event, string Process, ProcessHookMode Mode,
+            string? Message, bool Enabled)[] demonstrationHooks =
         [
             ("Escalate on checklist breach", ProcessEventKind.CaseChecklistBreached,
-                ProcessLibrary.EscalateOnBreachKey),
-            ("Triage new cases", ProcessEventKind.CaseCreated, ProcessLibrary.TriageNewCaseKey)
+                ProcessLibrary.EscalateOnBreachKey, ProcessHookMode.Start, null, false),
+            ("Triage new cases", ProcessEventKind.CaseCreated, ProcessLibrary.TriageNewCaseKey,
+                ProcessHookMode.Start, null, false),
+            ("Information received", ProcessEventKind.CaseNoteAdded, ProcessLibrary.RequestInformationKey,
+                ProcessHookMode.Correlate, InformationReceivedMessage, true)
         ];
 
         public async Task<int> InstallAsync(CancellationToken token = default)
@@ -211,7 +217,7 @@ namespace Jube.Service.Process.Library
 
             var hooks = new ProcessHookRepository(dbContext, tenant, Installer);
 
-            foreach (var (name, eventKind, process) in demonstrationHooks)
+            foreach (var (name, eventKind, process, mode, message, enabled) in demonstrationHooks)
             {
                 if (await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, process, token)
                         .ConfigureAwait(false) is null
@@ -226,11 +232,12 @@ namespace Jube.Service.Process.Library
                     Name = name,
                     EventKindId = (short)eventKind,
                     ScopeId = workflow.Id,
-                    ModeId = (short)ProcessHookMode.Start,
+                    ModeId = (short)mode,
+                    MessageName = message,
                     DefinitionKey = process,
                     ReEntrant = false,
-                    Enabled = false,
-                    DedupePerBusinessKey = true,
+                    Enabled = enabled,
+                    DedupePerBusinessKey = mode == ProcessHookMode.Start,
                     MaxStartsPerMinute = 60,
                     MaxConcurrentInstances = 100
                 }, token).ConfigureAwait(false);
