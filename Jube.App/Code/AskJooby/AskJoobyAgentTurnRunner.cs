@@ -1,0 +1,130 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Jube.Data.Context;
+using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
+using Jube.Process.Abstractions.Interfaces;
+using Jube.Process.Abstractions.Models;
+using Jube.Service.Reactivity.Interfaces;
+using log4net;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+
+namespace Jube.App.Code.AskJooby
+{
+    public sealed class AskJoobyAgentTurnRunner(
+        IServiceProvider serviceProvider,
+        DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+        ILog log,
+        IStringLocalizerFactory localizers,
+        IServiceChangeBus serviceChangeBus) : IAgentTurnRunner
+    {
+        public async Task<AgentTurnResult> RunAsync(AgentTurnRequest request, CancellationToken token)
+        {
+            var chatClient = serviceProvider.GetService<IChatClient>();
+            var validationChatClient = serviceProvider.GetKeyedService<IChatClient>("validation");
+            var embeddingGenerator = serviceProvider.GetService<IEmbeddingGenerator<string, Embedding<float>>>();
+
+            if (chatClient is null || validationChatClient is null || embeddingGenerator is null)
+            {
+                throw new InvalidOperationException(
+                    "Ask Jooby is not switched on for this installation, so an agent step cannot run.");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            var service = await AskJoobyConversationServiceFactory.CreateAsync(dbContext, request.UserName,
+                dynamicEnvironment, log, localizers, serviceChangeBus, chatClient, validationChatClient,
+                embeddingGenerator, serviceProvider, token, true).ConfigureAwait(false);
+
+            var conversation = await service.CreateConversationAsync(token).ConfigureAwait(false);
+            var streamed = new StringBuilder();
+            var guarded = false;
+
+            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null, null, token)
+                               .ConfigureAwait(false))
+            {
+                switch (item.Kind)
+                {
+                    case "Text":
+                        streamed.Append(item.Text);
+
+                        break;
+                    case "Guard":
+                        guarded = true;
+
+                        break;
+                    case "Error":
+                        throw new InvalidOperationException(
+                            $"Ask Jooby stopped the agent step with an error ({request.CorrelationId}).");
+                }
+            }
+
+            var messages = await service.GetMessagesAsync(conversation.Id, token).ConfigureAwait(false);
+
+            var reply = messages.LastOrDefault(w => w.Kind == "Message" && w.Role == "Assistant")?.Text;
+            var text = string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply;
+
+            var stopReason = (await new AskJoobyRunRepository(dbContext)
+                    .ListByConversationAsync(conversation.Id, token).ConfigureAwait(false))
+                .OrderByDescending(r => r.Id).Select(r => r.StopReasonId).FirstOrDefault();
+
+            return new AgentTurnResult(StatusOf(guarded, stopReason), text,
+                new Dictionary<string, object?> { ["conversationId"] = conversation.Id });
+        }
+
+        public static string PromptOf(AgentTurnRequest request)
+        {
+            var builder = new StringBuilder();
+
+            builder.Append("You are running as the step of a business process, acting as the ")
+                .Append(request.AgentType).Append(" agent. Answer once and concisely; nobody can reply to you.")
+                .Append("\n\n").Append(request.Prompt);
+
+            if (!string.IsNullOrWhiteSpace(request.InputsJson))
+            {
+                builder.Append("\n\nInputs from the process (JSON):\n").Append(request.InputsJson);
+            }
+
+            return builder.ToString();
+        }
+
+        public static AgentTurnStatus StatusOf(bool guarded, byte? stopReason)
+        {
+            if (guarded || stopReason == (byte)AskJoobyRunStopReason.GuardBlock)
+            {
+                return AgentTurnStatus.GuardBlocked;
+            }
+
+            return stopReason switch
+            {
+                (byte)AskJoobyRunStopReason.WallClock or (byte)AskJoobyRunStopReason.Idle
+                    or (byte)AskJoobyRunStopReason.Budget or (byte)AskJoobyRunStopReason.SpawnCap
+                    or (byte)AskJoobyRunStopReason.ToolCap or (byte)AskJoobyRunStopReason.Depth
+                    or (byte)AskJoobyRunStopReason.HandBackCap => AgentTurnStatus.BudgetExhausted,
+                (byte)AskJoobyRunStopReason.SoftSteer or (byte)AskJoobyRunStopReason.IterationCap
+                    or (byte)AskJoobyRunStopReason.LoopDetected => AgentTurnStatus.WrapUp,
+                _ => AgentTurnStatus.Completed
+            };
+        }
+    }
+}

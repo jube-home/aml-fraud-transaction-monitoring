@@ -1391,6 +1391,7 @@ namespace Jube.App
             services.AddHostedService<CaseSimilarityJobs>();
             services.AddHostedService<GraphJobs>();
             services.AddSingleton<ICaseNarrativeAgent, CaseNarrativeAgent>();
+            services.AddSingleton<Jube.Process.Abstractions.Interfaces.IAgentTurnRunner, AskJoobyAgentTurnRunner>();
             services.AddSingleton<Service.Query.CaseTriage.Interfaces.ICaseTriageReplayAgent, CaseTriageReplayAgent>();
             services.AddHostedService<CaseNarrativeJobs>();
             services.AddHostedService<ModelDriftJobs>();
