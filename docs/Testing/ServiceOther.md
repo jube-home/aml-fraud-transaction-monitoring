@@ -105,7 +105,7 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 
 ### ServiceBoundToolCoverageTests
 
-`Jube.Test.Service.Agent.ServiceBoundToolCoverageTests` — 7 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Agent.ServiceBoundToolCoverageTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test                                                                                  | Kind | Verifies                                                                                            |
 |---------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
@@ -116,6 +116,7 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 | `AReadOnlyDeploymentBindsStrictlyFewerToolsAndKeepsEveryRead`                         | Fact | A read only deployment binds strictly fewer tools and keeps every read.                             |
 | `ApprovalsRequiredBindsFromDynamicEnvironmentRatherThanADefaultAsync`                 | Fact | Approvals required binds from dynamic environment rather than a default.                            |
 | `AMissingDynamicEnvironmentFailsTheToolCallInsteadOfWeakeningApprovalsRequiredAsync`  | Fact | A missing dynamic environment fails the tool call instead of weakening approvals required.          |
+| `TheProcessEngineToolsAreOfferedOnlyWhileTheProcessFeatureIsRegistered`               | Fact | The process engine tools are offered only while the process feature is registered.                  |
 
 ### ServiceOperationIndexTests
 
