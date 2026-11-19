@@ -337,8 +337,8 @@ Collection: Database.
 |----------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
 | `PutThenGetRoundTripsPackedDoublesBitExactlyAsync`                               | Fact | Put then get round trips packed doubles bit exactly.                                   |
 | `ForeignTenantKeyLooksLikeNotFoundAsync`                                         | Fact | Foreign tenant key looks like not found.                                               |
-| `ExpiredEntryLooksLikeNotFoundAndIsRemovedByCleanupAsync`                        | Fact | Expired entry looks like not found and is removed by cleanup.                          |
-| `TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupRemovesThemAsync` | Fact | Tenant cleanup leaves other tenants expired rows and all tenants cleanup removes them. |
+| `ExpiredEntryLooksLikeNotFoundAndIsLogicallyDeletedByCleanupAsync`               | Fact | Expired entry looks like not found and is logically deleted by cleanup, its stored table emptied. |
+| `TenantCleanupLeavesOtherTenantsExpiredRowsAndAllTenantsCleanupLogicallyDeletesThemAsync` | Fact | Tenant cleanup leaves other tenants expired rows and all tenants cleanup logically deletes them. |
 | `CleanupNeverRemovesLiveEntriesAsync`                                            | Fact | Cleanup never removes live entries.                                                    |
 | `TtlComesFromLimitsAndCanBeOverriddenPerEntryAsync`                              | Fact | Ttl comes from limits and can be overridden per entry.                                 |
 | `ShortRealTtlExpiresAsync`                                                       | Fact | Short real ttl expires.                                                                |

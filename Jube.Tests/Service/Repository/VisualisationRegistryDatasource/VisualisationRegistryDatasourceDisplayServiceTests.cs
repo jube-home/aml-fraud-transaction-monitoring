@@ -108,7 +108,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             createdDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id).OrderBy(s => s.Ordinal).ToListAsync();
+                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal).ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Day", "Alpha", "Beta", "Notes");
             series.Select(s => s.Ordinal).Should().Equal(1, 2, 3, 4);
@@ -131,7 +131,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             createdDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id).OrderBy(s => s.Ordinal).ToListAsync();
+                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal).ToListAsync();
 
             series.Single(s => s.Name == "Beta").RoleId.Should().Be((int)DatasourceChartRole.Value);
             series.Single(s => s.Name == "Beta").RoleOrder.Should().Be(1);
@@ -205,7 +205,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await service.UpdateAsync(update);
 
             (await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .CountAsync(s => s.VisualisationRegistryDatasourceId == saved.Id && s.RoleId != null)).Should().Be(0);
+                .CountAsync(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0 && s.RoleId != null)).Should().Be(0);
         }
 
         [Theory]

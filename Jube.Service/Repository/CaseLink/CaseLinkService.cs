@@ -212,8 +212,8 @@ namespace Jube.Service.Repository.CaseLink
                 await EnsureVisibleAsync(model.CaseId, token).ConfigureAwait(false);
                 await EnsureVisibleAsync(model.OtherCaseId, token).ConfigureAwait(false);
 
-                if (await new CaseLinkRepository(dbContext).DeleteAsync(model.CaseId, model.OtherCaseId, token)
-                        .ConfigureAwait(false) == 0)
+                if (await new CaseLinkRepository(dbContext)
+                        .DeleteAsync(model.CaseId, model.OtherCaseId, userName, token).ConfigureAwait(false) == 0)
                 {
                     throw new CaseExceptions.NotFoundException("The link was not found.");
                 }

@@ -11,9 +11,3 @@ GRANT USAGE ON SCHEMA public TO jube_app;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO jube_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO jube_app;
 GRANT DELETE ON "TransactionInboundQueue" TO jube_app;
-
--- Known gaps outside the process feature: a Preservation import physically deletes these tables, which the real role
--- may not do. Each line lets the import run far enough for the rest of it to be tested as the restricted role, and is
--- a finding to be fixed (logical deletion), not an entitlement. Remove a line when its table is fixed.
-GRANT DELETE ON "EntityApproval" TO jube_app;
-GRANT DELETE ON "ExhaustiveInstanceCsv", "ExhaustiveInstanceJson", "ExhaustiveInstanceCsvRow", "ExhaustiveInstanceJsonRow" TO jube_app;

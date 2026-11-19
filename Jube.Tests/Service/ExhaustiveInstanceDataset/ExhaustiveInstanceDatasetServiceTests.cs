@@ -544,18 +544,20 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         }
 
         [Fact]
-        public async Task Delete_RemovesRowsAndHidesTheDatasetAsync()
+        public async Task Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync()
         {
             await using var db = fx.GetDbContext();
             var uploaded = await UploadAsync(db, fx.Seed.UserWithPermission);
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
+            var rowsBefore = await db.ExhaustiveInstanceCsvRow.CountAsync(w => w.DatasetId == uploaded.Id);
+            rowsBefore.Should().BePositive();
 
             await service.DeleteAsync(DatasetKind.Csv, uploaded.Id);
 
             (await service.GetByIdAsync(DatasetKind.Csv, uploaded.Id)).Should().BeNull();
 
             (await db.ExhaustiveInstanceCsvRow.CountAsync(w =>
-                w.DatasetId == uploaded.Id)).Should().Be(0);
+                w.DatasetId == uploaded.Id)).Should().Be(rowsBefore);
 
             var row = await db.ExhaustiveInstanceCsv.FirstAsync(w => w.Id == uploaded.Id);
             row.Deleted.Should().Be(1);

@@ -47,6 +47,7 @@ namespace Jube.Data.Repository
             {
                 existing.SynchronisedDate = stamp;
                 existing.HeartbeatDate = DateTime.UtcNow;
+                Revive(existing);
                 await dbContext.UpdateAsync(existing, token: token).ConfigureAwait(false);
             }
         }
@@ -69,6 +70,13 @@ namespace Jube.Data.Repository
             else
             {
                 existing.HeartbeatDate = DateTime.UtcNow;
+
+                if (existing.Deleted == 1)
+                {
+                    existing.SynchronisedDate = existing.HeartbeatDate;
+                }
+
+                Revive(existing);
                 await dbContext.UpdateAsync(existing, token: token).ConfigureAwait(false);
             }
         }
@@ -79,10 +87,20 @@ namespace Jube.Data.Repository
             var cutoff = EngineInstanceLiveness.CutoffFrom(now);
 
             return dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Instance != keepInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Instance != keepInstance
                                                                    && (w.HeartbeatDate == null ||
                                                                        w.HeartbeatDate <= cutoff))
-                .DeleteAsync(token);
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, now)
+                .Set(s => s.DeletedUser, keepInstance)
+                .UpdateAsync(token);
+        }
+
+        private static void Revive(EntityAnalysisModelSynchronisationNodeStatusEntry entry)
+        {
+            entry.Deleted = 0;
+            entry.DeletedDate = null;
+            entry.DeletedUser = null;
         }
     }
 }

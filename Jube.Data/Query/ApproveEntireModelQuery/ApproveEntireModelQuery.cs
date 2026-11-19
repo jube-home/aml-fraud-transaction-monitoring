@@ -83,7 +83,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                        where a."EntityApprovalKindId" = {(int)EntityApprovalKind.EntityAnalysisModel}
                                                          and a."EntityId" = m."Id"
                                                          and a."EntityVersion" = coalesce(m."Version",1)
-                                                         and a."CreatedUser" = @approvedBy);
+                                                         and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                  """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
 
             foreach (var (table, kind) in byModelId)
@@ -104,7 +104,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
@@ -126,7 +126,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
@@ -149,7 +149,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                         where a."EntityApprovalKindId" = {(int)parent.Kind}
                                                           and a."EntityId" = r."Id"
                                                           and a."EntityVersion" = coalesce(r."Version",1)
-                                                          and a."CreatedUser" = @approvedBy);
+                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
@@ -174,7 +174,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                  where a."EntityApprovalKindId" = {(int)EntityApprovalKind.AskJoobyAnalyticsInstance}
                                                    and a."EntityId" = r."Id"
                                                    and a."EntityVersion" = r."Version"
-                                                   and a."CreatedUser" = @approvedBy);
+                                                   and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                            """, token,
                 new DataParameter("tenantRegistryId", tenantRegistryId),
                 new DataParameter("approvedBy", approvedBy));

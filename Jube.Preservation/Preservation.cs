@@ -556,7 +556,8 @@ namespace Jube.Preservation
                     .DeleteExistingAsync(token).ConfigureAwait(false);
 
                 await new EntityApprovalRepository(dbContext, import.TenantRegistryId)
-                    .DeleteByTenantRegistryIdAsync(import.TenantRegistryId, token).ConfigureAwait(false);
+                    .DeleteByTenantRegistryIdAsync(import.TenantRegistryId, import.Id, userName, token)
+                    .ConfigureAwait(false);
 
                 var exhaustiveInstanceDatasetRepository =
                     new ExhaustiveInstanceDatasetRepository(dbContext, import.TenantRegistryId);
@@ -2085,6 +2086,10 @@ namespace Jube.Preservation
                         entityApproval.EntityId = newEntityApprovalEntityId;
                         entityApproval.TenantRegistryId = import.TenantRegistryId;
                         entityApproval.Guid = Guid.NewGuid();
+                        entityApproval.Deleted = 0;
+                        entityApproval.DeletedDate = null;
+                        entityApproval.DeletedUser = null;
+                        entityApproval.ImportId = import.Id;
                         entityApproval.Id = await dbContext.InsertWithInt32IdentityAsync(entityApproval, token: token);
                     }
                 }
@@ -2846,6 +2851,7 @@ namespace Jube.Preservation
             foreach (var entityApproval in entityApprovals)
             {
                 entityApproval.TenantRegistryId = null;
+                entityApproval.ImportId = null;
             }
 
             return entityApprovals;

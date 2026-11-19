@@ -150,19 +150,19 @@ namespace Jube.Test.Service.Query.CaseSimilarity
 
         private static Task<List<Data.Poco.CaseSimilarityComponent>> VectorAsync(DbContext dbContext, int caseId)
         {
-            return dbContext.CaseSimilarityComponent.Where(c => c.CaseId == caseId)
+            return dbContext.CaseSimilarityComponent.Where(c => c.CaseId == caseId && c.Deleted == 0)
                 .OrderBy(c => c.KindId).ThenBy(c => c.Component).ToListAsync();
         }
 
         private static async Task FrequenciesShouldEqualARecountAsync(DbContext dbContext, Guid workflow)
         {
-            var recount = (await dbContext.CaseSimilarityComponent.Where(c => c.CaseWorkflowGuid == workflow)
+            var recount = (await dbContext.CaseSimilarityComponent.Where(c => c.CaseWorkflowGuid == workflow && c.Deleted == 0)
                     .GroupBy(c => new { c.KindId, c.Component })
                     .Select(g => new { g.Key.KindId, g.Key.Component, Count = g.Count() }).ToListAsync())
                 .ToDictionary(g => (g.KindId, g.Component), g => g.Count);
 
             recount[(0, string.Empty)] = await dbContext.CaseSimilarityComponent
-                .Where(c => c.CaseWorkflowGuid == workflow).Select(c => c.CaseId).Distinct().CountAsync();
+                .Where(c => c.CaseWorkflowGuid == workflow && c.Deleted == 0).Select(c => c.CaseId).Distinct().CountAsync();
 
             var stored = (await dbContext.CaseSimilarityComponentFrequency
                     .Where(f => f.CaseWorkflowGuid == workflow && f.CaseCount != 0).ToListAsync())

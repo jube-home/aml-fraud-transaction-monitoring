@@ -57,6 +57,7 @@ GRANT USAGE, CREATE ON SCHEMA public TO jube_migration;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO jube_migration;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO jube_migration;
 GRANT CREATE ON DATABASE :app_db TO jube_migration;
+GRANT pg_read_all_settings TO jube_migration;
 ALTER USER jube_migration NOCREATEDB NOCREATEROLE NOSUPERUSER;
 GRANT USAGE ON SCHEMA public TO jube_app;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO jube_app;

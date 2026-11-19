@@ -36,6 +36,9 @@ namespace Jube.Data.Repository
                 .Set(s => s.TenantRegistryId, tenantRegistryId)
                 .Set(s => s.Json, json)
                 .Set(s => s.CreatedDate, now)
+                .Set(s => s.Deleted, (byte)0)
+                .Set(s => s.DeletedDate, (DateTime?)null)
+                .Set(s => s.DeletedUser, (string)null)
                 .UpdateAsync(token)
                 .ConfigureAwait(false);
 
@@ -58,20 +61,24 @@ namespace Jube.Data.Repository
             var cutoff = EngineInstanceLiveness.CutoffFrom(now);
 
             var live = dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.HeartbeatDate > cutoff)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.HeartbeatDate > cutoff)
                 .Select(s => s.Instance);
 
             return dbContext.EntityAnalysisModelEngineSnapshot
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Instance != keepInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Instance != keepInstance
                                                                    && !live.Contains(w.Instance))
-                .DeleteAsync(token);
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, now)
+                .Set(s => s.DeletedUser, keepInstance)
+                .UpdateAsync(token);
         }
 
         public Task<List<EntityAnalysisModelEngineSnapshot>> GetByEntityAnalysisModelIdAsync(int tenantRegistryId,
             int entityAnalysisModelId, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelEngineSnapshot
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityAnalysisModelId == entityAnalysisModelId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityAnalysisModelId == entityAnalysisModelId
+                            && w.Deleted == 0)
                 .OrderBy(o => o.Instance)
                 .ToListAsync(token);
         }

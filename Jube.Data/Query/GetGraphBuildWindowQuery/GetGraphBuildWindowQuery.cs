@@ -25,7 +25,7 @@ namespace Jube.Data.Query.GetGraphBuildWindowQuery
         private const string Sql = """
             SELECT k."Id", k."EntityAnalysisModelInstanceEntryGuid"
             FROM "ArchiveKey" k
-            WHERE k."Id" > @watermark
+            WHERE k."Id" > @watermark AND k."Deleted" = 0
             ORDER BY k."Id"
             LIMIT @size
             """;

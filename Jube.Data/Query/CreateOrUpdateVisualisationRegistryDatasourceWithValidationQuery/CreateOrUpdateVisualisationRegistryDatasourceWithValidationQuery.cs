@@ -153,7 +153,7 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
             IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, CancellationToken token)
         {
             await new VisualisationRegistryDatasourceSeriesRepository(dbContext)
-                .DeleteByVisualisationRegistryDatasourceIdAsync(id).ConfigureAwait(false);
+                .DeleteByVisualisationRegistryDatasourceIdAsync(id, userName).ConfigureAwait(false);
 
             foreach (var column in columns)
             {

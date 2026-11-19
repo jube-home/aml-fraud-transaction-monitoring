@@ -27,17 +27,21 @@ namespace Jube.Data.Query.ReplaceCaseSimilarityComponentsQuery
                 SELECT DISTINCT t."KindId", t."Component"
                 FROM unnest(@kinds::smallint[], @components::text[]) AS t("KindId", "Component")),
             before AS (
-                SELECT EXISTS (SELECT 1 FROM "CaseSimilarityComponent" c WHERE c."CaseId" = @case) AS "Had"),
+                SELECT EXISTS (SELECT 1 FROM "CaseSimilarityComponent" c
+                               WHERE c."CaseId" = @case AND c."Deleted" = 0) AS "Had"),
             removed AS (
-                DELETE FROM "CaseSimilarityComponent" c
-                WHERE c."CaseId" = @case
+                UPDATE "CaseSimilarityComponent" c
+                SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = 'CaseSimilarityJob'
+                WHERE c."CaseId" = @case AND c."Deleted" = 0
                   AND NOT EXISTS (SELECT 1 FROM wanted w
                                   WHERE w."KindId" = c."KindId" AND w."Component" = c."Component")
                 RETURNING c."KindId", c."Component"),
             added AS (
                 INSERT INTO "CaseSimilarityComponent" ("CaseId", "CaseWorkflowGuid", "KindId", "Component")
                 SELECT @case, @workflow, w."KindId", w."Component" FROM wanted w
-                ON CONFLICT ("CaseId", "KindId", "Component") DO NOTHING
+                ON CONFLICT ("CaseId", "KindId", "Component") DO UPDATE
+                    SET "Deleted" = 0, "DeletedDate" = NULL, "DeletedUser" = NULL
+                    WHERE "CaseSimilarityComponent"."Deleted" = 1
                 RETURNING "KindId", "Component"),
             stamped AS (
                 UPDATE "Case" SET "SimilarityCheckedDate" = @now WHERE "Id" = @case RETURNING "Id"),

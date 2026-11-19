@@ -338,7 +338,7 @@ Collection: Database.
 | `Authentication_UnknownAndTenantlessUsersAreRefusedAsync`                                 | Fact   | Authentication unknown and tenantless users are refused.                                         |
 | `TenantIsolation_AnotherTenantSeesAndChangesNothingAsync`                                 | Fact   | Tenant isolation another tenant sees and changes nothing.                                        |
 | `TenantIsolation_RepositoryNeverReturnsAnotherTenantsDatasetAsync`                        | Fact   | Tenant isolation repository never returns another tenants dataset.                               |
-| `Delete_RemovesRowsAndHidesTheDatasetAsync`                                               | Fact   | Delete removes rows and hides the dataset.                                                       |
+| `Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAsync`                         | Fact   | Delete marks the dataset deleted and hides it, and leaves its rows, which are only read through a live dataset. |
 | `Instance_UploadedDataSource_RequiresAConfirmedDatasetOfTheSameTenantAsync`               | Fact   | Instance uploaded data source requires a confirmed dataset of the same tenant.                   |
 | `Instance_DatasetOfAnotherTenant_IsRejected_MassAssignmentProtectedAsync`                 | Fact   | Instance dataset of another tenant is rejected mass assignment protected.                        |
 | `Instance_DataSourceValues_AreKnownOnly_AndDatasetOnlyWithUploadedAsync`                  | Fact   | Instance data source values are known only and dataset only with uploaded.                       |
@@ -378,7 +378,7 @@ Collection: Database.
 | `Permissions_EveryJsonOperationIsRefusedWithoutThePermissionAsync`              | Fact   | Permissions every json operation is refused without the permission.                |
 | `TenantIsolation_AnotherTenantSeesAndChangesNoJsonDatasetAsync`                 | Fact   | Tenant isolation another tenant sees and changes no json dataset.                  |
 | `CombinedListing_ShowsBothKinds_AndTheKindFilterNarrowsItAsync`                 | Fact   | Combined listing shows both kinds and the kind filter narrows it.                  |
-| `Delete_RemovesTheDatasetAndItsRowsAcrossKindsAsync`                            | Fact   | Delete removes the dataset and its rows across kinds.                              |
+| `Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAcrossKindsAsync`   | Fact   | Delete marks the dataset deleted and leaves its rows under it, across kinds.       |
 | `Instance_ReferencesExactlyOneConfirmedDatasetOfTheSameTenantAsync`             | Fact   | Instance references exactly one confirmed dataset of the same tenant.              |
 | `Instance_JsonDatasetOfAnotherTenant_IsRejectedAsync`                           | Fact   | Instance json dataset of another tenant is rejected.                               |
 | `Delete_IsRefusedWhileAnyInstanceUsesTheJsonDatasetRegardlessOfStatusAsync`     | Fact   | Delete is refused while any instance uses the json dataset regardless of status.   |

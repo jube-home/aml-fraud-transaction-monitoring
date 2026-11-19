@@ -29,7 +29,7 @@ namespace Jube.Data.Repository
         public Task<List<CaseLink>> ListForCaseAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseLink
-                .Where(w => w.CaseIdLow == caseId || w.CaseIdHigh == caseId)
+                .Where(w => w.Deleted == 0 && (w.CaseIdLow == caseId || w.CaseIdHigh == caseId))
                 .OrderByDescending(o => o.Id)
                 .ToListAsync(token);
         }
@@ -56,12 +56,16 @@ namespace Jube.Data.Repository
             }
         }
 
-        public Task<int> DeleteAsync(int caseId, int otherCaseId, CancellationToken token = default)
+        public Task<int> DeleteAsync(int caseId, int otherCaseId, string user, CancellationToken token = default)
         {
             var low = Math.Min(caseId, otherCaseId);
             var high = Math.Max(caseId, otherCaseId);
 
-            return dbContext.CaseLink.Where(w => w.CaseIdLow == low && w.CaseIdHigh == high).DeleteAsync(token);
+            return dbContext.CaseLink.Where(w => w.CaseIdLow == low && w.CaseIdHigh == high && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, user)
+                .UpdateAsync(token);
         }
     }
 }

@@ -54,5 +54,8 @@ namespace Jube.Data.Poco
         [Association(ThisKey = "CaseWorkflowId", OtherKey = "Id", CanBeNull = false)]
         [Key(12)]
         public CaseWorkflow CaseWorkflow { get; set; }
+        [Column] [NotNull] [Key(13)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(14)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(15)] public string DeletedUser { get; set; }
     }
 }

@@ -35,5 +35,8 @@ namespace Jube.Data.Poco
         [Column] [Key(6)] public int Within2 { get; set; }
         [Column] [Key(7)] public int Within3 { get; set; }
         [Column] [Key(8)] public DateTime ComputedDate { get; set; }
+        [Column] [NotNull] [Key(9)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(10)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(11)] public string DeletedUser { get; set; }
     }
 }

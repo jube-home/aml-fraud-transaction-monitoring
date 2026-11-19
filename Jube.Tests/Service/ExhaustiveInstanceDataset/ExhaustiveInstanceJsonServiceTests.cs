@@ -640,16 +640,18 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
         }
 
         [Fact]
-        public async Task Delete_RemovesTheDatasetAndItsRowsAcrossKindsAsync()
+        public async Task Delete_HidesTheDatasetAndLeavesItsRowsUnderTheDeletedParentAcrossKindsAsync()
         {
             await using var db = fx.GetDbContext();
             var uploaded = await UploadJsonAsync(db, fx.Seed.UserWithPermission);
             var service = await BuildAsync(db, fx.Seed.UserWithPermission);
+            var rowsBefore = await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id);
+            rowsBefore.Should().BePositive();
 
             await service.DeleteAsync(DatasetKind.Json, uploaded.Id);
 
             (await service.GetByIdAsync(DatasetKind.Json, uploaded.Id)).Should().BeNull();
-            (await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id)).Should().Be(0);
+            (await db.ExhaustiveInstanceJsonRow.CountAsync(w => w.DatasetId == uploaded.Id)).Should().Be(rowsBefore);
             (await db.ExhaustiveInstanceJson.FirstAsync(w => w.Id == uploaded.Id)).Deleted.Should().Be(1);
 
             await FluentActions.Awaiting(() => service.DeleteAsync(DatasetKind.Json, uploaded.Id)).Should()

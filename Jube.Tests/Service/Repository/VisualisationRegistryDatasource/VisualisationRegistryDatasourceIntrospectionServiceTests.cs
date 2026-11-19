@@ -435,7 +435,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             createdDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id).OrderBy(o => o.Id).ToListAsync();
+                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id).ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Zebra", "Apple", "Mango");
             series.Select(s => s.DataTypeId).Should().Equal(3, 1, 4);
@@ -457,7 +457,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await service.UpdateAsync(update);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id).OrderBy(o => o.Id).ToListAsync();
+                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id).ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Second", "First");
             series.Select(s => s.DataTypeId).Should().Equal(1, 3);

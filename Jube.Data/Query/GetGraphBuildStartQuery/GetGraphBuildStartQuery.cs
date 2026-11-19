@@ -26,7 +26,7 @@ namespace Jube.Data.Query.GetGraphBuildStartQuery
         private const string Sql = """
             SELECT MIN(k."Id") AS "FirstArchiveKeyId"
             FROM "ArchiveKey" k
-            WHERE k."EntityAnalysisModelInstanceEntryGuid" IN (
+            WHERE k."Deleted" = 0 AND k."EntityAnalysisModelInstanceEntryGuid" IN (
                 SELECT a."EntityAnalysisModelInstanceEntryGuid" FROM "Archive" a
                 WHERE a."CreatedDate" >= @since
                 ORDER BY a."CreatedDate" LIMIT 1000)

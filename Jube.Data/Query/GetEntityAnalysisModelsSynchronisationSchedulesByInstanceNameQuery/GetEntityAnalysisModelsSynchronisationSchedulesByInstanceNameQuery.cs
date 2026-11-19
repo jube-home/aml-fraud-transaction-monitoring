@@ -37,7 +37,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
 
             var pending = await (from s in dbContext.EntityAnalysisModelSynchronisationSchedule
                     from e in dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry.LeftJoin(e
-                        => e.TenantRegistryId == s.TenantRegistryId && e.Instance == instance)
+                        => e.TenantRegistryId == s.TenantRegistryId && e.Instance == instance
+                                                                       && e.Deleted == 0)
                     where s.TenantRegistryId != null
                           && s.ScheduleDate != null
                           && s.ScheduleDate <= now

@@ -62,6 +62,7 @@ namespace Jube.Data.Repository
 
             return dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null)
                 .Select(s => new EntityApprovalRow(s.EntityId.Value, s.EntityVersion.Value,
@@ -76,6 +77,7 @@ namespace Jube.Data.Repository
 
             return GetChunkedByEntityIdsAsync(entityIds, chunk => dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null
                             && chunk.Contains(w.EntityId.Value))
@@ -91,6 +93,7 @@ namespace Jube.Data.Repository
 
             var approvals = await GetChunkedByEntityIdsAsync(entityIds, chunk => dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null
                             && chunk.Contains(w.EntityId.Value))
@@ -125,6 +128,7 @@ namespace Jube.Data.Repository
             return dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId
                             && w.EntityId == entityId
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .OrderByDescending(o => o.Id)
                 .ToListAsync(token);
@@ -133,7 +137,8 @@ namespace Jube.Data.Repository
         public Task<EntityApproval> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.EntityApproval.FirstOrDefaultAsync(
-                w => w.Id == id && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue), token);
+                w => w.Id == id && w.Deleted == 0
+                            && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue), token);
         }
 
         public Task<int> RetractAsync(EntityApprovalKind kind, int entityId, int version, string retractedBy,
@@ -148,6 +153,7 @@ namespace Jube.Data.Repository
                             && w.EntityVersion == version
                             && w.StateId == stateId
                             && w.ReturnedDate == null
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .Set(s => s.ReturnedDate, DateTime.UtcNow)
                 .Set(s => s.ReturnedUser, retractedBy)
@@ -173,6 +179,7 @@ namespace Jube.Data.Repository
                             && w.EntityVersion == version
                             && w.StateId == stateId
                             && w.ReturnedDate == null
+                            && w.Deleted == 0
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue))
                 .Set(s => s.ReturnedDate, DateTime.UtcNow)
                 .Set(s => s.ReturnedUser, resubmittedBy)
@@ -186,17 +193,22 @@ namespace Jube.Data.Repository
             return query.UpdateAsync(token);
         }
 
-        public Task<int> DeleteByTenantRegistryIdAsync(int tenantRegistryIdOfSweep, CancellationToken token = default)
+        public Task<int> DeleteByTenantRegistryIdAsync(int tenantRegistryIdOfSweep, int importId,
+            string deletedUser, CancellationToken token = default)
         {
             return dbContext.EntityApproval
-                .Where(w => w.TenantRegistryId == tenantRegistryIdOfSweep)
-                .DeleteAsync(token);
+                .Where(w => w.TenantRegistryId == tenantRegistryIdOfSweep && w.Deleted == 0)
+                .Set(s => s.ImportId, importId)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, deletedUser)
+                .UpdateAsync(token);
         }
 
         public async Task<int> GetMaxIdAsync(int tenantRegistryIdOfWatermark, CancellationToken token = default)
         {
             var max = await dbContext.EntityApproval
-                .Where(w => w.TenantRegistryId == tenantRegistryIdOfWatermark)
+                .Where(w => w.TenantRegistryId == tenantRegistryIdOfWatermark && w.Deleted == 0)
                 .Select(s => (int?)s.Id)
                 .MaxAsync(token).ConfigureAwait(false);
 

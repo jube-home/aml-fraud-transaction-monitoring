@@ -14,13 +14,14 @@ preservation and volume characteristics.
 
 ### ArchiveReprocessingWriteTests
 
-`Jube.Test.ArchiveWrites.ArchiveReprocessingWriteTests` — 7 tests. Category: Service. Collection: Database.
+`Jube.Test.ArchiveWrites.ArchiveReprocessingWriteTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test                                                                     | Kind | Verifies                                                                        |
 |--------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
 | `UnchangedKeysAreLeftAloneWithoutAVersionAsync`                          | Fact | Unchanged keys are left alone without a version.                                |
 | `AChangedKeyIsVersionedAndUpdatedInPlaceAsync`                           | Fact | A changed key is versioned and updated in place.                                |
-| `NewKeysAreAddedAndKeysNoLongerProducedAreRemovedWithTheirVersionsAsync` | Fact | New keys are added and keys no longer produced are removed with their versions. |
+| `NewKeysAreAddedAndKeysNoLongerProducedAreLogicallyDeletedAndKeepTheirVersionsAsync` | Fact | New keys are added and keys no longer produced are logically deleted, with their versions kept. |
+| `ARequestKeyThatReturnsAfterBeingDroppedIsRevivedInsteadOfCollidingAsync` | Fact | A request key dropped by one reprocessing and produced again by the next is revived in place, with its version advanced, rather than colliding with the unique index. |
 | `AnotherRecordsKeysAreNeverTouchedAsync`                                 | Fact | Another records keys are never touched.                                         |
 | `TheArchiveRecordIsVersionedAndUpdatedAsync`                             | Fact | The archive record is versioned and updated.                                    |
 | `ABatchUpdatesEveryRecordInOneGoAndReportsTheOnesThatAreGoneAsync`       | Fact | A batch updates every record in one go and reports the ones that are gone.      |
@@ -535,9 +536,19 @@ Database.
 
 | Test                                                                          | Kind | Verifies                                                                               |
 |-------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
-| `ASnapshotOfAnInstanceThatStoppedReportingIsRemovedButALiveOneIsKeptAsync`    | Fact | A snapshot of an instance that stopped reporting is removed but a live one is kept.    |
+| `ASnapshotOfAnInstanceThatStoppedReportingIsRemovedButALiveOneIsKeptAsync`    | Fact | A snapshot of an instance that stopped reporting is logically deleted but a live one is kept. |
 | `TheInstanceDoingThePruneIsNeverRemovedEvenWithoutAFreshHeartbeatAsync`       | Fact | The instance doing the prune is never removed even without a fresh heartbeat.          |
 | `ASyncRemovesTheNodeRowOfAnInstanceThatStoppedReportingButKeepsLiveOnesAsync` | Fact | A sync removes the node row of an instance that stopped reporting but keeps live ones. |
+
+### LogicalDeletionRepositoryTests
+
+`Jube.Test.Repository.LogicalDeletionRepositoryTests` — 3 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnUnlinkedCaseLinkIsLogicallyDeletedHiddenFromTheListAndCanBeLinkedAgainAsync` | Fact | An unlinked case link is marked deleted with who and when, is hidden from the list, and the same pair can be linked again because the unique index covers live rows only. |
+| `ReplacingATagLogicallyDeletesTheNodesItNoLongerHoldsAndRevivesTheOnesThatReturnAsync` | Fact | Replacing a graph node tag marks the nodes it no longer holds deleted, a node that returns is revived in place with its new distance, readers see only live rows, and removing other tags marks them deleted. |
+| `ANodeThatReportsAgainAfterBeingLogicallyDeletedRevivesItsOwnRowAsync` | Fact | An engine node whose row was marked deleted for silence revives the same row, with its heartbeat and synchronised date refreshed, when it reports again. |
 
 ### EntityApprovalResolverTests
 

@@ -80,7 +80,7 @@ namespace Jube.Data.Query
             }
 
             dto.Nodes = await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .OrderBy(o => o.Instance)
                 .Select(s => new ModelIntegrityNode(s.Instance, s.HeartbeatDate, s.SynchronisedDate))
                 .ToListAsync(token)

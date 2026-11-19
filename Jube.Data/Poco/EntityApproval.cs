@@ -41,5 +41,9 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(12)] public int? CarriedForwardFromVersion { get; set; }
         [Column] [Nullable] [Key(13)] public string ReturnedNote { get; set; }
         [Column] [Nullable] [Key(14)] public int? ReturnKindId { get; set; }
+        [Column] [NotNull] [Key(15)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(16)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(17)] public string DeletedUser { get; set; }
+        [Column] [Nullable] [Key(18)] public int? ImportId { get; set; }
     }
 }

@@ -2366,8 +2366,18 @@ Collection: Database.
 | Test | Kind | Verifies |
 |------|------|----------|
 | `EveryByDesignExemptionPointsAtARealFileAndStatesItsReason` | Fact | Every by design exemption points at a real file and states its reason. |
-| `EveryTableTheConventionNamesCarriesTheSoftDeleteColumns` | Fact | Each process configuration and task table carries Deleted, DeletedDate and DeletedUser. |
-| `ProcessConfigurationAndRuntimeTablesAreNeverDeletedPhysicallyAndAlwaysReadWithTheDeletedFilter` | Fact | None of those tables is deleted from physically, in LINQ or raw SQL, and every read of one filters Deleted, because the application database role has no DELETE grant and a logically deleted row must not be read as live. |
+| `EveryTableTheConventionNamesCarriesTheSoftDeleteColumns` | Fact | Each named table carries Deleted, DeletedDate and DeletedUser: the process configuration and task tables, and the approval history, archive keys, case links, saved case search filters, case similarity components, graph node tags, Advanced Analytics cache, datasource series, engine snapshots and node status entries. |
+| `LogicallyDeletedTablesAreNeverDeletedPhysicallyAndAlwaysReadWithTheDeletedFilter` | Fact | None of those tables is deleted from physically, in LINQ or raw SQL, and every read of one filters Deleted, because the application database role has no DELETE grant and a logically deleted row must not be read as live. |
+
+### NoPhysicalDeleteByApplicationRoleConventionTests
+
+`Jube.Test.Convention.NoPhysicalDeleteByApplicationRoleConventionTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndQueueCode` | Fact | No production code issues a LINQ DeleteAsync or Delete or a raw DELETE FROM or TRUNCATE, comments aside, except the files on the documented list of erasure, retention purge and queue code. |
+| `EveryDocumentedExemptionIsARealFileThatStillDeletesAndStatesItsReason` | Fact | Each exemption names a file that exists, still deletes and states why, so a stale exemption is removed. |
+| `TheRestrictedRoleHarnessGrantsDeleteOnTheInboundQueueAlone` | Fact | The restricted role script used by the tests grants DELETE on the inbound queue and nowhere else, as database.sh does. |
 
 ### DataLayerSchemaConventionTests
 

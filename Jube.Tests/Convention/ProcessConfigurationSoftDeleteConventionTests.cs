@@ -38,11 +38,25 @@ namespace Jube.Test.Convention
         [
             "ProcessDefinitionVersion", "ProcessDefinition", "ProcessOffer", "ProcessBinding", "ProcessHook",
             "WorkingCalendarDay", "WorkingCalendarHoliday", "WorkingCalendar", "ProcessTaskClaim",
-            "ProcessTaskCompletion"
+            "ProcessTaskCompletion", "EntityApproval", "ArchiveKey", "CaseLink", "CaseSearchFilter",
+            "CaseSimilarityComponent", "GraphNodeTag", "AdvancedAnalyticsCache", "VisualisationRegistryDatasourceSeries",
+            "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationNodeStatusEntry"
         ];
 
         private static readonly Dictionary<string, string> ByDesign = new()
         {
+            ["Jube.Service/DynamicSql/DynamicSqlTableAccess.cs"] =
+                "the user facing SQL templates scope a table to the caller's tenant and roles and, like every soft deleted table in them, leave the Deleted column visible to the query",
+            ["Jube.Data/Query/EraseSubjectQuery/EraseSubjectQuery.cs"] =
+                "erasure of a data subject, run on the purge connection (jube_purge), removes rows whether or not they were logically deleted",
+            ["Jube.Data/Repository/RetentionPurgeRepository.cs"] =
+                "the retention purge, run on the purge connection (jube_purge), removes rows whether or not they were logically deleted",
+            ["Jube.Data/Repository/EntityAnalysisModelSynchronisationNodeStatusEntryRepository.cs"] =
+                "the upserts find a node's row whatever its Deleted state, so an instance that restarts revives its own row",
+            ["Jube.Data/Query/Models/ErasureSubjectSql.cs"] =
+                "erasure must find every row of a data subject, logically deleted or not",
+            ["Jube.Data/Query/ArchiveKeyLookup/ArchiveKeyLookupSql.cs"] =
+                "the lookup embeds ArchiveKeyPredicate.Condition, which opens with the alias Deleted filter, so no ArchiveKey lookup can omit it",
             ["Jube.Data/Reporting/PostgresSqlValidator.cs"] =
                 "the list names tables a user's SQL may not touch, it does not read them",
             ["Jube.Data/Repository/ProcessInstanceRepository.cs"] =
@@ -92,7 +106,9 @@ namespace Jube.Test.Convention
             return text.Substring(index, Math.Min(length, StatementLimit));
         }
 
-        private static bool FiltersDeleted(string window) => Regex.IsMatch(window, "\\.\\s*\"?Deleted\\b");
+        private static bool FiltersDeleted(string window) =>
+            Regex.IsMatch(window, "\\.\\s*\"?Deleted\\b") ||
+            Regex.IsMatch(window, "\"Deleted\"\\s*(?:=|<>|!=|IS\\b)", RegexOptions.IgnoreCase);
 
         private static List<string> Offenders()
         {
@@ -166,7 +182,7 @@ namespace Jube.Test.Convention
         }
 
         [Fact]
-        public void ProcessConfigurationAndRuntimeTablesAreNeverDeletedPhysicallyAndAlwaysReadWithTheDeletedFilter()
+        public void LogicallyDeletedTablesAreNeverDeletedPhysicallyAndAlwaysReadWithTheDeletedFilter()
         {
             Offenders().Should().BeEmpty(
                 "the application database role has no DELETE grant and a logically deleted row must not be read as live");

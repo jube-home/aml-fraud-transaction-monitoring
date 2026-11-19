@@ -955,7 +955,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             createdDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id).ToListAsync();
+                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).ToListAsync();
 
             series.Should().Contain(s => s.Name == "ExampleColumn");
         }

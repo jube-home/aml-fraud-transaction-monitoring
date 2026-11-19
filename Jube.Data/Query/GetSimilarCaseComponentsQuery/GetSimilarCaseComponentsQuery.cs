@@ -34,7 +34,7 @@ namespace Jube.Data.Query.GetSimilarCaseComponentsQuery
                 JOIN "CaseSimilarityComponentFrequency" f
                   ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
                  AND f."Component" = c."Component"
-                WHERE c."CaseId" = @case AND c."CaseWorkflowGuid" = @workflow),
+                WHERE c."CaseId" = @case AND c."CaseWorkflowGuid" = @workflow AND c."Deleted" = 0),
             seeds AS (
                 SELECT m."KindId", m."Component"
                 FROM mine m
@@ -48,7 +48,7 @@ namespace Jube.Data.Query.GetSimilarCaseComponentsQuery
                     SELECT x."CaseId"
                     FROM "CaseSimilarityComponent" x
                     WHERE x."CaseWorkflowGuid" = @workflow AND x."KindId" = s."KindId"
-                      AND x."Component" = s."Component" AND x."CaseId" <> @case
+                      AND x."Component" = s."Component" AND x."CaseId" <> @case AND x."Deleted" = 0
                     LIMIT @seedCap) o
                 GROUP BY o."CaseId"
                 ORDER BY COUNT(*) DESC, o."CaseId" DESC
@@ -58,7 +58,7 @@ namespace Jube.Data.Query.GetSimilarCaseComponentsQuery
             UNION ALL
             SELECT c."CaseId", c."KindId", c."Component", f."CaseCount", t."TotalCases"
             FROM candidates k
-            JOIN "CaseSimilarityComponent" c ON c."CaseId" = k."CaseId"
+            JOIN "CaseSimilarityComponent" c ON c."CaseId" = k."CaseId" AND c."Deleted" = 0
             JOIN "CaseSimilarityComponentFrequency" f
               ON f."CaseWorkflowGuid" = c."CaseWorkflowGuid" AND f."KindId" = c."KindId"
              AND f."Component" = c."Component"

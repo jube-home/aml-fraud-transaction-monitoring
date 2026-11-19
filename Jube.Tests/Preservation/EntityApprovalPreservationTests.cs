@@ -167,7 +167,7 @@ namespace Jube.Test.Preservation
 
             await harness.ImportAsync(target, bytes);
 
-            (await db.EntityApproval.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(0,
+            (await db.EntityApproval.CountAsync(w => w.TenantRegistryId == target.Id && w.Deleted == 0)).Should().Be(0,
                 "a faithful replay of a tenant without approvals imports a tenant without approvals");
         }
 
@@ -244,7 +244,7 @@ namespace Jube.Test.Preservation
             await harness.ImportAsync(target, bytes);
             await harness.ImportAsync(target, bytes);
 
-            (await db.EntityApproval.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(2,
+            (await db.EntityApproval.CountAsync(w => w.TenantRegistryId == target.Id && w.Deleted == 0)).Should().Be(2,
                 "an import replaces the tenant, so the approval rows of the generation it replaces go with it");
 
             var importedModel = await db.EntityAnalysisModel.SingleAsync(w =>

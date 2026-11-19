@@ -114,7 +114,7 @@ namespace Jube.Test.Repository
             await repository.DeleteStaleAsync(tenantRegistryId, "ZzNotThisInstance", now);
 
             var remaining = await dbContext.EntityAnalysisModelEngineSnapshot
-                .Where(w => w.EntityAnalysisModelId == modelId)
+                .Where(w => w.EntityAnalysisModelId == modelId && w.Deleted == 0)
                 .Select(s => s.Instance)
                 .ToListAsync();
 
@@ -136,7 +136,7 @@ namespace Jube.Test.Repository
             await repository.DeleteStaleAsync(tenantRegistryId, self, now);
 
             var remaining = await dbContext.EntityAnalysisModelEngineSnapshot
-                .Where(w => w.EntityAnalysisModelId == modelId)
+                .Where(w => w.EntityAnalysisModelId == modelId && w.Deleted == 0)
                 .Select(s => s.Instance)
                 .ToListAsync();
 
@@ -160,7 +160,7 @@ namespace Jube.Test.Repository
                 .DeleteSilentAsync(tenantRegistryId, self, now);
 
             var remaining = await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .Where(w => instances.Contains(w.Instance))
+                .Where(w => instances.Contains(w.Instance) && w.Deleted == 0)
                 .Select(s => s.Instance)
                 .ToListAsync();
 

@@ -47,7 +47,7 @@ namespace Jube.Data.Query.GetCaseSuppressionValuesQuery
                       $"select {ArchiveKeyLookupSql.ValueText("o", overrideColumn)} as \"Value\", a.\"CreatedDate\" " +
                       scope.Replace(" where ",
                           " left join \"ArchiveKey\" o on o.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" " +
-                          $"and o.\"ProcessingTypeId\" = 1 and o.\"Key\" = (@{overrideToken}) where ", StringComparison.Ordinal) +
+                          $"and o.\"Deleted\" = 0 and o.\"ProcessingTypeId\" = 1 and o.\"Key\" = (@{overrideToken}) where ", StringComparison.Ordinal) +
                       $"order by a.\"Id\" desc limit (@{rowCap})) v " +
                       "where v.\"Value\" is not null and v.\"Value\" <> '' " +
                       "group by v.\"Value\" order by count(*) desc, max(v.\"CreatedDate\") desc " +

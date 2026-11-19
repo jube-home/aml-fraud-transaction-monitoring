@@ -26,5 +26,8 @@ namespace Jube.Data.Poco
         [Column] [Key(2)] public Guid CaseWorkflowGuid { get; set; }
         [Column] [Key(3)] public short KindId { get; set; }
         [Column] [Key(4)] public string Component { get; set; }
+        [Column] [NotNull] [Key(5)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(6)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(7)] public string DeletedUser { get; set; }
     }
 }

@@ -55,8 +55,12 @@ namespace Jube.Data.Repository
                 "KeyValueDate" = excluded."KeyValueDate",
                 "KeyValueLong" = excluded."KeyValueLong",
                 "Version" = coalesce("ArchiveKey"."Version", 1) + 1,
-                "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId"
-            where "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
+                "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId",
+                "Deleted" = 0,
+                "DeletedDate" = null,
+                "DeletedUser" = null
+            where "ArchiveKey"."Deleted" = 1
+               or "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
                or "ArchiveKey"."KeyValueInteger" is distinct from excluded."KeyValueInteger"
                or "ArchiveKey"."KeyValueFloat" is distinct from excluded."KeyValueFloat"
                or "ArchiveKey"."KeyValueBoolean" is distinct from excluded."KeyValueBoolean"
@@ -83,7 +87,7 @@ namespace Jube.Data.Repository
             var guids = records.Select(r => r.EntityAnalysisModelInstanceEntryGuid).Distinct().ToList();
 
             var existingByRecord = (await dbContext.ArchiveKey
-                    .Where(w => guids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                    .Where(w => w.Deleted == 0 && guids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
                     .ToListAsync(token).ConfigureAwait(false))
                 .GroupBy(k => k.EntityAnalysisModelInstanceEntryGuid)
                 .ToDictionary(g => g.Key, g => g.GroupBy(k => (k.ProcessingTypeId, k.Key))
@@ -148,9 +152,11 @@ namespace Jube.Data.Repository
 
             if (stale.Count > 0)
             {
-                await dbContext.ArchiveKeyVersion.Where(d => stale.Contains(d.ArchiveKeyId)).DeleteAsync(token)
-                    .ConfigureAwait(false);
-                await dbContext.ArchiveKey.Where(d => stale.Contains(d.Id)).DeleteAsync(token).ConfigureAwait(false);
+                await dbContext.ArchiveKey.Where(d => stale.Contains(d.Id) && d.Deleted == 0)
+                    .Set(s => s.Deleted, (byte)1)
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, "ArchiveKeyReplace")
+                    .UpdateAsync(token).ConfigureAwait(false);
             }
         }
 

@@ -28,7 +28,7 @@ namespace Jube.Service.DynamicSql
                 ["ActivationWatcher"] = ([30],
                     "SELECT t0.* FROM \"ActivationWatcher\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["AdvancedAnalyticsCache"] = ([48],
-                    "SELECT t0.* FROM \"AdvancedAnalyticsCache\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (t0.\"ExpiryDate\" IS NULL OR t0.\"ExpiryDate\" > now())"),
+                    "SELECT t0.* FROM \"AdvancedAnalyticsCache\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}}) AND (t0.\"ExpiryDate\" IS NULL OR t0.\"ExpiryDate\" > now()) AND t0.\"Deleted\" = 0"),
                 ["AskJoobyAnalyticsInstance"] = ([48],
                     "SELECT t0.* FROM \"AskJoobyAnalyticsInstance\" t0 JOIN \"TenantRegistry\" t1 ON t1.\"Id\" = t0.\"TenantRegistryId\" AND (t1.\"Deleted\" = 0 OR t1.\"Deleted\" IS NULL) WHERE EXISTS (SELECT 1 FROM \"UserInTenant\" uit WHERE uit.\"TenantRegistryId\" = t1.\"Id\" AND uit.\"User\" = {{ESCAPED_USER}})"),
                 ["AskJoobyAnalyticsInstanceVersion"] = ([48],

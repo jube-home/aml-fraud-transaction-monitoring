@@ -26,8 +26,10 @@ namespace Jube.Data.Repository
 
     public class GraphNodeTagRepository(DbContext dbContext)
     {
-        private const string ReplaceSql = """
-            DELETE FROM "GraphNodeTag" WHERE "TenantRegistryId" = @tenant AND "Tag" = @tag
+        private const string RetireSql = """
+            UPDATE "GraphNodeTag"
+            SET "Deleted" = 1, "DeletedDate" = @now, "DeletedUser" = @user
+            WHERE "TenantRegistryId" = @tenant AND "Tag" = @tag AND "Deleted" = 0 AND "ComputedDate" < @now
             """;
 
         private const string InsertSql = """
@@ -35,6 +37,15 @@ namespace Jube.Data.Repository
             SELECT @tenant, u."Node", @tag, u."Distance", u."Within1", u."Within2", u."Within3", @now
             FROM unnest(@nodes::bigint[], @distances::smallint[], @within1::integer[], @within2::integer[], @within3::integer[])
                  AS u("Node", "Distance", "Within1", "Within2", "Within3")
+            ON CONFLICT ("GraphNodeId", "Tag") DO UPDATE SET
+                "Distance" = EXCLUDED."Distance",
+                "Within1" = EXCLUDED."Within1",
+                "Within2" = EXCLUDED."Within2",
+                "Within3" = EXCLUDED."Within3",
+                "ComputedDate" = EXCLUDED."ComputedDate",
+                "Deleted" = 0,
+                "DeletedDate" = NULL,
+                "DeletedUser" = NULL
             """;
 
         public async Task ReplaceTagAsync(int tenantRegistryId, string tag, IReadOnlyList<GraphNodeTag> rows,
@@ -42,33 +53,41 @@ namespace Jube.Data.Repository
         {
             var tenant = new DataParameter("tenant", tenantRegistryId, DataType.Int32);
             var name = new DataParameter("tag", tag, DataType.Text);
-            await dbContext.ExecuteAsync(ReplaceSql, token, tenant, name).ConfigureAwait(false);
+            var now = DateTime.UtcNow;
             const int chunk = 50000;
 
             for (var start = 0; start < rows.Count; start += chunk)
             {
                 var slice = rows.Skip(start).Take(chunk).ToList();
                 await dbContext.ExecuteAsync(InsertSql, token, tenant, name,
-                    new DataParameter("now", DateTime.UtcNow, DataType.DateTime2),
+                    new DataParameter("now", now, DataType.DateTime2),
                     new DataParameter("nodes", slice.Select(r => r.GraphNodeId).ToArray()),
                     new DataParameter("distances", slice.Select(r => r.Distance).ToArray()),
                     new DataParameter("within1", slice.Select(r => r.Within1).ToArray()),
                     new DataParameter("within2", slice.Select(r => r.Within2).ToArray()),
                     new DataParameter("within3", slice.Select(r => r.Within3).ToArray())).ConfigureAwait(false);
             }
+
+            await dbContext.ExecuteAsync(RetireSql, token, tenant, name, new DataParameter("now", now, DataType.DateTime2),
+                new DataParameter("user", "GraphDistanceJob", DataType.Text)).ConfigureAwait(false);
         }
 
         public Task<int> DeleteTagsNotInAsync(int tenantRegistryId, IReadOnlyCollection<string> tags,
             CancellationToken token = default)
         {
-            return dbContext.GraphNodeTag.Where(t => t.TenantRegistryId == tenantRegistryId && !tags.Contains(t.Tag))
-                .DeleteAsync(token);
+            return dbContext.GraphNodeTag
+                .Where(t => t.TenantRegistryId == tenantRegistryId && t.Deleted == 0 && !tags.Contains(t.Tag))
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, "GraphDistanceJob")
+                .UpdateAsync(token);
         }
 
         public Task<List<GraphNodeTag>> GetByNodeIdsAsync(int tenantRegistryId, IReadOnlyCollection<long> nodeIds,
             CancellationToken token = default)
         {
-            return dbContext.GraphNodeTag.Where(t => t.TenantRegistryId == tenantRegistryId && nodeIds.Contains(t.GraphNodeId))
+            return dbContext.GraphNodeTag.Where(t => t.TenantRegistryId == tenantRegistryId && t.Deleted == 0
+                                                  && nodeIds.Contains(t.GraphNodeId))
                 .OrderBy(t => t.Distance).ThenBy(t => t.Tag).ToListAsync(token);
         }
     }

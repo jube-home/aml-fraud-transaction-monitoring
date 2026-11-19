@@ -31,5 +31,8 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(2)] public DateTime? HeartbeatDate { get; set; }
         [Column] [Nullable] [Key(3)] public DateTime? SynchronisedDate { get; set; }
         [Column] [Nullable] [Key(4)] public int? TenantRegistryId { get; set; }
+        [Column] [NotNull] [Key(5)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(6)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(7)] public string DeletedUser { get; set; }
     }
 }

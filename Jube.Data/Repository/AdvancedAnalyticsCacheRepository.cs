@@ -42,25 +42,33 @@ namespace Jube.Data.Repository
                                                           WHERE (SELECT COALESCE(SUM("SizeBytes"), 0)
                                                                  FROM "AdvancedAnalyticsCache"
                                                                  WHERE "TenantRegistryId" = @TenantRegistryId
+                                                                   AND "Deleted" = 0
                                                                    AND "ExpiryDate" > @Now) + @SizeBytes
                                                                 <= @MaxTenantBytes
                                                           """;
 
         private const string DeleteExpiredForTenantSql = """
-                                                         DELETE FROM "AdvancedAnalyticsCache"
+                                                         UPDATE "AdvancedAnalyticsCache"
+                                                         SET "Deleted" = 1, "DeletedDate" = @Now,
+                                                             "DeletedUser" = 'Expiry', "Data" = ''::bytea
                                                          WHERE "TenantRegistryId" = @TenantRegistryId
+                                                           AND "Deleted" = 0
                                                            AND "ExpiryDate" <= @Now
                                                          """;
 
         private const string DeleteExpiredAllTenantsSql = """
-                                                          DELETE FROM "AdvancedAnalyticsCache"
-                                                          WHERE "ExpiryDate" <= @Now
+                                                          UPDATE "AdvancedAnalyticsCache"
+                                                          SET "Deleted" = 1, "DeletedDate" = @Now,
+                                                              "DeletedUser" = 'Expiry', "Data" = ''::bytea
+                                                          WHERE "Deleted" = 0
+                                                            AND "ExpiryDate" <= @Now
                                                           """;
 
         private const string TenantBytesSql = """
                                               SELECT COALESCE(SUM("SizeBytes"), 0)
                                               FROM "AdvancedAnalyticsCache"
                                               WHERE "TenantRegistryId" = @TenantRegistryId
+                                                AND "Deleted" = 0
                                                 AND "ExpiryDate" > @Now
                                               """;
 
@@ -135,7 +143,8 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             return dbContext.AdvancedAnalyticsCache.FirstOrDefaultAsync(w =>
-                w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.ExpiryDate > now, token);
+                w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.ExpiryDate > now,
+                token);
         }
 
         public Task<AdvancedAnalyticsCache> GetMetadataAsync(Guid guid, CancellationToken token = default)
@@ -143,7 +152,8 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             return dbContext.AdvancedAnalyticsCache
-                .Where(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.ExpiryDate > now)
+                .Where(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                            && w.ExpiryDate > now)
                 .Select(s => new AdvancedAnalyticsCache
                 {
                     Id = s.Id,
@@ -163,8 +173,12 @@ namespace Jube.Data.Repository
         public async Task<bool> DeleteAsync(Guid guid, CancellationToken token = default)
         {
             var records = await dbContext.AdvancedAnalyticsCache
-                .Where(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId)
-                .DeleteAsync(token).ConfigureAwait(false);
+                .Where(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.Data, Array.Empty<byte>())
+                .UpdateAsync(token).ConfigureAwait(false);
 
             return records > 0;
         }

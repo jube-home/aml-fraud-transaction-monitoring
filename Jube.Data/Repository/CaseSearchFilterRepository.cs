@@ -35,7 +35,8 @@ namespace Jube.Data.Repository
             var callerRole = CallerRole;
 
             return dbContext.CaseSearchFilter.Where(w =>
-                w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                w.Deleted == 0
+                && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                 && (w.CaseWorkflow.Deleted == 0 || w.CaseWorkflow.Deleted == null)
                 && (w.CaseWorkflow.EntityAnalysisModel.Deleted == 0
                     || w.CaseWorkflow.EntityAnalysisModel.Deleted == null)
@@ -180,7 +181,11 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            await dbContext.CaseSearchFilter.Where(w => w.Id == existing.Id).DeleteAsync(token);
+            await dbContext.CaseSearchFilter.Where(w => w.Id == existing.Id && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
 
             return existing.Id;
         }

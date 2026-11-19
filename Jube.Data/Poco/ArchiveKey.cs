@@ -38,7 +38,8 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(9)] public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
         [Column] [Nullable] [Key(10)] public int? Version { get; set; }
         [Column] [Nullable] [Key(11)] public int? EntityAnalysisModelsReprocessingRuleInstanceId { get; set; }
-        [Key(12)] public byte? Deleted { get; set; }
-        [Key(13)] public DateTime? DeletedDate { get; set; }
+        [Column] [NotNull] [Key(12)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(13)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(14)] public string DeletedUser { get; set; }
     }
 }

@@ -47,10 +47,10 @@ namespace Jube.Data.Query.GetGraphBuildPairsQuery
             JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = g."Guid"
             JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
             JOIN defs d ON TRUE
-            JOIN "ArchiveKey" f ON f."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND f."Key" = d."FromKey"
-            JOIN "ArchiveKey" t ON t."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND t."Key" = d."ToKey"
+            JOIN "ArchiveKey" f ON f."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND f."Key" = d."FromKey" AND f."Deleted" = 0
+            JOIN "ArchiveKey" t ON t."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND t."Key" = d."ToKey" AND t."Deleted" = 0
             LEFT JOIN "ArchiveKey" am ON d."AmountKey" IS NOT NULL
-                AND am."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND am."Key" = d."AmountKey"
+                AND am."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND am."Key" = d."AmountKey" AND am."Deleted" = 0
             WHERE d."KindId" <> 2
                OR COALESCE(am."KeyValueFloat", am."KeyValueInteger"::float8, am."KeyValueLong"::float8, 0) >= d."MinimumAmount"
             """;

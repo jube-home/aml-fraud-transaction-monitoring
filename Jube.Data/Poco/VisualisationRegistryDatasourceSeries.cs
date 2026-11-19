@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -38,5 +39,8 @@ namespace Jube.Data.Poco
         [Column] [Key(5)] public int Ordinal { get; set; }
         [Column] [Nullable] [Key(6)] public int? RoleId { get; set; }
         [Column] [Nullable] [Key(7)] public int? RoleOrder { get; set; }
+        [Column] [NotNull] [Key(8)] public byte Deleted { get; set; }
+        [Column] [Nullable] [Key(9)] public DateTime? DeletedDate { get; set; }
+        [Column] [Nullable] [Key(10)] public string DeletedUser { get; set; }
     }
 }
