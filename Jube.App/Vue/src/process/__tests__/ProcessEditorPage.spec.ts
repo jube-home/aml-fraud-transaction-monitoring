@@ -338,6 +338,26 @@ describe('ProcessEditorPage', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('opens and closes the Try it panel from the toolbar, which can try the drawing before it is saved', async () => {
+    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, {})
+    await ready()
+
+    expect(harness.byTestId('editor-try-it')).toBeNull()
+
+    ;(harness.byTestId('editor-try-it-open') as HTMLElement).click()
+    await harness.settle()
+
+    expect(harness.byTestId('editor-try-it')).not.toBeNull()
+    expect(harness.byTestId('try-dry-run')).not.toBeNull()
+
+    ;(harness.byTestId('try-close') as HTMLElement).click()
+    await harness.settle()
+
+    expect(harness.byTestId('editor-try-it')).toBeNull()
+  })
+
   it('opens an existing version, keeps its key and name fixed and saves a new version of it', async () => {
     me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
     params = {versionId: '11'}

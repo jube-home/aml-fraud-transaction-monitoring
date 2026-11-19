@@ -40,6 +40,11 @@ namespace Jube.Process.Guard
             + @"(?<op>==|!=|<=|>=|&&|\|\||<|>|!|\(|\))|(?<id>[A-Za-z_][A-Za-z0-9_]*))",
             RegexOptions.Compiled);
 
+        public static Match NextToken(string body, int position)
+        {
+            return token.Match(body, position);
+        }
+
         public static bool ContainsExpression(string value)
         {
             return value.Contains("${", StringComparison.Ordinal) || value.Contains("#{", StringComparison.Ordinal);

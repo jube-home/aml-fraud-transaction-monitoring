@@ -25,6 +25,7 @@ import {useToasts} from '../stores/toasts'
 import {definitionLabel} from './definitionName'
 import {downloadText} from './download'
 import ElementPropertiesPanel from './editor/ElementPropertiesPanel.vue'
+import TryItPanel from './editor/TryItPanel.vue'
 import {blankDiagram, guardKeyPattern, keyFromName, keyPattern, namePattern, placeholderKey} from './editor/blankDiagram'
 import {lintElements, mapFindings, orderFindings, processElementOf, type EditorFinding} from './editor/findings'
 import {paletteTitleKeys} from './editor/paletteModule'
@@ -131,6 +132,7 @@ function titles(): Record<string, string> {
 
 const handle = useBpmnModeler(container, titles)
 const showNotes = ref(false)
+const tryOpen = ref(false)
 
 useNotesOverlay(handle, showNotes)
 
@@ -353,6 +355,10 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   :aria-pressed="showNotes" data-testid="editor-notes" @click="showNotes = !showNotes">
             {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
           </button>
+          <button type="button" class="btn btn-sm" :class="{'btn-active': tryOpen}" :disabled="!ready"
+                  :aria-pressed="tryOpen" data-testid="editor-try-it-open" @click="tryOpen = !tryOpen">
+            {{ t('editor.tryIt.button') }}
+          </button>
           <RouterLink class="btn btn-sm btn-ghost" :to="{name: 'adminProcesses'}" data-testid="editor-back">
             {{ t('editor.back') }}
           </RouterLink>
@@ -405,6 +411,8 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           />
         </aside>
       </div>
+
+      <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false"/>
 
       <section class="flex min-w-0 flex-col gap-2" :aria-label="t('editor.findings')" data-testid="editor-findings">
         <h2 class="text-base font-semibold">{{ t('editor.findings') }}</h2>

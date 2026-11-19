@@ -571,6 +571,8 @@ namespace Jube.App
                     wire.MapProcessMapEndpoints();
                     wire.MapProcessToolEndpoints();
                     wire.MapProcessTriggerEndpoints();
+                    wire.MapProcessDryRunEndpoints();
+                    wire.MapProcessBacktestEndpoints();
                     wire.MapProcessOfferEndpoints();
                     wire.MapWorkingCalendarEndpoints();
                     wire.MapProcessSearchEndpoints();

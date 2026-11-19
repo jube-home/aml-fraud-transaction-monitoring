@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '76B82212157D3E76'
+export const typesHash = '1D1D289B8BAAC290'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -9128,6 +9128,100 @@ function d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotRequestD
   }
 }
 
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestBranchDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    flowId: a[0] ?? null,
+    name: a[1] ?? null,
+    fromElementId: a[2] ?? null,
+    fromName: a[3] ?? null,
+    count: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestCountDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    name: a[1] ?? null,
+    count: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    content: a[0] ?? null,
+    caseWorkflowGuid: a[1] ?? null,
+    caseWorkflowStatusGuid: a[2] ?? null,
+    sampleSize: a[3] ?? null,
+    from: a[4] ?? null,
+    to: a[5] ?? null,
+    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[6] ?? null),
+    weights: ((v) => many(v, d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWeightDto))(a[7] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    ran: a[0] ?? null,
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[1] ?? null),
+    sampled: a[2] ?? null,
+    completed: a[3] ?? null,
+    stopped: a[4] ?? null,
+    outcomes: ((v) => many(v, d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestCountDto))(a[5] ?? null),
+    branches: ((v) => many(v, d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestBranchDto))(a[6] ?? null),
+    neverReached: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunUnreachedDto))(a[7] ?? null),
+    stoppedCases: ((v) => many(v, d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStoppedDto))(a[8] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStatusDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    guid: a[0] ?? null,
+    name: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStoppedDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    caseKeyValue: a[1] ?? null,
+    elementId: a[2] ?? null,
+    code: a[3] ?? null,
+    message: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWeightDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    key: a[1] ?? null,
+    weight: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWorkflowDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    guid: a[0] ?? null,
+    name: a[1] ?? null,
+    statuses: ((v) => many(v, d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStatusDto))(a[2] ?? null),
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9256,6 +9350,113 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto(value: u
     line: a[2] ?? null,
     column: a[3] ?? null,
     isWarning: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunDecisionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    name: a[1] ?? null,
+    kind: a[2] ?? null,
+    options: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunOptionDto))(a[3] ?? null),
+    used: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunOptionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    label: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    value: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunProblemDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    code: a[1] ?? null,
+    message: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    content: a[0] ?? null,
+    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[1] ?? null),
+    choices: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[2] ?? null),
+    results: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[3] ?? null),
+    failingSteps: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    ran: a[0] ?? null,
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[1] ?? null),
+    completed: a[2] ?? null,
+    outcome: a[3] ?? null,
+    outcomeElementId: a[4] ?? null,
+    problem: d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunProblemDto(a[5] ?? null),
+    steps: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunStepDto))(a[6] ?? null),
+    flowsTaken: a[7] ?? null,
+    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[8] ?? null),
+    decisions: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunDecisionDto))(a[9] ?? null),
+    simulated: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunSimulatedDto))(a[10] ?? null),
+    unreached: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunUnreachedDto))(a[11] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunSimulatedDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    name: a[1] ?? null,
+    kind: a[2] ?? null,
+    target: a[3] ?? null,
+    access: a[4] ?? null,
+    arguments: ((v) => many(v, d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto))(a[5] ?? null),
+    result: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunStepDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    sequence: a[0] ?? null,
+    elementId: a[1] ?? null,
+    name: a[2] ?? null,
+    kind: a[3] ?? null,
+    sentence: a[4] ?? null,
+    flowId: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunUnreachedDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    elementId: a[0] ?? null,
+    name: a[1] ?? null,
   }
 }
 
@@ -11736,6 +11937,14 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.Preservation.PreservationSummarySectionDto': d_Jube_Dto_Repository_Preservation_PreservationSummarySectionDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotRequestDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotRequestDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestBranchDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestBranchDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestCountDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestCountDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestRequestDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestRequestDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestResultDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestResultDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestStatusDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStatusDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestStoppedDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestStoppedDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestWeightDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWeightDto,
+  'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestWorkflowDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWorkflowDto,
   'Jube.Dto.Repository.ProcessBinding.ProcessBindingDto': d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessCaseFormDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto,
@@ -11745,6 +11954,15 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadResultDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadResultDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionVersionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessGuardFindingDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunDecisionDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunDecisionDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunOptionDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunOptionDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunPairDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunProblemDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunProblemDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunRequestDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunRequestDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunResultDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunResultDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunSimulatedDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunSimulatedDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunStepDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunStepDto,
+  'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunUnreachedDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunUnreachedDto,
   'Jube.Dto.Repository.ProcessHook.ProcessEventDto': d_Jube_Dto_Repository_ProcessHook_ProcessEventDto,
   'Jube.Dto.Repository.ProcessHook.ProcessHookDto': d_Jube_Dto_Repository_ProcessHook_ProcessHookDto,
   'Jube.Dto.Repository.ProcessInstance.ProcessActivityDto': d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto,

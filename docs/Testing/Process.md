@@ -743,3 +743,81 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `ATaskHeldByOnePersonIsEmailedToThatPersonAloneAsync`                                      | Fact   | A task held by one person is emailed to that person alone. |
 | `AMailServerThatRefusesIsRecordedAsFailedAndIsNotRetriedOnEverySweepAsync`                 | Fact   | A mail server that refuses is recorded as failed and is not retried on every sweep. |
 | `TheEmailTextIsEscapedSoATaskNameCannotInjectMarkupAsync`                                  | Fact   | The email text is escaped so a task name cannot inject markup. |
+
+### ProcessExpressionEvaluatorTests
+
+`Jube.Test.Process.ProcessExpressionEvaluatorTests` — 7 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ConditionsAreEvaluatedWithTheSamePrecedenceAsTheEngine` | Theory | Conditions are evaluated with the same precedence as the engine. |
+| `AnUnknownVariableIsReportedByNameUnlessItIsTestedForEmptiness` | Fact | An unknown variable is reported by name unless it is tested for emptiness. |
+| `ExpressionsOutsideTheGrammarAreRefusedWithAReason` | Theory | Expressions outside the grammar are refused with AReason. |
+| `AConditionThatIsNotTrueOrFalseIsRefusedAndNullIsFalse` | Fact | A condition that is not true or false is refused and null is false. |
+| `ANumberCompareAgainstNonNumericTextExplainsItself` | Fact | A number compare against non numeric text explains itself. |
+| `ValuesAreReturnedAsTheirOwnTypes` | Fact | Values are returned as their own types. |
+| `ContainsExpressionRecognisesBothMarkers` | Fact | Contains expression recognises both markers. |
+
+### ProcessDryRunnerTests
+
+`Jube.Test.Process.ProcessDryRunnerTests` — 27 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ADefaultRunTakesTheFirstOutcomeAndWalksToTheEndWithASentencePerStep` | Fact | A default run takes the first outcome and walks to the end with a sentence per step. |
+| `ACallerChoiceSteersTheGatewayAndTheSentenceSaysWhy` | Fact | A caller choice steers the gateway and the sentence says why. |
+| `AChoiceTheTaskDoesNotOfferStopsTheWalkWithAFinding` | Fact | A choice the task does not offer stops the walk with a finding. |
+| `AnOutcomeThatNeedsAReasonGetsASimulatedReason` | Fact | An outcome that needs a reason gets a simulated reason. |
+| `AnUnevaluableConditionStopsTheWalkAndNamesTheFlowAndTheReason` | Fact | An unevaluable condition stops the walk and names the flow and the reason. |
+| `AGatewayWithNoTrueConditionAndNoDefaultStopsTheWalk` | Fact | A gateway with no true condition and no default stops the walk. |
+| `StartVariablesDriveTheConditions` | Fact | Start variables drive the conditions. |
+| `AParallelGatewayForksAndTheJoinWaitsForEveryBranch` | Fact | A parallel gateway forks and the join waits for every branch. |
+| `AParallelJoinThatCanNeverCompleteIsReported` | Fact | A parallel join that can never complete is reported. |
+| `AnInclusiveGatewayTakesEveryTrueBranchAndFallsBackToItsDefault` | Fact | An inclusive gateway takes every true branch and falls back to its default. |
+| `AnEventBasedGatewayTakesTheCallersChoiceOfTimerOrMessage` | Fact | An event based gateway takes the callers choice of timer or message. |
+| `ATimerBoundaryOnAPersonStepIsTakenOnlyWhenTheCallerChoosesIt` | Fact | A timer boundary on a person step is taken only when the caller chooses it. |
+| `AnErrorBoundaryIsTakenOnlyWhenTheCallerMarksTheStepAsFailing` | Fact | An error boundary is taken only when the caller marks the step as failing. |
+| `AFailingStepWithNoErrorBoundaryStopsTheWalk` | Fact | A failing step with no error boundary stops the walk. |
+| `AToolStepIsSimulatedWithItsResolvedArgumentsAccessKindAndSuppliedResult` | Fact | A tool step is simulated with its resolved arguments access kind and supplied result. |
+| `AnInvalidSimulatedResultStopsTheWalk` | Fact | An invalid simulated result stops the walk. |
+| `NoticesAndAgentsAreRecordedAsWouldHappenAndAnAgentVerdictIsAppliedUnderTheStepPrefix` | Fact | Notices and agents are recorded as would happen and an agent verdict is applied under the step prefix. |
+| `ABusinessRuleTaskIsRecordedAndKeepsTheSuppliedAnswerInItsResultVariable` | Fact | A business rule task is recorded and keeps the supplied answer in its result variable. |
+| `ACallActivityAndASubProcessAreRecordedAndNotEntered` | Fact | A call activity and a sub process are recorded and not entered. |
+| `ATerminateEndEventStopsEveryOtherBranch` | Fact | A terminate end event stops every other branch. |
+| `ALoopWithNothingChangingIsDetectedAndReportedBeforeTheStepCap` | Fact | A loop with nothing changing is detected and reported before the step cap. |
+| `ALoopThatKeepsGrowingMoreBranchesIsStoppedByTheStepCap` | Fact | A loop that keeps growing more branches is stopped by the step cap. |
+| `ALoopThatEventuallyExitsFinishes` | Fact | A loop that eventually exits finishes. |
+| `ADiagramWithNoStartEventOrBrokenXmlIsReportedNotThrown` | Fact | A diagram with no start event or broken xml is reported not thrown. |
+| `ADoctypeIsNotProcessed` | Fact | A doctype is not processed. |
+| `AnArrowToNowhereIsReported` | Fact | An arrow to nowhere is reported. |
+| `VariablesAreReportedInNameOrderAndLongValuesAreShortened` | Fact | Variables are reported in name order and long values are shortened. |
+
+### ProcessDryRunLibraryTests
+
+`Jube.Test.Process.ProcessDryRunLibraryTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryLibraryDiagramRunsWithDefaultChoicesToAnEndEventAndEveryStepSaysWhatHappened` | Theory | Every library diagram runs with default choices to an end event and every step says what happened. |
+| `EveryLibraryDiagramPassesTheGuardSoTheServiceWouldRunIt` | Theory | Every library diagram passes the guard so the service would run it. |
+| `TheRequestInformationExampleCanBeSteeredToChaseAfterSilence` | Fact | The request information example can be steered to chase after silence. |
+
+### ProcessDryRunServiceTests
+
+`Jube.Test.Process.ProcessDryRunServiceTests` — 13 tests. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ADryRunNeedsThePermissionToAuthorProcessesAndAnAuthenticatedUserAsync` | Fact | A dry run needs the permission to author processes and an authenticated user. |
+| `ADryRunWalksTheDraftAndReportsTheStepsOutcomeAndWhatWasNotReachedAsync` | Fact | A dry run walks the draft and reports the steps outcome and what was not reached. |
+| `TheGuardRunsFirstAndItsFindingsAreReturnedInsteadOfAWalkAsync` | Fact | The guard runs first and its findings are returned instead of a walk. |
+| `RequestsOverTheLimitsOrWithBadValuesAreRefusedWithoutRunningAnythingAsync` | Fact | Requests over the limits or with bad values are refused without running anything. |
+| `StartVariablesAreTypedFromTheirTextAsync` | Fact | Start variables are typed from their text. |
+| `ADryRunOfEveryLibraryDiagramTouchesNeitherTheEngineNorTheTablesAsync` | Fact | A dry run of every library diagram touches neither the engine nor the tables. |
+| `ABacktestAggregatesOutcomesBranchesAndWhatNoCaseReachedAsync` | Fact | A backtest aggregates outcomes branches and what no case reached. |
+| `ABacktestHonoursTheStatusFilterSampleSizeAndDateRangeAsync` | Fact | A backtest honours the status filter sample size and date range. |
+| `ABacktestStopsWhereAWalkCannotContinueAndListsTheCasesAndTheReasonAsync` | Fact | A backtest stops where a walk cannot continue and lists the cases and the reason. |
+| `ABacktestDefaultsEveryPersonStepToItsFirstChoiceAndWeightsSteerThemRepeatablyAsync` | Fact | A backtest defaults every person step to its first choice and weights steer them repeatably. |
+| `ABacktestOnlyReadsCasesOfTheUsersTenantAndWorkflowRolesAsync` | Fact | A backtest only reads cases of the users tenant and workflow roles. |
+| `ABacktestNeedsThePermissionValidSettingsAndAGuardAcceptedDraftAsync` | Fact | A backtest needs the permission valid settings and a guard accepted draft. |
+| `TheScopesListOnlyTheWorkflowsAndStatusesTheUsersRoleMayOpenAsync` | Fact | The scopes list only the workflows and statuses the users role may open. |

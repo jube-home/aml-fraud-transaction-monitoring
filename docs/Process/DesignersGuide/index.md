@@ -87,6 +87,59 @@ name as one of the tool's parameters. A parameter the tool treats as optional is
 it, so a variable an earlier step or the process start happened to set can never change what the tool does. To use such a
 variable, add an input whose value is `${variableName}`. This applies to the email, text and web address tools as well.
 
+## Trying a process before it goes live
+
+Before you save a drawing, **Try it** on the editor toolbar walks it inside Jube, on the drawing as it is now, saved or not. It needs the *Author Process Definitions* permission (81). **Nothing is saved, started or sent.** The engine is not asked to do anything, no case, note or notice is changed and nothing is written to the ledger. Every step that would act is described instead of run.
+
+{% comment %}SHOT id=process-try-it
+     route=/administration/processes
+     steps=click:New process, click:Try it
+     frame=page
+     state=the Process editor with the Try it panel open under the drawing on the Dry run tab, showing the start variables and the Run button
+     conveys=a draft process can be walked before it goes live, without saving or starting anything
+     alt=The Process editor with the Try it panel open on the Dry run tab{% endcomment %}
+
+![The Process editor with the Try it panel open on the Dry run tab](process-try-it.png)
+
+The drawing is first sent through the same guard as a save. If the guard refuses it, its findings are listed, a finding about a step selects that step when clicked, and nothing is walked.
+
+### Dry run
+
+A **dry run** follows one path through the drawing from its start event.
+
+1. **Start variables** are the values the process would be given when it starts, such as `priority` or `caseId`. Leave them empty, or add a name and a value: `true` and `false` are true or false, whole numbers and decimals are numbers and anything else is text.
+2. **Run** walks the drawing. Each step on the path is listed as a plain sentence, and the path is drawn on the canvas: the steps visited and the arrows taken in green, and the step the walk stopped at in red. Clicking a sentence selects that step.
+3. **Choices along the path** are asked where a person or a wait decides what happens. At a person step you pick the outcome, from the outcomes it declares and, if it has a timer or message attached, **Time runs out** or **Message arrives**. At a wait for whichever happens first you pick the timer or the message. Until you choose, the first one is taken. Changing a choice runs the walk again.
+4. **Steps that would act** lists each Jube tool, notice, agent and decision table the path reached, with the inputs it would be given (an input that is an expression is worked out from the variables so far) and, for a tool, whether it **Only reads** or **Changes data**. Type the result each should return as JSON, such as `{"id": 9}`, and the walk uses it; the default is `{}`. **Make this step fail** takes its error path, and a step that fails with no error path stops the walk.
+5. The walk ends with the end event it reached, the variables at the end and the steps that were not reached.
+
+A gateway is decided by the same restricted expressions the guard accepts, such as `${!empty review_outcome && review_outcome == 'reject'}`, worked out against the variables so far. If a condition cannot be worked out, usually because it names a variable nothing has set, the walk stops there and says which arrow and why, which is the most common mistake a dry run finds. A step's results are kept under the step's own id, so the outcome of a person step called `review` is `review_outcome` and the simulated result of a tool step called `note` is `note_result`; a condition has to use those names.
+
+**What is simulated and what is not.** A person step is answered by your choice, so nobody is asked and no task is created. A timer or message wait never waits. A tool, a notice (email) and an agent are never run, so nothing is read, sent or asked: the sentence says what would happen. A decision table is not evaluated: give its answer as the simulated result and it is kept in the table step's result variable, or the variable stays unset. Another process or an embedded sub-process is named and stepped over, never entered. The walk stops after 500 steps, and sooner if the process comes back to the same place with nothing changed, and says so either way.
+
+### Backtest
+
+A **backtest** runs the draft over real cases that already exist, to show how it would have behaved. Pick a **Case workflow** and optionally a **Status** from the workflows your role may open, how many cases to take (1 to 500, the most recent first), and optionally a date range for when the cases were created.
+
+Each sampled case is walked as a dry run, with no start form: it supplies `caseId`, `caseWorkflowId`, `caseKeyValue`, `priority`, `status` and `statusGuid`, the same names a case event gives a process that starts from a hook. Add start variables for anything else the draft needs, and they are given to every case. By default every person step takes its first choice. **Choices for person steps** change that: give a step, one of its outcome keys and a weight, and the cases split between the keys in proportion to the weights. The split is repeatable, because the same cases always give the same answer.
+
+The result is the number of cases sampled, how many reached an end and how many stopped, then **where the cases ended** with the share of each end event, **how often each branch was taken** with the share at its gateway, the steps **never reached by any case**, and the cases where the walk stopped with the reason, the first 50 of them. On the canvas each arrow leaving a gateway carries its count and is drawn thicker the more often it was taken, and an arrow never taken is dashed red. A backtest only reads cases and writes nothing.
+
+### Example: request-information
+
+Open *Request information* with **Edit in Jube**, choose **Try it** and **Run**. With nothing chosen the walk takes the reply message and ends at *Reviewed*. Under **Choices along the path** choose the timer for *Reply?* and the walk becomes:
+
+| Step | What happens |
+|------|--------------|
+| Information needed | The process starts. |
+| Ask for the information | A person is asked to contact whoever holds the information and press Done. |
+| Reply? | It would wait for the message *information-received* or three days; the simulation took the timer. |
+| 3 days | It would wait three days; the simulation lets it happen. |
+| Chase the information | A person is asked to chase it. |
+| Chased | The process ends. |
+
+The steps *Reply received*, *Review the reply* and *Reviewed* are listed as not reached. Set the choice for *Reply?* back to the message and choose *It does not* at *Review the reply*, and the walk goes to *Chase the information* by way of the arrow *Not answered*.
+
 ## How a process starts
 
 Select nothing in the editor and the panel shows **How this process starts**. It lists everything that starts this process: the hooks on events that happen to a case, and the bindings on a form, macro, status, action or model, each in a plain sentence with whether it is on or off. A process that nothing starts can still be started by hand from a case.
