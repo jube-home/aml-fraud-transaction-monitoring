@@ -14,7 +14,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createPinia, setActivePinia} from 'pinia'
 import {ApiError} from '../../api/useApi'
-import {refusalMessage, useToastStore} from '../toasts'
+import {isFirewallRefusal, refusalMessage, useToastStore} from '../toasts'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -100,5 +100,16 @@ describe('the wording of a refusal', () => {
   it('is never taken from any other kind of failure', () => {
     expect(refusalMessage(new ApiError(500, 'Something internal'))).toBeUndefined()
     expect(refusalMessage(new ApiError(403, 'Refused'))).toBeUndefined()
+  })
+})
+
+describe('a firewall refusal', () => {
+  const body = 'The request was refused because it matched a web application firewall signature.'
+
+  it('is recognised only on a 403 whose body says so', () => {
+    expect(isFirewallRefusal(new ApiError(403, body))).toBe(true)
+    expect(isFirewallRefusal(new ApiError(403, ''))).toBe(false)
+    expect(isFirewallRefusal(new ApiError(403, {message: body}))).toBe(false)
+    expect(isFirewallRefusal(new ApiError(500, body))).toBe(false)
   })
 })

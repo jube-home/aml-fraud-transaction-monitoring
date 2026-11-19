@@ -318,7 +318,7 @@ and approved with the definition. The initiator's identity is held in variables 
 set them.
 
 If a step is refused, the outcome is a **modelled error** you can route on. The error codes are `not_permitted`,
-`step_refused`, `guard_blocked`, `budget_exhausted`, `wrap_up` and `outcome_unknown`. If the outcome of a call cannot
+`step_refused`, `guard_blocked`, `budget_exhausted`, `wrap_up`, `agent_unavailable` (an agent step on an installation where Ask Jooby is not switched on) and `outcome_unknown`. If the outcome of a call cannot
 be known (for example the connection broke after sending), the step does not repeat the side effect: it fails for a
 person to look at, with `outcome_unknown`.
 
@@ -673,7 +673,7 @@ Keep it to what a reviewer who has never seen the process needs to know. Steps w
 
 Properties on a user task, written as `camunda:property` elements, set rules the platform enforces:
 
-- `jube.differentPerson` = `true` keeps whoever completed an earlier task of the same instance from completing this one.
+- `jube.differentPerson` = `true` keeps whoever started the instance, and whoever completed any other step of the same instance, from completing this one. Someone who completed this same step on an earlier turn of a rework loop is not kept out, so the reviewer who sent a draft back can review the redraft. Steps completed before this rule existed carry no step id and count as other steps.
 - `jube.due` = an ISO duration (`PT4H`, `P2D`) sets a due time counted from when the task is created. A task past its due
   time shows as **Overdue** in *Needs your action*, writes one high-priority bell notice to the people who can complete it, and emits
   the *process task overdue* event (16), which a hook can start a process from.

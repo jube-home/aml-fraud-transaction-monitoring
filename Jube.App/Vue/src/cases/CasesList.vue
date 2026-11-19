@@ -39,7 +39,13 @@ import {bulkApi, bulkReassignPermission, skipSummary, type BulkResult} from './b
 import {useCaseSelection} from './caseSelection'
 import type {CasePage, CaseRow} from './types'
 
-const props = defineProps<{ page: CasePage; sort: number; editable: boolean; exporting: boolean }>()
+const props = defineProps<{
+  page: CasePage
+  sort: number
+  editable: boolean
+  exporting: boolean
+  loadingMore?: boolean
+}>()
 
 const emit = defineEmits<{
   sort: [sort: number]
@@ -48,6 +54,7 @@ const emit = defineEmits<{
   edit: []
   exportCsv: []
   exportExcel: []
+  more: []
 }>()
 
 const {t} = useI18n()
@@ -374,6 +381,18 @@ function pick(event: Event): void {
         row-key="caseId"
         @action="act"
       />
+    </div>
+
+    <div v-if="page.total > page.rows.length" key="more" class="flex justify-center">
+      <button
+        type="button"
+        class="btn btn-sm"
+        :disabled="loadingMore"
+        data-testid="cases-load-more"
+        @click="emit('more')"
+      >
+        {{ t('cases.list.loadMore', {n: number(page.total - page.rows.length)}) }}
+      </button>
     </div>
   </section>
 </template>

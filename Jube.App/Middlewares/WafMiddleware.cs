@@ -29,6 +29,9 @@ namespace Jube.App.Middlewares
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log)
     {
+        public const string RefusalMessage =
+            "The request was refused because it matched a web application firewall signature.";
+
         public async Task InvokeAsync(HttpContext context)
         {
             if (!IsEnabled())
@@ -73,6 +76,8 @@ namespace Jube.App.Middlewares
             {
                 context.Response.Clear();
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "text/plain; charset=utf-8";
+                await context.Response.WriteAsync(RefusalMessage).ConfigureAwait(false);
 
                 return;
             }

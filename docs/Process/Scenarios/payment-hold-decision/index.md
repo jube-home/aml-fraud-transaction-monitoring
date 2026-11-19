@@ -14,7 +14,7 @@ A payment held for review is released or refused only after two different people
 
 ## What is seeded
 
-Seeded key: `PRC-HOLD-1`. `PRC-HOLD-1` and `PRC-HOLD-2`, open cases in *Supervisor Review* each with one held payment and a payment hold diary six hours ahead. The payment hold release and refusal bindings of the *Detailed Account Financial Transactions Cases* workflow, installed pointing at *Review and decide* and switched off, are pointed at *Decide on a held payment* and switched on with two reviewers needed, once, and only while nobody has edited them. No release hook is seeded, because a release moves money in a payment system that a demonstration does not have, so releasing is refused with *None handles this payment* and the walkthrough refuses.
+Seeded key: `PRC-HOLD-1`. `PRC-HOLD-1` and `PRC-HOLD-2`, open cases in *Supervisor Review* each with one held payment and a payment hold diary six hours ahead. The payment hold release and refusal bindings of the *Detailed Account Financial Transactions Cases* workflow, installed pointing at *Review and decide* and switched off, are pointed at *Decide on a held payment* and switched on with two reviewers needed, once, and only while nobody has edited them. One release hook is seeded on the workflow, named *Demonstration hold (nothing is called)*, with no release address and no refuse address, and it is chosen only for payments whose `ChannelId` is `HoldDemo`, which is the channel of the two held payments. The smoke test configuration of a development installation puts an unreachable catch-all hook on the same workflow; a payment of any other channel would be handed to that one, so these payments name their own. Because the seeded hook has no address, refusing records the refusal at once without calling anything, and releasing is refused, because a release moves money in a payment system that a demonstration does not have. The walkthrough refuses. The demonstration *Supervisor Review* status carries a checklist item, *Second-person review*, that blocks **Save changes** in the status dialog, so a walkthrough of your own that moves a case out of *Supervisor Review* must complete that item first, or use a case in *Restricted*, which carries no checklist.
 
 The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
 
@@ -53,7 +53,7 @@ This table is generated from the documentation inside the process diagram itself
 
 1. Sign in as `Supervisor`.
 2. Open **Cases** and search by case key for `PRC-HOLD-1`, then open the case.
-3. Under **Decide** choose **Held payment**. The held payment is listed with its state, **Due by** and **Release hook** (none).
+3. Under **Decide** choose **Held payment**. The held payment is listed with its state, **Due by** and **Release hook** (*Demonstration hold (nothing is called)*).
 4. Choose **Refuse**, write a **Reason** and press **Refuse payment**.
 5. The case says that refusing the held payment is waiting for review. The payment is still held.
 6. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step** and choose **Approve**, which completes the task.
@@ -68,6 +68,8 @@ This table is generated from the documentation inside the process diagram itself
      state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What happens when a hook does have an address: refusing or releasing calls it, and a call that fails leaves the payment held and the request *Failed*, with the reason the page reports. The message *The release hook was not called because its address is refused by the outbound host policy* means the address is not on the allowed list: an internal receiver must be named in `JUBE_HOOK_ALLOWED_HOSTS` or `JUBE_HOOK_ALLOWED_CIDRS`. Any other failure message names the status the receiver returned or that it could not be reached.
 
 What you will see: The first tool step *List the held payments* has run by itself before the first review, so both reviewers see the same facts. Approval by both reviewers applies the refusal; a rejection at either step leaves the payment held; eight hours without a review expires the request and leaves it held.
 

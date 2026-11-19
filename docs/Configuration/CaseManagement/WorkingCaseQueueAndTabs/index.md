@@ -67,6 +67,14 @@ In addition, the Workflow, the filter and the Order last used are kept in the br
 | Take next finds nothing                           | Nothing left to take in this queue.                                                               |
 | Take next fails                                   | The next case could not be taken.                                                                 |
 
+### Finding a case by its case key
+
+Above the list on the Results tab is a box, Find a case by key. Typing part of a case key, such as `PRC-SAR-1`, lists the cases of the Workflow whose case key contains the text, ignoring capitals, once typing has paused for a moment. Wildcard characters are treated as ordinary text.
+
+With one of the built in filters chosen, or none, the box looks across every case of the Workflow, open and closed, so that a closed case can be found to reopen it. With a Case Workflow Filter or one of My filters chosen the box narrows that filter instead, and so finds only what the filter would list. Only cases the roles of the user may see are ever found, and the box is not kept in the address of the page.
+
+The list shows the first 100 cases of the result. When there are more, a Load more button beneath the list adds the next 100, and carries on until every case is shown. The export of the list follows the same text, and the Order chosen applies to the result.
+
 ## The pulse and My day
 
 The pulse panel sits above the list of cases in the Results tab and is made of four cards. It describes the whole of the Workflow chosen, limited to the cases the roles of the user may see, and it does not narrow with the filter chosen in the rail. It follows that the figure for Open now will ordinarily agree with the count beside All cases, and not with the count of the list where a narrower filter is in view. The figures are read again at most once a minute, and each card carries a help control explaining it. Where the figures cannot be read the panel is omitted, the rail and the list being unaffected.

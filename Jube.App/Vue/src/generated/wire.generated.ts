@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '1D1D289B8BAAC290'
+export const typesHash = '932A0906022FB9BD'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -4645,6 +4645,7 @@ function d_Jube_Dto_Query_CaseSearch_CaseSearchRequestDto(value: unknown): unkno
     sort: a[5] ?? null,
     take: a[6] ?? null,
     skip: a[7] ?? null,
+    caseKeyValue: a[8] ?? null,
   }
 }
 

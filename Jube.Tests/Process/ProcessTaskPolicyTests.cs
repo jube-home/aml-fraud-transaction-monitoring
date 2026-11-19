@@ -114,6 +114,30 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task AReworkLoopLetsTheSamePersonTakeTheSameStepAgainButNotAStepAfterAnotherOneAsync()
+        {
+            var world = await SeedAsync();
+
+            await RequestCloseAsync(world);
+            await WritePolicyAsync(world);
+
+            var approverRole = await RoleOfAsync(world.Approver);
+            var request = (await RequestsAsync(world)).Single();
+
+            await CompleteTaskAsync(world, request, world.Approver, "review");
+
+            AddTask("t-again", "review", approverRole, world);
+
+            (await ListAsync(world.Approver)).Select(t => t.TaskId).Should()
+                .Equal(["t-again"], "the same person may take the same step again on another turn of a loop");
+
+            await CompleteTaskAsync(world, request, world.Approver, "plain");
+
+            (await ListAsync(world.Approver)).Should()
+                .BeEmpty("someone who completed a different step of the instance is still excluded");
+        }
+
+        [Fact]
         public async Task ADueDurationBecomesADueDateAnOverdueFlagAndTheInboxIsOrderedByItAsync()
         {
             var world = await SeedAsync();

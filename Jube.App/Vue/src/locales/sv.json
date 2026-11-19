@@ -298,7 +298,8 @@
     "conflict": "Posten har ändrats. Läs in den igen och försök på nytt.",
     "network": "Servern kunde inte nås. Kontrollera anslutningen.",
     "notFound": "Posten kunde inte hittas.",
-    "server": "Servern kunde inte slutföra begäran."
+    "server": "Servern kunde inte slutföra begäran.",
+    "firewall": "Brandväggen nekade begäran eftersom den matchade en känd attacksignatur. Inget ändrades."
   },
   "ruleBuilder": {
     "loading": "Läser in regelredigeraren",
@@ -2616,7 +2617,8 @@
       "failed": "Ärendena kunde inte läsas in.",
       "firstOf": "De första {n} av {total} ärenden",
       "label": "Ärenden i triageordning",
-      "editSearch": "Redigera det här filtret"
+      "editSearch": "Redigera det här filtret",
+      "loadMore": "Ladda fler ({n} visas inte)"
     },
     "loading": "Läser in ärenden",
     "lock": {
@@ -2996,6 +2998,10 @@
       "filter": "Process",
       "all": "Alla ärenden",
       "waitingOnOthers": "Väntar på andra"
+    },
+    "find": {
+      "label": "Hitta ett ärende med ärendenyckel",
+      "placeholder": "Hitta med nyckel"
     }
   },
   "caseDetail": {
@@ -4789,7 +4795,6 @@
     "completed": "Uppgiften slutfördes.",
     "formFailed": "Formuläret kunde inte ritas.",
     "submit": "Skicka och slutför",
-    "complete": "Slutför uppgift",
     "cancel": "Avbryt",
     "decisionFor": "Beslut i ärende {id}: {action}",
     "decisionReason": "Skäl (visas för den som begärt om du avslår)",

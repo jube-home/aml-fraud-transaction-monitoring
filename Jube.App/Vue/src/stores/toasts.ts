@@ -48,6 +48,14 @@ export function refusalMessage(error: ApiError): string | undefined {
   return text === '' || text.length > longestRefusal ? undefined : text
 }
 
+export function isFirewallRefusal(error: ApiError): boolean {
+  return (
+    error.kind === 'forbidden' &&
+    typeof error.body === 'string' &&
+    error.body.includes('web application firewall signature')
+  )
+}
+
 export const useToastStore = defineStore('toasts', () => {
   const items = ref<Toast[]>([])
   let nextId = 1
@@ -81,7 +89,7 @@ export function useToasts() {
 
     switch (error.kind) {
       case 'forbidden':
-        return store.push('error', t('errors.forbidden'))
+        return store.push('error', isFirewallRefusal(error) ? t('errors.firewall') : t('errors.forbidden'))
       case 'conflict':
         return store.push('error', refusalMessage(error) ?? t('errors.conflict'))
       case 'network':

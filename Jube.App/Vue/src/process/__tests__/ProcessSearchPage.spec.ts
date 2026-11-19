@@ -205,6 +205,37 @@ describe('ProcessInstancesPage search', () => {
     expect(api.calls.at(-1)!.path).toContain('businessKey=batch-1')
   })
 
+  it('asks the server again when Search is pressed with the filters unchanged', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([['GET', /\/api\/ProcessSearch\?/, () => ({status: 200, body: result([running])})]])
+    harness = await mountWith(ProcessInstancesPage, {})
+
+    const searches = () => api!.calls.filter((c) => c.path.startsWith('/api/ProcessSearch')).length
+    const before = searches()
+
+    await click('search-submit')
+    await click('search-submit')
+
+    expect(searches()).toBe(before + 2)
+  })
+
+  it('keeps a case key that was typed but not searched when a state button is chosen', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([['GET', /\/api\/ProcessSearch\?/, () => ({status: 200, body: result([running])})]])
+    harness = await mountWith(ProcessInstancesPage, {})
+
+    const input = harness.byTestId('search-case-key') as HTMLInputElement
+
+    input.value = 'PRC-SAR-1'
+    input.dispatchEvent(new Event('input', {bubbles: true}))
+    await harness.settle()
+
+    await click('search-state-completed')
+
+    expect(holder.replaced.at(-1)!.query).toEqual({state: 'completed'})
+    expect((harness.byTestId('search-case-key') as HTMLInputElement).value).toBe('PRC-SAR-1')
+  })
+
   it('loads more by following the cursor', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([

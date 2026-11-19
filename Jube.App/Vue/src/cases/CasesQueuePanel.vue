@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {keepPreviousData, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {useRouter} from 'vue-router'
@@ -26,6 +26,7 @@ import {defaultView, requestFor, sourceKey, type CaseSource} from './pageState'
 import {exportCap} from './exportRows'
 import {useCasesExport} from './useCasesExport'
 import {useCasesState} from './useCasesState'
+import type {CasePage, CaseRow} from './types'
 
 const props = defineProps<{ workflow: string }>()
 
@@ -36,6 +37,11 @@ const {state, go} = useCasesState()
 const exporter = useCasesExport()
 
 const editing = ref<{ guid: string | null } | null>(null)
+const findDraft = ref('')
+const find = ref('')
+const more = ref<CaseRow[]>([])
+const loadingMore = ref(false)
+let findTimer: ReturnType<typeof setTimeout> | undefined
 const enabled = computed(() => props.workflow !== '')
 
 const counts = useQuery({
@@ -55,9 +61,10 @@ const page = useQuery({
         props.workflow,
         sourceKey(state.value.source),
         state.value.sort,
+        find.value,
       ] as const,
   ),
-  queryFn: () => casesApi.page(requestFor(state.value)),
+  queryFn: () => casesApi.page(requestFor(state.value, 0, find.value)),
   enabled,
   placeholderData: keepPreviousData,
 })
@@ -69,6 +76,43 @@ const analytics = useQuery({
   staleTime: 60_000,
   retry: false,
 })
+
+watch(findDraft, (draft) => {
+  clearTimeout(findTimer)
+  findTimer = setTimeout(() => {
+    find.value = draft.trim()
+  }, 300)
+})
+
+watch(
+  () => page.dataUpdatedAt.value,
+  () => {
+    more.value = []
+  },
+)
+
+const shown = computed<CasePage | undefined>(() =>
+  page.data.value
+    ? {...page.data.value, rows: [...page.data.value.rows, ...more.value]}
+    : undefined,
+)
+
+async function loadMore(): Promise<void> {
+  const current = shown.value
+
+  if (!current || loadingMore.value) return
+
+  loadingMore.value = true
+
+  try {
+    const next = await casesApi.page(requestFor(state.value, current.rows.length, find.value))
+    const known = new Set(current.rows.map((row) => (row as CaseRow).caseId))
+
+    more.value = [...more.value, ...next.rows.filter((row) => !known.has((row as CaseRow).caseId))] as CaseRow[]
+  } finally {
+    loadingMore.value = false
+  }
+}
 
 function chooseSource(source: CaseSource): void {
   go({...state.value, source, caseId: null})
@@ -135,7 +179,10 @@ function keys(event: KeyboardEvent): void {
 }
 
 onMounted(() => window.addEventListener('keydown', keys))
-onBeforeUnmount(() => window.removeEventListener('keydown', keys))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', keys)
+  clearTimeout(findTimer)
+})
 </script>
 
 <template>
@@ -151,6 +198,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
 
     <div class="flex min-w-0 grow flex-col gap-3">
       <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value"/>
+
+      <label class="input input-sm flex w-full items-center gap-2 sm:max-w-sm">
+        <span class="sr-only">{{ t('cases.find.label') }}</span>
+        <input
+          v-model="findDraft"
+          type="search"
+          maxlength="200"
+          autocomplete="off"
+          :placeholder="t('cases.find.placeholder')"
+          data-testid="case-find"
+        />
+      </label>
 
       <div
         v-if="page.isPending.value"
@@ -176,9 +235,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
       </div>
 
       <CasesList
-        v-else-if="page.data.value"
+        v-else-if="shown"
         key="list"
-        :page="page.data.value"
+        :page="shown"
+        :loading-more="loadingMore"
         :sort="state.sort"
         :editable="ownSource !== null"
         @sort="chooseSort"
@@ -186,8 +246,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys))
         :exporting="exporter.busy.value"
         @open="open"
         @edit="startEdit"
-        @export-csv="exporter.run('csv', state)"
-        @export-excel="exporter.run('excel', state)"
+        @more="loadMore"
+        @export-csv="exporter.run('csv', state, find)"
+        @export-excel="exporter.run('excel', state, find)"
       />
 
       <p

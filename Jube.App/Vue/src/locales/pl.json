@@ -298,7 +298,8 @@
     "conflict": "Rekord został zmieniony. Wczytaj go ponownie i spróbuj jeszcze raz.",
     "network": "Nie można połączyć się z serwerem. Sprawdź połączenie.",
     "notFound": "Nie znaleziono rekordu.",
-    "server": "Serwer nie mógł zakończyć żądania."
+    "server": "Serwer nie mógł zakończyć żądania.",
+    "firewall": "Zapora odrzuciła żądanie, ponieważ pasowało do znanej sygnatury ataku. Nic nie zmieniono."
   },
   "ruleBuilder": {
     "loading": "Wczytywanie edytora reguł",
@@ -2616,7 +2617,8 @@
       "failed": "Nie udało się wczytać spraw.",
       "firstOf": "Pierwsze {n} z {total} spraw",
       "label": "Sprawy w kolejności triażu",
-      "editSearch": "Edytuj to wyszukiwanie"
+      "editSearch": "Edytuj to wyszukiwanie",
+      "loadMore": "Wczytaj więcej ({n} niewyświetlonych)"
     },
     "loading": "Wczytywanie spraw",
     "lock": {
@@ -2996,6 +2998,10 @@
       "filter": "Proces",
       "all": "Wszystkie sprawy",
       "waitingOnOthers": "Czeka na innych"
+    },
+    "find": {
+      "label": "Znajdź sprawę po kluczu sprawy",
+      "placeholder": "Znajdź po kluczu"
     }
   },
   "caseDetail": {
@@ -4789,7 +4795,6 @@
     "completed": "Zadanie zakończone.",
     "formFailed": "Nie udało się narysować formularza.",
     "submit": "Prześlij i zakończ",
-    "complete": "Zakończ zadanie",
     "cancel": "Anuluj",
     "decisionFor": "Decyzja w sprawie {id}: {action}",
     "decisionReason": "Powód (pokazany wnioskodawcy po odrzuceniu)",

@@ -298,7 +298,8 @@
     "conflict": "Rekaman itu telah berubah. Muat ulang dan coba lagi.",
     "network": "Server tidak dapat dijangkau. Periksa koneksi Anda.",
     "notFound": "Rekaman itu tidak dapat ditemukan.",
-    "server": "Server tidak dapat menyelesaikan permintaan."
+    "server": "Server tidak dapat menyelesaikan permintaan.",
+    "firewall": "Firewall menolak permintaan karena cocok dengan tanda tangan serangan yang dikenal. Tidak ada yang diubah."
   },
   "ruleBuilder": {
     "loading": "Memuat editor aturan",
@@ -2616,7 +2617,8 @@
       "failed": "Kasus tidak dapat dimuat.",
       "firstOf": "{n} pertama dari {total} kasus",
       "label": "Kasus dalam urutan triase",
-      "editSearch": "Ubah filter ini"
+      "editSearch": "Ubah filter ini",
+      "loadMore": "Muat lagi ({n} belum ditampilkan)"
     },
     "loading": "Memuat kasus",
     "lock": {
@@ -2996,6 +2998,10 @@
       "filter": "Proses",
       "all": "Semua kasus",
       "waitingOnOthers": "Menunggu pihak lain"
+    },
+    "find": {
+      "label": "Cari kasus berdasarkan kunci kasus",
+      "placeholder": "Cari menurut kunci"
     }
   },
   "caseDetail": {
@@ -4789,7 +4795,6 @@
     "completed": "Tugas selesai.",
     "formFailed": "Formulir tidak dapat digambar.",
     "submit": "Kirim dan selesaikan",
-    "complete": "Selesaikan tugas",
     "cancel": "Batal",
     "decisionFor": "Keputusan pada kasus {id}: {action}",
     "decisionReason": "Alasan (ditampilkan kepada pemohon jika Anda menolak)",

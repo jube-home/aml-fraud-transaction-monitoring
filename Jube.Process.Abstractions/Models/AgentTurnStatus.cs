@@ -18,6 +18,7 @@ namespace Jube.Process.Abstractions.Models
         Completed = 1,
         BudgetExhausted = 2,
         GuardBlocked = 3,
-        WrapUp = 4
+        WrapUp = 4,
+        Unavailable = 5
     }
 }

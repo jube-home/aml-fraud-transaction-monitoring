@@ -359,12 +359,13 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessTaskPolicyTests
 
-`Jube.Test.Process.ProcessTaskPolicyTests` — 8 tests. Category: Service.
+`Jube.Test.Process.ProcessTaskPolicyTests` — 9 tests. Category: Service.
 
 | Test                                                                                                   | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------------------|--------|----------|
 | `ADiagramDeclaresAStepNeedsADifferentPersonAndWhenItIsDueAndTheGuardAcceptsIt`                         | Fact   | A diagram declares a step needs a different person and when it is due and the guard accepts it. |
 | `AStepThatNeedsADifferentPersonIsHiddenFromTheStarterAndFromAnyoneWhoAlreadyTookPartAsync`             | Fact   | A step that needs a different person is hidden from the starter and from anyone who already took part. |
+| `AReworkLoopLetsTheSamePersonTakeTheSameStepAgainButNotAStepAfterAnotherOneAsync`                     | Fact   | A rework loop lets the same person take the same step again but not a step after another one. |
 | `ADueDurationBecomesADueDateAnOverdueFlagAndTheInboxIsOrderedByItAsync`                                | Fact   | A due duration becomes a due date an overdue flag and the inbox is ordered by it. |
 | `ClaimingRecordsWhenAndAnAdministratorCanHandTheTaskToSomeoneElseWithAReasonAsync`                     | Fact   | Claiming records when and an administrator can hand the task to someone else with a reason. |
 | `ATaskIsNotHandedToSomeoneTheProcessRequiresToBeADifferentPersonAsync`                                 | Fact   | A task is not handed to someone the process requires to be a different person. |
@@ -474,12 +475,13 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### AskJoobyAgentTurnRunnerTests
 
-`Jube.Test.Process.AskJoobyAgentTurnRunnerTests` — 2 tests. Category: Unit.
+`Jube.Test.Process.AskJoobyAgentTurnRunnerTests` — 3 tests. Category: Unit.
 
 | Test                                                                                 | Kind   | Verifies |
 |--------------------------------------------------------------------------------------|--------|----------|
 | `ThePromptNamesTheAgentCarriesTheInstructionAndAppendsTheInputsOnlyWhenThereAreSome` | Fact   | The prompt names the agent carries the instruction and appends the inputs only when there are some. |
 | `TheGovernorsStopReasonBecomesTheStatusTheProcessBranchesOn`                         | Theory | The governors stop reason becomes the status the process branches on. |
+| `WhenAskJoobyIsOffOrHasNoChatClientTheRunnerSaysSoInsteadOfThrowingAsync`             | Theory | When Ask Jooby is off or has no chat client the runner says so instead of throwing. |
 
 ### NotifyStepExecutorTests
 

@@ -84,13 +84,20 @@ namespace Jube.Test.CaseRisk
 
         private static CaseSearchRequestDto Request(CaseRiskSeeder.Seeded workflow, CaseSearchView? view = null,
             CaseSearchSort sort = CaseSearchSort.Triage, int take = 50, int skip = 0) => new()
+            {
+                CaseWorkflowGuid = workflow.WorkflowGuid,
+                View = view ?? CaseSearchView.All,
+                Sort = sort,
+                Take = take,
+                Skip = skip
+            };
+
+        private static CaseSearchRequestDto Find(CaseSearchRequestDto request, string find)
         {
-            CaseWorkflowGuid = workflow.WorkflowGuid,
-            View = view ?? CaseSearchView.All,
-            Sort = sort,
-            Take = take,
-            Skip = skip
-        };
+            request.CaseKeyValue = find;
+
+            return request;
+        }
 
         private static List<int> Ids(CaseSearchPageDto page) => page.Rows.Select(r => r.CaseId).ToList();
 
@@ -235,6 +242,71 @@ namespace Jube.Test.CaseRisk
 
             negative.Skip.Should().Be(0);
             Ids(negative).Should().Contain(id);
+        }
+
+        [Fact]
+        public async Task AFindByCaseKeyValueNarrowsEveryViewIgnoresCaseTreatsWildcardsAsTextAndStillPagesAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+            var wanted = new List<int>();
+
+            for (var i = 0; i < 5; i++)
+            {
+                var id = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "Find-Me-" + i);
+                await seeder.AssessAsync(dbContext, id, 4, 10 + i);
+                wanted.Add(id);
+            }
+
+            var other = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "Unrelated_100%");
+            await seeder.AssessAsync(dbContext, other, 4, 10);
+
+            var service = await BuildAsync(dbContext, Me);
+
+            var found = await service.RunAsync(Find(Request(workflow, take: 50), "  find-me  "));
+            found.Total.Should().Be(5);
+            Ids(found).Should().BeEquivalentTo(wanted);
+
+            var exact = await service.RunAsync(Find(Request(workflow), "FIND-ME-3"));
+            exact.Total.Should().Be(1);
+
+            var seen = new List<int>();
+
+            for (var skip = 0; skip < 5; skip += 2)
+            {
+                seen.AddRange(Ids(await service.RunAsync(Find(Request(workflow, take: 2, skip: skip), "find-me"))));
+            }
+
+            seen.Should().BeEquivalentTo(wanted).And.OnlyHaveUniqueItems();
+
+            (await service.RunAsync(Find(Request(workflow), "%"))).Total.Should().Be(1);
+            (await service.RunAsync(Find(Request(workflow), "_"))).Total.Should().Be(1);
+            (await service.RunAsync(Find(Request(workflow), "Find%Me"))).Total.Should().Be(0);
+            (await service.RunAsync(Find(Request(workflow), "' or 1=1 --"))).Total.Should().Be(0);
+            (await service.RunAsync(Find(Request(workflow), string.Empty))).Total.Should().Be(6);
+
+            var closed = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Confirmed, 3, "Find-Me-Closed");
+
+            (await service.RunAsync(Request(workflow))).Total.Should().Be(6);
+            var withClosed = await service.RunAsync(Find(Request(workflow), "find-me"));
+            withClosed.Total.Should().Be(6);
+            Ids(withClosed).Should().Contain(closed);
+
+            var matrix = await service.RiskMatrixAsync(Find(Request(workflow), "find-me"));
+            matrix.Cells.Sum(c => c.Cases).Should().Be(6);
+        }
+
+        [Fact]
+        public async Task AFindNeverReachesACaseOfAnotherTenantOrAWorkflowTheRoleIsNotGrantedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext, Me);
+            var id = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "Scoped-1");
+            await seeder.AssessAsync(dbContext, id, 4, 10);
+
+            var service = await BuildAsync(dbContext, Other);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => service.RunAsync(Find(Request(workflow), "Scoped")));
         }
 
         [Fact]
@@ -625,12 +697,16 @@ namespace Jube.Test.CaseRisk
 
             await filters.InsertAsync(new CaseSearchFilter
             {
-                CaseWorkflowId = workflowId, Name = "Wanted only", FilterJson = Filter("WANTED"),
+                CaseWorkflowId = workflowId,
+                Name = "Wanted only",
+                FilterJson = Filter("WANTED"),
                 SelectJson = "{\"condition\":\"AND\",\"rules\":[]}"
             });
             await filters.InsertAsync(new CaseSearchFilter
             {
-                CaseWorkflowId = workflowId, Name = "Broken", FilterJson = "{\"condition\":\"AND\",\"rules\":[" +
+                CaseWorkflowId = workflowId,
+                Name = "Broken",
+                FilterJson = "{\"condition\":\"AND\",\"rules\":[" +
                     "{\"id\":\"NoSuchField\",\"field\":\"x\",\"type\":\"string\"," +
                     "\"operator\":\"equal\",\"value\":\"1\"}]}",
                 SelectJson = "{\"condition\":\"AND\",\"rules\":[]}"

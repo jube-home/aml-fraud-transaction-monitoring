@@ -180,7 +180,8 @@ namespace Jube.Test.Process
                     request.Requester, null), CancellationToken.None);
         }
 
-        protected async Task CompleteTaskAsync(World world, RequestRow request, string user)
+        protected async Task CompleteTaskAsync(World world, RequestRow request, string user,
+            string? taskDefinitionKey = null)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -190,6 +191,7 @@ namespace Jube.Test.Process
                 EngineTaskId = $"task-{Guid.NewGuid():N}",
                 ProcessInstanceId = "engine-1",
                 CompletedUser = user,
+                TaskDefinitionKey = taskDefinitionKey,
                 StartedDate = DateTime.UtcNow
             });
         }

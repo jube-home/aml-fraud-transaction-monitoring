@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code.Waf;
 using Jube.App.Middlewares;
+using Jube.Data.Poco;
 using Jube.Test.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Xunit;
@@ -87,6 +88,15 @@ namespace Jube.Test.Waf
 
             reached.Should().BeFalse();
             context.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+            context.Response.ContentType.Should().StartWith("text/plain");
+
+            context.Response.Body.Position = 0;
+            using var reader = new StreamReader(context.Response.Body);
+            var refusal = await reader.ReadToEndAsync();
+
+            refusal.Should().Be(WafMiddleware.RefusalMessage);
+            refusal.Should().Contain("web application firewall signature")
+                .And.NotContain("XSS").And.NotContain("OWASP").And.NotContain("script");
         }
 
         [Fact]
@@ -167,6 +177,76 @@ namespace Jube.Test.Waf
 
             reached.Should().BeFalse();
             context.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        }
+
+        private static WafMiddleware CaseJsonExemptMiddleware(RequestDelegate next)
+        {
+            var signatures = new List<WafSignature>();
+            var id = 1;
+
+            foreach (var (name, category, pattern) in WafTestRuleSets.seededSignatures)
+            {
+                signatures.Add(new WafSignature
+                {
+                    Id = id++,
+                    Name = name,
+                    Category = category,
+                    Pattern = pattern,
+                    TargetScope = 7,
+                    MatchTimeoutMilliseconds = 5000,
+                    Drop = 1,
+                    Active = 1
+                });
+            }
+
+            var braces = signatures.Find(f => f.Name == "OWASP-SSTI-BRACES")!;
+
+            var registry = WafTestRuleSets.RegistryFor(signatures,
+            [
+                new WafException
+                {
+                    Id = 1, Name = "Case archive json", RouteRegex = @"^/api/Case$", FieldRegex = @"^\$\.json$",
+                    WafSignatureId = braces.Id, Active = 1
+                }
+            ]);
+
+            var environment = Environment(true);
+
+            return new WafMiddleware(next, new WafInspector(registry, environment), environment, TestLog.NoOp);
+        }
+
+        [Fact]
+        public async Task ACaseUpdateCarryingTemplateBracesInItsArchiveJsonPassesButNoOtherFieldOrRouteDoesAsync()
+        {
+            var reached = 0;
+
+            var middleware = CaseJsonExemptMiddleware(_ =>
+            {
+                reached++;
+
+                return Task.CompletedTask;
+            });
+
+            const string archive = "{\"id\":1,\"json\":\"{\\\"hold\\\":{\\\"legs\\\":[{}]}}\"}";
+
+            await middleware.InvokeAsync(Context("PUT", "/api/Case", "application/json", archive));
+            reached.Should().Be(1);
+
+            var otherField = Context("PUT", "/api/Case", "application/json", "{\"id\":1,\"note\":\"{{7*7}}\"}");
+            await middleware.InvokeAsync(otherField);
+            reached.Should().Be(1);
+            otherField.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+
+            var otherRoute = Context("PUT", "/api/CaseNote", "application/json", archive);
+            await middleware.InvokeAsync(otherRoute);
+            reached.Should().Be(1);
+            otherRoute.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+
+            var otherSignature = Context("PUT", "/api/Case", "application/json",
+                "{\"id\":1,\"json\":\"<script>alert(1)</script>\"}");
+            await middleware.InvokeAsync(otherSignature);
+            reached.Should().Be(1);
+            otherSignature.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
         }
     }
 }

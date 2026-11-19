@@ -51,7 +51,7 @@ This table is generated from the documentation inside the process diagram itself
 4. Press **Done**.
 5. Sign out and sign in as `Supervisor`. Under **Decide** choose **Next step**. The tile reads *Next step: Approve the report for filing*.
 6. Under **Outcome** choose *Send back for rework*, write the **Reason (required)** and press **Done**. The draft returns to the analyst.
-7. As `Analyst` complete *Draft the report* again, then as `Supervisor` choose *Approve for filing*.
+7. As `Analyst` complete *Draft the report* again, then as `Supervisor` choose **Next step**, choose *Approve for filing* under **Outcome** and press **Done**. The supervisor who sent the draft back can review it again, because the rule that a reviewer must be a different person only excludes people who completed other steps.
 8. Under **Decide** choose **Next step**. The tile reads *Next step: File the report with the authority*.
 9. Record the reference in a note and press **Done**. The process ends as *Report filed*.
 

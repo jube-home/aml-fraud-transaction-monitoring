@@ -47,6 +47,10 @@ The evidence log. Every match, whether dropped or detect-only, is queued in memo
 
 The WAF is switched off with `WafEnabled=False`, and on again with `WafEnabled=True`.
 
+A refused request receives `403 Forbidden` with a plain text body reading *The request was refused because it matched a web application firewall signature.* The body names no signature, field or pattern, which stay in `WafAttack`; the browser shows it as a message saying the firewall refused the request.
+
+One exception is installed with the product. The archive `json` of a case is a stored transaction and can legitimately contain double braces, which the template delimiter signature `OWASP-SSTI-BRACES` would drop. The row named Case archive json exempts that one signature on the field `$.json` of the route `/api/Case`, and nothing else, so a client that updates a case by sending it back whole is not refused. The server ignores `json` on a case update, so nothing exempted is ever stored. The row can be disabled like any other.
+
 Signatures and exceptions are added, edited or disabled directly in the tables, there being no page for them in the user interface, and changes take effect at the next poll, on the interval given by `WafRefreshInterval` and `WafRefreshIntervalValue`, with no restart.
 
 Every regular expression, signature and exception alike, is compiled with a match timeout, capped at `WafMaxRegexTimeoutMilliseconds`. A match that times out is treated as a non-match and never hangs a request, which bounds the ReDoS risk of a table-driven pattern.

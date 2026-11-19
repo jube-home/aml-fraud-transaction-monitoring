@@ -45,6 +45,7 @@ namespace Jube.Test.Process
         [InlineData(AgentTurnStatus.BudgetExhausted, StepOutcomeKind.BpmnError, ProcessErrorCodes.BudgetExhausted)]
         [InlineData(AgentTurnStatus.GuardBlocked, StepOutcomeKind.BpmnError, ProcessErrorCodes.GuardBlocked)]
         [InlineData(AgentTurnStatus.WrapUp, StepOutcomeKind.BpmnError, ProcessErrorCodes.WrapUp)]
+        [InlineData(AgentTurnStatus.Unavailable, StepOutcomeKind.BpmnError, ProcessErrorCodes.AgentUnavailable)]
         public async Task EveryTurnStatusBecomesAnOutcomeADiagramCanBranchOnAsync(
             AgentTurnStatus status, StepOutcomeKind kind, string? code)
         {

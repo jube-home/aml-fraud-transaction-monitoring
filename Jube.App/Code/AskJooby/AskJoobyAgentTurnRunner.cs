@@ -39,14 +39,18 @@ namespace Jube.App.Code.AskJooby
     {
         public async Task<AgentTurnResult> RunAsync(AgentTurnRequest request, CancellationToken token)
         {
+            if (!AskJoobyConversationServiceFactory.Flag(dynamicEnvironment, "EnableAskJooby"))
+            {
+                return Unavailable();
+            }
+
             var chatClient = serviceProvider.GetService<IChatClient>();
             var validationChatClient = serviceProvider.GetKeyedService<IChatClient>("validation");
             var embeddingGenerator = serviceProvider.GetService<IEmbeddingGenerator<string, Embedding<float>>>();
 
             if (chatClient is null || validationChatClient is null || embeddingGenerator is null)
             {
-                throw new InvalidOperationException(
-                    "Ask Jooby is not switched on for this installation, so an agent step cannot run.");
+                return Unavailable();
             }
 
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -90,6 +94,13 @@ namespace Jube.App.Code.AskJooby
 
             return new AgentTurnResult(StatusOf(guarded, stopReason), text,
                 new Dictionary<string, object?> { ["conversationId"] = conversation.Id });
+        }
+
+        private static AgentTurnResult Unavailable()
+        {
+            return new AgentTurnResult(AgentTurnStatus.Unavailable,
+                "Ask Jooby is not switched on for this installation, so an agent step cannot run.",
+                new Dictionary<string, object?>());
         }
 
         public static string PromptOf(AgentTurnRequest request)

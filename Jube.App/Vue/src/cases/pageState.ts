@@ -123,7 +123,11 @@ export function sourceKey(source: CaseSource): string {
   return source.kind === 'view' ? `view:${source.view}` : `${source.kind}:${source.guid}`
 }
 
-export function requestFor(state: CasesPageState, skip = 0): import('./types').CaseSearchRequest {
+export function requestFor(
+  state: CasesPageState,
+  skip = 0,
+  find = '',
+): import('./types').CaseSearchRequest {
   const request: import('./types').CaseSearchRequest = {
     caseWorkflowGuid: state.workflow,
     sort: state.sort,
@@ -134,6 +138,8 @@ export function requestFor(state: CasesPageState, skip = 0): import('./types').C
   if (state.source.kind === 'view') request.view = state.source.view
   else if (state.source.kind === 'workflow') request.caseWorkflowFilterGuid = state.source.guid
   else request.caseSearchFilterGuid = state.source.guid
+
+  if (find.trim() !== '') request.caseKeyValue = find.trim()
 
   return request
 }

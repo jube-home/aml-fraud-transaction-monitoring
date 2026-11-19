@@ -50,7 +50,7 @@ This table is generated from the documentation inside the process diagram itself
 1. Sign in as `Administrator`.
 2. Open **Cases** and search by case key for `PRC-CLOSE-2`, then open the case.
 3. Under **Decide** choose **Start a process**, choose *Platform health review* fill in the email address or addresses to tell, and press **Start**.
-4. With Ask Jooby enabled the agent answers within a minute. An OK ends the process as *No action needed*.
+4. With Ask Jooby enabled the agent answers within a minute. An OK ends the process as *No action needed*. Without it, which is how the quickstart starts, the step stops at once with the message *Ask Jooby is not switched on, so the agent step could not run*, and the process carries on down the error path to *Review the platform summary*.
 5. Under **Decide** choose **Next step**. The tile reads *Next step: Review the platform summary*.
 6. Under **Outcome** choose *Acknowledged*, *Escalate to engineering* or *False alarm*. Escalate and false alarm need a reason.
 
@@ -62,7 +62,7 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
-What you will see: Without Ask Jooby the instance shows an incident-free path through *Assess the platform* to *Review the platform summary*, because the step has an error path. With it, the instance's agent run is listed under the steps.
+What you will see: Without Ask Jooby the instance passes through *Assess the platform* to *Review the platform summary* within a few seconds, because the step has an error path, and the Process status page shows no incident and no backlog for `jube.agent.platform-ops`. The step records an error with the code `agent_unavailable` and the message *Ask Jooby is not switched on, so the agent step could not run*. With it, the instance's agent run is listed under the steps.
 
 ## What to look at afterwards
 

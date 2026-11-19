@@ -11,10 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code.AskJooby;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions.Models;
+using Jube.Test.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -34,6 +39,22 @@ namespace Jube.Test.Process
                 "Summarise the case.", "{\"caseId\":7}", "process:1:2"));
 
             withInputs.Should().Contain("Inputs from the process").And.Contain("{\"caseId\":7}");
+        }
+
+        [Theory]
+        [InlineData("False")]
+        [InlineData("True")]
+        public async Task WhenAskJoobyIsOffOrHasNoChatClientTheRunnerSaysSoInsteadOfThrowingAsync(string enabled)
+        {
+            var runner = new AskJoobyAgentTurnRunner(new ServiceCollection().BuildServiceProvider(),
+                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["EnableAskJooby"] = enabled }),
+                TestLog.NoOp, null!, null!);
+
+            var result = await runner.RunAsync(new AgentTurnRequest(1, "alice", "Case Triage", "Summarise.", null,
+                "process:1:2"), CancellationToken.None);
+
+            result.Status.Should().Be(AgentTurnStatus.Unavailable);
+            result.Text.Should().Contain("not switched on");
         }
 
         [Theory]

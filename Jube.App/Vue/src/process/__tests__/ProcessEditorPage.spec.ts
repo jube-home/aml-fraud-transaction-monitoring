@@ -25,6 +25,16 @@ const importXML = vi.fn(async (_xml: string) => undefined)
 const saveXML = vi.fn(async () => ({xml: '<bpmn:definitions/>'}))
 const select = vi.fn()
 const zoom = vi.fn()
+const viewbox = vi.fn((box?: unknown) => ({
+  x: 0,
+  y: 0,
+  width: 1000,
+  height: 500,
+  scale: 1,
+  inner: {x: 0, y: 0, width: 400, height: 200},
+  outer: {width: 1000, height: 500},
+  ...(typeof box === 'object' && box !== null ? box : {}),
+}))
 const scrollToElement = vi.fn()
 const destroy = vi.fn()
 let created = 0
@@ -82,7 +92,7 @@ vi.mock('bpmn-js/lib/Modeler', () => ({
         case 'commandStack':
           return {canUndo: () => false, canRedo: () => false, undo: vi.fn(), redo: vi.fn()}
         case 'canvas':
-          return {zoom, scrollToElement, getRootElement: () => root}
+          return {zoom, scrollToElement, getRootElement: () => root, viewbox}
         case 'elementRegistry':
           return {
             getAll: () => [root, documented],
@@ -304,6 +314,16 @@ describe('ProcessEditorPage', () => {
     expect(select).toHaveBeenCalledWith(documented)
     expect(zoom).toHaveBeenCalledWith(1, 'auto')
     expect(scrollToElement).toHaveBeenCalledWith(documented)
+  })
+
+  it('fits the diagram with room for the palette as soon as it has opened', async () => {
+    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, {})
+    await ready()
+
+    expect(zoom).toHaveBeenCalledWith('fit-viewport')
+    expect(viewbox).toHaveBeenCalledWith(expect.objectContaining({x: -104, y: -24}))
   })
 
   it('lists live checks while drawing and selects the element when one is clicked', async () => {

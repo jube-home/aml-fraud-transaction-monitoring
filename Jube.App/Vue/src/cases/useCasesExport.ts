@@ -33,12 +33,12 @@ export function useCasesExport() {
   const failed = ref(false)
   const capped = ref(false)
 
-  async function fetchAll(state: CasesPageState): Promise<CaseRow[]> {
+  async function fetchAll(state: CasesPageState, find: string): Promise<CaseRow[]> {
     const rows: CaseRow[] = []
     let total = Infinity
 
     while (rows.length < Math.min(total, exportCap)) {
-      const page = await casesApi.page({...requestFor(state, rows.length), take: exportPage})
+      const page = await casesApi.page({...requestFor(state, rows.length, find), take: exportPage})
 
       total = page.total
       rows.push(...page.rows)
@@ -51,14 +51,14 @@ export function useCasesExport() {
     return rows.slice(0, exportCap)
   }
 
-  async function run(kind: 'csv' | 'excel', state: CasesPageState): Promise<void> {
+  async function run(kind: 'csv' | 'excel', state: CasesPageState, find = ''): Promise<void> {
     if (busy.value) return
 
     busy.value = true
     failed.value = false
 
     try {
-      const rows = (await fetchAll(state)).map((row) => flattenRow(row, t))
+      const rows = (await fetchAll(state, find)).map((row) => flattenRow(row, t))
       const columns = exportColumns(t)
       const now = new Date()
 

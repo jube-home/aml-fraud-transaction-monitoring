@@ -29,6 +29,7 @@ namespace Jube.Service.Process
         public const string VerdictVariable = "verdict";
         public const string VerdictFallbackVariable = "agentVerdictFallback";
         public const string VerdictFallback = "DEGRADED";
+        public const string UnavailableMessage = "Ask Jooby is not switched on, so the agent step could not run.";
         public const int MaximumPromptCharacters = ProcessVariable.MaxTextCharacters;
 
         public StepIdentityMode IdentityMode => StepIdentityMode.Initiator;
@@ -106,6 +107,8 @@ namespace Jube.Service.Process
                     "The agent used its turn budget before finishing.", variables),
                 AgentTurnStatus.GuardBlocked => StepOutcome.BpmnError(ProcessErrorCodes.GuardBlocked,
                     "The agent's reply was blocked by the safety guard.", variables),
+                AgentTurnStatus.Unavailable => StepOutcome.BpmnError(ProcessErrorCodes.AgentUnavailable,
+                    UnavailableMessage, variables),
                 _ => StepOutcome.BpmnError(ProcessErrorCodes.WrapUp,
                     "The agent ran out of room and wrapped up with what it had.", variables)
             };

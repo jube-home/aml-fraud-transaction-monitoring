@@ -238,7 +238,7 @@ Category: Unit.
 
 ### CaseSearchServiceTests
 
-`Jube.Test.CaseRisk.CaseSearchServiceTests` — 26 tests.
+`Jube.Test.CaseRisk.CaseSearchServiceTests` — 28 tests.
 Category: Service. Collection: Database.
 
 | Test                                                                                      | Kind   | Verifies                                                                                                                |
@@ -268,6 +268,8 @@ Category: Service. Collection: Database.
 | `AnotherUsersLookAtACaseNeverCreatesAttentionOrDuplicatesTheRowForTheCallerAsync`         | Fact   | Another users look at a case never creates attention or duplicates the row for the caller.                              |
 | `TheWorkflowChoicesAreOnlyTheActiveOnesTheCallersRoleIsGrantedInTheirTenantAsync`         | Fact   | The workflow choices are only the active ones the callers role is granted in their tenant.                              |
 | `AHostileSkipIsClampedAndNeverOverflowsTheQueryAsync`                                     | Fact   | A hostile skip is clamped and never overflows the query.                                                                |
+| `AFindByCaseKeyValueNarrowsEveryViewIgnoresCaseTreatsWildcardsAsTextAndStillPagesAsync`   | Fact   | A find by case key value looks across open and closed cases, ignores case, treats wildcards as text and still pages.    |
+| `AFindNeverReachesACaseOfAnotherTenantOrAWorkflowTheRoleIsNotGrantedAsync`                | Fact   | A find never reaches a case of another tenant or a workflow the role is not granted.                                    |
 | `ASavedSearchOnAFieldThatDoesNotExistIsRefusedAsAnInvalidSearchAndNeverAServerErrorAsync` | Fact   | A saved search on a field that does not exist is refused as an invalid search.                                          |
 
 ### CaseSummaryServiceTests

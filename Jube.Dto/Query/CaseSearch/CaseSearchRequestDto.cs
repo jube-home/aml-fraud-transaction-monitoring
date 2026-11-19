@@ -61,5 +61,12 @@ namespace Jube.Dto.Query.CaseSearch
         [Description("How many cases to skip.")]
         [Key(7)]
         public int Skip { get; set; }
+
+        [Description("Finds cases whose case key value contains this text, ignoring case. With a built-in view (or " +
+                     "none) it looks across every open and closed case of the Case Workflow; with a Case Workflow " +
+                     "Filter, a saved search or a compiled search it narrows that scope. Only cases the caller's " +
+                     "roles may see are found.")]
+        [Key(8)]
+        public string? CaseKeyValue { get; set; }
     }
 }

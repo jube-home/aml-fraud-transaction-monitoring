@@ -18,6 +18,7 @@ namespace Jube.Process.Abstractions
         public const string BudgetExhausted = "budget_exhausted";
         public const string GuardBlocked = "guard_blocked";
         public const string WrapUp = "wrap_up";
+        public const string AgentUnavailable = "agent_unavailable";
         public const string StepRefused = "step_refused";
         public const string NotPermitted = "not_permitted";
         public const string OutcomeUnknown = "outcome_unknown";

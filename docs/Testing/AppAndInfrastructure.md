@@ -1041,7 +1041,7 @@ Collection: Database.
 
 ### WafMiddlewareTests
 
-`Jube.Test.Waf.WafMiddlewareTests` — 5 tests. Category: Unit.
+`Jube.Test.Waf.WafMiddlewareTests` — 6 tests. Category: Unit.
 
 | Test                                                                   | Kind | Verifies                                                                      |
 |------------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
@@ -1050,6 +1050,15 @@ Collection: Database.
 | `WhenDisabledAnAttackPassesThroughAsync`                               | Fact | When disabled an attack passes through.                                       |
 | `AQueryStringAttackIsBlockedAsync`                                     | Fact | A query string attack is blocked.                                             |
 | `APathTraversalAttackIsBlockedAsync`                                   | Fact | A path traversal attack is blocked.                                           |
+| `ACaseUpdateCarryingTemplateBracesInItsArchiveJsonPassesButNoOtherFieldOrRouteDoesAsync`   | Fact | A case update carrying template braces in its archive json passes but no other field or route does. |
+
+### WafSeededExceptionTests
+
+`Jube.Test.Waf.WafSeededExceptionTests` — 1 test. Category: Service. Collection: Database.
+
+| Test                                                                                                    | Kind | Verifies                                                                                                    |
+|---------------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------|
+| `TheInstalledCaseArchiveJsonExceptionExemptsOnlyTheBracesSignatureOnTheJsonFieldOfTheCaseRouteAsync`    | Fact | The installed case archive json exception exempts only the braces signature on the json field of the case route. |
 
 ### WafRegistryAndTimeoutTests
 

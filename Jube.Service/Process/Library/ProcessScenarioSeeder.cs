@@ -68,7 +68,7 @@ namespace Jube.Service.Process.Library
 
                             UPDATE scn p SET ajson = jsonb_build_object(
                                 'payload', jsonb_build_object('TxnId', 'PRCS-TXN-' || p.kv, 'TxnDateTime', to_char(p.created, 'YYYY-MM-DD"T"HH24:MI:SS'), 'AccountId', p.kv, 'CurrencyAmount', p.amount, 'AmountEUR', p.amount, 'Currency', 'EUR',
-                                    'BillingCountry', 'GB', 'ChannelId', 'Transfer', 'ResponseCode', '0', 'AccountLatitude', 51.5074, 'AccountLongitude', -0.1278),
+                                    'BillingCountry', 'GB', 'ChannelId', CASE WHEN p.held THEN 'HoldDemo' ELSE 'Transfer' END, 'ResponseCode', '0', 'AccountLatitude', 51.5074, 'AccountLongitude', -0.1278),
                                 'tag', '[]'::jsonb, 'activation', jsonb_build_object('StructuringBroad', jsonb_build_object('visible', true, 'forced', false)), 'shadowActivation', '{}'::jsonb, 'abstraction', '{}'::jsonb, 'ttlCounter', '{}'::jsonb,
                                 'responseElevation', jsonb_build_object('value', 2, 'name', 'Level 2', 'createdDate', to_char(p.created, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
                                 'prevailingEntityAnalysisModelActivationRuleName', 'StructuringBroad', 'entityAnalysisModelActivationRuleCount', 1, 'entityAnalysisModelGuid', v_model_guid::text,
@@ -125,6 +125,10 @@ namespace Jube.Service.Process.Library
                                             v_grant.role_table, v_grant.entity_column, v_grant.entity_table) USING v_workflow_id, v_admin_role, v_tenant;
                                     END LOOP;
                                 END IF;
+
+                                INSERT INTO "CaseWorkflowReleaseHook" ("Guid", "CaseWorkflowGuid", "Name", "Active", "Locked", "SourceField", "SourceValue", "ReleaseUrl", "RefuseUrl", "HttpEndpointTypeId", "CreatedDate", "CreatedUser", "Deleted", "Version")
+                                SELECT gen_random_uuid(), v_workflow, 'Demonstration hold (nothing is called)', 1, 0, 'ChannelId', 'HoldDemo', NULL, NULL, 1, now() at time zone 'utc', 'Administrator', 0, 1
+                                WHERE NOT EXISTS (SELECT 1 FROM "CaseWorkflowReleaseHook" h WHERE h."CaseWorkflowGuid" = v_workflow AND h."Name" = 'Demonstration hold (nothing is called)');
 
                                 INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
                                 SELECT gen_random_uuid(), v_tenant, 4, v_workflow, o.key, 20 + o.sort, 'Administrator', now() at time zone 'utc'

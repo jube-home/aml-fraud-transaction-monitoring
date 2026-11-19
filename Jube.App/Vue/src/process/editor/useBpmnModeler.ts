@@ -14,13 +14,13 @@
 import {onUnmounted, ref, shallowRef, type Ref} from 'vue'
 import {createJubeModule, type Titles} from './paletteModule'
 import type {ElementLike, Services} from './moddleAccess'
+import {fitWithMargins, isStillFitted, type FitCanvas, type FitResult} from './fitView'
 
 interface BusLike {
   on: (event: string, callback: (event: { newSelection?: ElementLike[] }) => void) => void
 }
 
-interface CanvasLike {
-  zoom: (value: string | number, center?: string) => void
+interface CanvasLike extends FitCanvas {
   scrollToElement: (element: ElementLike) => void
   getRootElement: () => ElementLike
 }
@@ -79,6 +79,24 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
   const failed = ref(false)
   const loading = ref(true)
   let generation = 0
+  let fitted: FitResult | null = null
+  let observer: ResizeObserver | null = null
+
+  function fitCanvas(): void {
+    const current = modeler.value
+
+    if (current === null) return
+
+    fitted = fitWithMargins(current.get<CanvasLike>('canvas'))
+  }
+
+  function refitIfUntouched(): void {
+    const current = modeler.value
+
+    if (current === null || fitted === null) return
+
+    if (isStillFitted(current.get<CanvasLike>('canvas').viewbox(), fitted)) fitCanvas()
+  }
 
   function refresh(): void {
     const current = modeler.value
@@ -122,6 +140,11 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
       revision.value++
     })
 
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(refitIfUntouched)
+      observer.observe(container.value)
+    }
+
     return created
   }
 
@@ -143,7 +166,7 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
       if (mine !== generation) return false
 
       selected.value = null
-      current.get<CanvasLike>('canvas').zoom('fit-viewport')
+      fitCanvas()
       refresh()
 
       return true
@@ -208,11 +231,12 @@ export function useBpmnModeler(container: Ref<HTMLElement | null>, titles: () =>
   }
 
   function fit(): void {
-    modeler.value?.get<CanvasLike>('canvas').zoom('fit-viewport')
+    fitCanvas()
   }
 
   onUnmounted(() => {
     generation++
+    observer?.disconnect()
     modeler.value?.destroy()
     modeler.value = null
   })

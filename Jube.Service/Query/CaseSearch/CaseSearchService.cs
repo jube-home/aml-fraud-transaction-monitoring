@@ -41,6 +41,7 @@ namespace Jube.Service.Query.CaseSearch
         private const string EmptyRules = "{\"condition\":\"AND\",\"rules\":[]}";
         private const int MaxTake = 200;
         private const int MaxSkip = 100_000;
+        private const int MaxFindLength = 200;
         private const int SkimCandidates = 6;
         private static readonly int[] permissions = [1];
         private readonly ILog auditLog;
@@ -458,6 +459,44 @@ namespace Jube.Service.Query.CaseSearch
         }
 
         private async Task<CaseSearchScope> ResolveAsync(CaseSearchRequestDto request, CancellationToken token)
+        {
+            var find = request.CaseKeyValue?.Trim();
+
+            if (string.IsNullOrEmpty(find))
+            {
+                return await ResolveScopeAsync(request, token).ConfigureAwait(false);
+            }
+
+            var viewOnly = request is { CaseWorkflowFilterGuid: null, CaseSearchFilterGuid: null, SessionGuid: null };
+
+            var scope = viewOnly
+                ? await ViewWithoutConditionAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false)
+                : await ResolveScopeAsync(request, token).ConfigureAwait(false);
+
+            if (find.Length > MaxFindLength)
+            {
+                find = find[..MaxFindLength];
+            }
+
+            var tokens = new List<object>(scope.Tokens)
+            {
+                "%" + find.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%"
+            };
+
+            var condition = "\"Case\".\"CaseKeyValue\" ilike @" + tokens.Count + " escape '\\'";
+
+            return new CaseSearchScope(scope.WhereSql, tokens, Combine(scope.ExtraCondition, condition));
+        }
+
+        private async Task<CaseSearchScope> ViewWithoutConditionAsync(Guid caseWorkflowGuid, CancellationToken token)
+        {
+            await EnsureWorkflowAsync(caseWorkflowGuid, token).ConfigureAwait(false);
+
+            return await CompileScopeAsync(caseWorkflowGuid, EmptyRules, EmptyRules, string.Empty, token)
+                .ConfigureAwait(false);
+        }
+
+        private async Task<CaseSearchScope> ResolveScopeAsync(CaseSearchRequestDto request, CancellationToken token)
         {
             var chosen = new object?[] { request.View, request.CaseWorkflowFilterGuid, request.CaseSearchFilterGuid,
                 request.SessionGuid }.Count(c => c != null);

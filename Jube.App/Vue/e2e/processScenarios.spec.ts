@@ -162,17 +162,16 @@ class Walk {
   async findCase(key: string): Promise<void> {
     await this.openCases()
 
-    const search = this.page.getByRole('searchbox').or(this.page.getByPlaceholder(/case key|search/i))
+    await this.page.getByTestId('case-find').fill(key)
 
-    if ((await search.count()) === 0) {
-      this.gap(`the page says to search the Cases page by case key for ${key}, but the Cases page has no search control for a case key`)
-    }
+    const row = this.page.getByTestId('cases-list').locator('.tabulator-row').filter({hasText: key}).first()
+
+    await expect(row).toBeVisible()
+    await row.getByRole('button', {name: 'Open case'}).click()
+    await expect(this.page.getByTestId('case-decide')).toBeVisible()
 
     this.caseKey = key
-    this.caseId = await this.resolve(key)
-
-    await this.page.goto(`/cases/${this.caseId}`)
-    await expect(this.page.getByTestId('case-decide')).toBeVisible()
+    this.caseId = Number(/\/cases\/(\d+)/.exec(this.page.url())?.[1] ?? 0)
   }
 
   async ensureCasePage(): Promise<void> {

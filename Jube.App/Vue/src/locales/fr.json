@@ -298,7 +298,8 @@
     "conflict": "Cet enregistrement a changé. Rechargez-le et réessayez.",
     "network": "Le serveur n'a pas pu être joint. Vérifiez votre connexion.",
     "notFound": "Cet enregistrement est introuvable.",
-    "server": "Le serveur n'a pas pu mener la requête à terme."
+    "server": "Le serveur n'a pas pu mener la requête à terme.",
+    "firewall": "Le pare-feu a refusé la requête car elle correspondait à une signature d'attaque connue. Rien n'a été modifié."
   },
   "ruleBuilder": {
     "loading": "Chargement de l'éditeur de règles",
@@ -2616,7 +2617,8 @@
       "failed": "Les dossiers n'ont pas pu être chargés.",
       "firstOf": "{n} premiers dossiers sur {total}",
       "label": "Dossiers par ordre de tri",
-      "editSearch": "Modifier ce filtre"
+      "editSearch": "Modifier ce filtre",
+      "loadMore": "Charger la suite ({n} non affichés)"
     },
     "loading": "Chargement des dossiers",
     "lock": {
@@ -2996,6 +2998,10 @@
       "filter": "Processus",
       "all": "Tous les dossiers",
       "waitingOnOthers": "En attente d'autres personnes"
+    },
+    "find": {
+      "label": "Trouver un dossier par sa clé",
+      "placeholder": "Trouver par clé"
     }
   },
   "caseDetail": {
@@ -4789,7 +4795,6 @@
     "completed": "Tâche terminée.",
     "formFailed": "Le formulaire n'a pas pu être affiché.",
     "submit": "Envoyer et terminer",
-    "complete": "Terminer la tâche",
     "cancel": "Annuler",
     "decisionFor": "Décision sur le dossier {id} : {action}",
     "decisionReason": "Motif (montré au demandeur si vous rejetez)",

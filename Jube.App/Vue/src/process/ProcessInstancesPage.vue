@@ -25,7 +25,6 @@ import {buildWorkbook, saveBuffer, type SheetColumn} from '../export/xlsx'
 import {formatWhen, stateClass} from './instanceApi'
 import {duration} from './statusApi'
 import {
-  defaultFilters,
   filtersFromQuery,
   queryFromFilters,
   requestOf,
@@ -57,8 +56,16 @@ const draft = reactive({
 })
 
 watch(
-  filters,
-  (value) => {
+  () =>
+    JSON.stringify([
+      filters.value.businessKey,
+      filters.value.caseKeyValue,
+      filters.value.startedUser,
+      filters.value.waitingOn,
+    ]),
+  () => {
+    const value = filters.value
+
     draft.businessKey = value.businessKey
     draft.caseKeyValue = value.caseKeyValue
     draft.startedUser = value.startedUser
@@ -74,7 +81,7 @@ const result = useInfiniteQuery({
   initialPageParam: '',
   getNextPageParam: (last) => last.nextCursor ?? undefined,
   enabled: allowed,
-  staleTime: 5_000,
+  staleTime: 0,
   retry: false,
 })
 
@@ -118,12 +125,19 @@ function waitingValue(): string {
 }
 
 function submit(): void {
-  apply({
+  const patch = {
     businessKey: draft.businessKey.trim(),
     caseKeyValue: draft.caseKeyValue.trim(),
     startedUser: draft.startedUser.trim(),
     waitingOn: waitingValue(),
-  })
+  }
+
+  const unchanged =
+    JSON.stringify(queryFromFilters({...filters.value, ...patch})) ===
+    JSON.stringify(queryFromFilters(filters.value))
+
+  if (unchanged) void result.refetch()
+  else apply(patch)
 }
 
 function pickWaiting(event: Event): void {

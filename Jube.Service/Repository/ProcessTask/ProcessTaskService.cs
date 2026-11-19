@@ -463,6 +463,7 @@ namespace Jube.Service.Repository.ProcessTask
                     {
                         EngineTaskId = taskId,
                         ProcessInstanceId = found.Task.ProcessInstanceId,
+                        TaskDefinitionKey = found.Task.TaskDefinitionKey,
                         CompletedUser = userName
                     }, token).ConfigureAwait(false)
                                  ?? await repository.GetAsync(taskId, token).ConfigureAwait(false)
@@ -725,7 +726,8 @@ namespace Jube.Service.Repository.ProcessTask
 
             return await dbContext.ProcessTaskCompletion
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.ProcessInstanceId == task.ProcessInstanceId
-                            && w.CompletedUser == user)
+                            && w.CompletedUser == user
+                            && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != task.TaskDefinitionKey))
                 .AnyAsync(token).ConfigureAwait(false);
         }
 

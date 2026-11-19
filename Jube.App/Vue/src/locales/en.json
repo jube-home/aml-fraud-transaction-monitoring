@@ -298,7 +298,8 @@
     "conflict": "That record changed. Reload it and try again.",
     "network": "The server could not be reached. Check your connection.",
     "notFound": "That record could not be found.",
-    "server": "The server could not complete the request."
+    "server": "The server could not complete the request.",
+    "firewall": "The firewall refused the request because it matched a known attack signature. Nothing was changed."
   },
   "ruleBuilder": {
     "loading": "Loading the rule editor",
@@ -2616,7 +2617,8 @@
       "failed": "The cases could not be loaded.",
       "firstOf": "First {n} of {total} cases",
       "label": "Cases in triage order",
-      "editSearch": "Edit this filter"
+      "editSearch": "Edit this filter",
+      "loadMore": "Load more ({n} not shown)"
     },
     "loading": "Loading cases",
     "lock": {
@@ -2996,6 +2998,10 @@
       "filter": "Process",
       "all": "All cases",
       "waitingOnOthers": "Waiting on others"
+    },
+    "find": {
+      "label": "Find a case by case key",
+      "placeholder": "Find a case by key"
     }
   },
   "caseDetail": {
@@ -4789,7 +4795,6 @@
     "completed": "Task completed.",
     "formFailed": "The form could not be drawn.",
     "submit": "Submit and complete",
-    "complete": "Complete task",
     "cancel": "Cancel",
     "decisionFor": "Decision on case {id}: {action}",
     "decisionReason": "Reason (shown to the requester if you reject)",

@@ -252,6 +252,7 @@ export interface CaseSearchRequest {
   sort?: number
   take?: number
   skip?: number
+  caseKeyValue?: string
 }
 
 export interface CaseAnalyticsHeadline {

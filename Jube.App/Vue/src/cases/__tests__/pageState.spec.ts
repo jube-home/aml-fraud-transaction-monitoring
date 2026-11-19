@@ -146,6 +146,14 @@ describe('cases page state', () => {
       other,
     )
   })
+
+  it('sends the typed case key trimmed and sends nothing when it is blank', () => {
+    const base = {...defaultState, workflow: guid}
+
+    expect(requestFor(base, 100, '  PRC-SAR-1 ')).toMatchObject({caseKeyValue: 'PRC-SAR-1', skip: 100})
+    expect(requestFor(base, 0, '   ')).not.toHaveProperty('caseKeyValue')
+    expect(requestFor(base)).not.toHaveProperty('caseKeyValue')
+  })
 })
 
 describe('tab arrow keys', () => {
