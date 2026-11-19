@@ -16,7 +16,7 @@ import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {durationUnits, fromIsoDuration, maximumAmount, toIsoDuration, type DurationUnit} from './durations'
 
-const props = defineProps<{ iso: string; label: string; testid: string }>()
+const props = defineProps<{ iso: string; label: string; testid: string; units?: DurationUnit[]; max?: number }>()
 const emit = defineEmits<{ change: [iso: string | null] }>()
 
 const {t} = useI18n()
@@ -26,6 +26,8 @@ const unrepresentable = computed(() => props.iso.trim() !== '' && parsed.value =
 
 const amount = ref(parsed.value === null ? '' : String(parsed.value.amount))
 const unit = ref<DurationUnit>(parsed.value?.unit ?? 'hours')
+const choices = computed(() => props.units ?? durationUnits)
+const ceiling = computed(() => props.max ?? maximumAmount)
 
 watch(
   () => props.iso,
@@ -39,7 +41,7 @@ watch(
 const invalid = computed(() => {
   const trimmed = String(amount.value ?? '').trim()
 
-  return trimmed !== '' && toIsoDuration(Number(trimmed), unit.value) === null
+  return trimmed !== '' && (toIsoDuration(Number(trimmed), unit.value) === null || Number(trimmed) > ceiling.value)
 })
 
 function commit(): void {
@@ -59,7 +61,7 @@ function commit(): void {
         v-model="amount"
         type="number"
         min="1"
-        :max="maximumAmount"
+        :max="ceiling"
         step="1"
         class="input input-sm w-24"
         :aria-label="label"
@@ -69,12 +71,12 @@ function commit(): void {
       />
       <select v-model="unit" class="select select-sm w-32" :aria-label="t('editor.unit')"
               :data-testid="`${testid}-unit`" @change="commit">
-        <option v-for="option in durationUnits" :key="option" :value="option">{{ t(`editor.units.${option}`) }}</option>
+        <option v-for="option in choices" :key="option" :value="option">{{ t(`editor.units.${option}`) }}</option>
       </select>
     </div>
     <p v-if="unrepresentable" class="text-base-content/70 text-xs" :data-testid="`${testid}-other`">
       {{ t('editor.durationOther', {value: iso}) }}
     </p>
-    <p v-if="invalid" role="alert" class="text-error text-xs">{{ t('editor.durationInvalid') }}</p>
+    <p v-if="invalid" role="alert" class="text-error text-xs">{{ t('editor.durationInvalid', {max: ceiling}) }}</p>
   </fieldset>
 </template>

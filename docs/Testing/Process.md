@@ -436,7 +436,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessInstanceMirrorTests
 
-`Jube.Test.Process.ProcessInstanceMirrorTests` — 8 tests. Category: Service.
+`Jube.Test.Process.ProcessInstanceMirrorTests` — 9 tests. Category: Service.
 
 | Test                                                                                             | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------------|--------|----------|
@@ -448,6 +448,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync` | Fact   | An instance whose last activity was cancelled ends terminated with no outcome when the variable is absent. |
 | `AFailedStepInTheLedgerMarksTheInstanceAsHavingAnIncidentAsync`                                  | Fact   | A failed step in the ledger marks the instance as having an incident. |
 | `AnInstanceJustStartedIsSearchableAtOnceWaitingOnNothingAsync`                                   | Fact   | An instance just started is searchable at once waiting on nothing. |
+| `AStepDueInWorkingHoursIsMirroredWithTheDueTimeWalkedThroughTheTenantCalendarAsync` | Fact | A step due in working hours is mirrored with the due time walked through the tenant calendar. |
 
 ### AgentStepExecutorTests
 
@@ -649,7 +650,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ToolStepExecutorTests
 
-`Jube.Test.Process.ToolStepExecutorTests` — 7 tests. Category: Service.
+`Jube.Test.Process.ToolStepExecutorTests` — 10 tests. Category: Service.
 
 | Test                                                                             | Kind   | Verifies |
 |----------------------------------------------------------------------------------|--------|----------|
@@ -660,6 +661,9 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `AValueOfTheWrongTypeIsAModelledRefusalThatDoesNotEchoTheValueAsync`             | Fact   | A value of the wrong type is a modelled refusal that does not echo the value. |
 | `ANotificationToolDelegatesToTheExistingExecutorUnderItsOwnTopicAsync`           | Fact   | A notification tool delegates to the existing executor under its own topic. |
 | `AMessageToAnotherProcessNeedsTheStartPermissionAndNamesTheMessageAsync`         | Fact   | A message to another process needs the start permission and names the message. |
+| `AnUndeclaredProcessVariableOfTheSameNameAsAParameterIsIgnoredAsync` | Fact | An undeclared process variable of the same name as a parameter is ignored. |
+| `AStepWhoseDefinitionCannotBeFoundReceivesNoUndeclaredArgumentsAsync` | Fact | A step whose definition cannot be found receives no undeclared arguments. |
+| `OnlyTheInputParametersOfTheNamedActivityAreDeclared` | Fact | Only the input parameters of the named activity are declared. |
 
 ### ProcessToolAndTriggerServiceTests
 
@@ -671,3 +675,71 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `TriggersListTheHooksAndBindingsOfOneProcessAndNoOtherAsync`                   | Fact   | Triggers list the hooks and bindings of one process and no other. |
 | `AddingAHookGoesThroughTheHookServicesValidationAndPermissionAsync`            | Fact   | Adding a hook goes through the hook services validation and permission. |
 | `AMessageHookNamesTheMessageAndReportsItInItsSummaryAsync`                     | Fact   | A message hook names the message and reports it in its summary. |
+
+### BusinessCalendarTests
+
+`Jube.Test.Process.BusinessCalendarTests` — 17 tests. Category: Unit.
+
+| Test                                                                      | Kind   | Verifies |
+|---------------------------------------------------------------------------|--------|----------|
+| `WorkInsideOneDayIsAddedDirectly`                                         | Fact   | Work inside one day is added directly. |
+| `WorkThatRunsPastClosingResumesAtTheNextOpening`                          | Fact   | Work that runs past closing resumes at the next opening. |
+| `WorkEndingExactlyAtClosingEndsThereAndNotTheNextMorning`                 | Fact   | Work ending exactly at closing ends there and not the next morning. |
+| `AStartOutsideWorkingHoursWaitsForTheNextOpening`                         | Fact   | A start outside working hours waits for the next opening. |
+| `AWeekendIsSkippedAndAWorkingDayIsEightHours`                             | Fact   | A weekend is skipped and a working day is eight hours. |
+| `AHolidayIsSkippedLikeAWeekend`                                           | Fact   | A holiday is skipped like a weekend. |
+| `SeveralPeriodsInADayLeaveTheBreakOut`                                    | Fact   | Several periods in a day leave the break out. |
+| `WorkingHoursAreReadInTheTimeZoneOfTheCalendar`                           | Fact   | Working hours are read in the time zone of the calendar. |
+| `TheClocksGoingForwardMovesTheOpeningInUniversalTimeButNotInLocalTime`    | Fact   | The clocks going forward moves the opening in universal time but not in local time. |
+| `TheClocksGoingBackMovesTheOpeningInUniversalTimeButNotInLocalTime`       | Fact   | The clocks going back moves the opening in universal time but not in local time. |
+| `APeriodThatBeginsInsideASpringForwardGapOpensAfterTheGap`                | Fact   | A period that begins inside a spring forward gap opens after the gap. |
+| `NoDurationReturnsTheStartAndANegativeOneIsRefused`                       | Fact   | No duration returns the start and a negative one is refused. |
+| `ACalendarWithNoWorkingTimeOrADurationBeyondTenYearsIsRefusedNotLoopedOn` | Fact   | A calendar with no working time or a duration beyond ten years is refused not looped on. |
+| `IsWorkingFollowsTheDaysTheHolidaysAndTheZone`                            | Fact   | Is working follows the days the holidays and the zone. |
+| `TheDueCalculatorUsesWorkingTimeOnlyWhenTheStepAsksForItAsync`            | Fact   | The due calculator uses working time only when the step asks for it. |
+| `ADiagramDeclaresWorkingHoursAndTheParserReadsThemBesideTheWallClockOne`  | Fact   | A diagram declares working hours and the parser reads them beside the wall clock one. |
+| `ParsedTimesOfDayAreStrictlyHoursAndMinutes`                              | Fact   | Parsed times of day are strictly hours and minutes. |
+
+### ProcessBusinessDueGuardTests
+
+`Jube.Test.Process.ProcessBusinessDueGuardTests` — 5 tests. Category: Unit.
+
+| Test                                                                  | Kind   | Verifies |
+|-----------------------------------------------------------------------|--------|----------|
+| `AWorkingHoursDueTimeOnAUserTaskIsAccepted`                           | Theory | A working hours due time on a user task is accepted. |
+| `AWorkingHoursDueTimeThatIsNotAPositiveReasonableDurationIsRefused`   | Theory | A working hours due time that is not a positive reasonable duration is refused. |
+| `ADueTimeInWallClockAndInWorkingHoursOnOneStepIsRefusedInEitherOrder` | Fact   | A due time in wall clock and in working hours on one step is refused in either order. |
+| `TwoStepsMayEachChooseADifferentKindOfDueTime`                        | Fact   | Two steps may each choose a different kind of due time. |
+| `AWorkingHoursDueTimeOnAnythingButAUserTaskIsRefused`                 | Fact   | A working hours due time on anything but a user task is refused. |
+
+### WorkingCalendarServiceTests
+
+`Jube.Test.Process.WorkingCalendarServiceTests` — 8 tests. Category: Service.
+
+| Test                                                                                        | Kind   | Verifies |
+|---------------------------------------------------------------------------------------------|--------|----------|
+| `ATenantThatHasNeverSavedACalendarSeesTheMondayToFridayNineToFiveUtcDefaultAsync`           | Fact   | A tenant that has never saved a calendar sees the monday to friday nine to five utc default. |
+| `ASavedCalendarReadsBackAndTheLoaderBuildsTheSameWorkingTimeFromItAsync`                    | Fact   | A saved calendar reads back and the loader builds the same working time from it. |
+| `SavingAgainReplacesThePeriodsAndHolidaysRatherThanAddingToThemAsync`                       | Fact   | Saving again replaces the periods and holidays rather than adding to them. |
+| `ACalendarThatCouldNeverMakeAnythingDueIsRefusedAsync`                                      | Fact   | A calendar that could never make anything due is refused. |
+| `OnlyAPersonWhoAdministersProcessesMayReadOrChangeTheCalendarAsync`                         | Fact   | Only a person who administers processes may read or change the calendar. |
+| `ACalendarIsPrivateToItsTenantAsync`                                                        | Fact   | A calendar is private to its tenant. |
+| `TheTenantsAlreadyOnTheServerWhenTheTablesWereCreatedWereSeededWithTheDefaultCalendarAsync` | Fact   | The tenants already on the server when the tables were created were seeded with the default calendar. |
+| `ATenantWithNoRowOrAnUnknownStoredZoneStillGetsAUsableCalendarAsync`                        | Fact   | A tenant with no row or an unknown stored zone still gets a usable calendar. |
+
+### ProcessTaskEmailTests
+
+`Jube.Test.Process.ProcessTaskEmailTests` — 10 tests. Category: Service.
+
+| Test                                                                                       | Kind   | Verifies |
+|--------------------------------------------------------------------------------------------|--------|----------|
+| `NothingIsEmailedWhileTheSettingIsOffAndNoRecordIsKeptAsync`                               | Fact   | Nothing is emailed while the setting is off and no record is kept. |
+| `ANewTaskEmailsEveryoneInTheRoleWithTheInstructionTheCaseAndTheDueTimeAsync`               | Fact   | A new task emails everyone in the role with the instruction the case and the due time. |
+| `WithoutABaseAddressTheEmailAsksThePersonToSignInAsync`                                    | Fact   | Without a base address the email asks the person to sign in. |
+| `APersonWithNoEmailAddressIsSkippedAndNothingIsRecordedForThemAsync`                       | Fact   | A person with no email address is skipped and nothing is recorded for them. |
+| `ASweepAfterARestartNeverSendsTheSameEmailAgainAsync`                                      | Fact   | A sweep after a restart never sends the same email again. |
+| `ATaskThatBecomesOverdueIsEmailedOnceMoreAndNeverAgainAsync`                               | Fact   | A task that becomes overdue is emailed once more and never again. |
+| `ATaskAlreadyOldWhenEmailWasSwitchedOnIsNotAnnouncedAsNewButIsStillChasedWhenOverdueAsync` | Fact   | A task already old when email was switched on is not announced as new but is still chased when overdue. |
+| `ATaskHeldByOnePersonIsEmailedToThatPersonAloneAsync`                                      | Fact   | A task held by one person is emailed to that person alone. |
+| `AMailServerThatRefusesIsRecordedAsFailedAndIsNotRetriedOnEverySweepAsync`                 | Fact   | A mail server that refuses is recorded as failed and is not retried on every sweep. |
+| `TheEmailTextIsEscapedSoATaskNameCannotInjectMarkupAsync`                                  | Fact   | The email text is escaped so a task name cannot inject markup. |

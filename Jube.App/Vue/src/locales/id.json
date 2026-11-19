@@ -40,7 +40,8 @@
     "adminHubData": "Data dan integrasi",
     "adminHubGovernance": "Tata kelola",
     "adminHubProcesses": "Proses",
-    "adminProcessNew": "Proses baru"
+    "adminProcessNew": "Proses baru",
+    "adminWorkingHours": "Jam kerja"
   },
   "adminHub": {
     "breadcrumb": "Jejak navigasi",
@@ -76,7 +77,8 @@
       "processStatus": "Kesehatan mesin proses, emisi, dan antrean ulang.",
       "processMap": "Tempat proses digunakan di seluruh platform.",
       "processDefinitions": "Unggah, beri versi, dan setujui definisi proses.",
-      "processEditor": "Gambar proses baru di editor."
+      "processEditor": "Gambar proses baru di editor.",
+      "workingHours": "Hari kerja, jam kerja, dan hari libur yang dipakai untuk menghitung tenggat dalam jam kerja."
     }
   },
   "prefs": {
@@ -5115,7 +5117,8 @@
       "caseCheckChecklistItem": "mencentang butir daftar periksa pada kasus",
       "caseReleaseHold": "melepaskan penahanan pembayaran",
       "caseRefuseHold": "menolak melepaskan penahanan pembayaran"
-    }
+    },
+    "dueWorking": "Jatuh tempo setelah {duration} jam kerja sejak langkah dimulai"
   },
   "process": {
     "title": "Definisi proses",
@@ -5532,7 +5535,7 @@
       "days": "Hari"
     },
     "durationOther": "Langkah ini memakai durasi {value}, yang dipertahankan sampai Anda memasukkan yang baru.",
-    "durationInvalid": "Masukkan bilangan bulat dari 1 sampai 9999.",
+    "durationInvalid": "Masukkan bilangan bulat dari 1 sampai {max}.",
     "differentPerson": "Orang yang berbeda dari langkah sebelumnya",
     "choices": "Pilihan",
     "choicesHint": "Beri orang itu daftar singkat hasil, bukan sekadar tombol Selesai. Panah berikutnya dapat mengikuti pilihan mereka.",
@@ -5740,6 +5743,38 @@
       "timerPlain": "Menunggu waktu yang ditentukan.",
       "timer": "Menunggu {duration}.",
       "end": "Mengakhiri proses."
+    },
+    "workingHours": "Hitung jam kerja saja",
+    "workingHoursHint": "Hanya waktu di dalam hari kerja, jam kerja, dan hari libur yang diatur di Administrasi, Platform, Jam kerja yang dihitung. Malam, akhir pekan, dan hari libur dilewati."
+  },
+  "workingHours": {
+    "title": "Jam kerja",
+    "hint": "Kalender kerja tenant ini. Langkah proses yang jatuh tempo dalam jam kerja hanya menghitung waktu di dalam periode di bawah, pada zona waktu yang diberikan, dan melewati akhir pekan serta hari libur. Langkah dengan durasi biasa tidak terpengaruh.",
+    "denied": "Anda tidak memiliki izin untuk mengubah jam kerja.",
+    "failed": "Jam kerja tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+    "isDefault": "Tenant ini belum menyimpan kalendernya sendiri, jadi Senin sampai Jumat pukul 09:00 sampai 17:00 UTC berlaku. Simpan untuk menjadikannya milik Anda.",
+    "timeZone": "Zona waktu",
+    "timeZoneHint": "Nama IANA seperti Asia/Jakarta. Perubahan waktu musim panas mengikuti zona.",
+    "periods": "Periode kerja",
+    "notWorking": "Bukan hari kerja",
+    "start": "Mulai (HH:mm)",
+    "end": "Selesai (HH:mm, 24:00 adalah tengah malam)",
+    "addPeriod": "Tambah periode",
+    "remove": "Hapus",
+    "holidays": "Hari libur",
+    "noHolidays": "Belum ada hari libur.",
+    "date": "Tanggal (yyyy-MM-dd)",
+    "name": "Nama",
+    "addHoliday": "Tambah hari libur",
+    "save": "Simpan",
+    "saved": "Jam kerja disimpan.",
+    "issues": {
+      "none": "Tambahkan setidaknya satu periode kerja, atau tidak ada yang bisa jatuh tempo.",
+      "time": "Setiap periode memerlukan awal dan akhir sebagai HH:mm, dengan akhir setelah awal.",
+      "overlap": "Periode pada hari yang sama tidak boleh tumpang tindih.",
+      "holidayDate": "Setiap hari libur memerlukan tanggal sebagai yyyy-MM-dd.",
+      "holidayName": "Setiap hari libur memerlukan nama.",
+      "holidayRepeat": "Satu tanggal hanya bisa menjadi hari libur sekali."
     }
   }
 }

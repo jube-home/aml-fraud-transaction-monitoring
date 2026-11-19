@@ -17,6 +17,7 @@ using Jube.Process.Abstractions.Exceptions;
 using Jube.Data.Process;
 using Jube.Service.EntityApproval;
 using Jube.Service.Process;
+using Jube.Service.Process.Calendar;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -574,6 +575,7 @@ namespace Jube.Service.Repository.ProcessTask
                 MaximumTasks, token).ConfigureAwait(false);
 
             var visible = new List<Visible>();
+            var dueCalculator = ProcessDueCalculator.For(dbContext, tenantRegistryId, token);
             var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
             var versions = new ProcessDefinitionVersionRepository(dbContext, userName);
 
@@ -627,9 +629,9 @@ namespace Jube.Service.Repository.ProcessTask
                     })];
                 }
 
-                if (policy?.Due is { } due && task.Created is { } created)
+                if (await dueCalculator.DueAsync(policy, task.Created?.UtcDateTime).ConfigureAwait(false) is { } dueUtc)
                 {
-                    dto.DueDate = created + due;
+                    dto.DueDate = new DateTimeOffset(dueUtc, TimeSpan.Zero);
                     dto.Overdue = dto.DueDate < DateTimeOffset.UtcNow;
                 }
 

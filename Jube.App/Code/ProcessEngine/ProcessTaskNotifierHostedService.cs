@@ -56,8 +56,16 @@ namespace Jube.App.Code.ProcessEngine
                         ? parsed
                         : 0;
 
+                    var mail = new Jube.Case.SendMail(dynamicEnvironment, log);
+
+                    var email = new ProcessTaskEmailOptions(
+                        string.Equals(dynamicEnvironment.AppSettings("ProcessTaskEmail"), "True",
+                            StringComparison.OrdinalIgnoreCase),
+                        dynamicEnvironment.AppSettings("ProcessTaskEmailBaseUrl"),
+                        (to, subject, body) => mail.TrySend(to, subject, body, false).Ok);
+
                     await new ProcessTaskNotifier(dbContext, engine, tenantMapper, log,
-                            minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync)
+                            minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync, email)
                         .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)

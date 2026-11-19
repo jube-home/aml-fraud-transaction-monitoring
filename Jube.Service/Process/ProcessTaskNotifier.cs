@@ -19,6 +19,7 @@ using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Calendar;
 using Jube.Service.Process.Models;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Repository.ProcessTask;
@@ -31,7 +32,8 @@ namespace Jube.Service.Process
 {
     public sealed class ProcessTaskNotifier(
         DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
-        TimeSpan? idleRelease = null, Func<string, int, Task>? releaseCaseLock = null)
+        TimeSpan? idleRelease = null, Func<string, int, Task>? releaseCaseLock = null,
+        ProcessTaskEmailOptions? email = null)
     {
         public const string DedupePrefix = "ptask:";
         public const string OverduePrefix = "ptaskdue:";
@@ -72,15 +74,17 @@ namespace Jube.Service.Process
             int tenant, ProcessTask task, Jube.Data.Poco.ProcessInstance row,
             Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
             UserNotificationRepository notifications, IReadOnlyDictionary<string, string> names,
-            CancellationToken token)
+            ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer,
+            ProcessTaskPolicies.TaskPolicy? policy, CancellationToken token)
         {
-            var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
-                .GetValueOrDefault(task.TaskDefinitionKey);
+            var dueAt = await dueCalculator.DueAsync(policy, task.Created?.UtcDateTime).ConfigureAwait(false);
 
-            if (policy?.Due is not { } due || task.Created is not { } created || created + due > DateTimeOffset.UtcNow)
+            if (dueAt is not { } dueUtc || dueUtc > DateTime.UtcNow)
             {
                 return;
             }
+
+            var dueText = new DateTimeOffset(dueUtc, TimeSpan.Zero).ToString("o");
 
             var prefix = $"{OverduePrefix}{task.Id}:";
 
@@ -105,11 +109,18 @@ namespace Jube.Service.Process
                         process = names.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
                         taskId = task.Id,
                         caseId,
-                        dueDate = (created + due).ToString("o")
+                        dueDate = dueText
                     }),
                     DedupeKey = prefix + user,
                     CreatedDate = DateTime.UtcNow
                 }, token).ConfigureAwait(false);
+            }
+
+            if (emailer is not null)
+            {
+                await emailer.SendAsync(ProcessTaskEmailKind.Overdue, task.Id, task.Name,
+                    names.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey, policy?.Documentation, caseId,
+                    dueUtc, recipients, token).ConfigureAwait(false);
             }
 
             if (first && caseId is { } id)
@@ -119,7 +130,7 @@ namespace Jube.Service.Process
                     {
                         ["taskName"] = task.Name,
                         ["taskKey"] = task.TaskDefinitionKey,
-                        ["dueDate"] = (created + due).ToString("o"),
+                        ["dueDate"] = dueText,
                         ["processKey"] = row.DefinitionKey,
                         ["processName"] = names.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey
                     }, "process-notifier", token).ConfigureAwait(false);
@@ -188,6 +199,9 @@ namespace Jube.Service.Process
             var open = new Dictionary<string, ProcessTask>(StringComparer.Ordinal);
             var groups = new Dictionary<string, string>(StringComparer.Ordinal);
             var notified = 0;
+            var dueCalculator = ProcessDueCalculator.For(dbContext, tenant, token);
+
+            var emailer = email is { Enabled: true } ? new ProcessTaskEmailer(dbContext, tenant, email, log) : null;
 
             var names = await dbContext.ProcessDefinition
                 .Where(w => w.TenantRegistryId == tenant && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
@@ -235,8 +249,23 @@ namespace Jube.Service.Process
 
                     int? caseId = int.TryParse(row.BusinessKey, out var parsed) ? parsed : null;
 
-                    await NoticeOverdueAsync(tenant, task, row, version, caseId,
-                        task.Assignee is null ? users : [task.Assignee], notifications, processNames, token).ConfigureAwait(false);
+                    var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
+                        .GetValueOrDefault(task.TaskDefinitionKey);
+
+                    IReadOnlyCollection<string> recipients = task.Assignee is null ? users : [task.Assignee];
+
+                    await NoticeOverdueAsync(tenant, task, row, version, caseId, recipients, notifications,
+                        processNames, dueCalculator, emailer, policy, token).ConfigureAwait(false);
+
+                    if (emailer is not null && task.Created is { } taskCreated
+                                            && taskCreated.UtcDateTime > DateTime.UtcNow.AddHours(-ProcessTaskEmailer.MaximumCreatedAgeHours))
+                    {
+                        await emailer.SendAsync(ProcessTaskEmailKind.Created, task.Id, task.Name,
+                            processNames.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
+                            policy?.Documentation, caseId,
+                            await dueCalculator.DueAsync(policy, taskCreated.UtcDateTime).ConfigureAwait(false),
+                            recipients, token).ConfigureAwait(false);
+                    }
 
                     if (task.Assignee is not null)
                     {

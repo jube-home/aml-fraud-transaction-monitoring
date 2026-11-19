@@ -40,7 +40,8 @@
     "adminHubData": "Données et intégration",
     "adminHubGovernance": "Gouvernance",
     "adminHubProcesses": "Processus",
-    "adminProcessNew": "Nouveau processus"
+    "adminProcessNew": "Nouveau processus",
+    "adminWorkingHours": "Heures ouvrées"
   },
   "adminHub": {
     "breadcrumb": "Fil d'Ariane",
@@ -76,7 +77,8 @@
       "processStatus": "État du moteur de processus, émissions et remises en file.",
       "processMap": "Où les processus sont utilisés dans la plateforme.",
       "processDefinitions": "Téléverser, versionner et approuver les définitions de processus.",
-      "processEditor": "Dessiner un nouveau processus dans l'éditeur."
+      "processEditor": "Dessiner un nouveau processus dans l'éditeur.",
+      "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées."
     }
   },
   "prefs": {
@@ -5115,7 +5117,8 @@
       "caseCheckChecklistItem": "coche un élément de la liste de contrôle du dossier",
       "caseReleaseHold": "libère la retenue de paiement",
       "caseRefuseHold": "refuse la retenue de paiement"
-    }
+    },
+    "dueWorking": "Échéance après {duration} d'heures ouvrées à partir du début de l'étape"
   },
   "process": {
     "title": "Définitions de processus",
@@ -5532,7 +5535,7 @@
       "days": "Jours"
     },
     "durationOther": "Cette étape utilise la durée {value}, conservée tant que vous n'en saisissez pas une nouvelle.",
-    "durationInvalid": "Saisissez un nombre entier de 1 à 9999.",
+    "durationInvalid": "Saisissez un nombre entier de 1 à {max}.",
     "differentPerson": "Une personne différente des étapes précédentes",
     "choices": "Choix",
     "choicesHint": "Proposez à la personne une courte liste de résultats plutôt qu'un simple bouton Terminé. Une flèche suivante peut dépendre de celui qu'elle choisit.",
@@ -5740,6 +5743,38 @@
       "timerPlain": "Attend une durée fixée.",
       "timer": "Attend {duration}.",
       "end": "Termine le processus."
+    },
+    "workingHours": "Compter uniquement les heures ouvrées",
+    "workingHoursHint": "Seul le temps compris dans les jours, heures et jours fériés ouvrés définis sous Administration, Plateforme, Heures ouvrées est compté. Les nuits, week-ends et jours fériés sont ignorés."
+  },
+  "workingHours": {
+    "title": "Heures ouvrées",
+    "hint": "Le calendrier de travail de ce locataire. Une étape à échéance en heures ouvrées ne compte que le temps compris dans les périodes ci-dessous, dans le fuseau horaire indiqué, et ignore les week-ends et les jours fériés. Les étapes à échéance en durée simple ne sont pas concernées.",
+    "denied": "Vous n'avez pas l'autorisation de modifier les heures ouvrées.",
+    "failed": "Les heures ouvrées n'ont pas pu être chargées. Actualisez la page pour réessayer.",
+    "isDefault": "Ce locataire n'a pas encore enregistré son propre calendrier ; du lundi au vendredi de 09:00 à 17:00 UTC s'applique. Enregistrez pour le personnaliser.",
+    "timeZone": "Fuseau horaire",
+    "timeZoneHint": "Un nom IANA tel que Europe/Paris. Les changements d'heure suivent le fuseau.",
+    "periods": "Périodes de travail",
+    "notWorking": "Jour non ouvré",
+    "start": "Début (HH:mm)",
+    "end": "Fin (HH:mm, 24:00 est minuit)",
+    "addPeriod": "Ajouter une période",
+    "remove": "Supprimer",
+    "holidays": "Jours fériés",
+    "noHolidays": "Aucun jour férié n'est défini.",
+    "date": "Date (aaaa-MM-jj)",
+    "name": "Nom",
+    "addHoliday": "Ajouter un jour férié",
+    "save": "Enregistrer",
+    "saved": "Les heures ouvrées ont été enregistrées.",
+    "issues": {
+      "none": "Ajoutez au moins une période de travail, sinon rien ne pourrait jamais arriver à échéance.",
+      "time": "Chaque période a besoin d'un début et d'une fin au format HH:mm, la fin étant après le début.",
+      "overlap": "Les périodes d'un même jour ne peuvent pas se chevaucher.",
+      "holidayDate": "Chaque jour férié a besoin d'une date au format aaaa-MM-jj.",
+      "holidayName": "Chaque jour férié a besoin d'un nom.",
+      "holidayRepeat": "Une date ne peut être un jour férié qu'une seule fois."
     }
   }
 }

@@ -15,6 +15,7 @@
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import DurationField from './DurationField.vue'
+import {fromIsoDuration, type DurationUnit} from './durations'
 import FormPicker from './FormPicker.vue'
 import FormVariablesEditor from './FormVariablesEditor.vue'
 import type {ProcessCaseForm} from '../processApi'
@@ -115,8 +116,29 @@ function commitWho(): void {
   writeAttrs(props.services, props.element, {candidateGroups: who.value.trim() === '' ? null : who.value.trim()})
 }
 
+const workingHours = ref(properties.value['jube.dueBusiness'] !== undefined)
+
+const dueIso = computed(() => properties.value['jube.dueBusiness'] ?? properties.value['jube.due'] ?? '')
+const workingUnits: DurationUnit[] = ['minutes', 'hours']
+
+function writeDue(iso: string | null, working: boolean): void {
+  writeProperties(props.services, props.element, {
+    'jube.due': working ? null : iso,
+    'jube.dueBusiness': working ? iso : null,
+  })
+}
+
 function commitDue(iso: string | null): void {
-  writeProperties(props.services, props.element, {'jube.due': iso})
+  writeDue(iso, workingHours.value)
+}
+
+function commitWorkingHours(event: Event): void {
+  workingHours.value = (event.target as HTMLInputElement).checked
+
+  const current = fromIsoDuration(dueIso.value)
+  const keep = current !== null && (!workingHours.value || (current.unit !== 'days' && current.amount <= 8760))
+
+  writeDue(keep ? dueIso.value : null, workingHours.value)
 }
 
 function commitDifferent(event: Event): void {
@@ -228,8 +250,16 @@ function changeVariables(next: FormVariable[]): void {
       <span v-if="whoInvalid" role="alert" class="text-error text-xs">{{ t('editor.whoInvalid') }}</span>
     </label>
 
-    <DurationField :iso="properties['jube.due'] ?? ''" :label="t('editor.dueAfter')" testid="editor-due"
+    <DurationField :iso="dueIso" :label="t('editor.dueAfter')" testid="editor-due"
+                   :units="workingHours ? workingUnits : undefined" :max="workingHours ? 8760 : undefined"
                    @change="commitDue"/>
+
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" class="toggle toggle-sm" :checked="workingHours" data-testid="editor-due-working"
+             @change="commitWorkingHours"/>
+      {{ t('editor.workingHours') }}
+    </label>
+    <span v-if="workingHours" class="text-base-content/70 -mt-2 text-xs">{{ t('editor.workingHoursHint') }}</span>
 
     <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" class="toggle toggle-sm" :checked="properties['jube.differentPerson'] === 'true'"

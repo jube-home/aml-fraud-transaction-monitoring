@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'D38FED581D068667'
+export const typesHash = '76B82212157D3E76'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -10402,6 +10402,36 @@ function d_Jube_Dto_Repository_VisualisationRegistryRole_VisualisationRegistryRo
   }
 }
 
+function d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarDayDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    dayOfWeek: a[0] ?? null,
+    start: a[1] ?? null,
+    end: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    timeZoneId: a[0] ?? null,
+    days: ((v) => many(v, d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarDayDto))(a[1] ?? null),
+    holidays: ((v) => many(v, d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarHolidayDto))(a[2] ?? null),
+    isDefault: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarHolidayDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    date: a[0] ?? null,
+    name: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_RespCallCounter_RespCallCounterDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -11799,6 +11829,9 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.VisualisationRegistryParameter.VisualisationRegistryParameterDto': d_Jube_Dto_Repository_VisualisationRegistryParameter_VisualisationRegistryParameterDto,
   'Jube.Dto.Repository.VisualisationRegistryParameterRole.VisualisationRegistryParameterRoleDto': d_Jube_Dto_Repository_VisualisationRegistryParameterRole_VisualisationRegistryParameterRoleDto,
   'Jube.Dto.Repository.VisualisationRegistryRole.VisualisationRegistryRoleDto': d_Jube_Dto_Repository_VisualisationRegistryRole_VisualisationRegistryRoleDto,
+  'Jube.Dto.Repository.WorkingCalendar.WorkingCalendarDayDto': d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarDayDto,
+  'Jube.Dto.Repository.WorkingCalendar.WorkingCalendarDto': d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarDto,
+  'Jube.Dto.Repository.WorkingCalendar.WorkingCalendarHolidayDto': d_Jube_Dto_Repository_WorkingCalendar_WorkingCalendarHolidayDto,
   'Jube.Dto.RespCallCounter.RespCallCounterDto': d_Jube_Dto_RespCallCounter_RespCallCounterDto,
   'Jube.Dto.RespConnectionEvent.RespConnectionEventDto': d_Jube_Dto_RespConnectionEvent_RespConnectionEventDto,
   'Jube.Dto.RespConnectionMultiplexerMetric.RespConnectionMultiplexerMetricDto': d_Jube_Dto_RespConnectionMultiplexerMetric_RespConnectionMultiplexerMetricDto,

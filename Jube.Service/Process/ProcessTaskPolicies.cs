@@ -23,6 +23,7 @@ namespace Jube.Service.Process
     {
         public const string DifferentPersonProperty = "jube.differentPerson";
         public const string DueProperty = "jube.due";
+        public const string DueBusinessProperty = "jube.dueBusiness";
         public const string OutcomesProperty = "jube.outcomes";
         public const string OutcomeNeedsReasonProperty = "jube.outcomeNeedsReason";
         public const int MaximumDocumentationCharacters = 600;
@@ -64,6 +65,7 @@ namespace Jube.Service.Process
 
                     var differentPerson = false;
                     TimeSpan? due = null;
+                    TimeSpan? dueBusiness = null;
                     string? outcomes = null;
                     string? needReason = null;
                     string? formVariables = null;
@@ -91,14 +93,11 @@ namespace Jube.Service.Process
                         }
                         else if (name == DueProperty && value is not null)
                         {
-                            try
-                            {
-                                due = XmlConvert.ToTimeSpan(value);
-                            }
-                            catch (FormatException)
-                            {
-                                due = null;
-                            }
+                            due = Duration(value);
+                        }
+                        else if (name == DueBusinessProperty && value is not null)
+                        {
+                            dueBusiness = Duration(value);
                         }
                     }
 
@@ -107,10 +106,10 @@ namespace Jube.Service.Process
 
                     var mappings = ProcessFormVariables.Parse(formVariables);
 
-                    if (differentPerson || due is not null || documentation is not null || declared.Count > 0
+                    if (differentPerson || due is not null || dueBusiness is not null || documentation is not null || declared.Count > 0
                         || mappings.Count > 0)
                     {
-                        policies[key] = new TaskPolicy(differentPerson, due, documentation, declared, mappings);
+                        policies[key] = new TaskPolicy(differentPerson, due, documentation, declared, mappings, dueBusiness);
                     }
                 }
             }
@@ -120,6 +119,18 @@ namespace Jube.Service.Process
             }
 
             return policies;
+        }
+
+        private static TimeSpan? Duration(string value)
+        {
+            try
+            {
+                return XmlConvert.ToTimeSpan(value);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
         }
 
         public static string? Documentation(XElement task)
@@ -191,7 +202,7 @@ namespace Jube.Service.Process
 
         public sealed record TaskPolicy(
             bool DifferentPerson, TimeSpan? Due, string? Documentation, IReadOnlyList<TaskOutcome> Outcomes,
-            IReadOnlyList<FormVariableMapping>? FormVariables = null);
+            IReadOnlyList<FormVariableMapping>? FormVariables = null, TimeSpan? DueBusiness = null);
 
         public sealed record TaskOutcome(string Key, string Label, bool NeedsReason);
     }

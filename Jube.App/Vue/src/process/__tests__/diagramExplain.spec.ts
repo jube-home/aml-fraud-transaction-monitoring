@@ -58,6 +58,13 @@ describe('explain', () => {
     expect(result.next).toEqual([{flow: 'Approved', target: 'Apply'}])
   })
 
+  it('says working hours when the step is due in working hours', () => {
+    const result = explain(input({properties: {'jube.dueBusiness': 'PT8H'}}), 'en')
+
+    expect(result.due?.key).toBe('processDiagram.dueWorking')
+    expect(result.due?.params?.duration).toContain('8')
+  })
+
   it('prefers an assignee and a single role sentence', () => {
     expect(explain(input({assignee: 'ann'}), 'en').who).toEqual({key: 'processDiagram.who.assignee', params: {name: 'ann'}})
     expect(explain(input({candidateGroups: 'Reviewer'}), 'en').who?.key).toBe('processDiagram.who.group')

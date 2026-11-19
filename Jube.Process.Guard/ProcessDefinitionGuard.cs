@@ -387,6 +387,83 @@ namespace Jube.Process.Guard
             return attributes;
         }
 
+        private static void CheckDueProperty(
+            Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
+            WalkState state)
+        {
+            var name = attributes.GetValueOrDefault("name");
+
+            if (name is not (GuardVocabulary.DueProperty or GuardVocabulary.DueBusinessProperty))
+            {
+                return;
+            }
+
+            var frames = state.Frames;
+
+            var onUserTask = state.CurrentUserTask is not null
+                             && frames.Count >= 3
+                             && frames[^1].Local == "properties"
+                             && frames[^2].Local == "extensionElements"
+                             && frames[^3].Local == "userTask"
+                             && frames[^3].Namespace == GuardVocabulary.BpmnModel;
+
+            if (!onUserTask)
+            {
+                if (name == GuardVocabulary.DueBusinessProperty)
+                {
+                    findings.Add(Finding("DueBusinessNotAllowed",
+                        $"The property '{name}' belongs on a user task, which is the only step that has a due time.",
+                        lineInfo));
+                }
+
+                return;
+            }
+
+            var task = state.CurrentUserTask!;
+
+            if (name == GuardVocabulary.DueProperty)
+            {
+                task.HasDue = true;
+            }
+            else
+            {
+                task.HasDueBusiness = true;
+
+                var value = attributes.GetValueOrDefault("value") ?? string.Empty;
+
+                if (!TryDuration(value, out var span) || span <= TimeSpan.Zero
+                                                      || span > TimeSpan.FromDays(GuardVocabulary.MaximumDueBusinessDays))
+                {
+                    findings.Add(Finding("DueBusinessNotAllowed",
+                        "The working hours due time must be a positive ISO 8601 duration such as PT8H, of at most " +
+                        $"{GuardVocabulary.MaximumDueBusinessDays} days.", lineInfo));
+                }
+            }
+
+            if (task is { HasDue: true, HasDueBusiness: true })
+            {
+                findings.Add(Finding("DueBusinessConflict",
+                    "A user task can be due after a wall clock time (jube.due) or after working hours " +
+                    "(jube.dueBusiness), not both.", lineInfo));
+            }
+        }
+
+        private static bool TryDuration(string value, out TimeSpan span)
+        {
+            try
+            {
+                span = XmlConvert.ToTimeSpan(value);
+
+                return true;
+            }
+            catch (FormatException)
+            {
+                span = TimeSpan.Zero;
+
+                return false;
+            }
+        }
+
         private static void CheckStartFormProperty(
             Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
             WalkState state)
@@ -469,6 +546,7 @@ namespace Jube.Process.Guard
         {
             if (local == "property")
             {
+                CheckDueProperty(attributes, findings, lineInfo, state);
                 CheckStartFormProperty(attributes, findings, lineInfo, state);
 
                 return;
@@ -911,6 +989,8 @@ namespace Jube.Process.Guard
             public int Line { get; } = line;
             public int Column { get; } = column;
             public bool Documented { get; set; }
+            public bool HasDue { get; set; }
+            public bool HasDueBusiness { get; set; }
         }
 
         private sealed class ToolStepState(string id, string tool, int line, int column)

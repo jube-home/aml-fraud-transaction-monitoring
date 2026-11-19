@@ -40,7 +40,8 @@
     "adminHubData": "Data and integration",
     "adminHubGovernance": "Governance",
     "adminHubProcesses": "Processes",
-    "adminProcessNew": "New process"
+    "adminProcessNew": "New process",
+    "adminWorkingHours": "Working hours"
   },
   "adminHub": {
     "breadcrumb": "Breadcrumb",
@@ -76,7 +77,8 @@
       "processStatus": "Health of the process engine, emissions and requeues.",
       "processMap": "Where processes are used across the platform.",
       "processDefinitions": "Upload, version and approve process definitions.",
-      "processEditor": "Draw a new process in the editor."
+      "processEditor": "Draw a new process in the editor.",
+      "workingHours": "The working days, hours and holidays that due times in working hours are counted in."
     }
   },
   "prefs": {
@@ -5115,7 +5117,8 @@
       "caseCheckChecklistItem": "ticks off a checklist item on the case",
       "caseReleaseHold": "releases the payment hold",
       "caseRefuseHold": "refuses the payment hold"
-    }
+    },
+    "dueWorking": "Due after {duration} of working hours from when the step starts"
   },
   "process": {
     "title": "Process definitions",
@@ -5532,7 +5535,7 @@
       "days": "Days"
     },
     "durationOther": "This step uses the duration {value}, which is kept until you enter a new one.",
-    "durationInvalid": "Enter a whole number from 1 to 9999.",
+    "durationInvalid": "Enter a whole number from 1 to {max}.",
     "differentPerson": "A different person from earlier steps",
     "choices": "Choices",
     "choicesHint": "Offer the person a short list of outcomes instead of a plain Done button. A later arrow can follow the one they choose.",
@@ -5740,6 +5743,38 @@
       "timerPlain": "Waits for a set time.",
       "timer": "Waits {duration}.",
       "end": "Ends the process."
+    },
+    "workingHours": "Count working hours only",
+    "workingHoursHint": "Only time inside the working days, hours and holidays set under Administration, Platform, Working hours is counted. Nights, weekends and holidays are skipped."
+  },
+  "workingHours": {
+    "title": "Working hours",
+    "hint": "The working calendar of this tenant. A process step that is due in working hours counts only the time inside the periods below, in the time zone given, and skips weekends and holidays. Steps due after a plain duration are not affected.",
+    "denied": "You do not have permission to change the working hours.",
+    "failed": "The working hours could not be loaded. Refresh the page to try again.",
+    "isDefault": "This tenant has not saved its own calendar yet, so Monday to Friday 09:00 to 17:00 UTC applies. Save to make it your own.",
+    "timeZone": "Time zone",
+    "timeZoneHint": "An IANA name such as Europe/London. Daylight saving changes follow the zone.",
+    "periods": "Working periods",
+    "notWorking": "Not a working day",
+    "start": "Starts at (HH:mm)",
+    "end": "Ends at (HH:mm, 24:00 is midnight)",
+    "addPeriod": "Add a period",
+    "remove": "Remove",
+    "holidays": "Holidays",
+    "noHolidays": "No holidays are set.",
+    "date": "Date (yyyy-MM-dd)",
+    "name": "Name",
+    "addHoliday": "Add a holiday",
+    "save": "Save",
+    "saved": "The working hours were saved.",
+    "issues": {
+      "none": "Add at least one working period, or nothing could ever fall due.",
+      "time": "Each period needs a start and an end as HH:mm, with the end after the start.",
+      "overlap": "Periods on the same day cannot overlap.",
+      "holidayDate": "Each holiday needs a date as yyyy-MM-dd.",
+      "holidayName": "Each holiday needs a name.",
+      "holidayRepeat": "A date can be a holiday only once."
     }
   }
 }

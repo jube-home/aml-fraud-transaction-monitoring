@@ -65,6 +65,16 @@ namespace Jube.Test.Process
             });
         }
 
+        private async Task WriteDueAsync(World world, string content)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await dbContext.ProcessDefinitionVersion
+                .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                 && d.TenantRegistryId == world.Tenant))
+                .Set(s => s.Content, content).UpdateAsync();
+        }
+
         private async Task WriteDueAsync(World world)
         {
             await using var dbContext = fx.GetDbContext();
@@ -128,6 +138,25 @@ namespace Jube.Test.Process
             row.Overdue.Should().BeTrue();
             row.MirroredDate.Should().NotBeNull();
             row.LastChangeDate.Should().BeCloseTo(created.UtcDateTime, TimeSpan.FromSeconds(1));
+        }
+
+        [Fact]
+        public async Task AStepDueInWorkingHoursIsMirroredWithTheDueTimeWalkedThroughTheTenantCalendarAsync()
+        {
+            var world = await SeedAsync();
+            var id = await InsertAsync(world);
+
+            await WriteDueAsync(world, Due.Replace("jube.due\" value=\"PT2H", "jube.dueBusiness\" value=\"PT2H"));
+
+            var created = new DateTimeOffset(2026, 11, 13, 16, 0, 0, TimeSpan.Zero);
+
+            AddTask(world, await RoleOfAsync(world.Approver), null, created);
+            await SweepAsync();
+
+            var row = await ReadAsync(id);
+
+            row.DueDate.Should().Be(new DateTime(2026, 11, 16, 10, 0, 0), "an hour on Friday and an hour on Monday morning");
+            row.Overdue.Should().BeTrue();
         }
 
         [Fact]

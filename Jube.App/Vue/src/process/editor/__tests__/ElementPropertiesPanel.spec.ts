@@ -176,6 +176,35 @@ describe('ElementPropertiesPanel', () => {
     expect(readProperties(element)['jube.differentPerson']).toBeUndefined()
   })
 
+  it('writes working hours as its own property, moving the value and never keeping both kinds of due time', async () => {
+    const element = await mount('review')
+
+    await type('editor-due-amount', '4')
+    await pick('editor-due-unit', 'hours')
+
+    expect(readProperties(element)['jube.due']).toBe('PT4H')
+
+    await tick('editor-due-working', true)
+
+    expect(readProperties(element)['jube.dueBusiness']).toBe('PT4H')
+    expect(readProperties(element)['jube.due']).toBeUndefined()
+    expect(Array.from(harness!.root.querySelectorAll('[data-testid="editor-due-unit"] option')).map((o) => o.getAttribute('value')))
+      .toEqual(['minutes', 'hours'])
+
+    await type('editor-due-amount', '9000')
+
+    expect(readProperties(element)['jube.dueBusiness']).toBe('PT4H')
+
+    await type('editor-due-amount', '16')
+
+    expect(readProperties(element)['jube.dueBusiness']).toBe('PT16H')
+
+    await tick('editor-due-working', false)
+
+    expect(readProperties(element)['jube.due']).toBe('PT16H')
+    expect(readProperties(element)['jube.dueBusiness']).toBeUndefined()
+  })
+
   it('refuses a role name the guard would refuse and a due amount that is not a number of units', async () => {
     const element = await mount('review')
 

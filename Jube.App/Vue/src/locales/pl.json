@@ -40,7 +40,8 @@
     "adminHubData": "Dane i integracja",
     "adminHubGovernance": "Nadzór",
     "adminHubProcesses": "Procesy",
-    "adminProcessNew": "Nowy proces"
+    "adminProcessNew": "Nowy proces",
+    "adminWorkingHours": "Godziny pracy"
   },
   "adminHub": {
     "breadcrumb": "Ścieżka nawigacji",
@@ -76,7 +77,8 @@
       "processStatus": "Kondycja silnika procesów, emisje i ponowne kolejkowanie.",
       "processMap": "Gdzie procesy są używane w platformie.",
       "processDefinitions": "Wczytywanie, wersjonowanie i zatwierdzanie definicji procesów.",
-      "processEditor": "Rysowanie nowego procesu w edytorze."
+      "processEditor": "Rysowanie nowego procesu w edytorze.",
+      "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy."
     }
   },
   "prefs": {
@@ -5115,7 +5117,8 @@
       "caseCheckChecklistItem": "odhacza pozycję listy kontrolnej sprawy",
       "caseReleaseHold": "zwalnia blokadę płatności",
       "caseRefuseHold": "odmawia zwolnienia blokady płatności"
-    }
+    },
+    "dueWorking": "Termin po {duration} godzin pracy od rozpoczęcia kroku"
   },
   "process": {
     "title": "Definicje procesów",
@@ -5532,7 +5535,7 @@
       "days": "Dni"
     },
     "durationOther": "Ten krok używa czasu trwania {value}, który zostaje, dopóki nie wpiszesz nowego.",
-    "durationInvalid": "Wpisz liczbę całkowitą od 1 do 9999.",
+    "durationInvalid": "Wpisz liczbę całkowitą od 1 do {max}.",
     "differentPerson": "Inna osoba niż w poprzednich krokach",
     "choices": "Wybory",
     "choicesHint": "Zaproponuj osobie krótką listę wyników zamiast zwykłego przycisku Gotowe. Dalsza strzałka może zależeć od wybranego wyniku.",
@@ -5740,6 +5743,38 @@
       "timerPlain": "Czeka określony czas.",
       "timer": "Czeka {duration}.",
       "end": "Kończy proces."
+    },
+    "workingHours": "Licz tylko godziny pracy",
+    "workingHoursHint": "Liczony jest tylko czas w dniach roboczych, godzinach i świętach ustawionych w Administracja, Platforma, Godziny pracy. Noce, weekendy i święta są pomijane."
+  },
+  "workingHours": {
+    "title": "Godziny pracy",
+    "hint": "Kalendarz pracy tego najemcy. Krok z terminem w godzinach pracy liczy tylko czas w poniższych okresach, w podanej strefie czasowej, i pomija weekendy i święta. Kroki z terminem w zwykłym czasie trwania nie są objęte.",
+    "denied": "Nie masz uprawnień do zmiany godzin pracy.",
+    "failed": "Nie udało się wczytać godzin pracy. Odśwież stronę, aby spróbować ponownie.",
+    "isDefault": "Ten najemca nie zapisał jeszcze własnego kalendarza, więc obowiązuje poniedziałek–piątek 09:00–17:00 UTC. Zapisz, aby ustawić własny.",
+    "timeZone": "Strefa czasowa",
+    "timeZoneHint": "Nazwa IANA, na przykład Europe/Warsaw. Zmiany czasu letniego podążają za strefą.",
+    "periods": "Okresy pracy",
+    "notWorking": "Dzień wolny od pracy",
+    "start": "Początek (HH:mm)",
+    "end": "Koniec (HH:mm, 24:00 to północ)",
+    "addPeriod": "Dodaj okres",
+    "remove": "Usuń",
+    "holidays": "Święta",
+    "noHolidays": "Nie ustawiono świąt.",
+    "date": "Data (rrrr-MM-dd)",
+    "name": "Nazwa",
+    "addHoliday": "Dodaj święto",
+    "save": "Zapisz",
+    "saved": "Godziny pracy zostały zapisane.",
+    "issues": {
+      "none": "Dodaj co najmniej jeden okres pracy, inaczej nic nie mogłoby mieć terminu.",
+      "time": "Każdy okres wymaga początku i końca w formacie HH:mm, przy czym koniec jest po początku.",
+      "overlap": "Okresy tego samego dnia nie mogą się nakładać.",
+      "holidayDate": "Każde święto wymaga daty w formacie rrrr-MM-dd.",
+      "holidayName": "Każde święto wymaga nazwy.",
+      "holidayRepeat": "Data może być świętem tylko raz."
     }
   }
 }

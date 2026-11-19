@@ -88,7 +88,7 @@ describe('visibleMenu', () => {
     expect(keysUnder(me({permissions: [35]}), 'admin')).toEqual(['admin-hub-platform'])
     expect(keysUnder(me({permissions: [38]}), 'admin')).toEqual(['admin-hub-governance'])
     expect(keysUnder(me({permissions: [31]}), 'admin')).toEqual(['admin-hub-data'])
-    expect(keysUnder(me({permissions: [85]}), 'admin')).toEqual(['admin-hub-processes'])
+    expect(keysUnder(me({permissions: [85]}), 'admin')).toEqual(['admin-hub-platform', 'admin-hub-processes'])
   })
 
   it('hides a group none of whose children are allowed', () => {
@@ -136,7 +136,7 @@ describe('visibleMenu', () => {
       'adminTenants', 'adminSecurity', 'adminPerformance', 'adminVisualisations', 'adminGraphs',
       'adminTelemetry', 'adminSanctionsLoader', 'adminPreservation', 'adminGovernance', 'adminProcesses',
       'adminProcessHooks', 'adminProcessStatus', 'adminProcessMap', 'adminProcessInstances', 'adminQueue',
-      'adminReplay', 'adminResolution', 'adminEntityRisk', 'adminErasure',
+      'adminReplay', 'adminResolution', 'adminEntityRisk', 'adminErasure', 'adminWorkingHours',
     ]))
   })
 

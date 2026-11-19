@@ -37,6 +37,8 @@ Nothing in this recipe is needed unless processes are enabled.
 | ProcessWorkerLockSeconds             | 120                                | How long a fetched task is held before the engine offers it again                           |
 | ProcessWorkerMaxConcurrency          | 8                                  | Steps in progress at once on a node                                                         |
 | ProcessWorkerMaxConcurrencyPerTenant | 4                                  | The share of those one tenant may use, so one tenant cannot starve the rest                 |
+| ProcessTaskEmail                     | False                              | Email people when a task is created for them and when it becomes overdue (see *Emailing people about their tasks*) |
+| ProcessTaskEmailBaseUrl              | null                               | The address people use to reach Jube, so the email can link to the case                     |
 
 At start-up the application runs a **self-test of the guard** and refuses to start the feature if it fails. It also
 checks the engine's credentials and version and logs what it finds.
@@ -49,7 +51,7 @@ checks the engine's credentials and version and logs what it finds.
 | Start Processes                 | 82 | Start an instance by hand and see instances                    |
 | Complete Process Tasks          | 83 | See and complete tasks; also shows the Needs your action panel |
 | Administer Process Incidents    | 84 | Retry a failed step, requeue a dead event, and release a task someone else claimed |
-| Administer Process Hooks        | 85 | Create, change and pause hooks                                 |
+| Administer Process Hooks        | 85 | Create, change and pause hooks, and edit the working calendar  |
 | View Process Monitoring         | 86 | The status page and emission list                              |
 
 ## The status page
@@ -211,6 +213,10 @@ role clone the process and change the candidate group.
 
 ### Database changes that arrive with this feature
 
+Migration `2026111795000000` adds the working calendar (`WorkingCalendar`, `WorkingCalendarDay` and `WorkingCalendarHoliday`)
+and gives every existing tenant the default Monday to Friday 09:00 to 17:00 UTC calendar; `2026111795000001` adds
+`ProcessTaskEmail`, the record of the task emails already sent. Both are new tables only.
+
 Migrations `2026111717` to `2026111728` (process tables, emission tracking, bindings, decision requests, decision kinds,
 completion policy and expiry, required approvers, the outside-approval overlay and task claims) are additive: new tables, and new columns with defaults on `ProcessHook`, `ProcessBinding`,
 `ProcessInstance` and `CaseDecisionRequest`. They were checked against the other seeding migrations on two scratch
@@ -229,11 +235,57 @@ again. There is nothing to configure; it runs whenever `EnableProcess` is on.
 
 ### Overdue tasks, idle claims and approvals
 
-The same sweeper notices tasks past their `jube.due` time once each (bell notice kind 11, event 16) and resolves the notice
+The same sweeper notices tasks past their due time (`jube.due`, or `jube.dueBusiness` when the step counts working hours) once each (bell notice kind 11, event 16) and resolves the notice
 when the task is done. `ProcessTaskIdleReleaseMinutes` (default 0, off) releases a claim idle for that many minutes and gives
 the case lock back. Reassigning a task needs permission 84. The approval of a model's changes by a process uses permission 44
 for each reviewer and 85 to attach the binding; a change is sent to its process with `POST /api/EntityApprovalProcess/Start`,
 which answers 409 when no approval process is switched on or the version is no longer current.
+
+### Working hours
+
+Teams usually measure turnaround in working hours, so a step can be due after working time instead of wall clock time (the
+Designer's guide shows how: the **Count working hours only** switch beside **Due after**, or the `jube.dueBusiness`
+property). Each tenant has one working calendar, edited under **Administration**, **Platform**, **Working hours**, which
+needs permission 85, *Administer Process Hooks*, the permission that already governs the rest of the process settings.
+
+The calendar holds:
+
+- a **time zone**, an IANA name such as `Europe/London`. The start and end times and the holidays are read in this zone, so
+  daylight saving changes move the opening time in UTC but not in local time;
+- **working periods** for each weekday, each a start and an end as `HH:mm` (`24:00` is midnight). A weekday with no period is
+  not a working day, and a weekday may have several periods, such as a morning and an afternoon either side of a break;
+- **holidays**, whole local dates with a name, on which nobody works whatever the weekday.
+
+A tenant that has never saved a calendar uses Monday to Friday 09:00 to 17:00 UTC with no holidays, so working hours due
+times work from the first day; the page says so while that is the case. Saving replaces the whole calendar, and at least one
+working period is required. The calendar is read when the due time is worked out, which the sweeper does about every thirty
+seconds for the tasks it shows, so a change reaches the due time of tasks already waiting within a minute or so, and tasks
+created afterwards use it from the start. A task created outside working hours starts counting at the next opening.
+
+The ready-made *Escalate on breach* process counts its four hours as working hours. The library change is picked up by the
+catalogue reconciler like any other, so existing tenants receive the new version without action.
+
+A timer in a process (a wait step or a timer boundary) always counts wall clock time. Only user task due times count
+working hours.
+
+### Emailing people about their tasks
+
+By default people learn about a task only from the bell and the *Needs your action* panel. With `ProcessTaskEmail` set to
+`True` the same sweeper also emails people, through the SMTP settings that the other email features use, in two cases:
+
+- **A task is created** for a person or for a role. The email goes to the person, or to each member of the role who may
+  complete it, and says *You must now do this*, with the step's instruction, the process name, the case number, the due time
+  and a link. Only tasks created in the last 24 hours are announced, so switching the setting on does not flood people with
+  old work.
+- **A task becomes overdue.** The email goes to the same people once and says that it is overdue and must be done now. A task
+  past its due time when the setting is switched on is still chased once.
+
+People with no email address are skipped. Each email is recorded in the `ProcessTaskEmail` table before it is sent, once for
+each task, person and reason, so a restart or several nodes sweeping together never send the same email twice. If the mail
+server refuses an email, it is recorded as failed and is not retried. The email carries the case number only, never case
+values. Set `ProcessTaskEmailBaseUrl` (for example `https://jube.example.com`) so the email links to the case or to *My
+tasks*; without it the email asks the person to sign in. The setting applies to the whole deployment, not to one tenant, in
+the same way as the case digest email.
 
 ## The catalogue reconciler
 

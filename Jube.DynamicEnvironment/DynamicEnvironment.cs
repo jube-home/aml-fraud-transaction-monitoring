@@ -1572,6 +1572,12 @@ namespace Jube.DynamicEnvironment
                     "ProcessTaskIdleReleaseMinutes", "0"
                 },
                 {
+                    "ProcessTaskEmail", "False"
+                },
+                {
+                    "ProcessTaskEmailBaseUrl", null
+                },
+                {
                     "ProcessWorkerBatchSize", "10"
                 },
                 {

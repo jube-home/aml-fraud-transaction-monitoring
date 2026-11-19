@@ -14,6 +14,7 @@
 using Jube.AskJooby.Agents.Basic;
 using Jube.Data.Context;
 using Jube.Data.Process;
+using Jube.Data.Repository;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
@@ -73,6 +74,18 @@ namespace Jube.Service.Process.Tools
                     $"{context.Task.TopicName} is not a tool a process may call.");
             }
 
+            if (entry.NativeTopic is null || entry.NativeTopic.StartsWith(ProcessTopicCatalogue.NotifyPrefix, StringComparison.Ordinal))
+            {
+                context = context with
+                {
+                    Task = context.Task with
+                    {
+                        Variables = ProcessStepInputs.Restrict(context.Task.Variables,
+                            await DeclaredInputsAsync(context, token).ConfigureAwait(false))
+                    }
+                };
+            }
+
             if (entry.NativeTopic is { } native)
             {
                 var inner = delegates.FirstOrDefault(e => e.Handles(native));
@@ -90,6 +103,23 @@ namespace Jube.Service.Process.Tools
             }
 
             return await InvokeAsync(entry, context, token).ConfigureAwait(false);
+        }
+
+        private async Task<IReadOnlySet<string>> DeclaredInputsAsync(StepContext context, CancellationToken token)
+        {
+            await using var dbContext = contextFactory();
+
+            var row = await new ProcessInstanceRepository(dbContext, context.TenantRegistryId)
+                .GetByEngineInstanceIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
+
+            var version = row is null
+                ? null
+                : await new ProcessDefinitionVersionRepository(dbContext, "process-tool")
+                    .GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
+
+            return version is null
+                ? new HashSet<string>()
+                : ProcessStepInputs.Declared($"version:{version.Id}", version.Content, context.Task.ActivityId);
         }
 
         private static string? ToolName(string topic)

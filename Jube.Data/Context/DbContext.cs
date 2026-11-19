@@ -79,6 +79,10 @@ namespace Jube.Data.Context
         public ITable<ProcessOffer> ProcessOffer => this.GetTable<ProcessOffer>();
         public ITable<ProcessTaskClaim> ProcessTaskClaim => this.GetTable<ProcessTaskClaim>();
         public ITable<ProcessTaskCompletion> ProcessTaskCompletion => this.GetTable<ProcessTaskCompletion>();
+        public ITable<ProcessTaskEmail> ProcessTaskEmail => this.GetTable<ProcessTaskEmail>();
+        public ITable<WorkingCalendar> WorkingCalendar => this.GetTable<WorkingCalendar>();
+        public ITable<WorkingCalendarDay> WorkingCalendarDay => this.GetTable<WorkingCalendarDay>();
+        public ITable<WorkingCalendarHoliday> WorkingCalendarHoliday => this.GetTable<WorkingCalendarHoliday>();
         public ITable<AskJoobyErrata> AskJoobyErrata => this.GetTable<AskJoobyErrata>();
         public ITable<AskJoobyCompaction> AskJoobyCompaction => this.GetTable<AskJoobyCompaction>();
         public ITable<AskJoobyModelCall> AskJoobyModelCall => this.GetTable<AskJoobyModelCall>();

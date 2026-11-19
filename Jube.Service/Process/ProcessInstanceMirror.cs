@@ -17,6 +17,7 @@ using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Process.Calendar;
 using Jube.Service.Repository.ProcessDefinition;
 using log4net;
 
@@ -54,6 +55,7 @@ namespace Jube.Service.Process
                 [.. rows.Select(r => r.EngineInstanceId)], token).ConfigureAwait(false);
 
             var policies = new Dictionary<int, IReadOnlyDictionary<string, ProcessTaskPolicies.TaskPolicy>>();
+            var dueCalculator = ProcessDueCalculator.For(dbContext, tenantRegistryId, token);
             var untouched = new List<long>();
             var now = DateTime.UtcNow;
             var calls = 0;
@@ -79,7 +81,10 @@ namespace Jube.Service.Process
                         policies[row.DefinitionVersionId] = policy;
                     }
 
-                    values = FromTask(task, groups.GetValueOrDefault(task.Id), policy, hasIncident, now);
+                    var due = await dueCalculator.DueAsync(policy.GetValueOrDefault(task.TaskDefinitionKey),
+                        task.Created?.UtcDateTime).ConfigureAwait(false);
+
+                    values = FromTask(task, groups.GetValueOrDefault(task.Id), due, hasIncident, now);
                 }
                 else if (calls < MaximumEngineCallsPerSweep)
                 {
@@ -171,16 +176,9 @@ namespace Jube.Service.Process
         }
 
         private static ProcessInstanceMirrorValues FromTask(
-            ProcessTask task, string? group, IReadOnlyDictionary<string, ProcessTaskPolicies.TaskPolicy> policy,
-            bool hasIncident, DateTime now)
+            ProcessTask task, string? group, DateTime? due, bool hasIncident, DateTime now)
         {
             var created = task.Created?.UtcDateTime;
-            DateTime? due = null;
-
-            if (created is not null && policy.GetValueOrDefault(task.TaskDefinitionKey)?.Due is { } period)
-            {
-                due = created + period;
-            }
 
             var claimed = !string.IsNullOrWhiteSpace(task.Assignee);
 

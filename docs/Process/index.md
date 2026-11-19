@@ -76,7 +76,7 @@ Built and verified against a real engine:
 - Decision requests can expire (in the binding or by a `jube.decision.expire` step), and the requester is told in the bell when a request is rejected, expired, failed or withdrawn by someone else.
 - Instance pages with the diagram, history markers and incidents, and a status page with the engine's health, backlog and counters.
 - Tools for Ask Jooby to read all of this.
-- Task policies: a due time (`jube.due`) with an overdue badge, a bell notice and an event, a different-person rule (`jube.differentPerson`), idle-claim release and reassignment of a task to another person with a reason.
+- Task policies: a due time (`jube.due`, or `jube.dueBusiness` to count working hours through the tenant's working calendar) with an overdue badge, a bell notice and an event, a different-person rule (`jube.differentPerson`), idle-claim release and reassignment of a task to another person with a reason.
 - Approvals of a model's changes (maker-checker) can be taken by a process: the approval step records each reviewer's approval through the ordinary approval service, and the ordinary buttons can be left usable or refused.
 - A ready-made library of seven processes (review and decide, two reviews then decide, approve a change, escalate on breach, request information, triage a new case, and the `review_routing` decision table), installed switched off.
 - The **Process map** page and a **Case workflows and processes of this model** panel on the model record show every status, form, macro, action and hook of each case workflow with the process attached to it, and the case page and cases list show where each case stands.

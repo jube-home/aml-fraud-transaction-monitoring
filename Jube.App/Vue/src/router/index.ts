@@ -258,6 +258,12 @@ export function createAppRouter(
             meta: {titleKey: 'nav.adminTelemetry', ...hubMeta('adminTelemetry')},
           },
           {
+            path: '/administration/working-hours',
+            name: 'adminWorkingHours',
+            component: () => import('../process/WorkingHoursPage.vue'),
+            meta: {titleKey: 'nav.adminWorkingHours', ...hubMeta('adminWorkingHours')},
+          },
+          {
             path: '/administration/sanctions-loader',
             name: 'adminSanctionsLoader',
             component: () => import('../pages/AdminSanctionsLoaderPage.vue'),

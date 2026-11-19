@@ -28,6 +28,9 @@ namespace Jube.Process.Guard
         public const string XmlNamespaces = "http://www.w3.org/2000/xmlns/";
 
         public const string ToolFamily = "tool";
+        public const string DueProperty = "jube.due";
+        public const string DueBusinessProperty = "jube.dueBusiness";
+        public const int MaximumDueBusinessDays = 365;
         public const string StartFormProperty = "jube.startForm";
         public const string StartFormVariablesProperty = "jube.startFormVariables";
         public const int MaximumStartFormVariables = 20;

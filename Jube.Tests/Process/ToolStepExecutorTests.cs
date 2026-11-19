@@ -30,6 +30,7 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -78,6 +79,41 @@ namespace Jube.Test.Process
             tenantIds.Add(id);
 
             return id;
+        }
+
+        private async Task DeclareAsync(int tenant, params string[] names)
+        {
+            var parameters = string.Concat(names.Select(n =>
+                $"<camunda:inputParameter name=\"{n}\">x</camunda:inputParameter>"));
+
+            var xml = "<bpmn:process xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" "
+                      + "xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" id=\"review\">"
+                      + "<bpmn:serviceTask id=\"Act\"><bpmn:extensionElements><camunda:inputOutput>"
+                      + parameters
+                      + "</camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask></bpmn:process>";
+
+            await SeedProcessAsync(tenant, "review", ["jube.tool.x"], xml);
+
+            await using var dbContext = fx.GetDbContext();
+
+            var version = await dbContext.ProcessDefinitionVersion
+                .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                 && d.TenantRegistryId == tenant))
+                .Select(s => s.Id).FirstAsync();
+
+            await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
+            {
+                Guid = Guid.NewGuid(),
+                TenantRegistryId = tenant,
+                DefinitionKey = "review",
+                DefinitionVersionId = version,
+                BusinessKey = "bk",
+                DedupKey = $"tool:{Guid.NewGuid():N}",
+                EngineInstanceId = "pi",
+                StartedUser = "tester",
+                CreatedDate = DateTime.UtcNow,
+                StateId = 1
+            });
         }
 
         private static StepContext Context(string topic, int tenant, string user, Func<int, bool>? holds = null,
@@ -160,6 +196,8 @@ namespace Jube.Test.Process
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 85);
 
+            await DeclareAsync(tenant, "caseId");
+
             var outcome = await Executor().ExecuteAsync(Context("jube.tool.CaseChecklistCheck", tenant, user, null,
                 new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
                 CancellationToken.None);
@@ -176,13 +214,19 @@ namespace Jube.Test.Process
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 85);
 
+            await DeclareAsync(tenant, "to");
+
             var outcome = await Executor(email).ExecuteAsync(Context("jube.tool.NotifyEmail", tenant, user, null,
-                new Dictionary<string, ProcessVariable> { ["to"] = ProcessVariable.Text("a@example.invalid") }),
+                new Dictionary<string, ProcessVariable>
+                {
+                    ["to"] = ProcessVariable.Text("a@example.invalid"),
+                    ["body"] = ProcessVariable.Text("an undeclared variable")
+                }),
                 CancellationToken.None);
 
             outcome.Kind.Should().Be(StepOutcomeKind.Completed);
             email.Seen.Should().ContainSingle().Which.Task.TopicName.Should().Be("jube.notify.email");
-            email.Seen[0].Task.Variables.Should().ContainKey("to");
+            email.Seen[0].Task.Variables.Should().ContainKey("to").And.NotContainKey("body");
         }
 
         [Fact]
@@ -194,6 +238,8 @@ namespace Jube.Test.Process
 
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 82);
+
+            await DeclareAsync(tenant, "messageName", "businessKey");
 
             var variables = new Dictionary<string, ProcessVariable>
             {
@@ -220,6 +266,61 @@ namespace Jube.Test.Process
                 Context("jube.tool.ProcessMessageCorrelate", tenant, user, p => p == 82), CancellationToken.None);
 
             nameless.Code.Should().Be(ProcessErrorCodes.StepRefused);
+        }
+
+        [Fact]
+        public async Task AnUndeclaredProcessVariableOfTheSameNameAsAParameterIsIgnoredAsync()
+        {
+            var engine = new RecordingProcessEngine();
+
+            ProcessServiceRegistry.Register(engine, new ProcessTenantMapper(), new ProcessDefinitionGuard());
+
+            var tenant = await TenantAsync();
+            var (user, _) = await SeedUserAsync(tenant, null, 82);
+
+            await DeclareAsync(tenant, "businessKey");
+
+            var variables = new Dictionary<string, ProcessVariable>
+            {
+                ["messageName"] = ProcessVariable.Text("information-received"),
+                ["businessKey"] = ProcessVariable.Text("case-9")
+            };
+
+            var outcome = await Executor().ExecuteAsync(
+                Context("jube.tool.ProcessMessageCorrelate", tenant, user, p => p == 82, variables),
+                CancellationToken.None);
+
+            outcome.Code.Should().Be(ProcessErrorCodes.StepRefused, "messageName was never declared as an input");
+            engine.Correlations.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AStepWhoseDefinitionCannotBeFoundReceivesNoUndeclaredArgumentsAsync()
+        {
+            var tenant = await TenantAsync();
+            var (user, _) = await SeedUserAsync(tenant, null, 85);
+
+            var outcome = await Executor().ExecuteAsync(Context("jube.tool.CaseChecklistCheck", tenant, user, null,
+                new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
+                CancellationToken.None);
+
+            outcome.Kind.Should().Be(StepOutcomeKind.BpmnError);
+            outcome.Message.Should().NotContain("'caseId'");
+        }
+
+        [Fact]
+        public void OnlyTheInputParametersOfTheNamedActivityAreDeclared()
+        {
+            var xml = "<p xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\">"
+                      + "<serviceTask id=\"a\"><extensionElements><camunda:inputOutput>"
+                      + "<camunda:inputParameter name=\"one\">1</camunda:inputParameter>"
+                      + "<camunda:outputParameter name=\"two\">2</camunda:outputParameter>"
+                      + "</camunda:inputOutput></extensionElements></serviceTask>"
+                      + "<serviceTask id=\"b\"/></p>";
+
+            ProcessStepInputs.Declared("test:1", xml, "a").Should().BeEquivalentTo("one");
+            ProcessStepInputs.Declared("test:1", xml, "b").Should().BeEmpty();
+            ProcessStepInputs.Declared("test:2", "not xml", "a").Should().BeEmpty();
         }
 
         private sealed class Stub(string topic, StepIdentityMode mode) : IStepExecutor

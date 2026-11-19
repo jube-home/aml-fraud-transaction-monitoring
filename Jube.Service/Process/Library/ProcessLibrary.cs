@@ -61,7 +61,7 @@ namespace Jube.Service.Process.Library
                 ApprovalReview(), ProcessDefinitionKind.Bpmn),
             new(EscalateOnBreachKey, "Escalate on breach",
                 "When a case checklist item misses its service level, a task for the Administrator role to review " +
-                "the breach, due in four hours. Start it from the case checklist SLA breached event.",
+                "the breach, due in four working hours. Start it from the case checklist SLA breached event.",
                 EscalateOnBreach(), ProcessDefinitionKind.Bpmn),
             new(RequestInformationKey, "Request information",
                 "A task to ask for information about a case, then waiting for the reply: a message named " +
@@ -89,7 +89,7 @@ namespace Jube.Service.Process.Library
 
         private static string Task(
             string id, string name, string due, bool differentPerson, string instruction,
-            string? outcomes = null, string? outcomesNeedingReason = null)
+            string? outcomes = null, string? outcomesNeedingReason = null, bool workingHours = false)
         {
             var different = differentPerson
                 ? "<camunda:property name=\"jube.differentPerson\" value=\"true\"/>"
@@ -106,7 +106,7 @@ namespace Jube.Service.Process.Library
             return $"<bpmn:userTask id=\"{id}\" name=\"{name}\" camunda:candidateGroups=\"{ReviewerRole}\">" +
                    $"<bpmn:documentation>{instruction}</bpmn:documentation>" +
                    "<bpmn:extensionElements><camunda:properties>" + different + declared +
-                   $"<camunda:property name=\"jube.due\" value=\"{due}\"/></camunda:properties>" +
+                   $"<camunda:property name=\"{(workingHours ? ProcessTaskPolicies.DueBusinessProperty : ProcessTaskPolicies.DueProperty)}\" value=\"{due}\"/></camunda:properties>" +
                    "</bpmn:extensionElements></bpmn:userTask>";
         }
 
@@ -279,11 +279,11 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Makes sure someone looks at a case checklist item that has missed its service level.\n" +
                          "Starts when: A case checklist item breaches its service level and a hook starts this process.\n" +
                          "Produces: A recorded review that either resolved the breach or escalated it to a supervisor.\n" +
-                         "Owner: People holding the Administrator role review it within four hours.")
+                         "Owner: People holding the Administrator role review it within four working hours.")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Service level missed\"/>")
                 .Node("review", "userTask", 1, 0, Task("review", "Review the breach", "PT4H", false,
                     "A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over.",
-                    "resolved:Breach resolved|escalate:Escalate to a supervisor", "escalate"))
+                    "resolved:Breach resolved|escalate:Escalate to a supervisor", "escalate", true))
                 .Node("route", "exclusiveGateway", 2, 0, Gateway("route", "Escalate?", "toDone", "Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed."))
                 .Node("done", "endEvent", 3, 0, End("done", "Reviewed"))
                 .Node("escalated", "endEvent", 3, 1, End("escalated", "Escalated"))

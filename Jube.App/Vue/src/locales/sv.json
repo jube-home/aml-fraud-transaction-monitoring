@@ -40,7 +40,8 @@
     "adminHubData": "Data och integration",
     "adminHubGovernance": "Styrning",
     "adminHubProcesses": "Processer",
-    "adminProcessNew": "Ny process"
+    "adminProcessNew": "Ny process",
+    "adminWorkingHours": "Arbetstider"
   },
   "adminHub": {
     "breadcrumb": "Brödsmulor",
@@ -76,7 +77,8 @@
       "processStatus": "Processmotorns hälsa, utsändningar och återköer.",
       "processMap": "Var processer används i plattformen.",
       "processDefinitions": "Ladda upp, versionshantera och godkänn processdefinitioner.",
-      "processEditor": "Rita en ny process i redigeraren."
+      "processEditor": "Rita en ny process i redigeraren.",
+      "workingHours": "De arbetsdagar, arbetstider och helgdagar som tider i arbetstid räknas i."
     }
   },
   "prefs": {
@@ -5115,7 +5117,8 @@
       "caseCheckChecklistItem": "bockar av en punkt på ärendets checklista",
       "caseReleaseHold": "släpper betalningsspärren",
       "caseRefuseHold": "nekar att släppa betalningsspärren"
-    }
+    },
+    "dueWorking": "Förfaller efter {duration} arbetstid från att steget startar"
   },
   "process": {
     "title": "Processdefinitioner",
@@ -5532,7 +5535,7 @@
       "days": "Dagar"
     },
     "durationOther": "Steget använder varaktigheten {value}, som behålls tills du anger en ny.",
-    "durationInvalid": "Ange ett helt tal från 1 till 9999.",
+    "durationInvalid": "Ange ett helt tal från 1 till {max}.",
     "differentPerson": "En annan person än i tidigare steg",
     "choices": "Val",
     "choicesHint": "Ge personen en kort lista med utfall i stället för en vanlig Klar-knapp. En senare pil kan följa det val personen gör.",
@@ -5740,6 +5743,38 @@
       "timerPlain": "Väntar en bestämd tid.",
       "timer": "Väntar {duration}.",
       "end": "Avslutar processen."
+    },
+    "workingHours": "Räkna endast arbetstid",
+    "workingHoursHint": "Endast tid inom de arbetsdagar, arbetstider och helgdagar som anges under Administration, Plattform, Arbetstider räknas. Nätter, helger och helgdagar hoppas över."
+  },
+  "workingHours": {
+    "title": "Arbetstider",
+    "hint": "Den här hyresgästens arbetskalender. Ett processsteg som förfaller i arbetstid räknar bara tiden inom perioderna nedan, i den angivna tidszonen, och hoppar över helger och helgdagar. Steg som förfaller efter en vanlig tidslängd påverkas inte.",
+    "denied": "Du har inte behörighet att ändra arbetstiderna.",
+    "failed": "Arbetstiderna kunde inte läsas in. Uppdatera sidan för att försöka igen.",
+    "isDefault": "Den här hyresgästen har inte sparat någon egen kalender än, så måndag till fredag 09:00 till 17:00 UTC gäller. Spara för att göra den till din egen.",
+    "timeZone": "Tidszon",
+    "timeZoneHint": "Ett IANA-namn som Europe/Stockholm. Sommartidsbyten följer zonen.",
+    "periods": "Arbetsperioder",
+    "notWorking": "Ingen arbetsdag",
+    "start": "Börjar (HH:mm)",
+    "end": "Slutar (HH:mm, 24:00 är midnatt)",
+    "addPeriod": "Lägg till en period",
+    "remove": "Ta bort",
+    "holidays": "Helgdagar",
+    "noHolidays": "Inga helgdagar är angivna.",
+    "date": "Datum (åååå-MM-dd)",
+    "name": "Namn",
+    "addHoliday": "Lägg till en helgdag",
+    "save": "Spara",
+    "saved": "Arbetstiderna sparades.",
+    "issues": {
+      "none": "Lägg till minst en arbetsperiod, annars kunde inget någonsin förfalla.",
+      "time": "Varje period behöver en start och ett slut som HH:mm, där slutet kommer efter starten.",
+      "overlap": "Perioder samma dag får inte överlappa.",
+      "holidayDate": "Varje helgdag behöver ett datum som åååå-MM-dd.",
+      "holidayName": "Varje helgdag behöver ett namn.",
+      "holidayRepeat": "Ett datum kan bara vara helgdag en gång."
     }
   }
 }

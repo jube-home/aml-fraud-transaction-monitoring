@@ -224,6 +224,10 @@ function whoOf(input: ElementInput): Message | null {
 }
 
 function dueOf(input: ElementInput, locale: string): Message | null {
+  const working = formatIsoDuration(input.properties['jube.dueBusiness'], locale)
+
+  if (working !== null) return {key: 'processDiagram.dueWorking', params: {duration: working}}
+
   const duration = formatIsoDuration(input.properties['jube.due'], locale)
 
   return duration === null ? null : {key: 'processDiagram.due', params: {duration}}
