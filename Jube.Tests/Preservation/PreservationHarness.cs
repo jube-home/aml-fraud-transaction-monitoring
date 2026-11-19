@@ -154,7 +154,7 @@ namespace Jube.Test.Preservation
 
         public async Task<byte[]> ExportAsync(PreservationTenant tenant, ImportExportOptionsDto options)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
 
             return (await service.ExportAsync(options)).EncryptedBytes;
@@ -164,7 +164,7 @@ namespace Jube.Test.Preservation
             CancellationToken token = default, IServiceChangeBus? bus = null,
             bool skipInvalidProcessDefinitions = false, ILog? auditLog = null)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName, bus, auditLog);
             await using var stream = new MemoryStream(bytes);
 
@@ -175,7 +175,7 @@ namespace Jube.Test.Preservation
         public async Task<PreservationImportPreviewDto> PreviewAsync(PreservationTenant tenant, byte[] bytes,
             bool skipInvalidProcessDefinitions = false)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
             await using var stream = new MemoryStream(bytes);
 
@@ -186,7 +186,7 @@ namespace Jube.Test.Preservation
 
         public async Task<string> SnapshotBodyAsync(PreservationTenant tenant, PreservationSnapshotRequestDto request)
         {
-            await using var dbContext = Fixture.GetDbContext();
+            await using var dbContext = Fixture.GetApplicationDbContext();
 
             var service = await PreservationSnapshotService.CreateAsync(dbContext, tenant.UserName, TestLog.NoOp,
                 localizers, new NullServiceChangeBus());

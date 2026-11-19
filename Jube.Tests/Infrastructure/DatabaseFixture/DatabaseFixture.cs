@@ -46,6 +46,12 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
             ??
             "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;";
 
+        public string ApplicationConnectionString =>
+            Environment.GetEnvironmentVariable("JubeTestApplicationConnectionString") ?? ConnectionString;
+
+        public bool RunsAsRestrictedApplicationRole =>
+            !string.Equals(ApplicationConnectionString, ConnectionString, StringComparison.Ordinal);
+
         public SeedData Seed { get; private set; } = null!;
 
         public async Task InitializeAsync()
@@ -360,6 +366,12 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
         public DbContext GetDbContext()
         {
             return DataConnectionDbContext.GetResilientDbContextDataConnection(ConnectionString, TestLog.NoOp);
+        }
+
+        public DbContext GetApplicationDbContext()
+        {
+            return DataConnectionDbContext.GetResilientDbContextDataConnection(ApplicationConnectionString,
+                TestLog.NoOp);
         }
 
         private const int AllowApprovalSpecificationId = 44;

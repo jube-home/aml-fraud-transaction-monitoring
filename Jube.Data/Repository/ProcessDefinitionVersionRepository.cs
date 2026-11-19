@@ -30,21 +30,22 @@ namespace Jube.Data.Repository
             IReadOnlyCollection<int> definitionIds, CancellationToken token = default)
         {
             return dbContext.ProcessDefinitionVersion
-                .Where(w => definitionIds.Contains(w.ProcessDefinitionId))
+                .Where(w => definitionIds.Contains(w.ProcessDefinitionId) && w.Deleted == 0)
                 .OrderBy(o => o.ProcessDefinitionId).ThenByDescending(o => o.VersionNumber)
                 .ToListAsync(token);
         }
 
         public Task<ProcessDefinitionVersion> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ProcessDefinitionVersion.Where(w => w.Id == id).FirstOrDefaultAsync(token);
+            return dbContext.ProcessDefinitionVersion.Where(w => w.Id == id && w.Deleted == 0).FirstOrDefaultAsync(token);
         }
 
         public Task<ProcessDefinitionVersion> GetLatestApprovedAsync(int definitionId,
             CancellationToken token = default)
         {
             return dbContext.ProcessDefinitionVersion
-                .Where(w => w.ProcessDefinitionId == definitionId && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
+                .Where(w => w.ProcessDefinitionId == definitionId && w.Deleted == 0
+                                                                  && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
                 .OrderByDescending(o => o.VersionNumber)
                 .FirstOrDefaultAsync(token);
         }
@@ -57,7 +58,7 @@ namespace Jube.Data.Repository
 
             return (from v in dbContext.ProcessDefinitionVersion
                     join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                    where v.StatusId == approved && d.KindId == bpmn
+                    where v.StatusId == approved && v.Deleted == 0 && d.Deleted == 0 && d.KindId == bpmn
                     select new ValueTuple<int, string>(d.TenantRegistryId, v.TopicsJson))
                 .ToListAsync(token);
         }
@@ -69,7 +70,7 @@ namespace Jube.Data.Repository
 
             return (from v in dbContext.ProcessDefinitionVersion
                     join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                    where v.StatusId == approved
+                    where v.StatusId == approved && v.Deleted == 0 && d.Deleted == 0
                     orderby d.TenantRegistryId, d.Id
                     select new ValueTuple<ProcessDefinition, ProcessDefinitionVersion>(d, v))
                 .ToListAsync(token);
@@ -78,7 +79,7 @@ namespace Jube.Data.Repository
         public async Task<int> NextVersionNumberAsync(int definitionId, CancellationToken token = default)
         {
             var latest = await dbContext.ProcessDefinitionVersion
-                .Where(w => w.ProcessDefinitionId == definitionId)
+                .Where(w => w.ProcessDefinitionId == definitionId && w.Deleted == 0)
                 .OrderByDescending(o => o.VersionNumber)
                 .Select(s => (int?)s.VersionNumber)
                 .FirstOrDefaultAsync(token);
@@ -91,9 +92,23 @@ namespace Jube.Data.Repository
         {
             model.CreatedDate = DateTime.UtcNow;
             model.CreatedUser = userName;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
+        }
+
+        public Task<int> DeleteAsync(int id, int? importId, CancellationToken token = default)
+        {
+            return dbContext.ProcessDefinitionVersion
+                .Where(w => w.Id == id && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token);
         }
 
         public Task UpdateAsync(ProcessDefinitionVersion model, CancellationToken token = default)
@@ -105,7 +120,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessDefinitionVersion
-                .Where(w => w.ProcessDefinitionId == definitionId && w.Id != exceptVersionId
+                .Where(w => w.ProcessDefinitionId == definitionId && w.Id != exceptVersionId && w.Deleted == 0
                                                                   && w.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
                 .Set(s => s.StatusId, (byte)status)
                 .Set(s => s.RetiredDate, status == ProcessDefinitionVersionStatus.Retired ? DateTime.UtcNow : null)

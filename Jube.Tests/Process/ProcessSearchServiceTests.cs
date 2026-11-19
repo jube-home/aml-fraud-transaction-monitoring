@@ -34,7 +34,7 @@ namespace Jube.Test.Process
     {
         private async Task<ProcessSearchService> ServiceAsync(string user)
         {
-            return await ProcessSearchService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+            return await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
         }
 
         private async Task<int> VersionOfAsync(World world, string key)
@@ -287,7 +287,7 @@ namespace Jube.Test.Process
                 .Should().BeOfType<ForbiddenException>();
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).StatisticsAsync()))
                 .Should().BeOfType<ForbiddenException>();
-            (await Record.ExceptionAsync(async () => await ProcessSearchService.CreateAsync(Track(fx.GetDbContext()),
+            (await Record.ExceptionAsync(async () => await ProcessSearchService.CreateAsync(Track(fx.GetApplicationDbContext()),
                 null, TestLog.NoOp))).Should().BeOfType<NotAuthenticatedException>();
 
             var mine = await (await ServiceAsync(world.Administrator)).SearchAsync(new ProcessSearchQuery());

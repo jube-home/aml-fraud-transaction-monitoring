@@ -112,7 +112,7 @@ namespace Jube.Service.Process.Library
                                 RETURN;
                             END IF;
 
-                            IF EXISTS (SELECT 1 FROM "ProcessOffer" WHERE "TenantRegistryId" = v_tenant) THEN
+                            IF EXISTS (SELECT 1 FROM "ProcessOffer" WHERE "TenantRegistryId" = v_tenant AND "Deleted" = 0) THEN
                                 RETURN;
                             END IF;
 

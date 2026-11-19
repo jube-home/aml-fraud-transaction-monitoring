@@ -428,7 +428,7 @@ namespace Jube.Test.Process
 
         private CaseStatusTransitionRepository Transitions()
         {
-            return new CaseStatusTransitionRepository(Track(fx.GetDbContext()));
+            return new CaseStatusTransitionRepository(Track(fx.GetApplicationDbContext()));
         }
 
         private async Task<List<ProcessOutbox>> Outbox(World world)

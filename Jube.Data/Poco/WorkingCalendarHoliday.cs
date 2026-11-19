@@ -26,5 +26,9 @@ namespace Jube.Data.Poco
         [Column][NotNull][Key(1)] public int WorkingCalendarId { get; set; }
         [Column(DataType = DataType.Date)][NotNull][Key(2)] public DateTime HolidayDate { get; set; }
         [Column][NotNull][Key(3)] public string Name { get; set; }
+        [Column][NotNull][Key(4)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(5)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(6)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(7)] public int? ImportId { get; set; }
     }
 }

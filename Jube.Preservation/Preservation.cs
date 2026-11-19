@@ -206,7 +206,7 @@ namespace Jube.Preservation
                 if (wrapper.Payload?.Process != null)
                 {
                     await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
-                        .ClearAsync(token).ConfigureAwait(false);
+                        .ClearAsync(import.Id, token).ConfigureAwait(false);
                 }
 
                 var roleRegistryRepository = new RoleRegistryRepository(dbContext, import.TenantRegistryId);
@@ -471,10 +471,6 @@ namespace Jube.Preservation
 
                 var exhaustiveSearchInstancePrescriptionHistogramRepository =
                     new ExhaustiveSearchInstancePrescriptionHistogramRepository(dbContext);
-
-                await exhaustiveSearchInstancePrescriptionHistogramRepository
-                    .DeleteByTenantRegistryIdOutsideOfInstanceAsync(import.TenantRegistryId, token)
-                    .ConfigureAwait(false);
 
                 var exhaustiveSearchInstanceVariableAnomalyRepository =
                     new ExhaustiveSearchInstanceVariableAnomalyRepository(dbContext);
@@ -2619,7 +2615,7 @@ namespace Jube.Preservation
                         }, caseWorkflowIdMap, processKnownGuids);
 
                     await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
-                        .ImportAsync(wrapper.Payload.Process, processImportPlan, processReferences, token)
+                        .ImportAsync(wrapper.Payload.Process, processImportPlan, processReferences, import.Id, token)
                         .ConfigureAwait(false);
                 }
 

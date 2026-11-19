@@ -178,7 +178,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 }
 
                 var version = await dbContext.ProcessDefinitionVersion
-                    .Where(w => w.Id == instance.DefinitionVersionId).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                    .Where(w => w.Id == instance.DefinitionVersionId && w.Deleted == 0).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                 detail.DefinitionKey = instance.DefinitionKey;
                 detail.DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
@@ -193,7 +193,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 }
 
                 detail.Reviewers = await dbContext.ProcessTaskCompletion
-                    .Where(w => w.TenantRegistryId == tenantRegistryId
+                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
                                 && w.ProcessInstanceId == instance.EngineInstanceId)
                     .OrderBy(o => o.Id)
                     .Select(s => new CaseDecisionReviewerDto

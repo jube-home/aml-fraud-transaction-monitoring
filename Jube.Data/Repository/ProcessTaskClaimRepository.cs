@@ -27,9 +27,7 @@ namespace Jube.Data.Repository
     {
         public async Task RecordAsync(string engineTaskId, string user, CancellationToken token = default)
         {
-            await dbContext.ProcessTaskClaim
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId)
-                .DeleteAsync(token).ConfigureAwait(false);
+            await ClearAsync(engineTaskId, token).ConfigureAwait(false);
 
             await dbContext.InsertAsync(new ProcessTaskClaim
             {
@@ -43,14 +41,17 @@ namespace Jube.Data.Repository
         public Task ClearAsync(string engineTaskId, CancellationToken token = default)
         {
             return dbContext.ProcessTaskClaim
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId)
-                .DeleteAsync(token);
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, "claim-release")
+                .UpdateAsync(token);
         }
 
         public Task<ProcessTaskClaim> GetAsync(string engineTaskId, CancellationToken token = default)
         {
             return dbContext.ProcessTaskClaim
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
@@ -58,7 +59,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessTaskClaim
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.ClaimedDate < before)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.ClaimedDate < before)
                 .OrderBy(o => o.ClaimedDate).Take(limit).ToListAsync(token);
         }
     }

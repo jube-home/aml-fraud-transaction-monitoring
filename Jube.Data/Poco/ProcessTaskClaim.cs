@@ -26,5 +26,8 @@ namespace Jube.Data.Poco
         [Column][NotNull][Key(2)] public string EngineTaskId { get; set; }
         [Column][NotNull][Key(3)] public string ClaimedUser { get; set; }
         [Column][NotNull][Key(4)] public DateTime ClaimedDate { get; set; }
+        [Column][NotNull][Key(5)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(6)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(7)] public string DeletedUser { get; set; }
     }
 }

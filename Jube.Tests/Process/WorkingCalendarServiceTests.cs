@@ -75,7 +75,7 @@ namespace Jube.Test.Process
 
         private async Task<WorkingCalendarService> ServiceAsync(string user)
         {
-            return await WorkingCalendarService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+            return await WorkingCalendarService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
         }
 
         private static WorkingCalendarDto London()

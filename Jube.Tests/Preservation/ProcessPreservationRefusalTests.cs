@@ -92,7 +92,7 @@ namespace Jube.Test.Preservation
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == tenantId)
+            return await dbContext.ProcessDefinition.Where(w => w.Deleted == 0 && w.TenantRegistryId == tenantId)
                 .OrderBy(o => o.DefinitionKey).ToListAsync();
         }
 
@@ -166,13 +166,13 @@ namespace Jube.Test.Preservation
                                                          && a.DefinitionKey == ProcessPreservationSeed.ReviewKey)))
                 .Should().Be(0);
 
-            (await dbContext.ProcessOffer.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(0,
+            (await dbContext.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0,
                 "an offer of a definition that was left out has nothing to start");
 
-            (await dbContext.ProcessBinding.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(0);
-            (await dbContext.ProcessHook.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(0);
+            (await dbContext.ProcessBinding.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0);
+            (await dbContext.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0);
 
-            (await dbContext.WorkingCalendar.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(1,
+            (await dbContext.WorkingCalendar.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(1,
                 "everything else in the package imports");
 
             (await dbContext.EntityAnalysisModel.CountAsync(w => w.TenantRegistryId == target.Id
@@ -234,10 +234,10 @@ namespace Jube.Test.Preservation
 
             (await DefinitionsAsync(target.Id)).Select(s => s.DefinitionKey).Should().Equal("target-only");
 
-            (await check.ProcessDefinitionVersion.SingleAsync(w => w.Id == versionId)).StatusId.Should()
+            (await check.ProcessDefinitionVersion.SingleAsync(w => w.Deleted == 0 && w.Id == versionId)).StatusId.Should()
                 .Be((byte)ProcessDefinitionVersionStatus.Approved, "the clear is rolled back with the failed import");
 
-            (await check.ProcessOffer.CountAsync(w => w.TenantRegistryId == target.Id)).Should().Be(1);
+            (await check.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(1);
         }
 
         [Fact]
@@ -276,7 +276,7 @@ namespace Jube.Test.Preservation
 
             await using var check = fx.GetDbContext();
 
-            var version = await check.ProcessDefinitionVersion.SingleAsync(w => w.Id == versionId);
+            var version = await check.ProcessDefinitionVersion.SingleAsync(w => w.Deleted == 0 && w.Id == versionId);
 
             version.StatusId.Should().Be((byte)ProcessDefinitionVersionStatus.Retired);
             version.Content.Should().Contain("target-running");
@@ -349,7 +349,7 @@ namespace Jube.Test.Preservation
                 });
             }
 
-            await using var library = new Jube.Preservation.Preservation(fx.GetDbContext(), source.Tenant.UserName,
+            await using var library = new Jube.Preservation.Preservation(fx.GetApplicationDbContext(), source.Tenant.UserName,
                 new ProcessDefinitionGuard());
 
             var snapshot = await library.SnapshotAsync(new ExportOptions { Lists = true, Dictionaries = true },
@@ -373,7 +373,7 @@ namespace Jube.Test.Preservation
 
             var audit = new TestLog();
 
-            await using var serviceContext = fx.GetDbContext();
+            await using var serviceContext = fx.GetApplicationDbContext();
 
             var snapshots = await PreservationHarness.BuildSnapshotServiceAsync(serviceContext,
                 source.Tenant.UserName, audit);

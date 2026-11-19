@@ -132,7 +132,7 @@ namespace Jube.Service.Repository.ProcessSearch
             }
 
             var names = await dbContext.ProcessDefinition
-                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false);
 
             var nameOf = names.GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
@@ -228,7 +228,7 @@ namespace Jube.Service.Repository.ProcessSearch
                     }).ToListAsync(token).ConfigureAwait(false))
                 .ToDictionary(r => (r.DefinitionKey, r.ActivityId!), r => r.Seconds);
 
-            var names = (await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == tenantRegistryId)
+            var names = (await dbContext.ProcessDefinition.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                     .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false))
                 .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
@@ -420,7 +420,7 @@ namespace Jube.Service.Repository.ProcessSearch
         {
             var versions = await (from v in dbContext.ProcessDefinitionVersion
                                   join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                                  where d.TenantRegistryId == tenantRegistryId
+                                  where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && v.Deleted == 0
                                   select new { v.Id, v.RequiredPermissionsJson })
                 .ToListAsync(token).ConfigureAwait(false);
 

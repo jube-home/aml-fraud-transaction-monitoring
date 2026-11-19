@@ -313,6 +313,16 @@ Database.
 |-----------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
 | `ASameTenantImportKeepsEachWorkflowPointingAtItsVisualisationRegistryAsync` | Fact | A same tenant import keeps each workflow pointing at its visualisation registry. |
 
+### RestrictedApplicationRoleTests
+
+`Jube.Test.Infrastructure.ApplicationRole.RestrictedApplicationRoleTests` — 3 tests. Category: Service. Collection: Database. Skipped unless `JubeTestApplicationConnectionString` is set.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheApplicationConnectionRefusesAPhysicalDeleteOfProcessConfiguration` | Fact | The application connection is refused a physical delete of process configuration with SQLSTATE 42501, so the harness really runs as the restricted role. |
+| `TheApplicationConnectionStillReadsAndUpdatesProcessConfiguration` | Fact | The same connection can still read and update the table, which is all that logical deletion needs. |
+| `TheFixtureSeparatesTheSeedingLoginFromTheApplicationLogin` | Fact | The fixture holds a seeding login and a different application login. |
+
 ### ProcessPreservationTests
 
 `Jube.Test.Preservation.ProcessPreservationTests` — 9 tests (the seventh is a theory of 7 cases). Category: Service. Collection: Database.
@@ -320,7 +330,7 @@ Database.
 | Test                                                                                       | Kind   | Verifies                                                                                                                                 |
 |--------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------|
 | `ProcessConfigurationRoundTripsIntoAnotherTenantWithItsReferencesRemappedAsync`            | Fact   | Definitions, versions with their approval history, offers, bindings, hooks and the calendar round trip, with deployment cleared and every case reference remapped. |
-| `AnImportReplacesTheTargetsExistingProcessConfigurationAsync`                              | Fact   | An import removes the target's own definitions, hooks and calendar that the package does not carry.                                      |
+| `AnImportReplacesTheTargetsExistingProcessConfigurationAsync`                              | Fact   | An import logically deletes the target's own definitions, hooks, offers, bindings and calendar, stamped with the import id, and inserts the package's, as the application role that holds no DELETE right.                                      |
 | `AVersionAnInstanceRunsIsNeverDeletedAndTheNewApprovedVersionSupersedesItAsync`            | Fact   | A version a process instance refers to is kept and retired by the clearing step, never deleted, and a definition the package omits is retired rather than deleted. |
 | `RestoringASnapshotPutsTheApprovedVersionBackAndRemovesWhatWasAddedAfterItAsync`           | Fact   | A snapshot restore puts the approved version and the hooks back and removes a version added after it.                                    |
 | `AnImportedApprovedVersionIsDeployedByTheCatalogueReconcilerAsync`                         | Fact   | The catalogue reconciler deploys an imported approved version to the engine and records the new deployment.                              |

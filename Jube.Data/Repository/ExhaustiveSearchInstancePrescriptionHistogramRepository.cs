@@ -41,16 +41,5 @@ namespace Jube.Data.Repository
                             exhaustiveSearchInstancePromotedTrialInstanceVariableId)
                 .OrderBy(o => o.Id).ToListAsync(token).ConfigureAwait(false);
         }
-
-        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance,
-            CancellationToken token = default)
-        {
-            return dbContext.ExhaustiveSearchInstancePrescriptionHistogram
-                .Where(d => d.ExhaustiveSearchInstancePromotedTrialInstanceVariable
-                                .ExhaustiveSearchInstanceTrialInstanceVariable.ExhaustiveSearchInstanceTrialInstance
-                                .ExhaustiveSearchInstance.EntityAnalysisModel.TenantRegistryId ==
-                            tenantRegistryIdOutsideOfInstance)
-                .DeleteAsync(token);
-        }
     }
 }

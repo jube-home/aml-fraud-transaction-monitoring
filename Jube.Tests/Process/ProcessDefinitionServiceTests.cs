@@ -773,7 +773,7 @@ namespace Jube.Test.Process
         private async Task<ProcessDefinitionService> ServiceAsync(
             string userName, IProcessDefinitionGuard? guard = null, IProcessEngine? engine = null)
         {
-            var dbContext = Track(fx.GetDbContext());
+            var dbContext = Track(fx.GetApplicationDbContext());
 
             return await ProcessDefinitionService.CreateAsync(dbContext, userName, TestLog.NoOp,
                 new NullServiceChangeBus(), guard ?? new ProcessDefinitionGuard(), engine ?? new FakeEngine(),

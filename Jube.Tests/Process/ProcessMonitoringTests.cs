@@ -358,13 +358,13 @@ namespace Jube.Test.Process
 
         private async Task<ProcessMonitoringService> ServiceAsync(string user, RecordingProcessEngine engine)
         {
-            return await ProcessMonitoringService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessMonitoringService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         private async Task<ProcessInstanceService> InstanceServiceAsync(string user, RecordingProcessEngine engine)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 

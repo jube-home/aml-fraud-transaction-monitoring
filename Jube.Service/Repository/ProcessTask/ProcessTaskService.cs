@@ -725,8 +725,8 @@ namespace Jube.Service.Repository.ProcessTask
             }
 
             return await dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.ProcessInstanceId == task.ProcessInstanceId
-                            && w.CompletedUser == user
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                            && w.ProcessInstanceId == task.ProcessInstanceId && w.CompletedUser == user
                             && (w.TaskDefinitionKey == null || w.TaskDefinitionKey != task.TaskDefinitionKey))
                 .AnyAsync(token).ConfigureAwait(false);
         }

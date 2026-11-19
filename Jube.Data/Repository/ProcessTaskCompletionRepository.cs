@@ -28,7 +28,7 @@ namespace Jube.Data.Repository
         public Task<ProcessTaskCompletion> GetAsync(string engineTaskId, CancellationToken token = default)
         {
             return dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EngineTaskId == engineTaskId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
@@ -67,8 +67,12 @@ namespace Jube.Data.Repository
         public Task<int> DeleteUnsubmittedAsync(long id, CancellationToken token = default)
         {
             return dbContext.ProcessTaskCompletion
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.FormEntryId == null)
-                .DeleteAsync(token);
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.FormEntryId == null
+                            && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, "completion-abandoned")
+                .UpdateAsync(token);
         }
     }
 }

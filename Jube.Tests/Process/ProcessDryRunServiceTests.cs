@@ -59,12 +59,12 @@ namespace Jube.Test.Process
 
         private async Task<ProcessDryRunService> DryRunAsync(string? user)
         {
-            return await ProcessDryRunService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp, guard);
+            return await ProcessDryRunService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, guard);
         }
 
         private async Task<ProcessBacktestService> BacktestAsync(string? user)
         {
-            return await ProcessBacktestService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp, guard);
+            return await ProcessBacktestService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, guard);
         }
 
         private static ProcessDryRunRequestDto Request(string content, params (string Name, string Value)[] choices)

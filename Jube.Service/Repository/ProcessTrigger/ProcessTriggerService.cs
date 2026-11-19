@@ -95,7 +95,8 @@ namespace Jube.Service.Repository.ProcessTrigger
             var found = new List<ProcessTriggerDto>();
 
             var hooks = await dbContext.ProcessHook
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == key && w.BindingId == null)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.DefinitionKey == key
+                            && w.BindingId == null)
                 .OrderBy(o => o.Id).ToListAsync(token).ConfigureAwait(false);
 
             foreach (var hook in hooks)
@@ -112,7 +113,7 @@ namespace Jube.Service.Repository.ProcessTrigger
             }
 
             var bindings = await dbContext.ProcessBinding
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == key)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.DefinitionKey == key)
                 .OrderBy(o => o.Id).ToListAsync(token).ConfigureAwait(false);
 
             foreach (var binding in bindings)

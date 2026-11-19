@@ -102,7 +102,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessTaskService> ServiceAsync(string user)
         {
-            return await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
@@ -237,7 +237,7 @@ namespace Jube.Test.Process
                 StateId = 1
             });
 
-            var instances = await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), world.Administrator,
+            var instances = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
                 TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = await instances.ListAsync(null, null);
@@ -271,7 +271,7 @@ namespace Jube.Test.Process
             var modelGuid = await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId)
                 .Select(s => s.Guid).FirstAsync();
 
-            var map = await (await ProcessMapService.CreateAsync(Track(fx.GetDbContext()), world.Administrator,
+            var map = await (await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
                 TestLog.NoOp)).GetAsync(modelGuid);
 
             var node = map.Nodes.Single(n => n.Kind == "process");

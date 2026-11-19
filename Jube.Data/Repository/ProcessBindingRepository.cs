@@ -27,14 +27,14 @@ namespace Jube.Data.Repository
     {
         public Task<ProcessBinding> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ProcessBinding.Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId)
+            return dbContext.ProcessBinding.Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
         public Task<ProcessBinding> GetByEntityAsync(
             short kindId, Guid entityGuid, short decisionKindId, CancellationToken token = default)
         {
-            return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId
+            return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
                                                        && w.EntityKindId == kindId && w.EntityGuid == entityGuid
                                                        && w.DecisionKindId == decisionKindId)
                 .FirstOrDefaultAsync(token);
@@ -42,7 +42,7 @@ namespace Jube.Data.Repository
 
         public Task<List<ProcessBinding>> ListAsync(CancellationToken token = default)
         {
-            return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId)
+            return dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .OrderBy(o => o.EntityKindId).ThenBy(o => o.Id).ToListAsync(token);
         }
 
@@ -52,6 +52,9 @@ namespace Jube.Data.Repository
             model.TenantRegistryId = tenantRegistryId;
             model.CreatedDate = DateTime.UtcNow;
             model.CreatedUser = userName;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
             return model;
@@ -67,8 +70,23 @@ namespace Jube.Data.Repository
 
         public Task DeleteAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ProcessBinding.Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId)
-                .DeleteAsync(token);
+            return dbContext.ProcessBinding
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> DeleteAllAsync(int importId, CancellationToken token = default)
+        {
+            return dbContext.ProcessBinding
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token);
         }
     }
 }

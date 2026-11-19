@@ -355,7 +355,7 @@ namespace Jube.Test.Process
 
             await CompleteTaskAsync(world, request, world.Approver);
 
-            var service = await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), world.Requester,
+            var service = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             var withdrawn = await service.WithdrawAsync(new CaseDecisionRequestWithdrawDto
@@ -450,7 +450,7 @@ namespace Jube.Test.Process
             engine.Activities.Add(new ActivityHistoryItem("review", "Review", "userTask", false, DateTimeOffset.UtcNow,
                 null, null, null));
 
-            var service = await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), world.Requester,
+            var service = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             var detail = await service.GetDetailAsync(request.Id);
@@ -484,14 +484,14 @@ namespace Jube.Test.Process
 
             var id = (await RequestsAsync(world)).Single().Id;
 
-            var detail = await (await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()),
+            var detail = await (await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()),
                 world.Requester, TestLog.NoOp, new NullServiceChangeBus())).GetDetailAsync(id);
 
             detail.Request.State.Should().Be((int)CaseDecisionState.Failed);
             detail.DefinitionKey.Should().BeNull();
             detail.DiagramXml.Should().BeNull();
 
-            var other = await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), world.NoPermission,
+            var other = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.NoPermission,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             (await Record.ExceptionAsync(() => other.GetDetailAsync(id))).Should().NotBeNull(
@@ -531,7 +531,7 @@ namespace Jube.Test.Process
         {
             var (world, request, instance) = await StartRealAsync();
 
-            await (await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), world.Requester,
+            await (await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, new NullServiceChangeBus())).WithdrawAsync(new CaseDecisionRequestWithdrawDto
                 {
                     Id = request.Id,

@@ -33,7 +33,7 @@ namespace Jube.Test.Process
     {
         private async Task<ProcessMapService> ServiceAsync(string user)
         {
-            return await ProcessMapService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+            return await ProcessMapService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
         }
 
         private async Task<Guid> ModelGuidAsync(World world)

@@ -337,7 +337,7 @@ namespace Jube.Service.Process
             DbContext dbContext, StepContext context, CancellationToken token)
         {
             return dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == context.TenantRegistryId
+                .Where(w => w.TenantRegistryId == context.TenantRegistryId && w.Deleted == 0
                             && w.ProcessInstanceId == context.Task.ProcessInstanceId)
                 .OrderBy(o => o.Id)
                 .Select(s => s.CompletedUser)

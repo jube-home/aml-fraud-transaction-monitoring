@@ -42,5 +42,9 @@ namespace Jube.Data.Poco
         [Column][Nullable][Key(18)] public string UpdatedUser { get; set; }
         [Column][Nullable][Key(19)] public int? BindingId { get; set; }
         [Column][NotNull][Key(20)] public short CompletionPolicyId { get; set; }
+        [Column][NotNull][Key(21)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(22)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(23)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(24)] public int? ImportId { get; set; }
     }
 }

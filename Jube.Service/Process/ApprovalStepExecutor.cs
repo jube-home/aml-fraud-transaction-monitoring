@@ -138,7 +138,7 @@ namespace Jube.Service.Process
             DbContext dbContext, StepContext context, string? maker, CancellationToken token)
         {
             var completers = await dbContext.ProcessTaskCompletion
-                .Where(w => w.TenantRegistryId == context.TenantRegistryId
+                .Where(w => w.TenantRegistryId == context.TenantRegistryId && w.Deleted == 0
                             && w.ProcessInstanceId == context.Task.ProcessInstanceId)
                 .OrderBy(o => o.Id).Select(s => s.CompletedUser).ToListAsync(token).ConfigureAwait(false);
 

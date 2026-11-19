@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -25,5 +26,9 @@ namespace Jube.Data.Poco
         [Column][NotNull][Key(2)] public short DayOfWeekId { get; set; }
         [Column][NotNull][Key(3)] public short StartMinute { get; set; }
         [Column][NotNull][Key(4)] public short EndMinute { get; set; }
+        [Column][NotNull][Key(5)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(6)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(7)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(8)] public int? ImportId { get; set; }
     }
 }

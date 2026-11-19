@@ -135,10 +135,10 @@ namespace Jube.Service.Repository.ProcessMap
                 children.Add(("action", (short)ProcessBindingEntityKind.Action, row.Guid, row.Name, row.Workflow));
             }
 
-            var bindings = await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId)
+            var bindings = await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .ToListAsync(token).ConfigureAwait(false);
 
-            var hooks = await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId)
+            var hooks = await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .ToListAsync(token).ConfigureAwait(false);
 
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, string.Empty)

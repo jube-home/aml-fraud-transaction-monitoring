@@ -100,6 +100,11 @@ namespace Jube.Test.Process
 
             if (roleIds.Count > 0)
             {
+                var roleGuids = dbContext.RoleRegistry.Where(w => roleIds.Contains(w.Id)).Select(s => s.Guid);
+
+                await dbContext.CaseWorkflowRole.Where(w => roleGuids.Contains(w.RoleRegistryGuid)).DeleteAsync();
+                await dbContext.CaseWorkflowStatusRole.Where(w => roleGuids.Contains(w.RoleRegistryGuid)).DeleteAsync();
+
                 await dbContext.RoleRegistryPermission.Where(w => roleIds.Contains(w.RoleRegistryId!.Value))
                     .DeleteAsync();
 
@@ -635,7 +640,7 @@ namespace Jube.Test.Process
         private async Task<ProcessStartResultDto> StartAsync(World world, RecordingProcessEngine engine,
             string businessKey)
         {
-            var service = await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), world.WorkerWithAuthority,
+            var service = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), world.WorkerWithAuthority,
                 TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper(),
                 System.Threading.CancellationToken.None,
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
@@ -653,7 +658,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessTaskService> TaskServiceAsync(string user, RecordingProcessEngine engine)
         {
-            return await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
@@ -729,12 +734,13 @@ namespace Jube.Test.Process
             formIds.Add(formId);
 
             var caseKeyValue = $"{DatabaseFixture.Prefix}Tr{Guid.NewGuid():N}";
+            var statusGuid = Guid.NewGuid();
 
             var caseId = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.Case
             {
                 EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
                 CaseWorkflowGuid = workflowGuid,
-                CaseWorkflowStatusGuid = Guid.NewGuid(),
+                CaseWorkflowStatusGuid = statusGuid,
                 CreatedDate = DateTime.UtcNow,
                 Locked = 0,
                 ClosedStatusId = 0,
@@ -752,7 +758,42 @@ namespace Jube.Test.Process
             var (plain, plainRole) = await SeedUserAsync(tenantId, 83, 82);
             var (outsider, _) = await SeedUserAsync(tenantId, 1);
 
+            await GrantCaseVisibilityAsync(workflowGuid, statusGuid, role, plainRole);
+
             return new World(tenantId, formGuid, formId, caseKeyValue, role, plainRole, worker, worker, plain, outsider, caseId);
+        }
+
+        private async Task GrantCaseVisibilityAsync(Guid workflowGuid, Guid statusGuid, params string[] roleNames)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            foreach (var roleName in roleNames)
+            {
+                var roleGuid = await dbContext.RoleRegistry.Where(w => w.Name == roleName).Select(s => s.Guid)
+                    .SingleAsync();
+
+                await dbContext.InsertAsync(new CaseWorkflowRole
+                {
+                    Guid = Guid.NewGuid(),
+                    CaseWorkflowGuid = workflowGuid,
+                    RoleRegistryGuid = roleGuid,
+                    Deleted = 0,
+                    Version = 1,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+
+                await dbContext.InsertAsync(new CaseWorkflowStatusRole
+                {
+                    Guid = Guid.NewGuid(),
+                    CaseWorkflowStatusGuid = statusGuid,
+                    RoleRegistryGuid = roleGuid,
+                    Deleted = 0,
+                    Version = 1,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+            }
         }
 
         private async Task<(string User, string Role)> SeedUserAsync(int tenantId, params int[] permissions)

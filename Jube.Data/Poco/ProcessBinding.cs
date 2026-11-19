@@ -40,5 +40,9 @@ namespace Jube.Data.Poco
         [Column][Nullable][Key(16)] public int? ExpireAfterHours { get; set; }
         [Column][NotNull][Key(17)] public int RequiredApprovers { get; set; }
         [Column][NotNull][Key(18)] public bool AllowOutside { get; set; }
+        [Column][NotNull][Key(19)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(20)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(21)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(22)] public int? ImportId { get; set; }
     }
 }

@@ -28,7 +28,8 @@ namespace Jube.Data.Repository
     {
         public async Task<WorkingCalendarRows> GetAsync(CancellationToken token = default)
         {
-            var calendar = await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
+            var calendar = await dbContext.WorkingCalendar
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             if (calendar is null)
@@ -36,10 +37,10 @@ namespace Jube.Data.Repository
                 return null;
             }
 
-            var days = await dbContext.WorkingCalendarDay.Where(w => w.WorkingCalendarId == calendar.Id)
+            var days = await dbContext.WorkingCalendarDay.Where(w => w.WorkingCalendarId == calendar.Id && w.Deleted == 0)
                 .OrderBy(o => o.DayOfWeekId).ThenBy(o => o.StartMinute).ToListAsync(token).ConfigureAwait(false);
 
-            var holidays = await dbContext.WorkingCalendarHoliday.Where(w => w.WorkingCalendarId == calendar.Id)
+            var holidays = await dbContext.WorkingCalendarHoliday.Where(w => w.WorkingCalendarId == calendar.Id && w.Deleted == 0)
                 .OrderBy(o => o.HolidayDate).ToListAsync(token).ConfigureAwait(false);
 
             return new WorkingCalendarRows(calendar, days, holidays);
@@ -51,7 +52,8 @@ namespace Jube.Data.Repository
         {
             await AdvancedAnalyticsRunGuard.InTransactionAsync(dbContext, async () =>
             {
-                var calendar = await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
+                var calendar = await dbContext.WorkingCalendar
+                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                     .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                 int id;
@@ -80,11 +82,17 @@ namespace Jube.Data.Repository
                         .UpdateAsync(token).ConfigureAwait(false);
                 }
 
-                await dbContext.WorkingCalendarDay.Where(w => w.WorkingCalendarId == id).DeleteAsync(token)
-                    .ConfigureAwait(false);
+                await dbContext.WorkingCalendarDay.Where(w => w.WorkingCalendarId == id && w.Deleted == 0)
+                    .Set(s => s.Deleted, (byte)1)
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, userName)
+                    .UpdateAsync(token).ConfigureAwait(false);
 
-                await dbContext.WorkingCalendarHoliday.Where(w => w.WorkingCalendarId == id).DeleteAsync(token)
-                    .ConfigureAwait(false);
+                await dbContext.WorkingCalendarHoliday.Where(w => w.WorkingCalendarId == id && w.Deleted == 0)
+                    .Set(s => s.Deleted, (byte)1)
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, userName)
+                    .UpdateAsync(token).ConfigureAwait(false);
 
                 foreach (var day in days)
                 {
@@ -109,6 +117,35 @@ namespace Jube.Data.Repository
             }, token).ConfigureAwait(false);
 
             return await GetAsync(token).ConfigureAwait(false);
+        }
+
+        public async Task DeleteAllAsync(int importId, CancellationToken token = default)
+        {
+            var existing = await dbContext.WorkingCalendar
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
+
+            await dbContext.WorkingCalendarDay.Where(w => existing.Contains(w.WorkingCalendarId) && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            await dbContext.WorkingCalendarHoliday
+                .Where(w => existing.Contains(w.WorkingCalendarId) && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token).ConfigureAwait(false);
         }
     }
 }

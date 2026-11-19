@@ -544,10 +544,10 @@ namespace Jube.Service.Repository.ProcessInstance
         private async Task<bool> ReEntrantAsync(string definitionKey, CancellationToken token)
         {
             return await dbContext.ProcessHook.AnyAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                             && w.DefinitionKey == definitionKey && w.ReEntrant, token)
+                                                             && w.Deleted == 0 && w.DefinitionKey == definitionKey && w.ReEntrant, token)
                        .ConfigureAwait(false)
                    || await dbContext.ProcessBinding.AnyAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                                   && w.DefinitionKey == definitionKey && w.ReEntrant,
+                                                                   && w.Deleted == 0 && w.DefinitionKey == definitionKey && w.ReEntrant,
                        token).ConfigureAwait(false);
         }
 

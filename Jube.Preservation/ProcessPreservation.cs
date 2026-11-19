@@ -73,26 +73,46 @@ namespace Jube.Preservation
             foreach (var definition in definitions)
             {
                 definition.TenantRegistryId = 0;
+                definition.ImportId = null;
+            }
+
+            foreach (var version in versions)
+            {
+                version.ImportId = null;
             }
 
             foreach (var offer in offers)
             {
                 offer.TenantRegistryId = 0;
+                offer.ImportId = null;
             }
 
             foreach (var binding in bindings)
             {
                 binding.TenantRegistryId = 0;
+                binding.ImportId = null;
             }
 
             foreach (var hook in hooks)
             {
                 hook.TenantRegistryId = 0;
+                hook.ImportId = null;
             }
 
             foreach (var row in calendars)
             {
                 row.TenantRegistryId = 0;
+                row.ImportId = null;
+            }
+
+            foreach (var day in days)
+            {
+                day.ImportId = null;
+            }
+
+            foreach (var holiday in holidays)
+            {
+                holiday.ImportId = null;
             }
 
             DateTimeKinds.MarkUtc(definitions);
@@ -242,30 +262,35 @@ namespace Jube.Preservation
             return new ProcessImportPlan(guarded, processGuard?.Version ?? 0, skipped, skippedKeys);
         }
 
-        public async Task ClearAsync(CancellationToken token)
+        public async Task ClearAsync(int importId, CancellationToken token)
         {
-            await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+            await new ProcessHookRepository(dbContext, tenantRegistryId, userName).DeleteAllAsync(importId, token)
                 .ConfigureAwait(false);
 
-            await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+            await new ProcessBindingRepository(dbContext, tenantRegistryId, userName).DeleteAllAsync(importId, token)
                 .ConfigureAwait(false);
 
-            await dbContext.ProcessOffer.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+            await new ProcessOfferRepository(dbContext, tenantRegistryId, userName).DeleteAllAsync(importId, token)
                 .ConfigureAwait(false);
 
-            await ClearCalendarAsync(token).ConfigureAwait(false);
-            await ClearDefinitionsAsync(token).ConfigureAwait(false);
+            await new WorkingCalendarRepository(dbContext, tenantRegistryId, userName)
+                .DeleteAllAsync(importId, token).ConfigureAwait(false);
+
+            await ClearDefinitionsAsync(importId, token).ConfigureAwait(false);
         }
 
         public async Task ImportAsync(ProcessPayload payload, ProcessImportPlan plan,
-            ProcessImportReferences references, CancellationToken token)
+            ProcessImportReferences references, int importId, CancellationToken token)
         {
-            await ImportDefinitionsAsync(payload, plan, plan.SkippedKeys, token).ConfigureAwait(false);
-            await InsertBindingsOffersAndHooksAsync(payload, references, plan.SkippedKeys, token).ConfigureAwait(false);
-            await InsertCalendarAsync(payload, token).ConfigureAwait(false);
+            await ImportDefinitionsAsync(payload, plan, plan.SkippedKeys, importId, token).ConfigureAwait(false);
+
+            await InsertBindingsOffersAndHooksAsync(payload, references, plan.SkippedKeys, importId, token)
+                .ConfigureAwait(false);
+
+            await InsertCalendarAsync(payload, importId, token).ConfigureAwait(false);
         }
 
-        private async Task ClearDefinitionsAsync(CancellationToken token)
+        private async Task ClearDefinitionsAsync(int importId, CancellationToken token)
         {
             var definitionRepository = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
             var versionRepository = new ProcessDefinitionVersionRepository(dbContext, userName);
@@ -289,14 +314,12 @@ namespace Jube.Preservation
 
                 foreach (var gone in versions.Where(w => !versionsInUse.Contains(w.Id)))
                 {
-                    await dbContext.ProcessDefinitionVersion.Where(w => w.Id == gone.Id)
-                        .DeleteAsync(token).ConfigureAwait(false);
+                    await versionRepository.DeleteAsync(gone.Id, importId, token).ConfigureAwait(false);
                 }
 
                 if (versions.All(a => !versionsInUse.Contains(a.Id)))
                 {
-                    await dbContext.ProcessDefinition.Where(w => w.Id == local.Id).DeleteAsync(token)
-                        .ConfigureAwait(false);
+                    await definitionRepository.DeleteAsync(local.Id, importId, token).ConfigureAwait(false);
                 }
                 else
                 {
@@ -307,7 +330,7 @@ namespace Jube.Preservation
         }
 
         private async Task ImportDefinitionsAsync(ProcessPayload payload, ProcessImportPlan plan,
-            IReadOnlySet<string> skippedKeys, CancellationToken token)
+            IReadOnlySet<string> skippedKeys, int importId, CancellationToken token)
         {
             var definitionRepository = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
             var versionRepository = new ProcessDefinitionVersionRepository(dbContext, userName);
@@ -333,7 +356,8 @@ namespace Jube.Preservation
                     {
                         DefinitionKey = incoming.DefinitionKey,
                         KindId = incoming.KindId,
-                        Name = incoming.Name
+                        Name = incoming.Name,
+                        ImportId = importId
                     }, token).ConfigureAwait(false)).Id;
                 }
                 else
@@ -409,7 +433,8 @@ namespace Jube.Preservation
                         TopicsJson = version.TopicsJson,
                         CalledKeysJson = version.CalledKeysJson,
                         DecisionKeysJson = version.DecisionKeysJson,
-                        GuardVersion = version.GuardVersion
+                        GuardVersion = version.GuardVersion,
+                        ImportId = importId
                     };
 
                     CopyLifecycle(version, inserted, guarded, plan.GuardVersion);
@@ -469,7 +494,8 @@ namespace Jube.Preservation
         }
 
         private async Task InsertBindingsOffersAndHooksAsync(ProcessPayload payload,
-            ProcessImportReferences references, IReadOnlySet<string> skippedKeys, CancellationToken token)
+            ProcessImportReferences references, IReadOnlySet<string> skippedKeys, int importId,
+            CancellationToken token)
         {
             var bindingRepository = new ProcessBindingRepository(dbContext, tenantRegistryId, userName);
             var hookRepository = new ProcessHookRepository(dbContext, tenantRegistryId, userName);
@@ -492,7 +518,8 @@ namespace Jube.Preservation
                     DefinitionKey = offer.DefinitionKey,
                     SortOrder = offer.SortOrder,
                     CreatedUser = userName,
-                    CreatedDate = DateTime.UtcNow
+                    CreatedDate = DateTime.UtcNow,
+                    ImportId = importId
                 }, token: token).ConfigureAwait(false);
             }
 
@@ -508,6 +535,7 @@ namespace Jube.Preservation
                 binding.EntityGuid = entityGuid;
                 binding.UpdatedDate = null;
                 binding.UpdatedUser = null;
+                binding.ImportId = importId;
 
                 bindingIdMap[oldId] = (await bindingRepository.InsertAsync(binding, token).ConfigureAwait(false)).Id;
             }
@@ -536,27 +564,13 @@ namespace Jube.Preservation
 
                 hook.UpdatedDate = null;
                 hook.UpdatedUser = null;
+                hook.ImportId = importId;
 
                 await hookRepository.InsertAsync(hook, token).ConfigureAwait(false);
             }
         }
 
-        private async Task ClearCalendarAsync(CancellationToken token)
-        {
-            var existing = await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
-                .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
-
-            await dbContext.WorkingCalendarDay.Where(w => existing.Contains(w.WorkingCalendarId))
-                .DeleteAsync(token).ConfigureAwait(false);
-
-            await dbContext.WorkingCalendarHoliday.Where(w => existing.Contains(w.WorkingCalendarId))
-                .DeleteAsync(token).ConfigureAwait(false);
-
-            await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
-                .DeleteAsync(token).ConfigureAwait(false);
-        }
-
-        private async Task InsertCalendarAsync(ProcessPayload payload, CancellationToken token)
+        private async Task InsertCalendarAsync(ProcessPayload payload, int importId, CancellationToken token)
         {
             var calendar = payload.WorkingCalendar?.FirstOrDefault();
 
@@ -575,7 +589,8 @@ namespace Jube.Preservation
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
                 UpdatedUser = userName,
-                UpdatedDate = DateTime.UtcNow
+                UpdatedDate = DateTime.UtcNow,
+                ImportId = importId
             }, token: token).ConfigureAwait(false);
 
             foreach (var day in (payload.WorkingCalendarDay ?? []).Where(w => w.WorkingCalendarId == oldId))
@@ -585,7 +600,8 @@ namespace Jube.Preservation
                     WorkingCalendarId = newId,
                     DayOfWeekId = day.DayOfWeekId,
                     StartMinute = day.StartMinute,
-                    EndMinute = day.EndMinute
+                    EndMinute = day.EndMinute,
+                    ImportId = importId
                 }, token: token).ConfigureAwait(false);
             }
 
@@ -595,7 +611,8 @@ namespace Jube.Preservation
                 {
                     WorkingCalendarId = newId,
                     HolidayDate = holiday.HolidayDate.Date,
-                    Name = holiday.Name
+                    Name = holiday.Name,
+                    ImportId = importId
                 }, token: token).ConfigureAwait(false);
             }
         }

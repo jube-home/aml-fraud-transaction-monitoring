@@ -109,7 +109,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var id = await AddXPathAsync(world);
 
-            var starter = await ApprovalProcessService.CreateAsync(Track(fx.GetDbContext()), world.Approver,
+            var starter = await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => starter.StartAsync(Kind, id, 1)))
@@ -120,7 +120,7 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(() => starter.StartAsync(Kind, id, 7)))
                 .Should().BeOfType<ConflictException>("version 7 is not the current version");
 
-            var none = await ApprovalProcessService.CreateAsync(Track(fx.GetDbContext()), world.NoPermission,
+            var none = await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.NoPermission,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => none.StartAsync(Kind, id, 1))).Should().BeOfType<ForbiddenException>();
@@ -148,7 +148,7 @@ namespace Jube.Test.Process
 
             await BindModelAsync(world, outside: false);
 
-            var approver = await EntityApprovalService.CreateAsync(Track(fx.GetDbContext()), world.Approver,
+            var approver = await EntityApprovalService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
                 TestLog.NoOp, 1);
 
             (await Record.ExceptionAsync(() => approver.ApproveAsync(Kind, id, 1)))
@@ -285,7 +285,7 @@ namespace Jube.Test.Process
                 "review", "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
                 DateTimeOffset.UtcNow), role));
 
-            var listed = (await (await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), world.Approver,
+            var listed = (await (await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver,
                 TestLog.NoOp, new NullServiceChangeBus(), engine, new ProcessTenantMapper())).ListAsync())
                 .Should().ContainSingle().Subject;
 
@@ -351,7 +351,7 @@ namespace Jube.Test.Process
 
         private async Task StartAsync(World world, int id)
         {
-            await (await ApprovalProcessService.CreateAsync(Track(fx.GetDbContext()), world.Approver, TestLog.NoOp, 1))
+            await (await ApprovalProcessService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver, TestLog.NoOp, 1))
                 .StartAsync(Kind, id, 1);
         }
 

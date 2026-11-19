@@ -313,7 +313,7 @@ namespace Jube.Test.Process
             engine.Tasks.Add((new ProcessTask("review-1", "Review the request", null, "review", "engine-1",
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow), role));
 
-            var service = await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), world.Approver, TestLog.NoOp,
+            var service = await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Approver, TestLog.NoOp,
                 new Jube.Service.Reactivity.NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = (await service.ListAsync()).Should().ContainSingle().Subject;

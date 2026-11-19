@@ -52,7 +52,7 @@ namespace Jube.Service.Process.Library
                                 RETURN;
                             END IF;
 
-                            IF NOT EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = {sentinelProcess}) THEN
+                            IF NOT EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = {sentinelProcess}) THEN
                                 RETURN;
                             END IF;
 
@@ -133,21 +133,21 @@ namespace Jube.Service.Process.Library
                                 INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
                                 SELECT gen_random_uuid(), v_tenant, 4, v_workflow, o.key, 20 + o.sort, 'Administrator', now() at time zone 'utc'
                                 FROM (VALUES {offers}) AS o(key, sort)
-                                WHERE EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = o.key)
+                                WHERE EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = o.key)
                                 ON CONFLICT DO NOTHING;
 
                                 UPDATE "ProcessBinding" b SET "DefinitionKey" = {hold}, "Enabled" = true, "RequiredApprovers" = 2
-                                WHERE b."TenantRegistryId" = v_tenant AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow AND b."DecisionKindId" IN (4, 5)
+                                WHERE b."TenantRegistryId" = v_tenant AND b."Deleted" = 0 AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow AND b."DecisionKindId" IN (4, 5)
                                   AND b."DefinitionKey" = 'decision-review' AND b."Enabled" = false AND b."UpdatedUser" IS NULL
-                                  AND EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = {hold});
+                                  AND EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = {hold});
 
                                 UPDATE "ProcessBinding" b SET "Enabled" = true
-                                WHERE b."TenantRegistryId" = v_tenant AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow AND b."DecisionKindId" = 3
+                                WHERE b."TenantRegistryId" = v_tenant AND b."Deleted" = 0 AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow AND b."DecisionKindId" = 3
                                   AND b."DefinitionKey" = 'decision-review' AND b."Enabled" = false AND b."UpdatedUser" IS NULL;
 
                                 SELECT s."Guid" INTO v_fraudulent FROM "CaseWorkflowStatus" s WHERE s."CaseWorkflowId" = v_workflow_id AND s."Name" = 'Fraudulent' AND coalesce(s."Deleted", 0) = 0 LIMIT 1;
 
-                                IF v_fraudulent IS NOT NULL AND EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = 'decision-two-reviews') THEN
+                                IF v_fraudulent IS NOT NULL AND EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = 'decision-two-reviews') THEN
                                     INSERT INTO "ProcessBinding" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "ModeId", "VariableMappingJson", "ReEntrant", "Enabled", "CreatedDate", "CreatedUser", "DecisionKindId", "CompletionPolicyId", "RequiredApprovers", "AllowOutside")
                                     VALUES (gen_random_uuid(), v_tenant, 3, v_fraudulent, 'decision-two-reviews', 2, '{}', false, true, now() at time zone 'utc', 'Administrator', 2, 0, 2, true)
                                     ON CONFLICT DO NOTHING;

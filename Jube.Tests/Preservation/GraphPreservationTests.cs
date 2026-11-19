@@ -311,9 +311,13 @@ namespace Jube.Test.Preservation
             var states = await dbContext.GraphBuildState.Where(w => w.TenantRegistryId == source.Tenant.Id)
                 .ToListAsync();
 
-            states.Should().ContainSingle().Which.GraphRegistryEdgeGuid.Should().Be(source.CaseEdgeGuid,
+            states.Single(s => s.GraphRegistryEdgeGuid == source.CaseEdgeGuid).LastArchiveKeyId.Should().Be(700,
                 "an event edge is rebuilt from its definition, but the case edge counts cases that must not be " +
                 "counted twice");
+
+            states.Where(s => s.GraphRegistryEdgeGuid == source.EventEdgeGuid).Should().OnlyContain(
+                s => s.LastArchiveKeyId == 0 && s.Nodes == 0 && s.Edges == 0 && s.Events == 0 && s.StateId == 1,
+                "the build state of an event edge is reset in place, because the application role cannot delete it");
 
             var roles = await dbContext.GraphRegistryRole.Where(w => w.GraphRegistryGuid == source.RegistryGuid)
                 .ToListAsync();

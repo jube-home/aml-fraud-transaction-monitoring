@@ -233,7 +233,7 @@ namespace Jube.Test.Process
 
         protected async Task<CaseService> CaseServiceAsync(string user)
         {
-            return await CaseService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp, localizers,
+            return await CaseService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
                 jsonSerializationHelper, TestLog.NoOp);
@@ -241,7 +241,7 @@ namespace Jube.Test.Process
 
         protected async Task<ProcessBindingService> BindingServiceAsync(string user)
         {
-            return await ProcessBindingService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessBindingService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus());
         }
 

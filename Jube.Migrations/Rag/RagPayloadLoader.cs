@@ -41,7 +41,8 @@ namespace Jube.Migrations.Rag
             var assembly = typeof(RagPayloadLoader).Assembly;
             var payload = PayloadResources(assembly, resourceToken);
 
-            using var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("ConnectionString"));
+            using var connection = new NpgsqlConnection(dynamicEnvironment.AppSettings("MigrationConnectionString")
+                                                         ?? dynamicEnvironment.AppSettings("ConnectionString"));
             connection.Open();
 
             using var transaction = connection.BeginTransaction();

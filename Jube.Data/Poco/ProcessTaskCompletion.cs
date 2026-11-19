@@ -30,5 +30,8 @@ namespace Jube.Data.Poco
         [Column][NotNull][Key(6)] public DateTime StartedDate { get; set; }
         [Column][Nullable][Key(7)] public DateTime? AcknowledgedDate { get; set; }
         [Column][Nullable][Key(8)] public string TaskDefinitionKey { get; set; }
+        [Column][NotNull][Key(9)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(10)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(11)] public string DeletedUser { get; set; }
     }
 }

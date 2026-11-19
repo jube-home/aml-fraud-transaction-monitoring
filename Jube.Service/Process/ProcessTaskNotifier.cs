@@ -40,7 +40,7 @@ namespace Jube.Service.Process
 
         public async Task<ProcessNotifySweepResult> SweepOnceAsync(CancellationToken token = default)
         {
-            var tenants = await dbContext.ProcessDefinition.Select(s => s.TenantRegistryId).Distinct()
+            var tenants = await dbContext.ProcessDefinition.Where(w => w.Deleted == 0).Select(s => s.TenantRegistryId).Distinct()
                 .ToListAsync(token).ConfigureAwait(false);
 
             int notified = 0, resolved = 0, failed = 0;
@@ -204,7 +204,7 @@ namespace Jube.Service.Process
             var emailer = email is { Enabled: true } ? new ProcessTaskEmailer(dbContext, tenant, email, log) : null;
 
             var names = await dbContext.ProcessDefinition
-                .Where(w => w.TenantRegistryId == tenant && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
+                .Where(w => w.TenantRegistryId == tenant && w.Deleted == 0 && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
                 .Select(s => new { s.DefinitionKey, s.Name }).ToListAsync(token).ConfigureAwait(false);
 
             var processNames = names.ToDictionary(n => n.DefinitionKey, n => n.Name, StringComparer.Ordinal);

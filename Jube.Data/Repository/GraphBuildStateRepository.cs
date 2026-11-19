@@ -58,7 +58,15 @@ namespace Jube.Data.Repository
             return dbContext.GraphBuildState
                 .Where(s => s.TenantRegistryId == tenantRegistryId
                             && graphRegistryEdgeGuids.Contains(s.GraphRegistryEdgeGuid))
-                .DeleteAsync(token);
+                .Set(s => s.LastArchiveKeyId, 0L)
+                .Set(s => s.Nodes, 0L)
+                .Set(s => s.Edges, 0L)
+                .Set(s => s.Events, 0L)
+                .Set(s => s.LastRunDate, (DateTime?)null)
+                .Set(s => s.LastBatchMilliseconds, (int?)null)
+                .Set(s => s.StateId, (byte)1)
+                .Set(s => s.Error, (string)null)
+                .UpdateAsync(token);
         }
 
         public Task UpdateAsync(GraphBuildState state, CancellationToken token = default)

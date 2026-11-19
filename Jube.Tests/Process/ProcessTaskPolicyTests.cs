@@ -181,7 +181,7 @@ namespace Jube.Test.Process
 
             await using (var dbContext = fx.GetDbContext())
             {
-                (await dbContext.ProcessTaskClaim.SingleAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant)).ClaimedUser
+                (await dbContext.ProcessTaskClaim.SingleAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant && w.Deleted == 0)).ClaimedUser
                     .Should().Be(world.Approver);
             }
 
@@ -299,7 +299,7 @@ namespace Jube.Test.Process
 
             await using var check = fx.GetDbContext();
 
-            (await check.ProcessTaskClaim.CountAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant)).Should().Be(0);
+            (await check.ProcessTaskClaim.CountAsync(w => w.EngineTaskId == "t1" && w.TenantRegistryId == world.Tenant && w.Deleted == 0)).Should().Be(0);
         }
 
         [Fact]
@@ -330,7 +330,7 @@ namespace Jube.Test.Process
 
             await using var check = fx.GetDbContext();
 
-            (await check.ProcessTaskClaim.Where(w => w.TenantRegistryId == world.Tenant)
+            (await check.ProcessTaskClaim.Where(w => w.TenantRegistryId == world.Tenant && w.Deleted == 0)
                 .Select(s => s.EngineTaskId).ToListAsync()).Should().Equal("held");
         }
 
@@ -344,7 +344,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessTaskService> Service(string user)
         {
-            return await ProcessTaskService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 

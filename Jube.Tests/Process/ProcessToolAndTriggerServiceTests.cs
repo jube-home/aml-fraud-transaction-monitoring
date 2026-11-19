@@ -33,12 +33,12 @@ namespace Jube.Test.Process
     {
         private async Task<ProcessToolService> ToolsAsync(string? user)
         {
-            return await ProcessToolService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+            return await ProcessToolService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
         }
 
         private async Task<ProcessTriggerService> TriggersAsync(string? user)
         {
-            return await ProcessTriggerService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessTriggerService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus());
         }
 

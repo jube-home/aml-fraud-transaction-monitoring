@@ -31,7 +31,7 @@ namespace Jube.Data.Repository
         public Task<List<ProcessOffer>> ListAsync(CancellationToken token = default)
         {
             return dbContext.ProcessOffer
-                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .OrderBy(o => o.EntityKindId).ThenBy(o => o.EntityGuid).ThenBy(o => o.SortOrder).ThenBy(o => o.Id)
                 .ToListAsync(token);
         }
@@ -40,7 +40,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessOffer
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityKindId == entityKindId
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.EntityKindId == entityKindId
                                                                    && w.EntityGuid == entityGuid)
                 .OrderBy(o => o.SortOrder).ThenBy(o => o.Id)
                 .ToListAsync(token);
@@ -70,9 +70,13 @@ namespace Jube.Data.Repository
             await AdvancedAnalyticsRunGuard.InTransactionAsync(dbContext, async () =>
             {
                 await dbContext.ProcessOffer
-                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityKindId == entityKindId
+                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                                                                       && w.EntityKindId == entityKindId
                                                                        && w.EntityGuid == entityGuid)
-                    .DeleteAsync(token).ConfigureAwait(false);
+                    .Set(s => s.Deleted, (byte)1)
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, userName)
+                    .UpdateAsync(token).ConfigureAwait(false);
 
                 for (var i = 0; i < definitionKeys.Count; i++)
                 {
@@ -91,6 +95,17 @@ namespace Jube.Data.Repository
             }, token).ConfigureAwait(false);
 
             return await ListForEntityAsync(entityKindId, entityGuid, token).ConfigureAwait(false);
+        }
+
+        public Task<int> DeleteAllAsync(int importId, CancellationToken token = default)
+        {
+            return dbContext.ProcessOffer
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token);
         }
     }
 }

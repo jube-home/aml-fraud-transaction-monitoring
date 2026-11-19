@@ -39,7 +39,7 @@ namespace Jube.Test.Process
 
         private ProcessDecisionCollector Collector()
         {
-            return new ProcessDecisionCollector(Track(fx.GetDbContext()), engine, mapper, TestLog.NoOp);
+            return new ProcessDecisionCollector(Track(fx.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
         }
 
         private DecisionEvaluation History(World world, string id, string? engineInstance, DateTimeOffset? at = null,
@@ -96,7 +96,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessDecisionLogService> ServiceAsync(string user)
         {
-            return await ProcessDecisionLogService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp);
+            return await ProcessDecisionLogService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp);
         }
 
         [Fact]
@@ -215,7 +215,7 @@ namespace Jube.Test.Process
 
             (await Collector().SweepOnceAsync()).Should().Be(0);
 
-            var repository = new Jube.Data.Repository.ProcessDecisionLogRepository(Track(fx.GetDbContext()), world.Tenant);
+            var repository = new Jube.Data.Repository.ProcessDecisionLogRepository(Track(fx.GetApplicationDbContext()), world.Tenant);
 
             (await repository.CountOutstandingAsync()).Should().Be(1);
             (await repository.CountExhaustedAsync(ProcessDecisionRecorder.MaximumAttempts)).Should().Be(1);
@@ -248,7 +248,7 @@ namespace Jube.Test.Process
             }];
             engine.StandaloneHistoryId = "dec-7";
 
-            var evaluator = new ProcessDecisionEvaluator(Track(fx.GetDbContext()), engine, mapper, TestLog.NoOp);
+            var evaluator = new ProcessDecisionEvaluator(Track(fx.GetApplicationDbContext()), engine, mapper, TestLog.NoOp);
 
             var result = await evaluator.EvaluateAsync(world.Tenant, "review_routing",
                 new System.Collections.Generic.Dictionary<string, ProcessVariable>

@@ -2359,6 +2359,16 @@ Collection: Database.
 | `EveryByDesignExemptionPointsAtARealFileAndStatesItsReason`  | Fact | Every by design exemption points at a real file and states its reason.  |
 | `EveryGuidJoinOrLookupOnASoftDeletedTableAlsoFiltersDeleted` | Fact | Every guid join or lookup on a soft deleted table also filters deleted. |
 
+### ProcessConfigurationSoftDeleteConventionTests
+
+`Jube.Test.Convention.ProcessConfigurationSoftDeleteConventionTests` — 3 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryByDesignExemptionPointsAtARealFileAndStatesItsReason` | Fact | Every by design exemption points at a real file and states its reason. |
+| `EveryTableTheConventionNamesCarriesTheSoftDeleteColumns` | Fact | Each process configuration and task table carries Deleted, DeletedDate and DeletedUser. |
+| `ProcessConfigurationAndRuntimeTablesAreNeverDeletedPhysicallyAndAlwaysReadWithTheDeletedFilter` | Fact | None of those tables is deleted from physically, in LINQ or raw SQL, and every read of one filters Deleted, because the application database role has no DELETE grant and a logically deleted row must not be read as live. |
+
 ### DataLayerSchemaConventionTests
 
 `Jube.Test.Convention.DataLayerSchemaConventionTests` — 2 tests. Category: Service. Collection: Database.

@@ -127,7 +127,8 @@ namespace Jube.Service.Process
             {
                 if (existing is null)
                 {
-                    await instances.DeleteUnconfirmedAsync(row!.Id, CancellationToken.None).ConfigureAwait(false);
+                    await instances.AbandonUnconfirmedAsync(row!.Id, "The process engine did not start the instance.",
+                        CancellationToken.None).ConfigureAwait(false);
                 }
 
                 throw;

@@ -79,11 +79,16 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task<int> DeleteUnconfirmedAsync(long id, CancellationToken token = default)
+        public Task<int> AbandonUnconfirmedAsync(long id, string note, CancellationToken token = default)
         {
             return dbContext.ProcessInstance
                 .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.EngineInstanceId == null)
-                .DeleteAsync(token);
+                .Set(s => s.DedupKey, s => s.DedupKey + ":abandoned:" + s.Id)
+                .Set(s => s.StateId, (short)4)
+                .Set(s => s.EndedDate, DateTime.UtcNow)
+                .Set(s => s.EndedUser, s => s.StartedUser)
+                .Set(s => s.EndedNote, note)
+                .UpdateAsync(token);
         }
 
         public Task<List<ProcessInstance>> ListAsync(string businessKey, string definitionKey, int limit,

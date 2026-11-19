@@ -29,5 +29,9 @@ namespace Jube.Data.Poco
         [Column][NotNull][Key(5)] public string Name { get; set; }
         [Column][Nullable][Key(6)] public DateTime? CreatedDate { get; set; }
         [Column][Nullable][Key(7)] public string CreatedUser { get; set; }
+        [Column][NotNull][Key(8)] public byte Deleted { get; set; }
+        [Column][Nullable][Key(9)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(10)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(11)] public int? ImportId { get; set; }
     }
 }

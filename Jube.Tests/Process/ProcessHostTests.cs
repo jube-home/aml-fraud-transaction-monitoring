@@ -185,8 +185,16 @@ namespace Jube.Test.Process
 
             await using var dbContext = fx.GetDbContext();
 
-            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant)).Should().Be(1,
-                "a start the engine never accepted must not leave a record that blocks the retry");
+            (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant && w.StateId == 1)).Should()
+                .Be(1, "a start the engine never accepted must not leave a running record that blocks the retry");
+
+            var abandoned = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenant && w.StateId == 4).ToListAsync();
+
+            abandoned.Should().ContainSingle().Which.EngineInstanceId.Should().BeNull(
+                "the application role cannot delete the record, so it is ended as cancelled and kept");
+
+            abandoned[0].DedupKey.Should().Contain(":abandoned:");
         }
 
         [Fact]
@@ -747,7 +755,7 @@ namespace Jube.Test.Process
 
         private async Task<ProcessBindingService> BindingServiceAsync(int tenant)
         {
-            return await ProcessBindingService.CreateAsync(Track(fx.GetDbContext()), await SeedUserAsync(tenant, 85),
+            return await ProcessBindingService.CreateAsync(Track(fx.GetApplicationDbContext()), await SeedUserAsync(tenant, 85),
                 TestLog.NoOp, new NullServiceChangeBus());
         }
 
@@ -974,13 +982,13 @@ namespace Jube.Test.Process
 
         private async Task<ProcessInstanceService> InstanceServiceAsync(string userName, RecordingProcessEngine engine)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), userName, TestLog.NoOp,
+            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         private async Task<ProcessHookService> HookServiceAsync(string userName)
         {
-            return await ProcessHookService.CreateAsync(Track(fx.GetDbContext()), userName, TestLog.NoOp,
+            return await ProcessHookService.CreateAsync(Track(fx.GetApplicationDbContext()), userName, TestLog.NoOp,
                 new NullServiceChangeBus());
         }
 

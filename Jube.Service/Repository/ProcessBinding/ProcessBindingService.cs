@@ -345,8 +345,12 @@ namespace Jube.Service.Repository.ProcessBinding
 
                 await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
-                await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == row.Id)
-                    .DeleteAsync(token).ConfigureAwait(false);
+                await dbContext.ProcessHook
+                    .Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == row.Id && w.Deleted == 0)
+                    .Set(s => s.Deleted, (byte)1)
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, userName)
+                    .UpdateAsync(token).ConfigureAwait(false);
                 await repository.DeleteAsync(row.Id, token).ConfigureAwait(false);
 
                 await transaction.CommitAsync(token).ConfigureAwait(false);
@@ -370,7 +374,7 @@ namespace Jube.Service.Repository.ProcessBinding
             }
 
             var hook = await dbContext.ProcessHook
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == binding.Id)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.BindingId == binding.Id && w.Deleted == 0)
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
             var isNew = hook is null;

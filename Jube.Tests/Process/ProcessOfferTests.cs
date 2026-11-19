@@ -358,13 +358,13 @@ namespace Jube.Test.Process
 
         private async Task<ProcessOfferService> OfferServiceAsync(string user, bool anyWhenNone = false)
         {
-            return await ProcessOfferService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessOfferService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 CancellationToken.None, Environment(anyWhenNone));
         }
 
         private async Task<ProcessInstanceService> InstanceServiceAsync(string user, bool anyWhenNone = false)
         {
-            return await ProcessInstanceService.CreateAsync(Track(fx.GetDbContext()), user, TestLog.NoOp,
+            return await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
                 new NullServiceChangeBus(), engine, new ProcessTenantMapper(), CancellationToken.None,
                 Environment(anyWhenNone));
         }

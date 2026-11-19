@@ -28,20 +28,20 @@ namespace Jube.Data.Repository
         public Task<List<ProcessHook>> ListAsync(CancellationToken token = default)
         {
             return dbContext.ProcessHook
-                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .OrderBy(o => o.Name).ThenBy(o => o.Id)
                 .ToListAsync(token);
         }
 
         public Task<int> CountEnabledAsync(CancellationToken token = default)
         {
-            return dbContext.ProcessHook.CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.Enabled, token);
+            return dbContext.ProcessHook.CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled, token);
         }
 
         public Task<ProcessHook> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.ProcessHook
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId)
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
@@ -49,7 +49,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.ProcessHook
-                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Enabled && w.EventKindId == eventKindId
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled && w.EventKindId == eventKindId
                             && (w.ScopeId == null || w.ScopeId == scopeId))
                 .OrderBy(o => o.Id)
                 .ToListAsync(token);
@@ -61,6 +61,9 @@ namespace Jube.Data.Repository
             model.TenantRegistryId = tenantRegistryId;
             model.CreatedDate = DateTime.UtcNow;
             model.CreatedUser = userName;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
@@ -77,8 +80,22 @@ namespace Jube.Data.Repository
         public Task<int> DeleteAsync(int id, CancellationToken token = default)
         {
             return dbContext.ProcessHook
-                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId)
-                .DeleteAsync(token);
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> DeleteAllAsync(int importId, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
+                .Set(s => s.Deleted, (byte)1)
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .Set(s => s.DeletedUser, userName)
+                .Set(s => s.ImportId, importId)
+                .UpdateAsync(token);
         }
     }
 }

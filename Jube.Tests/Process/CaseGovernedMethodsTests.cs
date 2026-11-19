@@ -217,7 +217,7 @@ namespace Jube.Test.Process
                 Reason = "Not a genuine payment"
             };
 
-            var service = await CaseHoldService.CreateAsync(Track(fx.GetDbContext()), world.Requester, TestLog.NoOp,
+            var service = await CaseHoldService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester, TestLog.NoOp,
                 Localizers, new NullServiceChangeBus(), TestDynamicEnvironment.Create(
                     new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }), TestLog.NoOp);
 
@@ -244,7 +244,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var (macroId, macroGuid) = await AddMacroAsync(world);
 
-            var service = await CaseWorkflowMacroExecutionService.CreateAsync(Track(fx.GetDbContext()),
+            var service = await CaseWorkflowMacroExecutionService.CreateAsync(Track(fx.GetApplicationDbContext()),
                 world.Requester, TestLog.NoOp, Localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
@@ -276,7 +276,7 @@ namespace Jube.Test.Process
 
             await BindAsync(world, CaseDecisionKind.Form, formGuid);
 
-            var service = await CaseWorkflowFormEntryService.CreateAsync(Track(fx.GetDbContext()), world.Requester,
+            var service = await CaseWorkflowFormEntryService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, Localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
@@ -320,7 +320,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var (actionId, actionGuid) = await AddActionAsync(world);
 
-            var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(Track(fx.GetDbContext()),
+            var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(Track(fx.GetApplicationDbContext()),
                 world.Requester, TestLog.NoOp, Localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
@@ -391,7 +391,7 @@ namespace Jube.Test.Process
                 }
 
                 var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(
-                    Track(fx.GetDbContext()), world.Requester, TestLog.NoOp, Localizers, new NullServiceChangeBus(),
+                    Track(fx.GetApplicationDbContext()), world.Requester, TestLog.NoOp, Localizers, new NullServiceChangeBus(),
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {
                         ["ConnectionString"] = fx.ConnectionString

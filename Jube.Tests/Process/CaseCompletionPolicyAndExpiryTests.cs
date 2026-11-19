@@ -60,7 +60,7 @@ namespace Jube.Test.Process
         public async Task AHookOrBindingCanHoldACaseOnlyWithAPolicyThatMakesSenseForItAsync()
         {
             var world = await SeedAsync(bind: false);
-            var hooks = await ProcessHookService.CreateAsync(Track(fx.GetDbContext()), world.Administrator,
+            var hooks = await ProcessHookService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Administrator,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             ProcessHookDto Hook(int policy, int mode = 1) => new()
@@ -218,7 +218,7 @@ namespace Jube.Test.Process
             var tenantMapper = new ProcessTenantMapper();
 
             async Task<ProcessInstanceService> Service(string user) => await ProcessInstanceService.CreateAsync(
-                Track(fx.GetDbContext()), user, TestLog.NoOp, new NullServiceChangeBus(), engine, tenantMapper);
+                Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, new NullServiceChangeBus(), engine, tenantMapper);
 
             (await Record.ExceptionAsync(async () => await (await Service(world.Requester)).CancelAsync(instance, "x")))
                 .Should().BeOfType<ForbiddenException>("it needs permission 84");
@@ -377,7 +377,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var mine = await RequestCloseAsync(world);
 
-            var own = await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), world.Requester,
+            var own = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), world.Requester,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             await own.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = mine.Id, Reason = "mistake" });
@@ -390,7 +390,7 @@ namespace Jube.Test.Process
             var other = await SeedAsync();
             var theirs = await RequestCloseAsync(other);
 
-            var admin = await CaseDecisionRequestService.CreateAsync(Track(fx.GetDbContext()), other.Administrator,
+            var admin = await CaseDecisionRequestService.CreateAsync(Track(fx.GetApplicationDbContext()), other.Administrator,
                 TestLog.NoOp, new NullServiceChangeBus());
 
             await admin.WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = theirs.Id, Reason = "wrong queue" });
