@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>გამოიყენეთ ინსტალაციის პარამეტრი</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>ხატულა, რომელიც იხატება საწყის კვანძზე და მისი კვანძის ტიპის ლეგენდაში, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ გრაფმა გასაღების სახელიდან აირჩიოს. როცა ორი წიბოს განსაზღვრება ერთსა და იმავე კვანძის ტიპს სხვადასხვა ხატულას აძლევს, მოქმედებს უმცირესი იდენტიფიკატორის მქონე განსაზღვრების ხატულა.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>ხატულა, რომელიც იხატება სამიზნე კვანძზე და მისი კვანძის ტიპის ლეგენდაში, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ გრაფმა გასაღების სახელიდან აირჩიოს.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>ხატულა, რომელიც გრაფში თვით ბმულზე და ლეგენდაში ჩანს, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ ბმული ჩვეულებრივ ხაზად გამოჩნდეს.</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

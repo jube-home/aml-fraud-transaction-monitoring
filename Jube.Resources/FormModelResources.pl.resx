@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>Użyj ustawienia instalacji</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>Ikona rysowana na węźle początkowym oraz w legendzie dla jego typu węzła, wybierana z zestawu Lucide. Pozostaw puste, aby graf dobrał ją na podstawie nazwy klucza. Gdy dwie definicje krawędzi nadają temu samemu typowi węzła różne ikony, wygrywa ta z niższym identyfikatorem.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>Ikona rysowana na węźle końcowym oraz w legendzie dla jego typu węzła, wybierana z zestawu Lucide. Pozostaw puste, aby graf dobrał ją na podstawie nazwy klucza.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>Ikona wyświetlana na samym łączu w grafie oraz w legendzie, wybierana z zestawu Lucide. Pozostaw puste, aby łącze było zwykłą linią.</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

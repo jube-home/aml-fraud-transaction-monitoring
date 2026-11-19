@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Charting.Diagrams.Icons;
 using Jube.Data.Concurrency;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -441,6 +442,18 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                 log.Error($"GraphRegistryEdge.Keys: unexpected failure user={userName}", ex);
                 throw;
             }
+        }
+
+        public List<GraphIconDto> Icons()
+        {
+            EnsurePermitted("GraphRegistryEdge.Icons", writePermissions);
+
+            return GraphIcons.Names.Select(name =>
+            {
+                var words = name.Replace('-', ' ');
+
+                return new GraphIconDto { Name = name, Label = char.ToUpperInvariant(words[0]) + words[1..] };
+            }).ToList();
         }
 
         [Description("Creates a new Graph Registry Edge: one kind of edge derived from two report keys that occur on the " +

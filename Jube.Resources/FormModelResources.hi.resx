@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>इंस्टॉलेशन की सेटिंग उपयोग करें</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>स्रोत नोड पर और उसके नोड प्रकार की लेजेंड में बनाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर ग्राफ़ कुंजी के नाम से एक आइकन चुन लेता है। जब दो एज परिभाषाएँ एक ही नोड प्रकार को अलग-अलग आइकन देती हैं, तो सबसे छोटे पहचानकर्ता वाली परिभाषा का आइकन लागू होता है।</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>गंतव्य नोड पर और उसके नोड प्रकार की लेजेंड में बनाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर ग्राफ़ कुंजी के नाम से एक आइकन चुन लेता है।</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>ग्राफ़ में लिंक पर और लेजेंड में दिखाया जाने वाला आइकन, जिसे Lucide सेट से चुना जाता है। खाली छोड़ने पर लिंक एक सादी रेखा के रूप में दिखाया जाता है।</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

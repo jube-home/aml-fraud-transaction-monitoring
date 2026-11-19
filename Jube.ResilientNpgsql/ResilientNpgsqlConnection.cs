@@ -30,7 +30,8 @@ namespace Jube.ResilientNpgsqlConnection
 
             FailoverPolicy = Policy
                 .Handle<NpgsqlException>(ex =>
-                    ex.IsTransient && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex))
+                    ex.IsTransient && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex)
+                    && !PostgresErrorClassification.IsConfigurationLimitExceeded(ex))
                 .Or<NpgsqlException>(ex => ex.InnerException is EndOfStreamException)
                 .Or<InvalidOperationException>(ex =>
                     ex.Message.Contains("Connection is not open") ||

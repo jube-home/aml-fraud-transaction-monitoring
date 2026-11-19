@@ -102,7 +102,7 @@ namespace Jube.Test.ArchiveKeyLookup
             var predicate = ArchiveKeyPredicate.RequestXPath("Ip", ArchiveKeyValueColumn.String, "10.0.0.1");
 
             ArchiveKeyLookupSql.Exists(predicate, "a", ArchiveKeyLookupSql.Ordered([]))
-                .Should().StartWith("exists (select 1 from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" and k.\"ProcessingTypeId\" = (@1)");
+                .Should().StartWith("exists (select 1 from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" and k.\"Deleted\" = 0 and k.\"ProcessingTypeId\" = (@1)");
         }
 
         [Theory]

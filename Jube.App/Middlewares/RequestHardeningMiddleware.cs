@@ -73,12 +73,27 @@ namespace Jube.App.Middlewares
                 return;
             }
 
-            if (IsStateChanging(request.Method) && IsJsonRequest(request) && !IsExemptFromNullCheck(request)
-                && await IsJsonNullLiteralAsync(request))
+            if (IsStateChanging(request.Method) && IsJsonRequest(request) && !IsExemptFromNullCheck(request))
             {
-                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                bool nullLiteral;
 
-                return;
+                try
+                {
+                    nullLiteral = await IsJsonNullLiteralAsync(request);
+                }
+                catch (BadHttpRequestException ex)
+                {
+                    context.Response.StatusCode = ex.StatusCode;
+
+                    return;
+                }
+
+                if (nullLiteral)
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+                    return;
+                }
             }
 
             try

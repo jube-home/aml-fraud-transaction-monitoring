@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>Använd installationens inställning</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>Ikon som ritas på frånnoden och i förklaringen för dess nodtyp, vald ur Lucide-uppsättningen. Lämna tomt så väljer grafen en utifrån nyckelnamnet. När två kantdefinitioner ger samma nodtyp olika ikoner vinner den med lägst identifierare.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>Ikon som ritas på tillnoden och i förklaringen för dess nodtyp, vald ur Lucide-uppsättningen. Lämna tomt så väljer grafen en utifrån nyckelnamnet.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>Ikon som visas på själva länken i grafen och i förklaringen, vald ur Lucide-uppsättningen. Lämna tomt för att visa länken som en vanlig linje.</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

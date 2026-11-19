@@ -95,7 +95,7 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 | Test                                                                                       | Kind | Verifies                                                                                                                                                                                                  |
 |--------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `EveryScenarioInTheCatalogueHasExactlyTheCasesItPromisesAsync`                             | Fact | Every scenario listed on the catalogue page has exactly the number of cases it promises, and no seeded case belongs to a scenario the page does not list, so the seed and the documentation cannot drift. |
-| `EverySmokeCaseHasItsTransactionAndKeysExceptTheOneThatMustNotAsync`                       | Fact | Every smoke case has an archived transaction and its archive keys, except the single case that is meant to have no transaction.                                                                           |
+| `EverySmokeCaseHasItsTransactionAndKeysExceptTheOneThatMustNotAsync` | Fact | Every smoke case has an archived transaction and its archive keys, except the single case that is meant to have none, and except the 2600 day old erasable case once the retention purge, which the retention tests run over the whole database, has legitimately removed its archive row. |
 | `TheVisibilityScenariosHideAndShowTheCasesTheyAreMeantToAsync`                             | Fact | The status and workflow grants that hide a case from every role, from the analyst role or from Administrator are in place, and the inactive and deleted statuses are marked as such.                      |
 | `TheChecklistScenariosCarryTheItemsAndOverridesThatDriveTheGateAsync`                      | Fact | Each checklist scenario carries the open, done, overdue or orphaned items and the live, own, stale, consumed or wrong-status override that produces its gate behaviour.                                   |
 | `TheLockCloseHoldAndDiaryScenariosHaveTheShapeTheCatalogueDescribesAsync`                  | Fact | The lock, close, suspend, legal hold, diary and payment hold scenarios have the flags, reasons, dates and held payment states the catalogue describes.                                                    |
@@ -766,7 +766,7 @@ Database.
 
 ### PostgresErrorClassificationTests
 
-`Jube.Test.ResilientNpgsql.PostgresErrorClassificationTests` — 15 tests. Category: Unit.
+`Jube.Test.ResilientNpgsql.PostgresErrorClassificationTests` — 16 tests. Category: Unit.
 
 | Test                                                                        | Kind   | Verifies                                                                                |
 |-----------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
@@ -776,6 +776,7 @@ Database.
 | `AStateThatSaysNothingAboutConnectionHealthDoesNotClearThePool`             | Theory | A state that says nothing about connection health does not clear the pool.              |
 | `AStaleOrBrokenConnectionClearsThePool`                                     | Theory | A stale or broken connection clears the pool.                                           |
 | `ANonPostgresFailureClearsThePool`                                          | Fact   | A non postgres failure clears the pool.                                                 |
+| `AStatementThatExceedsAConfiguredLimitIsNotRetriedBecauseRunningItAgainFailsTheSameWay` | Fact | A statement that exceeds a configured server limit such as the temporary file limit (53400) is not retried, while too many connections (53300) and out of memory (53200) still are. |
 | `AnExhaustedPoolIsRecognisedAsAConnectionAcquisitionTimeout`                | Fact   | An exhausted pool is recognised as a connection acquisition timeout.                    |
 | `RecognisingAnAcquisitionTimeoutNeverReadsTheMessage`                       | Theory | Recognising an acquisition timeout never reads the message.                             |
 | `AServerErrorIsNeverAConnectionAcquisitionTimeout`                          | Theory | A server error is never a connection acquisition timeout.                               |

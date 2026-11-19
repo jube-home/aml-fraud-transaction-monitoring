@@ -13,13 +13,11 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
-using Jube.Charting.Diagrams.Icons;
 using Jube.Data.Concurrency;
 using Jube.Data.Context;
 using Jube.Dto.Repository.GraphRegistryEdge;
@@ -103,17 +101,12 @@ namespace Jube.App.Endpoints.Repository
                 serviceChangeBus, async service => TypedResults.Ok(await service.GetByGraphRegistryIdAsync(graphRegistryId, token)), token);
         }
 
-        private static Task<IResult> IconsAsync()
+        private static Task<IResult> IconsAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return Task.FromResult<IResult>(TypedResults.Ok(GraphIcons.Names
-                .Select(name => new GraphIconDto { Name = name, Label = IconLabel(name) }).ToList()));
-        }
-
-        private static string IconLabel(string name)
-        {
-            var words = name.Replace('-', ' ');
-
-            return char.ToUpperInvariant(words[0]) + words[1..];
+            return ExecuteAsync("GET", $"{Base}/Icons", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, service => Task.FromResult<IResult>(TypedResults.Ok(service.Icons())), token);
         }
 
         private static Task<IResult> KeysAsync(HttpContext httpContext, ILog log,

@@ -710,41 +710,56 @@ namespace Jube.App
                             wireRegistry.GetSchema();
                             wireRegistry.GetHead();
                         }));
+                });
 
-                    var webRootFileProvider = app.ApplicationServices
-                        .GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
+                var webRootFileProvider = app.ApplicationServices
+                    .GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
 
-                    endpoints.MapFallback("{*path:nonfile}", async context =>
+                RequestDelegate clientShell = async context =>
+                {
+                    var indexFile = webRootFileProvider.GetFileInfo("index.html");
+
+                    if (!indexFile.Exists)
                     {
-                        var indexFile = webRootFileProvider.GetFileInfo("index.html");
+                        context.Response.StatusCode = StatusCodes.Status404NotFound;
 
-                        if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase) ||
-                            !indexFile.Exists)
-                        {
-                            context.Response.StatusCode = StatusCodes.Status404NotFound;
+                        return;
+                    }
 
-                            return;
-                        }
+                    context.Response.ContentType = "text/html; charset=utf-8";
+                    context.Response.Headers.CacheControl = "no-cache";
 
-                        context.Response.ContentType = "text/html; charset=utf-8";
-                        context.Response.Headers.CacheControl = "no-cache";
+                    var buildId = ClientBuildId.Read(webRootFileProvider);
 
-                        var buildId = ClientBuildId.Read(webRootFileProvider);
+                    if (ClientAssetStore.IsBuildId(buildId))
+                    {
+                        context.Response.Cookies.Append(ClientAssetStore.BuildCookieName, buildId,
+                            new CookieOptions
+                            {
+                                Path = "/",
+                                HttpOnly = true,
+                                SameSite = SameSiteMode.Lax,
+                                Secure = context.Request.IsHttps
+                            });
+                    }
 
-                        if (ClientAssetStore.IsBuildId(buildId))
-                        {
-                            context.Response.Cookies.Append(ClientAssetStore.BuildCookieName, buildId,
-                                new CookieOptions
-                                {
-                                    Path = "/",
-                                    HttpOnly = true,
-                                    SameSite = SameSiteMode.Lax,
-                                    Secure = context.Request.IsHttps
-                                });
-                        }
+                    await context.Response.SendFileAsync(indexFile);
+                };
 
-                        await context.Response.SendFileAsync(indexFile);
-                    });
+                app.Use(async (context, next) =>
+                {
+                    var method = context.Request.Method;
+
+                    if ((HttpMethods.IsGet(method) || HttpMethods.IsHead(method))
+                        && !context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                        && !System.IO.Path.HasExtension(context.Request.Path.Value))
+                    {
+                        await clientShell(context);
+
+                        return;
+                    }
+
+                    await next(context);
                 });
 
                 _ = StartEngineInBackgroundAsync(app, log);

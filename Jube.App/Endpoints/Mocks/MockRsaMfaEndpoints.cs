@@ -80,9 +80,9 @@ namespace Jube.App.Endpoints.Mocks
                 });
             }
 
-            var otp = requestDto?.SubjectCredentials.FirstOrDefault()
+            var otp = requestDto?.SubjectCredentials?.FirstOrDefault()
                 ?.CollectedInputs
-                .FirstOrDefault()
+                ?.FirstOrDefault()
                 ?.Value;
 
             var success = otp == "12345678";

@@ -94,6 +94,16 @@ namespace Jube.Test.ResilientNpgsql
         }
 
         [Fact]
+        public void AStatementThatExceedsAConfiguredLimitIsNotRetriedBecauseRunningItAgainFailsTheSameWay()
+        {
+            PostgresErrorClassification.IsRetryable(For("53400")).Should().BeFalse();
+            PostgresErrorClassification.IsConfigurationLimitExceeded(For("53400")).Should().BeTrue();
+            PostgresErrorClassification.IsConfigurationLimitExceeded(For("53300")).Should().BeFalse();
+            PostgresErrorClassification.IsRetryable(For("53300")).Should().BeTrue();
+            PostgresErrorClassification.IsRetryable(For("53200")).Should().BeTrue();
+        }
+
+        [Fact]
         public void AnExhaustedPoolIsRecognisedAsAConnectionAcquisitionTimeout()
         {
             PostgresErrorClassification.IsConnectionAcquisitionTimeout(PoolExhausted()).Should().BeTrue();

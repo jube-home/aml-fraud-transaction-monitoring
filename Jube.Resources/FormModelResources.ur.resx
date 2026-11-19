@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>انسٹالیشن کی ترتیب استعمال کریں</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>وہ آئیکن جو ماخذ نوڈ پر اور اس کی نوڈ قسم کی لیجنڈ میں بنایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو گراف کلید کے نام سے ایک آئیکن چن لیتا ہے۔ جب دو ایج تعریفیں ایک ہی نوڈ قسم کو مختلف آئیکن دیں تو سب سے چھوٹے شناختی نمبر والی تعریف کا آئیکن لاگو ہوتا ہے۔</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>وہ آئیکن جو منزل نوڈ پر اور اس کی نوڈ قسم کی لیجنڈ میں بنایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو گراف کلید کے نام سے ایک آئیکن چن لیتا ہے۔</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>وہ آئیکن جو گراف میں خود لنک پر اور لیجنڈ میں دکھایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو لنک سادہ لکیر کے طور پر دکھایا جاتا ہے۔</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

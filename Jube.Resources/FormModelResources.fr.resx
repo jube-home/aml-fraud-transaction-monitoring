@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>Utiliser le réglage de l'installation</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>Icône dessinée sur le nœud de départ et dans la légende pour son type de nœud, choisie dans l'ensemble Lucide. Laissez vide pour que le graphe en choisisse une d'après le nom de la clé. Lorsque deux définitions d'arêtes donnent des icônes différentes au même type de nœud, celle de l'identifiant le plus petit l'emporte.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>Icône dessinée sur le nœud d'arrivée et dans la légende pour son type de nœud, choisie dans l'ensemble Lucide. Laissez vide pour que le graphe en choisisse une d'après le nom de la clé.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>Icône affichée sur le lien lui-même dans le graphe et dans la légende, choisie dans l'ensemble Lucide. Laissez vide pour afficher le lien comme une simple ligne.</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

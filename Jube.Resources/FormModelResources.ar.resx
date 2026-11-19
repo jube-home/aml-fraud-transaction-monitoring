@@ -715,4 +715,16 @@
     <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>استخدام إعداد التثبيت</value>
     </data>
+    <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">
+        <value>الأيقونة التي تُرسم على عقدة المصدر وفي مفتاح الرسم لنوع عقدتها، وتُختار من مجموعة Lucide. اتركها فارغة ليختار الرسم البياني واحدة من اسم المفتاح. عندما يعطي تعريفان للحافة أيقونتين مختلفتين لنوع العقدة نفسه، تُعتمد أيقونة التعريف ذي المعرّف الأصغر.</value>
+        <comment>d87c83a8</comment>
+    </data>
+    <data name="GraphRegistryEdge.toNodeIcon.description" xml:space="preserve">
+        <value>الأيقونة التي تُرسم على عقدة الوجهة وفي مفتاح الرسم لنوع عقدتها، وتُختار من مجموعة Lucide. اتركها فارغة ليختار الرسم البياني واحدة من اسم المفتاح.</value>
+        <comment>f0d09e44</comment>
+    </data>
+    <data name="GraphRegistryEdge.iconName.description" xml:space="preserve">
+        <value>الأيقونة التي تُعرض على الرابط نفسه في الرسم البياني وفي مفتاح الرسم، وتُختار من مجموعة Lucide. اتركها فارغة لعرض الرابط كخط عادي.</value>
+        <comment>87dc8e7d</comment>
+    </data>
 </root>

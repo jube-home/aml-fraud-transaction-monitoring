@@ -516,6 +516,18 @@ ar, ka, id, sv, ur and hi). Category: Unit.
 | `WithoutGroupsTheKeyStillNamesTheRolesAsBefore`                        | Fact | Without groups the key still names the roles as before.                             |
 | `HostileIdsAndGroupsAreEscapedAndTheSvgStaysWellFormed`                | Fact | Hostile ids and groups are escaped and the svg stays well formed.                   |
 
+### GraphIconTests
+
+`Jube.Test.Charting.Diagrams.GraphIconTests` — 5 tests.
+
+| Test                                                     | Kind   | Verifies                                                                                                                                              |
+|----------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `NodeKeysFallBackToAMeaningfulIconByTheirName`           | Theory | Maps node key names such as account, device, address, email, card, case and payee keys to their icon, and anything unknown or empty to the plain dot. |
+| `EveryIconTheFallbackCanChooseExistsInTheGeneratedTable` | Fact   | Every icon the key name fallback can choose exists in the generated Lucide table.                                                                     |
+| `TheGeneratedTableCarriesStrokeGeometryForEveryIcon`     | Fact   | The generated table holds more than 150 icons and each has stroke geometry.                                                                           |
+| `ANodeWithAnIconDrawsThatIconInsideItsGlyph`             | Fact   | A node with an icon draws that icon inside its glyph, hidden from assistive technology.                                                               |
+| `ANodeWithNoKnownIconRendersExactlyAsBefore`             | Theory | A node with no icon, an unknown icon name or a script string draws no icon and emits no script.                                                       |
+
 ### GraphDiagramTests
 
 `Jube.Test.Charting.Diagrams.GraphDiagramTests` — 16 tests.

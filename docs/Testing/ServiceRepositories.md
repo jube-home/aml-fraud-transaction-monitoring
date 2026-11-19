@@ -2523,14 +2523,16 @@ Category: Service. Collection: Database.
 
 ### GraphRegistryEdgeServiceTests
 
-`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceTests` — 3 tests.
+`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceTests` — 5 tests.
 Category: Service. Collection: Database.
 
-| Test                                                           | Kind | Verifies                                                          |
-|----------------------------------------------------------------|------|-------------------------------------------------------------------|
-| `CreatesUpdatesAndDeletesAnEdgeDefinitionWithAVersionRowAsync` | Fact | Creates updates and deletes an edge definition with aversion row. |
-| `ValidatesKeysKindAndWeightsAsync`                             | Fact | Validates keys kind and weights.                                  |
-| `ListsTheReportKeysOfTheTenantsModelsWithFlagsAsync`           | Fact | Lists the report keys of the tenants models with flags.           |
+| Test                                                                   | Kind   | Verifies                                                                                                                                |
+|------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| `CreatesUpdatesAndDeletesAnEdgeDefinitionWithAVersionRowAsync`         | Fact   | Creates updates and deletes an edge definition with a version row.                                                                      |
+| `ValidatesKeysKindAndWeightsAsync`                                     | Fact   | Validates keys kind and weights.                                                                                                        |
+| `StoresTheLinkAndNodeIconsAndKeepsThePreviousOnesInTheVersionRowAsync` | Fact   | Stores the link icon and the two node icons trimmed on insert, replaces them on update, and keeps the previous ones in the version row. |
+| `RefusesAnIconOutsideTheCuratedSetOnAnyOfTheThreeFieldsAsync`          | Theory | Refuses an unknown name, a script tag and a path traversal string as the link icon or either node icon, each with its own error code.   |
+| `ListsTheReportKeysOfTheTenantsModelsWithFlagsAsync`                   | Fact   | Lists the report keys of the tenants models with flags.                                                                                 |
 
 ### CaseTagServiceTests
 

@@ -151,43 +151,56 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
 
     [Theory]
     [MemberData(nameof(AuditTrailPages))]
-    public async Task AuditTrailPage_AndItsEndpoint_AreGatedByTheSamePermissionAsync(string page, string endpoint)
+    public async Task AuditTrailEndpoint_IsGatedByTheAuditTrailPermissionAndItsPageIsTheSharedShellAsync(string page,
+        string endpoint)
     {
         var withOnly35 = await ClientForOnlyAsync(35);
-        await AssertAllowedAsync(withOnly35, "GET", page, $"page {page} with only 35");
         await AssertAllowedAsync(withOnly35, "GET", endpoint, $"endpoint {endpoint} with only 35");
 
         foreach (var spec in new[] { 1, 5, 6, 9, 18, 31, 34, 36, 40 })
         {
             var client = await ClientForOnlyAsync(spec);
-            await AssertDeniedAsync(client, "GET", page, $"page {page} with only {spec}");
             await AssertDeniedAsync(client, "GET", endpoint, $"endpoint {endpoint} with only {spec}");
         }
 
         var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
-        await AssertDeniedAsync(none, "GET", page, $"page {page} without the permission");
         await AssertDeniedAsync(none, "GET", endpoint, $"endpoint {endpoint} without the permission");
         await AssertDeniedAsync(Anonymous, "GET", endpoint, $"endpoint {endpoint} anonymously");
+
+        await AssertSharedShellAsync(page, withOnly35, none);
+    }
+
+    private async Task AssertSharedShellAsync(string page, PenTestClient permitted, PenTestClient unpermitted)
+    {
+        var anonymous = await Anonymous.SendAsync("GET", page);
+        var withPermission = await permitted.SendAsync("GET", page);
+        var withoutPermission = await unpermitted.SendAsync("GET", page);
+
+        anonymous.Status.Should().Be(200, $"{page} is a client route answered by the shared shell => {anonymous}");
+        anonymous.ContentType.Should().StartWith("text/html");
+        withPermission.Body.Should().Be(anonymous.Body, $"the shell for {page} must not vary with the caller");
+        withoutPermission.Body.Should().Be(anonymous.Body, $"the shell for {page} must not vary with the caller");
     }
 
     [Fact]
-    public async Task ChangePasswordFrame_IsGatedByUserRegistryPermissionAsync()
+    public async Task ChangePasswordIsGatedByUserRegistryPermissionAndItsFrameIsTheSharedShellAsync()
     {
         var withOnly35 = await ClientForOnlyAsync(35);
-        await AssertAllowedAsync(withOnly35, "GET", "/Administration/Frame/ChangePassword", "frame with only 35");
         await AssertAllowedAsync(withOnly35, "GET", "/api/RoleRegistry", "role list with only 35");
         await AssertAllowedAsync(withOnly35, "GET", "/api/UserRegistry", "user list with only 35");
 
         foreach (var spec in new[] { 5, 9 })
         {
             var client = await ClientForOnlyAsync(spec);
-            await AssertDeniedAsync(client, "GET", "/Administration/Frame/ChangePassword", $"frame with only {spec}");
 
             var response = await client.SendAsync("POST", "/api/UserRegistry/SetPassword",
                 [.. "{\"id\":2147480001}"u8], "application/json");
 
             (response.Status is 401 or 403).Should().BeTrue($"set password with only {spec} => {response}");
         }
+
+        var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
+        await AssertSharedShellAsync("/Administration/Frame/ChangePassword", withOnly35, none);
     }
 
     [Fact]

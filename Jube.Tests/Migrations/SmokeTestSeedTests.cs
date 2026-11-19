@@ -222,8 +222,11 @@ namespace Jube.Test.Migrations
                 "select k.\"CaseKeyValue\" from \"Case\" k where k.\"CaseKeyValue\" like 'SMK-%' " +
                 "and not exists (select 1 from \"Archive\" a where a.\"EntityAnalysisModelInstanceEntryGuid\" = k.\"EntityAnalysisModelInstanceEntryGuid\")");
 
-            withoutArchive.Should().OnlyContain(r => r.StartsWith("SMK-ED-NO-ARCHIVE-", StringComparison.Ordinal));
-            withoutArchive.Should().HaveCount(1);
+            withoutArchive.Where(r => r != "SMK-ER-OLD").Should()
+                .ContainSingle(r => r.StartsWith("SMK-ED-NO-ARCHIVE-", StringComparison.Ordinal));
+
+            withoutArchive.Count(r => r == "SMK-ER-OLD").Should().BeLessThanOrEqualTo(1,
+                "the erasable case is 2600 days old and closed, so the retention purge, which the retention tests run over the whole database, legitimately removes its archive row");
 
             var withoutKeys = await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"Case\" k where k.\"CaseKeyValue\" like 'SMK-%' " +
