@@ -42,5 +42,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
         [Key(5)]
         public List<AskJoobyRunMonitorTurnGuardRejectionDto> GuardRejections { get; set; } = [];
+
+        [Key(6)]
+        public List<AskJoobyRunMonitorTurnEventDto> Events { get; set; } = [];
     }
 }

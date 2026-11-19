@@ -1465,6 +1465,12 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyMaxAgentsPerTurn", "24"
                 },
                 {
+                    "AskJoobyWrapUpSeconds", "45"
+                },
+                {
+                    "AskJoobyStopPollSeconds", "2"
+                },
+                {
                     "AskJoobyMaxHandBacksPerTurn", "6"
                 },
                 {

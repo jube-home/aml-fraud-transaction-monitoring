@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>टर्न कुल कितने विशेषज्ञ शुरू कर सकता है। हर एक मॉडल से अलग बातचीत है। अधिकतर प्रश्नों को 0 से 3 चाहिए।</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>रोके जाने पर उत्तर समेटने के लिए दिया गया समय</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>जब किसी टर्न को रोका जाता है, चाहे उपयोगकर्ता रोकें दबाए या कोई प्रशासक, तब जूबी को अब तक के साक्ष्य से एक छोटा उत्तर लिखने के लिए इतना समय मिलता है। यदि मॉडल समय पर उत्तर न दे, तो मॉडल के बिना रिकॉर्ड से सारांश बनाया जाता है, इसलिए रोकना हमेशा जल्दी पूरा होता है। दूसरी बार रोकने पर यह तुरंत ज़बरदस्ती बंद हो जाता है।</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>चल रहा टर्न रोकने या निर्देश के लिए कितनी बार जाँच करता है</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>टर्न चलाने वाला सर्वर सेकंड में कितनी बार रोकने के संकेत या किसी दूसरे सर्वर से भेजे गए निर्देश को देखता है। जहाँ सर्विस चेंज बस उपलब्ध है, वहाँ रोकने का संकेत भेजते ही जाँच तुरंत भी होती है, इसलिए यह विकल्प है। कम मान तेज़ प्रतिक्रिया देते हैं और हर सक्रिय टर्न के लिए प्रति अंतराल एक छोटा क्वेरी खर्च करते हैं।</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>प्रति टर्न अनुमत वापसियाँ</value>
     </data>

@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>Hur många specialister turen får starta. Var och en är ett eget samtal med modellen. De flesta frågor behöver 0 till 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Tid för ett stopp att runda av med ett svar</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>När en tur stoppas, av användaren som trycker på Stoppa eller av en administratör, får Jooby så här lång tid på sig att skriva ett kort svar utifrån det som hittills samlats in. Om modellen inte svarar i tid byggs en sammanfattning från loggen utan modellen, så ett stopp avslutas alltid snabbt. Ett andra stopp tvingar fram det direkt.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Hur ofta en pågående tur letar efter stopp eller vägledning</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Hur ofta, i sekunder, servern som kör en tur letar efter ett stopp eller vägledning som skickats från en annan server. Där tjänstebussen för ändringar finns sker kontrollen också direkt när ett stopp skickas, så detta är reservvägen. Lägre värden reagerar snabbare och kostar en liten fråga per aktiv tur och intervall.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>Tillåtna återlämningar per tur</value>
     </data>

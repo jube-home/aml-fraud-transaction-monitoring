@@ -9,7 +9,7 @@ parent: Ask Jooby
 
 Ask Jooby usually does what was asked. When it does not, the question is never "what was the answer" but "what did it do on the way, and at what point did it stop doing what was asked". The runs monitor answers that. It lists every turn that Ask Jooby has taken, across every user and every session, says how each one ended and what it cost, raises a plain badge when a turn shows a known sign of trouble, and opens any one turn to show the tree of specialists it sent out, each tool and model call, and the path it took against the plan it wrote.
 
-It is read only. It never changes a turn, a conversation or a setting. Stopping and steering a turn that is still running belong to a later release of the same page and are not described here as available.
+Reading never changes a turn, a conversation or a setting. A person who holds the control permission can also act on a turn that is still running: stop it, and send it guidance, from the page of that turn. The person who asked a question can do the same to their own turn from the chat. Both work whichever server happens to be running the turn, and are described in [Stopping and steering a turn that is running](#stopping-and-steering-a-turn-that-is-running).
 
 ## Where it is and who may use it
 
@@ -20,7 +20,7 @@ Two permissions govern it, both granted to the Administrator role by the migrati
 | Permission | Name | What it allows |
 |---|---|---|
 | 89 | Read Ask Jooby Runs | The list, the badges, the tree, the tool and model calls and the path of a turn, with the question, the task of every run, its result and every tool payload cut short. |
-| 90 | Control Ask Jooby Runs | Everything above, and in addition the full text of every task, result and tool payload. Holding 90 also lets a person read, but nothing in this release acts on a turn. |
+| 90 | Control Ask Jooby Runs | Everything above, and in addition the full text of every task, result and tool payload, and the right to stop or steer any turn that is running in the tenant (a landlord: in any tenant). |
 
 A person who holds either is shown the card. A person who holds neither is not shown it and, if sent the address, is told they do not have permission.
 
@@ -67,16 +67,16 @@ A line above the table says how many turns are running now. While any row is liv
 
 | State | Meaning |
 |---|---|
-| Live | The turn is still running. It started within the last two hours. |
+| Live | The turn is running now. The server running it writes a heartbeat about every ten seconds, and a turn is live while its latest heartbeat is no more than thirty seconds old. How long ago the turn started does not matter. |
 | Completed | The turn finished normally. |
 | Wrapped up | A limit cut the turn short and Ask Jooby answered from the evidence it had gathered. The reason is shown beside the state. |
-| Stopped | The turn was cancelled. |
+| Stopped | Someone pressed Stop, or the turn was cancelled. A stop that Ask Jooby answered shows the reason Stopped by request; a stop that had to be forced shows Cancelled. |
 | Failed | The turn ended in an error. |
-| Abandoned | The turn was recorded as running but started more than two hours ago and never finished, which means the node that was running it went away. The release that adds stopping will close these properly; until then they are only recognised. |
+| Abandoned | The turn was recorded as running but its heartbeat stopped, which means the server that was running it went away. The page shows it as abandoned after thirty seconds without a heartbeat, and a sweep that runs every minute on each server closes it properly after a minute, recording the reason Abandoned, marking its open runs and tool calls as failed and leaving everything else as it was. |
 
 ### The reason a turn ended
 
-A wrapped up turn carries one of these reasons, the same names the turn governor uses, shown in the viewer's own language: steered to finish, call limit, time limit, went quiet, token budget, too many agents, too many tool calls, too deep, loop detected, too many hand backs, blocked by the guard, error, cancelled. The reasons and the limits that cause them are described in [Settings and Turn Limits](Settings.html).
+A wrapped up turn carries one of these reasons, the same names the turn governor uses, shown in the viewer's own language: steered to finish, call limit, time limit, went quiet, token budget, too many agents, too many tool calls, too deep, loop detected, too many hand backs, blocked by the guard, error, cancelled, stopped by request, abandoned. The reasons and the limits that cause them are described in [Settings and Turn Limits](Settings.html).
 
 ### Filters
 
@@ -112,7 +112,7 @@ A badge is raised by rules over the recorded runs, tool calls and model calls of
 | Cut off | A model call ended because it reached the token limit or a safety filter, which often causes broken tool calls and the retries that follow. |
 | Routing fallback | The question fell through to the model or the no candidates tier of routing instead of matching a pattern, a similar known question or a continuation. |
 
-Three more names are reserved and never appear yet: Drift, for a turn that moved away from the request, and Steered and Stopped by user, for the live controls. They will light up when those features are built, without the page changing.
+One name is reserved and never appears yet: Drift, for a turn that moved away from the request, which will light up when the drift detector is built, without the page changing. The badges Steered and Stopped by user are live: Steered appears on a turn that was sent guidance while it ran, and Stopped by user on a turn that someone stopped.
 
 ## One turn
 
@@ -130,7 +130,7 @@ Choose the question in a row to open the turn. The top of the page is the summar
 
 On the left is the tree of runs: the first agent, the specialists it sent out, and the specialists they sent out. Each shows its agent, how it ended, how long it took, its tokens and, for a specialist the first agent sent out, whether it was on the plan. Choosing a run in the tree narrows the tool calls and model calls on the right to that run and shows its task and result. Choosing it again clears the choice.
 
-On the right are four tabs: Path, Tool calls, Model calls and Health.
+On the right are five tabs: Path, Tool calls, Model calls, Health and Events.
 
 ### The path
 
@@ -169,6 +169,41 @@ The Tool calls tab lists each tool call in time order with its tool, how it ende
 
 ![The Health tab of a turn listing a retry loop finding for the same query tool called three times and a cut off finding](ask-jooby-run-health.png)
 
+### Events
+
+The Events tab lists what was done to the turn from outside while it ran, in order: each stop requested, each piece of guidance sent, and the moment the turn was wrapped up from the evidence. Each line says who did it and when. It never shows the text of guidance, which is in the conversation transcript where the user can read it.
+
+## Stopping and steering a turn that is running
+
+{% comment %}SHOT id=ask-jooby-run-controls
+     route=/administration/ask-jooby/runs
+     steps=click:Which cases are waiting on a decision right now?
+     frame=page
+     state=the page of a turn that is running now, opened by a person who holds the control permission, showing the Stop button and the box for guidance above the tree of runs
+     conveys=a running turn can be stopped or steered from its page, and guidance is shown to the user as coming from an administrator
+     alt=The page of a running turn with a Stop button and a box for sending guidance to the turn{% endcomment %}
+
+![The page of a running turn with a Stop button and a box for sending guidance to the turn](ask-jooby-run-controls.png)
+
+A turn that is live shows two controls to a person who holds permission 90, above the tree of runs.
+
+**Stop.** Choosing Stop asks for confirmation, and Yes, stop it sends the request. The turn does not simply die. Its tools are taken away, the specialists it sent out are cancelled, and Jooby is given a short time to say, from what it has already found, what is established, what could not be checked and what it would have done next. That answer reaches the user with the banner "Stopped on request", the turn is recorded with the reason Stopped by request and the badge Stopped by user, and Ask Jooby can be asked to carry on afterwards.
+
+- The time Jooby gets to write that answer is the setting `AskJoobyWrapUpSeconds`, 45 seconds unless changed. If the model has not answered in time, or is not answering at all, nothing waits on it: a summary is built from the record of the turn without the model, listing the plan as written, the tools called and how many of them failed, and the specialists sent out, and it says plainly that it was not written by the model.
+- A second Stop forces the turn to end at once. The button reads Force stop once a stop has been requested. A forced turn is recorded with the reason Cancelled, and still shows the summary built from the record.
+- A stop on a turn that has already finished does nothing and says so, and changes nothing. A stop that arrives as the turn ends never carries over to the next question.
+
+**Guidance.** Typing in the box and choosing Send guidance passes the text to the turn's next model call as something the caller has said, which takes precedence over the plan where the two disagree. The text is held to the same injection guard as a chat message, may be up to 2,000 characters, and a refusal is plain and gives no detail. Guidance is never hidden from the user: it is added to the conversation as the line "Guidance from an administrator: ..." so the person who asked can see that someone steered their turn, and the turn shows a step saying the guidance arrived. The person who asked the question can steer their own turn without permission 90, by typing in the chat while it is still answering, as before.
+
+**Whichever server is running the turn.** Chat is not tied to one server, so a stop or a piece of guidance may be received by a different server from the one running the turn. Every stop and every piece of guidance is therefore written to the database first, and the server running the turn looks for them. Where the service change bus is available (the same Resp backed channel the settings page uses) the server running the turn is woken at once; where it is not, it looks every `AskJoobyStopPollSeconds`, two seconds unless changed. Either way each instruction is taken exactly once. For the same reason, a second message typed while a turn is running on another server is turned into guidance for that turn instead of starting a second, competing turn on the same conversation.
+
+| Control | Who | Where |
+|---|---|---|
+| Stop and Steer on a turn | Permission 90, in the tenant of the turn (a landlord: any tenant) | The page of the turn |
+| Stop and guidance on one's own turn | The person who asked, with the Ask Jooby permission | The chat: the Stop button, and typing while Jooby is answering |
+
+The Stop button in the chat now asks the server to stop the turn, and keeps reading the reply so that the wrapped up answer arrives; the button then reads Force stop, and pressing it again forces the turn. If the server cannot be reached, or there is no turn to stop, the chat falls back to closing the reply as before.
+
 ## Reading the monitor to keep Ask Jooby on trail
 
 The monitor is built for a particular habit: change one thing, then look at what the turns did.
@@ -190,11 +225,13 @@ Useful comparisons:
 |---|---|
 | Page | `/administration/ask-jooby/runs`, and `/administration/ask-jooby/runs/{turn}` for one turn |
 | Permissions | 89 Read Ask Jooby Runs, 90 Control Ask Jooby Runs, both granted to Administrator |
-| API | `GET /api/AskJoobyRunMonitor` for the list, `GET /api/AskJoobyRunMonitor/Live` for the running turns, `GET /api/AskJoobyRunMonitor/{turn}` for one turn, `GET /api/AskJoobyRunMonitor/{turn}/ToolCalls/{call}` for the full payload of one tool call, which needs permission 90 |
+| API | `GET /api/AskJoobyRunMonitor` for the list, `GET /api/AskJoobyRunMonitor/Live` for the running turns, `GET /api/AskJoobyRunMonitor/{turn}` for one turn, `GET /api/AskJoobyRunMonitor/{turn}/ToolCalls/{call}` for the full payload of one tool call, which needs permission 90, `POST /api/AskJoobyRunMonitor/{turn}/Stop` and `POST /api/AskJoobyRunMonitor/{turn}/Steer` (body `{"text": "..."}`) to control a running turn, and `POST /api/AskJoobyConversation/{id}/Stop` for the owner of a conversation |
 | Question excerpt | 200 characters |
 | Task and result excerpt without permission 90 | 200 characters |
 | Tool payload excerpt without permission 90 | 500 characters |
 | Page size | 25 by default, at most 100 |
-| Live window | A turn is live for two hours after it starts; after that a turn still recorded as running is shown as Abandoned |
+| Live | A turn is live while its heartbeat, written about every 10 seconds, is no more than 30 seconds old; after that a turn still recorded as running is shown as Abandoned and closed by the sweep a minute later |
+| Settings | `AskJoobyWrapUpSeconds` (45) and `AskJoobyStopPollSeconds` (2), both on the [settings page](Settings.html) |
+| Tables | `AskJoobyTurnCommand` carries each stop and steer to the server running the turn; `AskJoobyTurnEvent` records what was done to a turn; `AskJoobyRun` gains `LastActivityDate`, `StopRequestedDate`, `StopRequestedUser` and `HealthFlags`; `AskJoobyConversation` gains the claim a running turn holds |
 | Refresh | Every three seconds while a live turn is shown |
 | Filter by badge | Reads up to a thousand turns to fill a page |

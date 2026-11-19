@@ -260,7 +260,10 @@
     "approvalTool": "Verktyg:",
     "approve": "Godkänn",
     "decline": "Avslå",
-    "conversationLog": "Konversation"
+    "conversationLog": "Konversation",
+    "forceStop": "Tvinga stopp",
+    "stopRequested": "Stoppar: Jooby avslutar med det den har. Tryck på Stoppa igen för att tvinga fram det.",
+    "stopForced": "Tvingar fram stoppet."
   },
   "notifications": {
     "label": "Aviseringar",
@@ -6004,7 +6007,9 @@
       "GuardBlock": "Blockerad av vakten",
       "Error": "Fel",
       "Cancelled": "Avbruten",
-      "Completed": "Slutförd"
+      "Completed": "Slutförd",
+      "UserStopped": "Stoppad på begäran",
+      "Abandoned": "Övergiven"
     },
     "stages": {
       "Pattern": "mönster",
@@ -6037,8 +6042,8 @@
       "WrapUp": "Turen avbröts av en gräns och svarade utifrån de belägg som samlats hittills.",
       "GuardBlock": "En vaktregel utlöstes tre gånger eller fler i samtalet medan turen pågick.",
       "EffortNoOutput": "En körning gjorde tre eller fler modellanrop och gav inget resultat.",
-      "Steered": "Turen styrdes av ett skrivet meddelande. Reserverat för livekontrollerna.",
-      "UserStopped": "En person stoppade turen. Reserverat för livekontrollerna.",
+      "Steered": "Någon skickade vägledning till turen medan den kördes: personen som frågade, eller en administratör.",
+      "UserStopped": "Någon tryckte på Stoppa. Turen avslutades utifrån det underlag den hade, eller tvingades att ta slut.",
       "AnomalousFinish": "Ett modellanrop avbröts av tokengränsen eller ett säkerhetsfilter, vilket ofta ger trasiga verktygsanrop och omförsök.",
       "RoutingFallback": "Frågan föll igenom till modell- eller ingen-kandidat-nivån i routingen i stället för att matcha mönster, likhet eller fortsättning."
     },
@@ -6052,7 +6057,8 @@
       "path": "Väg",
       "tools": "Verktygsanrop",
       "models": "Modellanrop",
-      "health": "Hälsa"
+      "health": "Hälsa",
+      "events": "Händelser"
     },
     "detail": {
       "title": "Tur {id}",
@@ -6099,6 +6105,31 @@
         "Delegation": "Specialist"
       },
       "flowLane": "Planer och verktygsanrop"
+    },
+    "events": {
+      "none": "Inget gjordes utifrån med den här turen medan den kördes.",
+      "UserStop": "Stopp begärt",
+      "UserSteer": "Vägledning skickad",
+      "WrapUp": "Avslutad utifrån underlaget"
+    },
+    "control": {
+      "stop": "Stoppa",
+      "forceStop": "Tvinga stopp",
+      "stopping": "Stoppar",
+      "stopConfirm": "Stoppa den här turen? Jooby avslutar med det den hittat hittills.",
+      "forceConfirm": "Tvinga den här turen att ta slut nu utan att vänta på avslutet?",
+      "confirm": "Ja, stoppa",
+      "cancel": "Fortsätt",
+      "steerLabel": "Vägledning för den pågående turen",
+      "steerPlaceholder": "Till exempel: fokusera bara på de senaste 30 dagarna.",
+      "steerHint": "Når turens nästa modellanrop, på vilken server den än körs, och visas för användaren som vägledning från en administratör.",
+      "steer": "Skicka vägledning",
+      "result": {
+        "Accepted": "Stopp begärt. Turen avslutar.",
+        "Forced": "Tvingar turen att ta slut.",
+        "AlreadyFinished": "Den turen var redan klar.",
+        "steered": "Vägledning skickad till turen."
+      }
     }
   }
 }

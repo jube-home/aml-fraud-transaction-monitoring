@@ -27,6 +27,8 @@ using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache;
 using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.DataCache.Models;
+using Jube.AskJooby.Control;
+using Jube.AskJooby.Control.Interfaces;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
@@ -81,6 +83,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools;
 using Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.PageAgentToolBinder;
+using Jube.Service.AskJoobyTurnControl;
 using Jube.Service.Agent.PageAgentToolBinder.Models;
 using Jube.Service.Agent.RuleExtensionTools;
 using Jube.Service.AskJoobyCharting;
@@ -197,6 +200,7 @@ namespace Jube.Service.AskJoobyConversation
         private readonly AskJoobyFileRepository fileRepository;
         private readonly IAgentGuidanceExchange? guidanceExchange;
         private readonly IAskJoobyTurnTracker? turnTracker;
+        private readonly ILiveTurnRegistry? liveTurnRegistry;
         private readonly SearchAskJoobyConversationHistoryQuery historyQuery;
         private readonly ILog log;
         private readonly ILoggerFactory loggerFactory = new Log4NetLoggerFactory();
@@ -277,8 +281,10 @@ namespace Jube.Service.AskJoobyConversation
             WebSearchAnswerMode webSearchAnswerMode = WebSearchAnswerMode.Advanced,
             WebSearchRawContentMode webSearchRawContentMode = WebSearchRawContentMode.Markdown,
             IOpenCorporatesClient? openCorporatesClient = null, int openCorporatesMaxResults = 5,
-            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null)
+            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null,
+            ILiveTurnRegistry? liveTurnRegistry = null)
         {
+            this.liveTurnRegistry = liveTurnRegistry;
             this.svirfdLookup = svirfdLookup;
             this.webSearchClient = webSearchClient;
             this.webSearchMaxResults = webSearchMaxResults > 0 ? webSearchMaxResults : 5;
@@ -372,6 +378,10 @@ namespace Jube.Service.AskJoobyConversation
 
         private int? MaxOutputTokens => settings.Int32("AskJoobyMaxOutputTokens");
 
+        private bool TurnClaimsEnabled => liveTurnRegistry is not null && !string.IsNullOrWhiteSpace(connectionString);
+
+        private int WrapUpSeconds => settings.Int32("AskJoobyWrapUpSeconds");
+
         private bool ShowPromptCacheShare => settings.Flag("AskJoobyShowPromptCacheShare");
 
         private bool EnableAskJoobyCostBanner => settings.Flag("EnableAskJoobyCostBanner");
@@ -420,7 +430,7 @@ namespace Jube.Service.AskJoobyConversation
             WebSearchRawContentMode webSearchRawContentMode = WebSearchRawContentMode.Markdown,
             IOpenCorporatesClient? openCorporatesClient = null, int openCorporatesMaxResults = 5,
             Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default,
-            AskJoobySettingsSnapshot? settings = null)
+            AskJoobySettingsSnapshot? settings = null, ILiveTurnRegistry? liveTurnRegistry = null)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, chatClient,
                 embeddingGenerator, LogManager.GetLogger("Jube.Audit"), enableValidation,
@@ -432,7 +442,7 @@ namespace Jube.Service.AskJoobyConversation
                 ragReranker, memoryDecayHalfLifeDays, guidanceExchange, turnTracker, routingLedger,
                 webSearchClient, webSearchMaxResults, webSearchDepth, webSearchAnswerMode,
                 webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup, token,
-                settings);
+                settings, liveTurnRegistry);
         }
 
         internal static async Task<AskJoobyConversationService> CreateAsync(DbContext dbContext, string? userName,
@@ -456,7 +466,7 @@ namespace Jube.Service.AskJoobyConversation
             WebSearchRawContentMode webSearchRawContentMode = WebSearchRawContentMode.Markdown,
             IOpenCorporatesClient? openCorporatesClient = null, int openCorporatesMaxResults = 5,
             Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default,
-            AskJoobySettingsSnapshot? settings = null)
+            AskJoobySettingsSnapshot? settings = null, ILiveTurnRegistry? liveTurnRegistry = null)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationResources));
 
@@ -497,7 +507,8 @@ namespace Jube.Service.AskJoobyConversation
                     dynamicEnvironment is null ? null : key => dynamicEnvironment.TryGetExplicit(key)),
                 maxConcurrentToolCalls, ragReranker, memoryDecayHalfLifeDays, guidanceExchange, turnTracker,
                 routingLedger, webSearchClient, webSearchMaxResults, webSearchDepth, webSearchAnswerMode,
-                webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup);
+                webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup,
+                liveTurnRegistry);
         }
 
         private IReadOnlyDictionary<string, IReadOnlyList<AgentToolDefinition>> BuildServiceBoundTools(
@@ -1079,7 +1090,20 @@ namespace Jube.Service.AskJoobyConversation
             }
 
             var conversationKey = conversationId.ToString(CultureInfo.InvariantCulture);
-            var isBusy = turnTracker?.IsRunning(conversationKey) ?? false;
+            var locallyBusy = turnTracker?.IsRunning(conversationKey) ?? false;
+            var isBusy = locallyBusy;
+            AskJoobyTurnSupervisor? supervisor = null;
+
+            if (!locallyBusy && TurnClaimsEnabled)
+            {
+                supervisor = await AskJoobyTurnSupervisor.TryBeginAsync(connectionString!, liveTurnRegistry!, log,
+                    conversationId, tenantRegistryId, userName, settings.Int32("AskJoobyStopPollSeconds"),
+                    token: token).ConfigureAwait(false);
+
+                isBusy = supervisor is null;
+            }
+
+            await using var supervisorScope = supervisor;
 
             List<AskJoobyMessage> priorMessages = isBusy
                 ? []
@@ -1106,7 +1130,7 @@ namespace Jube.Service.AskJoobyConversation
 
             if (isBusy)
             {
-                PushGuidanceBestEffort(conversationKey, text);
+                await DeliverGuidanceBestEffortAsync(conversationId, text, locallyBusy, token).ConfigureAwait(false);
 
                 op.Entity(conversationId);
                 op.Updated();
@@ -1331,6 +1355,15 @@ namespace Jube.Service.AskJoobyConversation
 
             using var runCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
 
+            using var liveTurn = liveTurnRegistry?.Register(conversationKey,
+                int.Parse(runnable!.RunId, CultureInfo.InvariantCulture), governor,
+                guidance => PushGuidanceBestEffort(conversationKey, guidance));
+
+            if (liveTurn is not null)
+            {
+                supervisor?.Attach(liveTurn);
+            }
+
             await using var enumerator = MergeDelegatedStreamAsync(runnable!, chatHistory, delegationChannel,
                     runCancellation.Token)
                 .GetAsyncEnumerator(runCancellation.Token);
@@ -1367,6 +1400,10 @@ namespace Jube.Service.AskJoobyConversation
 
                     await recorder!.RecordStopReasonAsync(runnable!.RunId, (int)TurnStopReason.Cancelled,
                         CancellationToken.None).ConfigureAwait(false);
+
+                    await CloseRootRunBestEffortAsync(int.Parse(runnable.RunId, CultureInfo.InvariantCulture),
+                        AskJoobyRunStatus.Cancelled, replyBuilder.ToString(), CancellationToken.None)
+                        .ConfigureAwait(false);
 
                     foreach (var pass in thinkingBuilder.CompletedPasses())
                     {
@@ -1501,14 +1538,38 @@ namespace Jube.Service.AskJoobyConversation
             var stopReason = stoppedEarly ?? governor.HardReason;
             var wrappedUp = false;
 
+            if (stoppedEarly is null && stopReason == TurnStopReason.UserStopped)
+            {
+                stopReason = null;
+            }
+
+            if (liveTurn is { Forced: true })
+            {
+                stopReason = TurnStopReason.Cancelled;
+            }
+
             if (clarificationOptions is null && (stoppedEarly is not null || string.IsNullOrWhiteSpace(replyText)))
             {
                 var wrapUpText = await WrapUpFromEvidenceAsync(
-                        text, replyText, stopReason ?? TurnStopReason.IterationCap, conversationId, rootRunId, token)
+                        text, replyText, stopReason ?? TurnStopReason.IterationCap, conversationId, rootRunId,
+                        liveTurn?.ForcedToken ?? CancellationToken.None, WrapUpSeconds, token)
                     .ConfigureAwait(false);
+
+                var digestUsed = false;
+
+                if (wrapUpText is null && stoppedEarly is not null and not TurnStopReason.Error)
+                {
+                    wrapUpText = await AskJoobyTurnDigest.BuildAsync(dbContext, rootRunId, token)
+                        .ConfigureAwait(false);
+
+                    digestUsed = true;
+                }
 
                 if (wrapUpText is not null)
                 {
+                    await RecordWrapUpEventBestEffortAsync(rootRunId, stopReason ?? TurnStopReason.IterationCap,
+                        digestUsed, token).ConfigureAwait(false);
+
                     stopReason ??= TurnStopReason.IterationCap;
                     wrappedUp = true;
 
@@ -1536,6 +1597,17 @@ namespace Jube.Service.AskJoobyConversation
                 }
             }
 
+            if (liveTurn is { Forced: true })
+            {
+                stopReason = TurnStopReason.Cancelled;
+            }
+
+            if (stoppedEarly is not null and not TurnStopReason.Error)
+            {
+                await CloseRootRunBestEffortAsync(rootRunId, AskJoobyRunStatus.Completed, replyText, token)
+                    .ConfigureAwait(false);
+            }
+
             if (stopReason is { } endedBecause)
             {
                 var wrapUpBanner = TurnGovernorMessages.Banner(endedBecause);
@@ -1560,6 +1632,8 @@ namespace Jube.Service.AskJoobyConversation
             await recorder!.RecordStopReasonAsync(runnable.RunId,
                     (int)(stopReason ?? TurnStopReason.Completed), token)
                 .ConfigureAwait(false);
+
+            await WriteHealthFlagsBestEffortAsync(rootRunId, stopReason, token).ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(replyText))
             {
@@ -1967,7 +2041,9 @@ namespace Jube.Service.AskJoobyConversation
                         Content = text, IsNudge = true
                     }, token).ConfigureAwait(false);
 
-                PushGuidanceBestEffort(conversationId.ToString(CultureInfo.InvariantCulture), text);
+                await DeliverGuidanceBestEffortAsync(conversationId, text,
+                    turnTracker?.IsRunning(conversationId.ToString(CultureInfo.InvariantCulture)) ?? false, token)
+                    .ConfigureAwait(false);
 
                 op.Entity(conversationId);
                 op.Updated();
@@ -2587,26 +2663,29 @@ namespace Jube.Service.AskJoobyConversation
 
             var wall = governor.WallClockRemaining;
 
-            if (idle is null && wall is null)
-            {
-                return await move.ConfigureAwait(false) ? GovernedMove.Item : GovernedMove.Ended;
-            }
-
             var wallIsTheLimit = wall is { } remaining && (idle is null || remaining <= idle.Value);
-            var wait = wallIsTheLimit ? wall!.Value : idle!.Value;
+            var wait = wallIsTheLimit ? wall!.Value : idle ?? Timeout.InfiniteTimeSpan;
+
+            var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            await using var stopRegistration = governor.UserStopToken.Register(() => stopped.TrySetResult());
 
             using var delayCancellation = CancellationTokenSource.CreateLinkedTokenSource(userToken);
             var delay = Task.Delay(wait, delayCancellation.Token);
-            var finished = await Task.WhenAny(move, delay).ConfigureAwait(false);
+            var finished = await Task.WhenAny(stopped.Task, move, delay).ConfigureAwait(false);
 
-            if (finished == move || userToken.IsCancellationRequested)
+            if (finished == move || (finished != stopped.Task && userToken.IsCancellationRequested))
             {
                 await delayCancellation.CancelAsync().ConfigureAwait(false);
 
                 return await move.ConfigureAwait(false) ? GovernedMove.Item : GovernedMove.Ended;
             }
 
-            governor.ForceStop(wallIsTheLimit ? TurnStopReason.WallClock : TurnStopReason.Idle);
+            await delayCancellation.CancelAsync().ConfigureAwait(false);
+
+            if (finished != stopped.Task)
+            {
+                governor.ForceStop(wallIsTheLimit ? TurnStopReason.WallClock : TurnStopReason.Idle);
+            }
 
             await runCancellation.CancelAsync().ConfigureAwait(false);
 
@@ -2621,9 +2700,51 @@ namespace Jube.Service.AskJoobyConversation
             return GovernedMove.StoppedEarly;
         }
 
+        private async Task CloseRootRunBestEffortAsync(int rootRunId, AskJoobyRunStatus status, string result,
+            CancellationToken token)
+        {
+            try
+            {
+                await runRepository.CloseUnfinishedRootAsync(rootRunId, status, result, token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"AskJoobyConversation: could not close the root run runId={rootRunId}", ex);
+            }
+        }
+
+        private async Task RecordWrapUpEventBestEffortAsync(int rootRunId, TurnStopReason reason, bool digestUsed,
+            CancellationToken token)
+        {
+            try
+            {
+                await new AskJoobyTurnEventRepository(dbContext).InsertAsync(tenantRegistryId, rootRunId,
+                    AskJoobyTurnEventKind.WrapUp,
+                    JsonSerializer.Serialize(new { reason = reason.ToString(), digest = digestUsed }), userName,
+                    token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"AskJoobyConversation: could not record the wrap up event runId={rootRunId}", ex);
+            }
+        }
+
+        private async Task WriteHealthFlagsBestEffortAsync(int rootRunId, TurnStopReason? reason,
+            CancellationToken token)
+        {
+            try
+            {
+                await AskJoobyTurnHealthWriter.WriteAsync(dbContext, rootRunId, reason, token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"AskJoobyConversation: could not record the health flags runId={rootRunId}", ex);
+            }
+        }
+
         private async Task<string?> WrapUpFromEvidenceAsync(
             string question, string partialReply, TurnStopReason reason, int conversationId, int rootRunId,
-            CancellationToken token)
+            CancellationToken forcedToken, int timeoutSeconds, CancellationToken token)
         {
             try
             {
@@ -2658,8 +2779,8 @@ namespace Jube.Service.AskJoobyConversation
                     prompt.AppendLine(partialReply);
                 }
 
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
-                timeout.CancelAfter(TimeSpan.FromSeconds(SubAgentTimeoutSeconds));
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, forcedToken);
+                timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
 
                 var response = await chatClient.GetResponseAsync(
                     [
@@ -2673,6 +2794,16 @@ namespace Jube.Service.AskJoobyConversation
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
                 throw;
+            }
+            catch (OperationCanceledException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"AskJoobyConversation.WrapUpFromEvidence: ran out of time or was forced " +
+                             $"id={conversationId} runId={rootRunId}");
+                }
+
+                return null;
             }
             catch (Exception ex)
             {
@@ -3247,6 +3378,39 @@ namespace Jube.Service.AskJoobyConversation
                 .ConfigureAwait(false);
 
             return AskJoobyRagClient.ToPgVectorText(embedding.Vector.Span);
+        }
+
+        private async Task DeliverGuidanceBestEffortAsync(int conversationId, string text, bool locallyBusy,
+            CancellationToken token)
+        {
+            var conversationKey = conversationId.ToString(CultureInfo.InvariantCulture);
+
+            try
+            {
+                if (!locallyBusy && TurnClaimsEnabled
+                                 && await AskJoobyTurnSupervisor.IsHeldAsync(connectionString!, log, conversationId,
+                                     tenantRegistryId, token).ConfigureAwait(false))
+                {
+                    await new AskJoobyTurnCommandDispatcher(dbContext, liveTurnRegistry, serviceChangeBus, log,
+                            tenantRegistryId, userName)
+                        .DispatchAsync(conversationId, null, AskJoobyTurnCommandKind.Steer, text, token)
+                        .ConfigureAwait(false);
+
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"AskJoobyConversation: guidance could not be queued for the running turn " +
+                             $"id={conversationKey} user={userName}", ex);
+                }
+
+                return;
+            }
+
+            PushGuidanceBestEffort(conversationKey, text);
         }
 
         private void PushGuidanceBestEffort(string conversationKey, string text)

@@ -15,8 +15,8 @@
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink, useRoute} from 'vue-router'
-import {useMutation, useQuery} from '@tanstack/vue-query'
-import {ListTree} from 'lucide-vue-next'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import {ListTree, Send, Square} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
@@ -38,6 +38,7 @@ import {
 const {t, locale} = useI18n()
 const route = useRoute()
 const toasts = useToasts()
+const queryClient = useQueryClient()
 const me = useQuery(meQueryOptions)
 
 const rootRunId = computed(() => Number(route.params.rootRunId))
@@ -51,7 +52,7 @@ const loaded = useQuery({
   retry: false,
 })
 
-const tabs = ['path', 'tools', 'models', 'health'] as const
+const tabs = ['path', 'tools', 'models', 'health', 'events'] as const
 
 const tab = ref<(typeof tabs)[number]>('path')
 const selected = ref<number | null>(null)
@@ -74,6 +75,41 @@ const fetchFull = useMutation({
   },
   onError: (error) => toasts.apiError(error),
 })
+
+const confirming = ref(false)
+const steerText = ref('')
+const live = computed(() => detail.value?.summary.state === 'Live')
+const stopping = computed(() => detail.value?.summary.stopRequestedDate != null)
+
+function refresh(): void {
+  void queryClient.invalidateQueries({queryKey: runKey(rootRunId.value)})
+}
+
+const stopTurn = useMutation({
+  mutationFn: () => runMonitorApi.stop(rootRunId.value),
+  onSuccess: (result) => {
+    confirming.value = false
+    toasts.success(t(`askJoobyRuns.control.result.${result.outcome}`))
+    refresh()
+  },
+  onError: (error) => toasts.apiError(error),
+})
+
+const steerTurn = useMutation({
+  mutationFn: (text: string) => runMonitorApi.steer(rootRunId.value, text),
+  onSuccess: (result) => {
+    steerText.value = ''
+    toasts.success(t(`askJoobyRuns.control.result.${result.outcome === 'Accepted' ? 'steered' : result.outcome}`))
+    refresh()
+  },
+  onError: (error) => toasts.apiError(error),
+})
+
+function sendSteer(): void {
+  const text = steerText.value.trim()
+
+  if (text !== '') steerTurn.mutate(text)
+}
 
 function select(runId: number): void {
   selected.value = selected.value === runId ? null : runId
@@ -134,6 +170,35 @@ function when(value: string | null): string {
           </li>
         </ul>
         <p v-else class="text-base-content/70 text-sm" data-testid="run-healthy">{{ t('askJoobyRuns.detail.noFlags') }}</p>
+      </div>
+
+      <div v-if="detail.canControl && live" class="border-base-300 flex flex-col gap-2 rounded-lg border p-3" data-testid="run-controls">
+        <div class="flex flex-wrap items-center gap-2">
+          <span v-if="stopping" class="badge badge-sm badge-warning" data-testid="run-stopping">{{ t('askJoobyRuns.control.stopping') }}</span>
+          <button v-if="!confirming" type="button" class="btn btn-sm" data-testid="run-stop" :disabled="stopTurn.isPending.value" @click="confirming = true">
+            <Square class="size-4" aria-hidden="true"/>
+            {{ stopping ? t('askJoobyRuns.control.forceStop') : t('askJoobyRuns.control.stop') }}
+          </button>
+          <template v-else>
+            <span class="text-sm" data-testid="run-stop-confirm-text">{{ stopping ? t('askJoobyRuns.control.forceConfirm') : t('askJoobyRuns.control.stopConfirm') }}</span>
+            <button type="button" class="btn btn-sm btn-warning" data-testid="run-stop-confirm" :disabled="stopTurn.isPending.value" @click="stopTurn.mutate()">
+              {{ t('askJoobyRuns.control.confirm') }}
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" data-testid="run-stop-cancel" @click="confirming = false">{{ t('askJoobyRuns.control.cancel') }}</button>
+          </template>
+        </div>
+        <form class="flex flex-col gap-1" @submit.prevent="sendSteer">
+          <label class="text-sm font-medium" for="run-steer-text">{{ t('askJoobyRuns.control.steerLabel') }}</label>
+          <div class="flex flex-wrap items-start gap-2">
+            <textarea id="run-steer-text" v-model="steerText" class="textarea textarea-sm min-w-0 flex-1" rows="2" maxlength="2000"
+                      :placeholder="t('askJoobyRuns.control.steerPlaceholder')" data-testid="run-steer-text"></textarea>
+            <button type="submit" class="btn btn-sm" data-testid="run-steer-send" :disabled="steerText.trim() === '' || steerTurn.isPending.value">
+              <Send class="size-4" aria-hidden="true"/>
+              {{ t('askJoobyRuns.control.steer') }}
+            </button>
+          </div>
+          <p class="text-base-content/70 text-xs">{{ t('askJoobyRuns.control.steerHint') }}</p>
+        </form>
       </div>
 
       <div class="flex min-w-0 flex-col gap-4 lg:flex-row">
@@ -206,6 +271,15 @@ function when(value: string | null): string {
               </tr>
               </tbody>
             </table>
+          </div>
+
+          <div v-else-if="tab === 'events'" class="flex flex-col gap-2 text-sm" data-testid="run-events">
+            <p v-if="detail.events.length === 0" class="text-base-content/70">{{ t('askJoobyRuns.events.none') }}</p>
+            <p v-for="event in detail.events" :key="event.id" :data-testid="`run-event-${event.id}`">
+              <span class="badge badge-sm badge-outline me-2">{{ t(`askJoobyRuns.events.${event.kind}`) }}</span>
+              <span>{{ event.createdUser }}</span>
+              <span class="text-base-content/70 ms-2">{{ when(event.createdDate) }}</span>
+            </p>
           </div>
 
           <div v-else class="flex flex-col gap-2 text-sm" data-testid="run-findings">

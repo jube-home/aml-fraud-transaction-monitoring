@@ -260,7 +260,10 @@
     "approvalTool": "Tool:",
     "approve": "Approve",
     "decline": "Decline",
-    "conversationLog": "Conversation"
+    "conversationLog": "Conversation",
+    "forceStop": "Force stop",
+    "stopRequested": "Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.",
+    "stopForced": "Forcing the stop."
   },
   "notifications": {
     "label": "Notifications",
@@ -6004,7 +6007,9 @@
       "GuardBlock": "Blocked by the guard",
       "Error": "Error",
       "Cancelled": "Cancelled",
-      "Completed": "Completed"
+      "Completed": "Completed",
+      "UserStopped": "Stopped by request",
+      "Abandoned": "Abandoned"
     },
     "stages": {
       "Pattern": "pattern",
@@ -6037,8 +6042,8 @@
       "WrapUp": "The turn was cut short by a limit and answered from the evidence gathered so far.",
       "GuardBlock": "One guard rule fired three or more times on the conversation while the turn ran.",
       "EffortNoOutput": "A run made three or more model calls and produced no result.",
-      "Steered": "The turn was steered by a typed message. Reserved for the live controls.",
-      "UserStopped": "A person stopped the turn. Reserved for the live controls.",
+      "Steered": "Someone sent guidance to the turn while it was running: the person who asked, or an administrator.",
+      "UserStopped": "Someone pressed Stop. The turn wrapped up from the evidence it had, or was forced to end.",
       "AnomalousFinish": "A model call was cut off by the token limit or a safety filter, which often causes broken tool calls and retries.",
       "RoutingFallback": "The question fell through to the model or the no candidates tier of routing rather than matching a pattern, similarity or continuation."
     },
@@ -6052,7 +6057,8 @@
       "path": "Path",
       "tools": "Tool calls",
       "models": "Model calls",
-      "health": "Health"
+      "health": "Health",
+      "events": "Events"
     },
     "detail": {
       "title": "Turn {id}",
@@ -6099,6 +6105,31 @@
         "Delegation": "Specialist"
       },
       "flowLane": "Plans and tool calls"
+    },
+    "events": {
+      "none": "Nothing was done to this turn from outside while it ran.",
+      "UserStop": "Stop requested",
+      "UserSteer": "Guidance sent",
+      "WrapUp": "Wrapped up from evidence"
+    },
+    "control": {
+      "stop": "Stop",
+      "forceStop": "Force stop",
+      "stopping": "Stopping",
+      "stopConfirm": "Stop this turn? Jooby will wrap up with what it has found so far.",
+      "forceConfirm": "Force this turn to end now without waiting for the wrap-up?",
+      "confirm": "Yes, stop it",
+      "cancel": "Keep going",
+      "steerLabel": "Guidance for the running turn",
+      "steerPlaceholder": "For example: focus on the last 30 days only.",
+      "steerHint": "Reaches the turn's next model call, on whichever server is running it, and is shown to the user as guidance from an administrator.",
+      "steer": "Send guidance",
+      "result": {
+        "Accepted": "Stop requested. The turn is wrapping up.",
+        "Forced": "Forcing the turn to end.",
+        "AlreadyFinished": "That turn had already finished.",
+        "steered": "Guidance sent to the turn."
+      }
     }
   }
 }

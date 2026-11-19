@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>عدد الوكلاء المتخصصين الذين قد يبدأهم الدور. كل واحد محادثة منفصلة مع النموذج. معظم الأسئلة تحتاج 0 إلى 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>المهلة المتاحة لإنهاء الإيقاف بإجابة ختامية</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>عندما يُوقَف الدور، سواء بضغط المستخدم على إيقاف أو بقرار مسؤول، تُمنح جوبي هذه المدة لكتابة إجابة قصيرة من الأدلة المتوفرة حتى الآن. وإذا لم يجب النموذج في الوقت المحدد يُبنى ملخص من السجل دون النموذج، فينتهي الإيقاف دائمًا بسرعة. أما الإيقاف الثاني فيفرض الإنهاء فورًا.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>عدد مرات فحص الدور الجاري بحثًا عن إيقاف أو توجيه</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>عدد المرات، بالثواني، التي يبحث فيها الخادم الذي ينفذ الدور عن إيقاف أو عن توجيه أُرسل من خادم آخر. وحيثما تتوفر ناقلة تغييرات الخدمة يحدث الفحص أيضًا فور إرسال الإيقاف، فهذه القيمة هي البديل. القيم الأقل تستجيب أسرع وتكلف استعلامًا صغيرًا واحدًا لكل دور نشط في كل فترة.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>إعادات التسليم المسموحة لكل دور</value>
     </data>

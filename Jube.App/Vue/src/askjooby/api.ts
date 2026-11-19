@@ -18,12 +18,20 @@ import type {ConversationSummary, StreamItem, TranscriptEntry, UploadedFile} fro
 
 const base = '/api/AskJoobyConversation'
 
+export interface StopResult {
+  rootRunId: number
+  outcome: 'Accepted' | 'Forced' | 'AlreadyFinished'
+  state: string
+  stopReason: string | null
+}
+
 export const joobyApi = {
   list: (search: string) => useApi<ConversationSummary[]>(base, {query: {search}}),
   create: () => useApi<ConversationSummary>(base, {method: 'POST'}),
   remove: (id: number) => useApi(`${base}/${id}`, {method: 'DELETE'}),
   messages: (id: number) => useApi<TranscriptEntry[]>(`${base}/${id}/Messages`),
   startupStats: () => useApi<StartupStats>(`${base}/StartupStats`),
+  stop: (id: number) => useApi<StopResult>(`${base}/${id}/Stop`, {method: 'POST'}),
   guidance: (id: number, guidance: string) =>
     useApi(`${base}/${id}/Guidance`, {method: 'POST', body: {guidance}}),
   feedback: (conversationId: number, messageId: number, isPositive: boolean) =>

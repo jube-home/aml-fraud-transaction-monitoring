@@ -103,6 +103,22 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
             facts.GuardRejections = await GuardRejectionsAsync(facts.Runs, token).ConfigureAwait(false);
 
+            var rootIds = facts.Runs.Where(w => w.ParentRunId == null).Select(s => s.Id).ToList();
+
+            facts.Events = await dbContext.AskJoobyTurnEvent
+                .Where(w => rootIds.Contains(w.AskJoobyRunId) && w.Deleted == 0)
+                .OrderBy(o => o.Id)
+                .Select(s => new AskJoobyRunMonitorTurnEventDto
+                {
+                    Id = s.Id,
+                    RootRunId = s.AskJoobyRunId,
+                    KindId = s.KindId,
+                    DetailJson = s.DetailJson,
+                    CreatedUser = s.CreatedUser,
+                    CreatedDate = s.CreatedDate
+                })
+                .ToListAsync(token).ConfigureAwait(false);
+
             return facts;
         }
 
@@ -146,6 +162,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     StopReasonId = s.StopReasonId,
                     RoutingId = s.AskJoobyRoutingId,
                     SettingsStamp = s.SettingsStamp,
+                    LastActivityDate = s.LastActivityDate,
+                    StopRequestedDate = s.StopRequestedDate,
                     Task = s.Task,
                     Result = s.Result
                 }).ToListAsync(token).ConfigureAwait(false)
@@ -164,6 +182,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     StopReasonId = s.StopReasonId,
                     RoutingId = s.AskJoobyRoutingId,
                     SettingsStamp = s.SettingsStamp,
+                    LastActivityDate = s.LastActivityDate,
+                    StopRequestedDate = s.StopRequestedDate,
                     Task = Sql.Left(s.Task, ExcerptCharacters),
                     Result = Sql.Left(s.Result, ExcerptCharacters)
                 }).ToListAsync(token).ConfigureAwait(false);

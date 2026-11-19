@@ -41,6 +41,7 @@ function fakeApi(overrides: Partial<Record<keyof JoobyApi, unknown>> = {}): Joob
     remove: vi.fn().mockResolvedValue(undefined),
     messages: vi.fn().mockResolvedValue([]),
     startupStats: vi.fn().mockResolvedValue(null),
+    stop: vi.fn().mockResolvedValue({rootRunId: 0, outcome: 'AlreadyFinished', state: 'Completed', stopReason: null}),
     guidance: vi.fn().mockResolvedValue(undefined),
     feedback: vi.fn().mockResolvedValue('Noted.'),
     upload: vi.fn().mockResolvedValue({id: 9, name: 'a.csv'}),
@@ -413,11 +414,79 @@ describe('the Jooby controller', () => {
     await controller.newConversation(false)
     await controller.send('slow', true)
     await settle()
-    controller.stop()
+    await controller.stop()
     await settle()
 
     expect(controller.state.busy).toBe(false)
     expect(messages.some((message) => message.html?.includes('Stopped.'))).toBe(true)
+  })
+
+  function slowStream(release: Promise<void>) {
+    return vi.fn().mockResolvedValue(
+      (async function* () {
+        await release
+        yield {kind: 'Text', text: 'Answer from the evidence so far.'} as StreamItem
+      })(),
+    )
+  }
+
+  it('asks the server to stop and keeps reading the stream so the wrap-up answer still arrives', async () => {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const api = fakeApi({
+      stream: slowStream(gate),
+      stop: vi.fn().mockResolvedValue({rootRunId: 5, outcome: 'Accepted', state: 'Live', stopReason: null}),
+    })
+    const {controller, messages} = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('slow', true)
+    await settle()
+    await controller.stop()
+
+    expect(api.stop).toHaveBeenCalledWith(1)
+    expect(controller.state.stopping).toBe(true)
+    expect(controller.state.busy).toBe(true)
+    expect(messages.some((message) => message.html?.includes('Stopped.'))).toBe(false)
+
+    release()
+    await settle()
+
+    expect(controller.state.busy).toBe(false)
+    expect(controller.state.stopping).toBe(false)
+    expect(messages.some((message) => message.text?.includes('Answer from the evidence so far.'))).toBe(true)
+  })
+
+  it('sends a second stop to force the turn, then falls back to a local abort if the server cannot be reached', async () => {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const stop = vi
+      .fn()
+      .mockResolvedValueOnce({rootRunId: 5, outcome: 'Accepted', state: 'Live', stopReason: null})
+      .mockResolvedValueOnce({rootRunId: 5, outcome: 'Forced', state: 'Live', stopReason: null})
+      .mockRejectedValueOnce(new Error('offline'))
+    const api = fakeApi({stream: slowStream(gate), stop})
+    const {controller, messages} = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('slow', true)
+    await settle()
+    await controller.stop()
+    await controller.stop()
+
+    expect(stop).toHaveBeenCalledTimes(2)
+    expect(controller.state.busy).toBe(true)
+
+    await controller.stop()
+
+    expect(controller.state.busy).toBe(false)
+    expect(messages.some((message) => message.html?.includes('Stopped.'))).toBe(true)
+    release()
+    await settle()
   })
 
   it('reports a stream failure as an error row and frees the composer', async () => {

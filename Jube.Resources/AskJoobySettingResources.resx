@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>How many specialist agents the turn may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Time allowed for a stop to wrap up</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>When a turn is stopped, by the user pressing Stop or by an administrator, Jooby is given this long to write a short answer from the evidence so far. If the model has not answered in time, a summary is built from the record without the model, so a stop always ends quickly. A second Stop forces it at once.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>How often a running turn checks for a stop or a steer</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>How often, in seconds, the server running a turn looks for a stop or for guidance sent from another server. Where the service change bus is available the check also happens at once when a stop is sent, so this is the fallback. Lower values react faster and cost one small query per live turn per interval.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>Hand backs allowed per turn</value>
     </data>

@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '4E59D0664F0D9711'
+export const typesHash = 'A568EE9F980EEC35'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -945,6 +945,17 @@ function d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto(value: unknown): unknow
   }
 }
 
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorControlResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    rootRunId: a[0] ?? null,
+    outcome: a[1] ?? null,
+    state: a[2] ?? null,
+    stopReason: a[3] ?? null,
+  }
+}
+
 function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -958,6 +969,19 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto(value: unknow
     findings: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorHealthFindingDto))(a[6] ?? null),
     guardRejections: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto))(a[7] ?? null),
     path: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto(a[8] ?? null),
+    events: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorEventDto))(a[9] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorEventDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    kind: a[1] ?? null,
+    detail: a[2] ?? null,
+    createdUser: a[3] ?? null,
+    createdDate: a[4] ?? null,
   }
 }
 
@@ -1130,6 +1154,15 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto(value: unknown):
     offPlan: a[22] ?? null,
     health: a[23] ?? null,
     settingsStamp: a[24] ?? null,
+    stopRequestedDate: a[25] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorSteerDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    text: a[0] ?? null,
   }
 }
 
@@ -11737,7 +11770,9 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.AskJoobyConversation.AskJoobyStreamItemDto': d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto,
   'Jube.Dto.AskJoobyMemory.AskJoobyMemoryDto': d_Jube_Dto_AskJoobyMemory_AskJoobyMemoryDto,
   'Jube.Dto.AskJoobyRagChunk.AskJoobyRagChunkDto': d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorControlResultDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorControlResultDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorDetailDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorEventDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorEventDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorGuardRejectionDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorHealthFindingDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorHealthFindingDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorListDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorListDto,
@@ -11749,6 +11784,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathRevisionDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathRevisionDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathStepDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorRowDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorSteerDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorSteerDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorToolCallDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorToolCallDto,
   'Jube.Dto.AskJoobySetting.AskJoobySettingChangeDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingChangeDto,
   'Jube.Dto.AskJoobySetting.AskJoobySettingListDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingListDto,

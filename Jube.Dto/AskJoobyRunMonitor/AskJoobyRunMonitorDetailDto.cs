@@ -58,5 +58,9 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("The plan and what the turn did against it, rebuilt from the recorded tool calls and runs.")]
         [Key(8)]
         public AskJoobyRunMonitorPathDto Path { get; set; } = new();
+
+        [Description("What was done to the turn from outside while it ran, in order: stops, steers and wrap ups.")]
+        [Key(9)]
+        public List<AskJoobyRunMonitorEventDto> Events { get; set; } = [];
     }
 }

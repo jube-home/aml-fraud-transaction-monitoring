@@ -99,7 +99,8 @@ namespace Jube.App.Code.AskJooby
                 serviceProvider.GetService<IWebSearchClient>(), webSearchMaxResults, webSearchDepth,
                 webSearchAnswerMode, webSearchRawContentMode,
                 serviceProvider.GetService<IOpenCorporatesClient>(), openCorporatesMaxResults,
-                serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), token, settings)
+                serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), token, settings,
+                serviceProvider.GetService<Jube.AskJooby.Control.Interfaces.ILiveTurnRegistry>())
                 .ConfigureAwait(false);
         }
 

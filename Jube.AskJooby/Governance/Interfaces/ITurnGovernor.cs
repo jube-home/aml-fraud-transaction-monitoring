@@ -21,6 +21,7 @@ namespace Jube.AskJooby.Governance.Interfaces
         int ModelCalls { get; }
         TurnStopReason? HardReason { get; }
         TimeSpan? WallClockRemaining { get; }
+        CancellationToken UserStopToken { get; }
         TurnAssessment Assess();
         void RecordModelCall();
         void RecordToolSignature(string toolName, string argumentsSignature);

@@ -46,7 +46,146 @@ namespace Jube.Data.Repository
             model.StatusId = (byte)AskJoobyRunStatus.Running;
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
+            if (model.ParentAskJoobyRunId is null)
+            {
+                await HeartbeatAsync(model.Id, token).ConfigureAwait(false);
+            }
+
             return model;
+        }
+
+        public Task<AskJoobyRun> GetRootAsync(int id, int? tenantRegistryId, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null
+                            && (tenantRegistryId == null || w.TenantRegistryId == tenantRegistryId))
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<AskJoobyRun> GetLatestRootByConversationAsync(int conversationId, int tenantRegistryId,
+            CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.AskJoobyConversationId == conversationId && w.ParentAskJoobyRunId == null
+                            && w.TenantRegistryId == tenantRegistryId)
+                .OrderByDescending(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
+
+        public async Task CloseUnfinishedRootAsync(int id, AskJoobyRunStatus status, string result,
+            CancellationToken token = default)
+        {
+            var started = await dbContext.AskJoobyRun.Where(w => w.Id == id).Select(s => s.CreatedDate)
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            var elapsed = started is null ? 0L : (long)(DateTime.UtcNow - started.Value).TotalMilliseconds;
+
+            await dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null
+                            && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null
+                                || w.StatusId == (byte)AskJoobyRunStatus.Failed))
+                .Set(s => s.StatusId, (byte)status)
+                .Set(s => s.Result, result)
+                .Set(s => s.DurationMs, elapsed)
+                .UpdateAsync(token).ConfigureAwait(false);
+        }
+
+        public Task HeartbeatAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id)
+                .Set(s => s.LastActivityDate, Sql.CurrentTimestampUtc)
+                .UpdateAsync(token);
+        }
+
+        public Task<int> RequestStopAsync(int id, string user, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.StopRequestedDate == null)
+                .Set(s => s.StopRequestedDate, Sql.CurrentTimestampUtc)
+                .Set(s => s.StopRequestedUser, user)
+                .UpdateAsync(token);
+        }
+
+        public Task UpdateHealthFlagsAsync(int id, int flags, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id)
+                .Set(s => s.HealthFlags, flags)
+                .UpdateAsync(token);
+        }
+
+        public Task<DateTime> DatabaseNowAsync(CancellationToken token = default)
+        {
+            return dbContext.SelectAsync(() => Sql.CurrentTimestampUtc, token);
+        }
+
+        public async Task<int> AbandonStaleAsync(int staleSeconds, byte abandonedStopReasonId,
+            CancellationToken token = default)
+        {
+            var staleBefore = await DatabaseNowAsync(token).ConfigureAwait(false);
+            staleBefore = staleBefore.AddSeconds(-staleSeconds);
+
+            var roots = await dbContext.AskJoobyRun
+                .Where(w => w.ParentAskJoobyRunId == null
+                            && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null)
+                            && w.StopReasonId == null
+                            && (w.LastActivityDate ?? w.CreatedDate) < staleBefore)
+                .Select(s => s.Id)
+                .ToListAsync(token).ConfigureAwait(false);
+
+            if (roots.Count == 0)
+            {
+                return 0;
+            }
+
+            var closed = 0;
+
+            foreach (var root in roots)
+            {
+                var rows = await dbContext.AskJoobyRun
+                    .Where(w => w.Id == root && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null)
+                                && w.StopReasonId == null && (w.LastActivityDate ?? w.CreatedDate) < staleBefore)
+                    .Set(s => s.StatusId, (byte)AskJoobyRunStatus.Failed)
+                    .Set(s => s.StopReasonId, abandonedStopReasonId)
+                    .UpdateAsync(token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    continue;
+                }
+
+                closed++;
+
+                var tree = new List<int> { root };
+                var frontier = new List<int> { root };
+
+                while (frontier.Count > 0)
+                {
+                    var level = frontier;
+
+                    frontier = await dbContext.AskJoobyRun
+                        .Where(w => level.Contains(w.ParentAskJoobyRunId.Value))
+                        .Select(s => s.Id)
+                        .ToListAsync(token).ConfigureAwait(false);
+
+                    tree.AddRange(frontier);
+                }
+
+                await dbContext.AskJoobyRun
+                    .Where(w => tree.Contains(w.Id)
+                                && (w.StatusId == (byte)AskJoobyRunStatus.Running || w.StatusId == null))
+                    .Set(s => s.StatusId, (byte)AskJoobyRunStatus.Failed)
+                    .UpdateAsync(token).ConfigureAwait(false);
+
+                await dbContext.AskJoobyToolCall
+                    .Where(w => tree.Contains(w.AskJoobyRunId.Value)
+                                && w.StatusId == (byte)AskJoobyToolCallStatus.Running)
+                    .Set(s => s.StatusId, (byte)AskJoobyToolCallStatus.Failed)
+                    .UpdateAsync(token).ConfigureAwait(false);
+            }
+
+            return closed;
         }
 
         public Task UpdateStopReasonAsync(int id, byte stopReasonId, CancellationToken token = default)

@@ -28,6 +28,8 @@ namespace Jube.Data.Repository.Models
         HandBackCap = 11,
         GuardBlock = 12,
         Error = 13,
-        Cancelled = 14
+        Cancelled = 14,
+        UserStopped = 15,
+        Abandoned = 17
     }
 }

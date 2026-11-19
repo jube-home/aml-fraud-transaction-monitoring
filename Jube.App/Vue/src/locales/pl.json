@@ -260,7 +260,10 @@
     "approvalTool": "Narzędzie:",
     "approve": "Zatwierdź",
     "decline": "Odrzuć",
-    "conversationLog": "Rozmowa"
+    "conversationLog": "Rozmowa",
+    "forceStop": "Wymuś zatrzymanie",
+    "stopRequested": "Zatrzymywanie: Jooby kończy na podstawie tego, co ma. Naciśnij Zatrzymaj jeszcze raz, aby to wymusić.",
+    "stopForced": "Wymuszanie zatrzymania."
   },
   "notifications": {
     "label": "Powiadomienia",
@@ -6004,7 +6007,9 @@
       "GuardBlock": "Zablokowana przez straż",
       "Error": "Błąd",
       "Cancelled": "Anulowana",
-      "Completed": "Zakończona"
+      "Completed": "Zakończona",
+      "UserStopped": "Zatrzymano na żądanie",
+      "Abandoned": "Porzucona"
     },
     "stages": {
       "Pattern": "wzorzec",
@@ -6037,8 +6042,8 @@
       "WrapUp": "Tura została przerwana przez limit i odpowiedziała na podstawie zebranych dotąd dowodów.",
       "GuardBlock": "Jedna reguła straży zadziałała trzy lub więcej razy w rozmowie podczas tury.",
       "EffortNoOutput": "Jeden przebieg wykonał trzy lub więcej wywołań modelu i nie dał wyniku.",
-      "Steered": "Turę pokierowano wpisaną wiadomością. Zarezerwowane dla sterowania na żywo.",
-      "UserStopped": "Osoba zatrzymała turę. Zarezerwowane dla sterowania na żywo.",
+      "Steered": "Ktoś wysłał wskazówkę do tury w trakcie jej działania: osoba, która zapytała, lub administrator.",
+      "UserStopped": "Ktoś nacisnął Zatrzymaj. Tura zakończyła na podstawie zebranych dowodów albo została zmuszona do zakończenia.",
       "AnomalousFinish": "Wywołanie modelu zostało ucięte przez limit tokenów lub filtr bezpieczeństwa, co często powoduje uszkodzone wywołania narzędzi i ponowienia.",
       "RoutingFallback": "Pytanie trafiło na poziom modelu lub braku kandydatów w routingu zamiast dopasować wzorzec, podobieństwo lub kontynuację."
     },
@@ -6052,7 +6057,8 @@
       "path": "Ścieżka",
       "tools": "Wywołania narzędzi",
       "models": "Wywołania modelu",
-      "health": "Kondycja"
+      "health": "Kondycja",
+      "events": "Zdarzenia"
     },
     "detail": {
       "title": "Tura {id}",
@@ -6099,6 +6105,31 @@
         "Delegation": "Specjalista"
       },
       "flowLane": "Plany i wywołania narzędzi"
+    },
+    "events": {
+      "none": "Nic nie zrobiono z zewnątrz z tą turą w trakcie jej działania.",
+      "UserStop": "Zażądano zatrzymania",
+      "UserSteer": "Wysłano wskazówkę",
+      "WrapUp": "Zakończono na podstawie dowodów"
+    },
+    "control": {
+      "stop": "Zatrzymaj",
+      "forceStop": "Wymuś zatrzymanie",
+      "stopping": "Zatrzymywanie",
+      "stopConfirm": "Zatrzymać tę turę? Jooby zakończy na podstawie tego, co dotąd znalazł.",
+      "forceConfirm": "Wymusić zakończenie tej tury teraz, bez czekania na podsumowanie?",
+      "confirm": "Tak, zatrzymaj",
+      "cancel": "Kontynuuj",
+      "steerLabel": "Wskazówka dla trwającej tury",
+      "steerPlaceholder": "Na przykład: skup się tylko na ostatnich 30 dniach.",
+      "steerHint": "Dociera do następnego wywołania modelu w turze, na którymkolwiek serwerze ją prowadzi, i jest pokazywana użytkownikowi jako wskazówka od administratora.",
+      "steer": "Wyślij wskazówkę",
+      "result": {
+        "Accepted": "Zażądano zatrzymania. Tura kończy.",
+        "Forced": "Wymuszanie zakończenia tury.",
+        "AlreadyFinished": "Ta tura była już zakończona.",
+        "steered": "Wskazówka wysłana do tury."
+      }
     }
   }
 }

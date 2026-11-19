@@ -39,6 +39,9 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             await dbContext.AskJoobyAgentGuardRejection
                 .Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
+            await dbContext.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).DeleteAsync();
+            await dbContext.AskJoobyTurnCommand.Where(w => conversationIds.Contains(w.AskJoobyConversationId))
+                .DeleteAsync();
             await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
             await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
             await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
@@ -142,7 +145,7 @@ namespace Jube.Test.AskJooby.RunMonitor
 
         public async Task<int> RunAsync(int tenant, string user, string agent, string task, AskJoobyRunStatus status,
             DateTime created, int? parent = null, int depth = 0, byte? stop = null, long? durationMs = 1000,
-            string? result = "the answer", int? conversation = null, int? routing = null, string? stamp = null)
+            string? result = "the answer", int? conversation = null, int? routing = null, string? stamp = null, DateTime? lastActivity = null)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -151,7 +154,7 @@ namespace Jube.Test.AskJooby.RunMonitor
                 AskJoobyConversationId = conversation, ParentAskJoobyRunId = parent, TenantRegistryId = tenant,
                 AgentType = agent, Depth = depth, Task = task, Result = result, StatusId = (byte)status,
                 DurationMs = durationMs, CreatedDate = created, CreatedUser = user, StopReasonId = stop,
-                AskJoobyRoutingId = routing, SettingsStamp = stamp
+                AskJoobyRoutingId = routing, SettingsStamp = stamp, LastActivityDate = lastActivity
             });
 
             runIds.Add(id);
@@ -191,6 +194,18 @@ namespace Jube.Test.AskJooby.RunMonitor
             await dbContext.InsertAsync(new AskJoobyTurnCost
             {
                 AskJoobyRunId = run, TotalCost = total, ChatCost = total, CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        public async Task EventAsync(int tenant, int run, AskJoobyTurnEventKind kind, string? detail, string user,
+            DateTime created)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await dbContext.InsertAsync(new AskJoobyTurnEvent
+            {
+                TenantRegistryId = tenant, AskJoobyRunId = run, KindId = (short)kind, DetailJson = detail,
+                CreatedDate = created, CreatedUser = user, Deleted = 0
             });
         }
 

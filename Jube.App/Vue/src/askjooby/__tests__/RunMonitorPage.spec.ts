@@ -78,6 +78,7 @@ function row(patch: Partial<RunRow> = {}): RunRow {
     offPlan: 0,
     health: [],
     settingsStamp: 'ab12cd34',
+    stopRequestedDate: null,
     ...patch,
   }
 }
@@ -142,6 +143,7 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
     findings: [{flag: 'OffPlan', runId: 13, subject: 'stray', count: 1}],
     guardRejections: [],
     path,
+    events: [],
     ...patch,
   }
 }
@@ -389,6 +391,98 @@ describe('RunDetailPage', () => {
 
     expect(harness!.byTestId('run-tool-5')?.textContent).toContain('the whole result')
     expect(harness!.byTestId('run-tool-full-5')).toBeNull()
+  })
+
+  it('shows the stop and steer controls only to a controller of a live turn', async () => {
+    await open(detail({canControl: false, summary: row({state: 'Live'})}))
+
+    expect(harness!.byTestId('run-controls')).toBeNull()
+
+    harness!.unmount()
+    harness = undefined
+    api?.restore()
+
+    await open(detail({canControl: true, summary: row({state: 'Completed'})}))
+
+    expect(harness!.byTestId('run-controls')).toBeNull()
+
+    harness!.unmount()
+    harness = undefined
+    api?.restore()
+
+    await open(detail({canControl: true, summary: row({state: 'Live'})}))
+
+    expect(harness!.byTestId('run-controls')).not.toBeNull()
+  })
+
+  it('asks for confirmation before it stops a live turn, then posts the stop', async () => {
+    await open(detail({canControl: true, summary: row({state: 'Live'})}), [
+      ['POST', /\/AskJoobyRunMonitor\/11\/Stop$/, () => ({status: 200, body: {rootRunId: 11, outcome: 'Accepted', state: 'Live', stopReason: null}})],
+    ])
+
+    await click('run-stop')
+
+    expect(api!.calls.some((call) => call.method === 'POST')).toBe(false)
+    expect(harness!.byTestId('run-stop-confirm-text')?.textContent).toContain('Stop this turn?')
+
+    await click('run-stop-confirm')
+
+    expect(api!.calls.filter((call) => call.method === 'POST' && call.path.endsWith('/11/Stop'))).toHaveLength(1)
+    expect(harness!.byTestId('run-stop-confirm')).toBeNull()
+  })
+
+  it('cancelling the confirmation sends nothing', async () => {
+    await open(detail({canControl: true, summary: row({state: 'Live'})}))
+
+    await click('run-stop')
+    await click('run-stop-cancel')
+
+    expect(api!.calls.some((call) => call.method === 'POST')).toBe(false)
+    expect(harness!.byTestId('run-stop')).not.toBeNull()
+  })
+
+  it('offers a force stop once a stop has been requested', async () => {
+    await open(detail({canControl: true, summary: row({state: 'Live', stopRequestedDate: '2026-11-19T10:00:20Z'})}))
+
+    expect(harness!.byTestId('run-stopping')).not.toBeNull()
+    expect(harness!.byTestId('run-stop')?.textContent).toContain('Force stop')
+
+    await click('run-stop')
+
+    expect(harness!.byTestId('run-stop-confirm-text')?.textContent).toContain('Force this turn')
+  })
+
+  it('posts the guidance text to the steer endpoint and clears the box', async () => {
+    await open(detail({canControl: true, summary: row({state: 'Live'})}), [
+      ['POST', /\/AskJoobyRunMonitor\/11\/Steer$/, () => ({status: 200, body: {rootRunId: 11, outcome: 'Accepted', state: 'Live', stopReason: null}})],
+    ])
+
+    const send = harness!.byTestId('run-steer-send') as HTMLButtonElement
+
+    expect(send.disabled).toBe(true)
+
+    const box = harness!.byTestId('run-steer-text') as HTMLTextAreaElement
+
+    box.value = 'focus on the last 30 days'
+    box.dispatchEvent(new Event('input'))
+    await harness!.settle()
+    await click('run-steer-send')
+
+    const posted = api!.calls.find((call) => call.method === 'POST' && call.path.endsWith('/11/Steer'))
+
+    expect(posted?.body).toEqual({text: 'focus on the last 30 days'})
+    expect((harness!.byTestId('run-steer-text') as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('lists what was done to the turn in the events tab', async () => {
+    await open(detail({events: [
+      {id: 1, kind: 'UserSteer', detail: null, createdUser: 'admin', createdDate: '2026-11-19T10:00:10Z'},
+      {id: 2, kind: 'UserStop', detail: '{"outcome":"graceful"}', createdUser: 'admin', createdDate: '2026-11-19T10:00:20Z'},
+    ]}))
+    await click('run-tab-events')
+
+    expect(harness!.byTestId('run-event-1')?.textContent).toContain('Guidance sent')
+    expect(harness!.byTestId('run-event-2')?.textContent).toContain('Stop requested')
   })
 
   it('says the turn could not be loaded when the server refuses', async () => {

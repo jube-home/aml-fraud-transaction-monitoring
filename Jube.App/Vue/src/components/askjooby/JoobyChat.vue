@@ -337,7 +337,7 @@ function onFilesChosen(event: Event): void {
         @click="props.controller.stop()"
       >
         <Square aria-hidden="true" class="size-4"/>
-        {{ t('askJooby.stop') }}
+        {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
       </button>
     </div>
 

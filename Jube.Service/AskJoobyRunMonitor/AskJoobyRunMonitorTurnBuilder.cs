@@ -16,6 +16,7 @@ using Jube.AskJooby.Observability.Models;
 using Jube.Data.Poco;
 using Jube.Data.Query.AskJoobyRunMonitorListQuery;
 using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Repository.Models;
 using Jube.Dto.AskJoobyRunMonitor;
 using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation.Models;
@@ -41,7 +42,10 @@ namespace Jube.Service.AskJoobyRunMonitor
             var runIds = runs.Select(s => s.Id).ToHashSet();
             var toolCalls = facts.ToolCalls.Where(w => runIds.Contains(w.RunId)).ToList();
             var modelCalls = facts.ModelCalls.Where(w => runIds.Contains(w.RunId)).ToList();
-            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId, root.CreatedDate, liveSince);
+            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId,
+                root.LastActivityDate ?? root.CreatedDate, liveSince);
+
+            var events = facts.Events.Where(w => w.RootRunId == root.Id).ToList();
 
             var path = AskJoobyRunPathBuilder.Build(root, runs, toolCalls, Outcome(root, state));
 
@@ -87,14 +91,27 @@ namespace Jube.Service.AskJoobyRunMonitor
                 flags |= AskJoobyRunHealthFlag.WrapUp;
             }
 
-            return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags);
+            if (events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserSteer))
+            {
+                flags |= AskJoobyRunHealthFlag.Steered;
+            }
+
+            if (root.StopReasonId == AskJoobyRunMonitorStates.UserStoppedStop
+                || events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserStop))
+            {
+                flags |= AskJoobyRunHealthFlag.UserStopped;
+            }
+
+            return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags,
+                events);
         }
 
         public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn, AskJoobyRunMonitorTurnFactsDto facts,
             DateTime liveSince, IReadOnlyDictionary<int, string> tenantNames, int askCharacters)
         {
             var root = turn.Root;
-            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId, root.CreatedDate, liveSince);
+            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId,
+                root.LastActivityDate ?? root.CreatedDate, liveSince);
             var runIds = turn.Runs.Select(s => s.Id).ToHashSet();
 
             var costs = facts.Costs.Where(w => runIds.Contains(w.RunId)).ToList();
@@ -102,6 +119,7 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             var activity = turn.ToolCalls.Select(s => s.CreatedDate)
                 .Concat(turn.ModelCalls.Select(s => s.CreatedDate)).Concat(turn.Runs.Select(s => s.CreatedDate))
+                .Concat([root.LastActivityDate])
                 .Where(w => w != null).DefaultIfEmpty(null).Max();
 
             return new AskJoobyRunMonitorRowDto
@@ -134,7 +152,8 @@ namespace Jube.Service.AskJoobyRunMonitor
                 PlanStepsDelegated = turn.Path.PlanStepsDelegated,
                 OffPlan = turn.Path.OffPlan,
                 Health = Badges(turn.Flags),
-                SettingsStamp = root.SettingsStamp
+                SettingsStamp = root.SettingsStamp,
+                StopRequestedDate = root.StopRequestedDate
             };
         }
 

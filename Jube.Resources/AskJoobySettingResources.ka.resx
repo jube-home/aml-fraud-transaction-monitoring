@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>ბიჯს სულ რამდენი სპეციალისტის გაშვება შეუძლია. თითოეული მოდელთან ცალკე საუბარია. უმეტეს კითხვას 0-3 სჭირდება.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>დრო, რომელიც ეძლევა შეჩერებას პასუხის დასასრულებლად</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>როცა ტური ჩერდება, მომხმარებლის მიერ შეჩერების დაჭერით ან ადმინისტრატორის მიერ, ჯუბის ეძლევა ამდენი დრო, რომ აქამდე შეგროვებული მტკიცებულებებით მოკლე პასუხი დაწეროს. თუ მოდელი დროულად არ უპასუხებს, შეჯამება ჩანაწერიდან იქმნება მოდელის გარეშე, ამიტომ შეჩერება ყოველთვის სწრაფად სრულდება. მეორე შეჩერება მას დაუყოვნებლივ აიძულებს.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>რამდენად ხშირად ამოწმებს მიმდინარე ტური შეჩერებას ან მითითებას</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>რამდენად ხშირად, წამებში, ეძებს ტურის მწარმოებელი სერვერი შეჩერებას ან სხვა სერვერიდან გამოგზავნილ მითითებას. სადაც სერვისის ცვლილებების ბუსი ხელმისაწვდომია, შემოწმება შეჩერების გაგზავნისთანავე ხდება, ამიტომ ეს სარეზერვოა. დაბალი მნიშვნელობები უფრო სწრაფად რეაგირებს და თითო აქტიურ ტურზე თითო ინტერვალში ერთ პატარა მოთხოვნას ხარჯავს.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>ბიჯზე დაშვებული დაბრუნებები</value>
     </data>

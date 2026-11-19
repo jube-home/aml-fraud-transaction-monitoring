@@ -41,5 +41,9 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(12)] public int? AskJoobyRoutingId { get; set; }
         [Column] [Nullable] [Key(13)] public byte? StopReasonId { get; set; }
         [Column] [Nullable] [Key(14)] public string SettingsStamp { get; set; }
+        [Column] [Nullable] [Key(15)] public DateTime? LastActivityDate { get; set; }
+        [Column] [Nullable] [Key(16)] public DateTime? StopRequestedDate { get; set; }
+        [Column] [Nullable] [Key(17)] public string StopRequestedUser { get; set; }
+        [Column] [Nullable] [Key(18)] public int? HealthFlags { get; set; }
     }
 }

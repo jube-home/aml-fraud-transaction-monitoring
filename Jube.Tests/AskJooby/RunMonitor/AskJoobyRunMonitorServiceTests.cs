@@ -140,8 +140,10 @@ namespace Jube.Test.AskJooby.RunMonitor
             var user = await seed.UserAsync(tenant, Read);
             var now = DateTime.UtcNow;
 
-            var live = await seed.RunAsync(tenant, user, "general", "live", AskJoobyRunStatus.Running, now.AddMinutes(-1));
-            var abandoned = await seed.RunAsync(tenant, user, "general", "stale", AskJoobyRunStatus.Running, now.AddHours(-5));
+            var live = await seed.RunAsync(tenant, user, "general", "live", AskJoobyRunStatus.Running,
+                now.AddHours(-3), lastActivity: now.AddSeconds(-5));
+            var abandoned = await seed.RunAsync(tenant, user, "general", "stale", AskJoobyRunStatus.Running,
+                now.AddMinutes(-2), lastActivity: now.AddMinutes(-1));
             var completed = await seed.RunAsync(tenant, user, "general", "done", AskJoobyRunStatus.Completed, now, stop: 1);
             var wrapped = await seed.RunAsync(tenant, user, "general", "wrapped", AskJoobyRunStatus.Completed, now, stop: 4);
             var stopped = await seed.RunAsync(tenant, user, "general", "stopped", AskJoobyRunStatus.Cancelled, now, stop: 14);
@@ -560,6 +562,83 @@ namespace Jube.Test.AskJooby.RunMonitor
             detail.Path.Items.Should().BeEmpty();
             detail.Path.Marker.Should().BeNull();
             detail.Summary.Health.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task AUserStopIsStoppedWithTheStoppedByUserBadgeAndAnAbandonedTurnIsNeverFailedAsync()
+        {
+            var tenant = await seed.TenantAsync();
+            var user = await seed.UserAsync(tenant, Read);
+            var now = DateTime.UtcNow;
+
+            var userStopped = await seed.RunAsync(tenant, user, "general", "stopped by a person",
+                AskJoobyRunStatus.Completed, now, stop: 15);
+
+            var abandoned = await seed.RunAsync(tenant, user, "general", "node died", AskJoobyRunStatus.Failed,
+                now, stop: 17);
+
+            var service = await ServiceAsync(user);
+
+            async Task<int[]> Ids(string state)
+            {
+                return (await service.ListAsync(new AskJoobyRunMonitorFilter(State: state))).Rows
+                    .Select(s => s.RootRunId).ToArray();
+            }
+
+            (await Ids("Stopped")).Should().Equal(userStopped);
+            (await Ids("Abandoned")).Should().Equal(abandoned);
+            (await Ids("Failed")).Should().BeEmpty();
+            (await Ids("WrappedUp")).Should().BeEmpty();
+
+            var rows = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId);
+
+            rows[userStopped].StopReason.Should().Be("UserStopped");
+            rows[userStopped].Health.Should().Contain("UserStopped");
+            rows[abandoned].StopReason.Should().Be("Abandoned");
+        }
+
+        [Fact]
+        public async Task GuidanceRaisesTheSteeredBadgeAndTheDetailListsTheEventsInOrderWithoutTheirTextAsync()
+        {
+            var tenant = await seed.TenantAsync();
+            var user = await seed.UserAsync(tenant, Read);
+            var now = DateTime.UtcNow;
+
+            var root = await seed.RunAsync(tenant, user, "general", "steered", AskJoobyRunStatus.Completed, now,
+                stop: 1);
+
+            await seed.EventAsync(tenant, root, AskJoobyTurnEventKind.UserSteer, "{\"by\":\"admin\",\"characters\":\"12\"}",
+                "admin", now.AddSeconds(2));
+            await seed.EventAsync(tenant, root, AskJoobyTurnEventKind.UserStop, "{\"outcome\":\"graceful\"}", "admin",
+                now.AddSeconds(4));
+
+            var detail = await (await ServiceAsync(user)).GetAsync(root);
+
+            detail.Summary.Health.Should().Contain("Steered").And.Contain("UserStopped");
+            detail.Events.Select(s => s.Kind).Should().Equal("UserSteer", "UserStop");
+            detail.Events.Select(s => s.CreatedUser).Should().OnlyContain(c => c == "admin");
+            detail.Events[0].Detail.Should().NotContain("restrict");
+        }
+
+        [Fact]
+        public async Task ATurnIsLiveOnItsHeartbeatNotOnHowLongAgoItStartedAsync()
+        {
+            var tenant = await seed.TenantAsync();
+            var user = await seed.UserAsync(tenant, Read);
+            var now = DateTime.UtcNow;
+
+            var longRunning = await seed.RunAsync(tenant, user, "general", "started yesterday",
+                AskJoobyRunStatus.Running, now.AddHours(-30), lastActivity: now.AddSeconds(-3));
+
+            var lapsed = await seed.RunAsync(tenant, user, "general", "no heartbeat", AskJoobyRunStatus.Running,
+                now.AddSeconds(-90));
+
+            var service = await ServiceAsync(user);
+            var rows = (await service.ListAsync(null)).Rows.ToDictionary(k => k.RootRunId, v => v.State);
+
+            rows[longRunning].Should().Be("Live", "a turn that has run for a day is live while it heartbeats");
+            rows[lapsed].Should().Be("Abandoned", "with no heartbeat the creation date stands in and it is stale");
+            (await service.ListAsync(null)).LiveCount.Should().Be(1);
         }
     }
 }

@@ -45,6 +45,8 @@ using Jube.App.Middlewares.Extensions;
 using Jube.App.Middlewares.Models;
 using Jube.App.Wire;
 using Jube.AskJooby.Agents;
+using Jube.AskJooby.Control;
+using Jube.AskJooby.Control.Interfaces;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Observability;
@@ -74,6 +76,7 @@ using Jube.ResilientNpgsqlConnection;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Models;
+using Jube.Service.AskJoobyTurnControl;
 using Jube.Service.AskJoobySetting;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
@@ -223,6 +226,7 @@ namespace Jube.App
             AddSingletonForServiceChangeBus(services, dynamicEnvironment, cacheService, serviceChangeStreamRegistry);
             AddSingletonForAskJoobyAgentGuidanceExchange(services);
             AddSingletonForAskJoobyTurnTracker(services);
+            AddSingletonForAskJoobyLiveTurnRegistry(services);
             AddSingletonForAskJoobySettings(services, dynamicEnvironment, log);
             AddSingletonForAskJooby(services, dynamicEnvironment, log);
             AddSingletonForAskJoobyWebSearch(services, dynamicEnvironment, log);
@@ -583,6 +587,7 @@ namespace Jube.App
                     wire.MapWorkingCalendarEndpoints();
                     wire.MapAskJoobySettingEndpoints();
                     wire.MapAskJoobyRunMonitorEndpoints();
+                    wire.MapAskJoobyTurnControlEndpoints();
                     wire.MapProcessSearchEndpoints();
                     wire.MapCaseDecisionRequestEndpoints();
                     wire.MapProcessMonitoringEndpoints();
@@ -1005,6 +1010,7 @@ namespace Jube.App
                 LoggingAgentRoutingLedger>();
 
             services.AddHostedService<RoutingExemplarWarmupService>();
+            services.AddHostedService<AskJoobyAbandonedTurnSweepService>();
         }
 
         private static void AddSingletonForAskJoobyWebSearch(IServiceCollection services,
@@ -1993,6 +1999,19 @@ namespace Jube.App
                 is IServiceChangeBus serviceChangeBus)
             {
                 AskJoobySettingInvalidation.Attach(serviceChangeBus, settings);
+            }
+        }
+
+        private static void AddSingletonForAskJoobyLiveTurnRegistry(IServiceCollection services)
+        {
+            var registry = new LiveTurnRegistry();
+
+            services.AddSingleton<ILiveTurnRegistry>(registry);
+
+            if (services.LastOrDefault(d => d.ServiceType == typeof(IServiceChangeBus))?.ImplementationInstance
+                is IServiceChangeBus serviceChangeBus)
+            {
+                AskJoobyTurnCommandSignal.Attach(serviceChangeBus, registry);
             }
         }
 

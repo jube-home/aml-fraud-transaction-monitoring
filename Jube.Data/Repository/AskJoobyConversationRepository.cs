@@ -113,6 +113,50 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public async Task<string> TryClaimTurnAsync(int id, int staleSeconds, CancellationToken token = default)
+        {
+            var claim = Guid.NewGuid().ToString("N");
+
+            var rows = await dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId
+                            && (w.TurnClaimToken == null
+                                || w.TurnClaimDate < Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
+                                    Sql.CurrentTimestampUtc)))
+                .Set(s => s.TurnClaimToken, claim)
+                .Set(s => s.TurnClaimDate, Sql.CurrentTimestampUtc)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            return rows == 1 ? claim : null;
+        }
+
+        public async Task<bool> RefreshTurnClaimAsync(int id, string claim, CancellationToken token = default)
+        {
+            var rows = await dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TurnClaimToken == claim)
+                .Set(s => s.TurnClaimDate, Sql.CurrentTimestampUtc)
+                .UpdateAsync(token).ConfigureAwait(false);
+
+            return rows == 1;
+        }
+
+        public Task<int> ReleaseTurnClaimAsync(int id, string claim, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TurnClaimToken == claim)
+                .Set(s => s.TurnClaimToken, (string)null)
+                .Set(s => s.TurnClaimDate, (DateTime?)null)
+                .UpdateAsync(token);
+        }
+
+        public Task<bool> IsTurnClaimedAsync(int id, int staleSeconds, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyConversation
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.TurnClaimToken != null
+                            && w.TurnClaimDate >= Sql.DateAdd(Sql.DateParts.Second, -staleSeconds,
+                                Sql.CurrentTimestampUtc))
+                .AnyAsync(token);
+        }
+
         public async Task DeleteAsync(int id, CancellationToken token = default)
         {
             var records = await Visible()

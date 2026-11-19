@@ -109,7 +109,7 @@ namespace Jube.Data.Query.AskJoobyRunMonitorListQuery
         {
             var query = dbContext.AskJoobyRun.Where(w => w.ParentAskJoobyRunId == null
                                                          && w.StatusId == AskJoobyRunMonitorStates.RunningStatus
-                                                         && w.CreatedDate >= liveSince);
+                                                         && (w.LastActivityDate ?? w.CreatedDate) >= liveSince);
 
             if (tenantRegistryId is { } tenant)
             {
@@ -138,23 +138,34 @@ namespace Jube.Data.Query.AskJoobyRunMonitorListQuery
             const byte completedStop = AskJoobyRunMonitorStates.CompletedStop;
             const byte errorStop = AskJoobyRunMonitorStates.ErrorStop;
             const byte cancelledStop = AskJoobyRunMonitorStates.CancelledStop;
+            const byte userStoppedStop = AskJoobyRunMonitorStates.UserStoppedStop;
+            const byte abandonedStop = AskJoobyRunMonitorStates.AbandonedStop;
 
             return state switch
             {
-                AskJoobyRunMonitorState.Stopped => w => w.StatusId == cancelled || w.StopReasonId == cancelledStop,
+                AskJoobyRunMonitorState.Stopped => w => w.StopReasonId != abandonedStop
+                                                        && (w.StatusId == cancelled || w.StopReasonId == cancelledStop
+                                                            || w.StopReasonId == userStoppedStop),
                 AskJoobyRunMonitorState.Failed => w => w.StatusId != cancelled && w.StopReasonId != cancelledStop
+                                                       && w.StopReasonId != userStoppedStop
+                                                       && w.StopReasonId != abandonedStop
                                                        && (w.StatusId == failed || w.StopReasonId == errorStop),
                 AskJoobyRunMonitorState.Live => w => (w.StatusId == running || w.StatusId == null)
                                                      && w.StopReasonId != cancelledStop
-                                                     && w.StopReasonId != errorStop && w.CreatedDate >= liveSince,
-                AskJoobyRunMonitorState.Abandoned => w => (w.StatusId == running || w.StatusId == null)
-                                                          && w.StopReasonId != cancelledStop
-                                                          && w.StopReasonId != errorStop && w.CreatedDate < liveSince,
+                                                     && w.StopReasonId != errorStop
+                                                     && w.StopReasonId != abandonedStop
+                                                     && (w.LastActivityDate ?? w.CreatedDate) >= liveSince,
+                AskJoobyRunMonitorState.Abandoned => w => w.StopReasonId == abandonedStop
+                                                          || ((w.StatusId == running || w.StatusId == null)
+                                                              && w.StopReasonId != cancelledStop
+                                                              && w.StopReasonId != errorStop
+                                                              && (w.LastActivityDate ?? w.CreatedDate) < liveSince),
                 AskJoobyRunMonitorState.Completed => w => w.StatusId == completed && w.StopReasonId != cancelledStop
                                                           && w.StopReasonId != errorStop
                                                           && (w.StopReasonId == null || w.StopReasonId == completedStop),
                 _ => w => w.StatusId == completed && w.StopReasonId != null && w.StopReasonId != completedStop
                           && w.StopReasonId != errorStop && w.StopReasonId != cancelledStop
+                          && w.StopReasonId != userStoppedStop && w.StopReasonId != abandonedStop
             };
         }
     }

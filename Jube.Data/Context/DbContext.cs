@@ -87,6 +87,8 @@ namespace Jube.Data.Context
         public ITable<AskJoobyErrata> AskJoobyErrata => this.GetTable<AskJoobyErrata>();
         public ITable<AskJoobySetting> AskJoobySetting => this.GetTable<AskJoobySetting>();
         public ITable<AskJoobySettingVersion> AskJoobySettingVersion => this.GetTable<AskJoobySettingVersion>();
+        public ITable<AskJoobyTurnEvent> AskJoobyTurnEvent => this.GetTable<AskJoobyTurnEvent>();
+        public ITable<AskJoobyTurnCommand> AskJoobyTurnCommand => this.GetTable<AskJoobyTurnCommand>();
         public ITable<AskJoobyCompaction> AskJoobyCompaction => this.GetTable<AskJoobyCompaction>();
         public ITable<AskJoobyModelCall> AskJoobyModelCall => this.GetTable<AskJoobyModelCall>();
         public ITable<AskJoobyEmbeddingCall> AskJoobyEmbeddingCall => this.GetTable<AskJoobyEmbeddingCall>();

@@ -24,5 +24,6 @@ namespace Jube.Service.AskJoobyRunMonitor.Models
         IReadOnlyList<AskJoobyRunMonitorTurnGuardRejectionDto> GuardRejections,
         AskJoobyRunPathResult Path,
         RunHealthReport Health,
-        AskJoobyRunHealthFlag Flags);
+        AskJoobyRunHealthFlag Flags,
+        IReadOnlyList<AskJoobyRunMonitorTurnEventDto> Events);
 }

@@ -10,7 +10,7 @@ parent: Testing
 Tests of the Ask Jooby conversational agent layer: agent routing, tool registration and permissions, conversation and
 memory services, guards, dynamic SQL table access and the streaming endpoints.
 
-Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJooby/Scenario`) plays a script of steps, one per model call: a tool call with its arguments, a text answer, a hang or a throw. A rule can branch on a marker in the messages it is given, such as the wording of a steer, and every call is recorded with the messages it saw so a test can assert what the model was shown at the second call or the ninth. `TurnScenario` seeds a tenant, a user with permission to use Ask Jooby and a conversation, runs one message through the real conversation service under the settings given, and returns the stream, the stop reason and the settings stamp of the root run, then removes what it created. The turn governor tests and the settings wiring tests are written on it, and the later turn management slices add their scenarios to it.
+Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJooby/Scenario`) plays a script of steps, one per model call: a tool call with its arguments, a text answer, a hang or a throw. A rule can branch on a marker in the messages it is given, such as the wording of a steer, and every call is recorded with the messages it saw so a test can assert what the model was shown at the second call or the ninth. `TurnScenario` seeds a tenant, a user with permission to use Ask Jooby and a conversation, runs one message through the real conversation service under the settings given, and returns the stream, the stop reason and the settings stamp of the root run, then removes what it created. The turn governor tests and the settings wiring tests are written on it, and the later turn management slices add their scenarios to it. `TurnNode` is one simulated server for the stop and steer tests: its own live turn registry, turn tracker and guidance exchange, its own change bus and its own database connections under the restricted application role, sharing the database (and, where a Resp server is configured, the Resp backed change bus) with the other node, so a test can start a turn on one node and stop or steer it from another. A `Gate` step holds a model call until the test releases it, and `WrapUpHangs` makes the wrap-up call hang.
 
 ## General
 
@@ -2084,7 +2084,7 @@ Category: Unit.
 
 ### AskJoobyRunMonitorServiceTests
 
-`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorServiceTests` — 18 tests. Category: Service. Collection: Database.
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorServiceTests` — 21 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2106,6 +2106,9 @@ Category: Unit.
 | `ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlan` | Fact | The path of a recorded turn shows the plan the delegations under their steps and where it left the plan. |
 | `GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadge` | Fact | Guard rejections on the conversation during the turn raise the guard block badge. |
 | `ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadges` | Fact | A turn with no plan and no delegations has an empty path and no badges. |
+| `AUserStopIsStoppedWithTheStoppedByUserBadgeAndAnAbandonedTurnIsNeverFailedAsync` | Fact | A user stop is listed as Stopped with the stopped by user badge, and an abandoned turn is listed as Abandoned and never as Failed. |
+| `GuidanceRaisesTheSteeredBadgeAndTheDetailListsTheEventsInOrderWithoutTheirTextAsync` | Fact | Guidance raises the steered badge and the detail lists the events in order without their text. |
+| `ATurnIsLiveOnItsHeartbeatNotOnHowLongAgoItStartedAsync` | Fact | A turn is live on its heartbeat, not on how long ago it started. |
 
 ### AskJoobyRunMonitorScenarioTests
 
@@ -2116,6 +2119,88 @@ Category: Unit.
 | `AScriptedTurnAppearsInTheListWithItsAskStampStateAndCountsAndInTheDetailAsOneNodeAsync` | Fact | A scripted turn appears in the list with its ask stamp state and counts and in the detail as one node. |
 | `ATurnWrappedUpAtTheCallLimitShowsAsWrappedUpWithItsStopReasonAndBadgeAsync` | Fact | A turn wrapped up at the call limit shows as wrapped up with its stop reason and badge. |
 | `APlannedTurnShowsItsPlanItsDelegationAndTheStepItServedAsync` | Fact | A planned turn shows its plan its delegation and the step it served. |
+
+### LiveTurnRegistryTests
+
+`Jube.Test.AskJooby.TurnControl.LiveTurnRegistryTests` — 9 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ARegisteredTurnIsFoundByRunAndByConversationUntilItIsDisposed` | Fact | A registered turn is found by run and by conversation until it is disposed. |
+| `DisposingAnOlderTurnDoesNotRemoveANewerOneOnTheSameConversation` | Fact | Disposing an older turn does not remove a newer one on the same conversation. |
+| `TheFirstStopIsGracefulAndMarksTheGovernorUserStopped` | Fact | The first stop is graceful, marks the governor user stopped and cancels its user stop token without forcing. |
+| `TheSecondStopForcesAndTheThirdChangesNothing` | Fact | The second stop forces the turn and cancels the forced token, and a third changes nothing. |
+| `AUserStopOverridesAHardReasonThatWasAlreadyClaimed` | Fact | A user stop overrides a hard reason that was already claimed. |
+| `AnotherLimitNeverOverridesAUserStop` | Fact | Another limit never overrides a user stop. |
+| `SteeringPassesTheGuidanceToTheTurnsOwnSink` | Fact | Steering passes the guidance to the turn's own sink. |
+| `AWakeReleasesAListenerOnTheSameConversationOnlyAsync` | Fact | A wake releases a listener on the same conversation only. |
+| `AListenerThatIsDisposedIsNoLongerWokenAndAWakeIsRemembered` | Fact | A wake that arrives before the wait begins is not lost, and a disposed listener is no longer woken. |
+
+### AskJoobyTurnStopTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyTurnStopTests` — 6 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `StopEndsAHungTurnWithAnAnswerTheBannerAndUserStoppedAsync` | Fact | A stop from the chat ends a hung turn within the wrap-up time with an answer, the banner and the stop reason UserStopped, leaving no run or tool call row running, with the stop and wrap-up events, the health flag and the consumed command. |
+| `AnAdministratorWithControlCanStopSomeoneElsesTurnAsync` | Fact | An administrator with the control permission can stop someone else's turn and the stop is attributed to the administrator. |
+| `StopOnAModelThatCannotWrapUpPrintsTheDeterministicDigestWithoutTheModelAsync` | Fact | When the model cannot wrap up in time the deterministic digest is printed from the record and the wrap-up event says it was used. |
+| `ASecondStopForcesAModelThatNeverWrapsUpAndIsRecordedAsCancelledAsync` | Fact | A second stop forces a model that never wraps up, ends the turn with the digest, records Cancelled and keeps both stop events. |
+| `StopOnAFinishedTurnIsAHarmlessNoOpThatReturnsItsFinalStateAsync` | Fact | A stop on a finished turn writes nothing and returns its final state. |
+| `ATurnHeartbeatAdvancesWhileItIsAliveAsync` | Fact | A live turn's heartbeat is stamped when it starts and advances while it is alive. |
+
+### AskJoobyTurnControlServiceTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyTurnControlServiceTests` — 15 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnotherTenantsAdministratorGetsNotFoundOnEveryRouteAsync` | Fact | Another tenant's administrator gets not found on stop and steer and nothing is written. |
+| `SomeoneWhoIsNeitherTheOwnerNorHoldsControlIsForbiddenAsync` | Fact | Someone who is neither the owner nor holds control is forbidden and nothing is written. |
+| `AnAnonymousCallerIsNotAuthenticatedAsync` | Fact | An anonymous caller is not authenticated. |
+| `TheOwnerWithoutControlCanStopAndSteerTheirOwnTurnAsync` | Fact | The owner without control can stop and steer their own turn, in their own words, and the steer is a nudge on the transcript. |
+| `AnAdministratorsSteerIsAttributedInTheCommandAndOnTheTranscriptAsync` | Fact | An administrator's steer is attributed in the command and as a line on the transcript. |
+| `BlankGuidanceIsRefusedAsync` | Theory | Blank guidance is refused and nothing is written. |
+| `GuidanceOverTheLimitIsRefusedAsync` | Fact | Guidance over 2,000 characters is refused. |
+| `GuidanceThatTripsTheInjectionGuardIsRefusedWithoutSayingWhyAsync` | Fact | Guidance that trips the injection guard is refused with a plain message that gives no detail, and nothing is written. |
+| `AFinishedTurnAnswersWithItsStateAndWritesNothingAsync` | Theory | A completed, wrapped up or abandoned turn answers a stop or a steer with its state and writes nothing. |
+| `ATurnWhoseHeartbeatHasLapsedCannotBeStoppedBecauseNothingIsListeningAsync` | Fact | A turn whose heartbeat has lapsed is abandoned and a stop on it is a no-op. |
+| `AStopTypedBeforeTheTurnsFirstRunExistsIsStillQueuedForItAsync` | Fact | A stop typed before the turn's first run exists is queued against the conversation. |
+| `ALandlordCanControlATurnInAnyTenantAsync` | Fact | A landlord can control a turn in any tenant and the command belongs to the turn's tenant. |
+
+### AskJoobyTurnClaimTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyTurnClaimTests` — 5 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OnlyOneOfManyConcurrentStartersClaimsTheConversationAsync` | Fact | Only one of many concurrent starters claims the conversation. |
+| `AHeldClaimIsVisibleToOtherNodesAndReleasedWhenTheTurnEndsAsync` | Fact | A held claim is visible to other nodes and released when the turn ends. |
+| `AClaimWhoseHolderStoppedHeartbeatingCanBeTakenOverAsync` | Fact | A claim whose holder stopped heartbeating can be taken over. |
+| `AnotherTenantCannotClaimOrSeeAConversationsTurnAsync` | Fact | Another tenant cannot claim or see a conversation's turn. |
+| `EndingTheTurnConsumesCommandsLeftBehindAsync` | Fact | Ending the turn consumes commands left behind so they cannot stop the next turn. |
+
+### AskJoobyAbandonedTurnSweepTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyAbandonedTurnSweepTests` — 2 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATurnWhoseHeartbeatLapsedIsClosedAsAbandonedWithItsChildrenAndOpenToolCallsAsync` | Fact | A turn whose heartbeat lapsed is closed as abandoned with its descendants and open tool calls failed, a fresh heartbeat is left alone, and the monitor shows Abandoned and Live. |
+| `ASweepIsIdempotentAndLeavesFinishedTurnsAloneAsync` | Fact | A sweep is idempotent and leaves finished turns alone. |
+
+### AskJoobyTwoNodeTurnTests
+
+`Jube.Test.AskJooby.TurnControl.AskJoobyTwoNodeTurnTests` — 6 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `StopIssuedOnNodeBStopsATurnRunningOnNodeAByPollingAsync` | Fact | Two service instances sharing the database: a stop issued on node B stops the turn running on node A through the polling fallback. |
+| `StopIssuedOnNodeBStopsATurnRunningOnNodeAThroughTheRespWakeUpAsync` | Fact | The same stop reaches node A through the Resp wake-up, with the poll interval set longer than the test allows. Skipped unless JubeTestRespConnectionString is set. |
+| `ASecondMessageOnNodeBIsAGuidanceNudgeNotACompetingTurnByPollingAsync` | Fact | A second message on node B while node A runs becomes a guidance nudge consumed once by node A, starts no second turn on the conversation, and reaches node A's next model call, through polling. |
+| `ASecondMessageOnNodeBIsAGuidanceNudgeNotACompetingTurnThroughTheRespWakeUpAsync` | Fact | The same nudge through the Resp wake-up. Skipped unless JubeTestRespConnectionString is set. |
+| `ASteerFromNodeBAppearsInNodeAsNextModelCallByPollingAsync` | Fact | An administrator's steer issued on node B appears, attributed, in node A's next model call, with the transcript step and the event, through polling. |
+| `ASteerFromNodeBAppearsInNodeAsNextModelCallThroughTheRespWakeUpAsync` | Fact | The same steer through the Resp wake-up. Skipped unless JubeTestRespConnectionString is set. |
 
 ### AskJoobySettingResourceLocalisationTests
 

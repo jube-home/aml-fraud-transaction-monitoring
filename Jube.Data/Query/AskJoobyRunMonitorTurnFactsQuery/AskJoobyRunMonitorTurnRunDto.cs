@@ -72,5 +72,11 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
         [Key(15)]
         public string Result { get; set; }
+
+        [Key(16)]
+        public DateTime? LastActivityDate { get; set; }
+
+        [Key(17)]
+        public DateTime? StopRequestedDate { get; set; }
     }
 }

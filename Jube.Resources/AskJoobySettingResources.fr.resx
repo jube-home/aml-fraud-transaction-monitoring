@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>Nombre de spécialistes que le tour peut lancer. Chacun est une conversation distincte avec le modèle. La plupart des questions en demandent 0 à 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Temps accordé à un arrêt pour conclure</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>Lorsqu'un tour est arrêté, par l'utilisateur qui appuie sur Arrêter ou par un administrateur, Jooby dispose de ce délai pour rédiger une courte réponse à partir des éléments déjà réunis. Si le modèle ne répond pas à temps, un résumé est construit à partir du journal, sans le modèle, de sorte qu'un arrêt se termine toujours vite. Un second arrêt le force immédiatement.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Fréquence à laquelle un tour en cours vérifie un arrêt ou une consigne</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Fréquence, en secondes, à laquelle le serveur qui exécute un tour cherche un arrêt ou une consigne envoyée depuis un autre serveur. Lorsque le bus de changements de service est disponible, la vérification a aussi lieu immédiatement à l'envoi d'un arrêt ; ceci est donc le recours. Des valeurs plus basses réagissent plus vite et coûtent une petite requête par tour actif et par intervalle.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>Renvois autorisés par tour</value>
     </data>

@@ -27,12 +27,14 @@ namespace Jube.AskJooby.Governance
         private readonly long startedAt = clock.GetTimestamp();
         private readonly ConcurrentDictionary<string, int> signatures = new(StringComparer.Ordinal);
         private readonly ConcurrentDictionary<TurnStopReason, byte> softClaimed = new();
+        private readonly CancellationTokenSource userStop = new();
         private int hardReason;
         private int modelCalls;
         private int retrievalSteerClaimed;
 
         public TurnGovernorOptions Options { get; } = options;
         public int ModelCalls => Volatile.Read(ref modelCalls);
+        public CancellationToken UserStopToken => userStop.Token;
 
         public TurnStopReason? HardReason
         {
@@ -71,6 +73,14 @@ namespace Jube.AskJooby.Governance
 
         public void ForceStop(TurnStopReason reason)
         {
+            if (reason == TurnStopReason.UserStopped)
+            {
+                Interlocked.Exchange(ref hardReason, (int)reason);
+                userStop.Cancel();
+
+                return;
+            }
+
             Interlocked.CompareExchange(ref hardReason, (int)reason, 0);
         }
 

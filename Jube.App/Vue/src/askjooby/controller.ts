@@ -69,6 +69,7 @@ export interface JoobyState {
   conversationId: number | null
   busy: boolean
   allowStop: boolean
+  stopping: boolean
   thinking: boolean
   options: string[]
   hint: string
@@ -115,6 +116,7 @@ export function createJoobyController(options: JoobyOptions) {
     conversationId: null,
     busy: false,
     allowStop: true,
+    stopping: false,
     thinking: false,
     options: [],
     hint: '',
@@ -509,7 +511,10 @@ export function createJoobyController(options: JoobyOptions) {
       setBusy(conversationId, false)
       options.onConversationsChanged()
 
-      if (current(conversationId)) state.thinking = false
+      if (current(conversationId)) {
+        state.thinking = false
+        state.stopping = false
+      }
     }
   }
 
@@ -671,15 +676,47 @@ export function createJoobyController(options: JoobyOptions) {
     )
   }
 
-  function stop(): void {
+  async function stop(): Promise<void> {
     const id = state.conversationId
 
     if (id === null) return
 
-    runs.get(id)?.abort.abort()
-    state.thinking = false
-    setBusy(id, false)
-    addActivity('Step', say('stopped', 'Stopped.'))
+    const run = runs.get(id)
+
+    const abortLocally = (): void => {
+      run?.abort.abort()
+      state.thinking = false
+      state.stopping = false
+      setBusy(id, false)
+      addActivity('Step', say('stopped', 'Stopped.'))
+    }
+
+    if (options.offline || run === undefined) {
+      abortLocally()
+
+      return
+    }
+
+    try {
+      const result = await options.api.stop(id)
+
+      if (result.outcome === 'AlreadyFinished') {
+        abortLocally()
+
+        return
+      }
+
+      state.stopping = true
+
+      addActivity(
+        'Step',
+        result.outcome === 'Forced'
+          ? say('stopForced', 'Forcing the stop.')
+          : say('stopRequested', 'Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.'),
+      )
+    } catch {
+      abortLocally()
+    }
   }
 
   async function attachFile(file: File): Promise<void> {

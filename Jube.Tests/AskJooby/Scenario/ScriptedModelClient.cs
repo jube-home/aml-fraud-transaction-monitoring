@@ -44,6 +44,8 @@ namespace Jube.Test.AskJooby.Scenario
 
         public string WrapUpText { get; }
 
+        public bool WrapUpHangs { get; set; }
+
         public string UtilityText { get; }
 
         public int StreamingCalls => Volatile.Read(ref streamingCalls);
@@ -99,8 +101,20 @@ namespace Jube.Test.AskJooby.Scenario
         {
             var wrapUp = messages.Any(m => (m.Text ?? string.Empty).Contains(WrapUpTrigger, StringComparison.Ordinal));
 
+            if (wrapUp && WrapUpHangs)
+            {
+                return HangAsync(cancellationToken);
+            }
+
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 wrapUp ? WrapUpText + ": the best answer from what was gathered." : UtilityText)));
+        }
+
+        private static async Task<ChatResponse> HangAsync(CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+
+            return new ChatResponse();
         }
 
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -137,6 +151,13 @@ namespace Jube.Test.AskJooby.Scenario
             await Task.Yield();
 
             var step = rules.FirstOrDefault(r => r.Condition(record)).Step ?? script(index, record);
+
+            while (step is ScriptStep.Gate gate)
+            {
+                await gate.Release.WaitAsync(cancellationToken);
+
+                step = gate.Then;
+            }
 
             switch (step)
             {

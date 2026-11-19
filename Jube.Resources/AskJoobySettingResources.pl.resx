@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>Ilu specjalistów tura może uruchomić. Każdy to osobna rozmowa z modelem. Większość pytań wymaga 0 do 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Czas na zakończenie odpowiedzi po zatrzymaniu</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>Gdy tura zostaje zatrzymana, przez użytkownika naciskającego Zatrzymaj lub przez administratora, Jooby dostaje tyle czasu na napisanie krótkiej odpowiedzi na podstawie zebranych dotąd dowodów. Jeśli model nie odpowie w tym czasie, podsumowanie jest budowane z zapisu bez udziału modelu, więc zatrzymanie zawsze kończy się szybko. Drugie zatrzymanie wymusza to natychmiast.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Jak często trwająca tura sprawdza zatrzymanie lub wskazówkę</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Jak często, w sekundach, serwer prowadzący turę szuka zatrzymania lub wskazówki wysłanej z innego serwera. Tam, gdzie dostępna jest szyna zmian usługi, sprawdzenie następuje też natychmiast po wysłaniu zatrzymania, więc to jest rozwiązanie zapasowe. Niższe wartości reagują szybciej i kosztują jedno małe zapytanie na aktywną turę w każdym odstępie.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>Dozwolone zwroty na turę</value>
     </data>

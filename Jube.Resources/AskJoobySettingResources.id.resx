@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>Jumlah spesialis yang boleh dimulai giliran. Masing-masing percakapan terpisah dengan model. Kebanyakan pertanyaan butuh 0 sampai 3.</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Waktu yang diberikan agar penghentian menutup jawaban</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>Saat sebuah giliran dihentikan, oleh pengguna yang menekan Hentikan atau oleh administrator, Jooby diberi waktu sebanyak ini untuk menulis jawaban singkat dari bukti yang sudah terkumpul. Jika model tidak menjawab tepat waktu, ringkasan dibuat dari catatan tanpa model, sehingga penghentian selalu cepat selesai. Penghentian kedua memaksanya berhenti seketika.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Seberapa sering giliran yang berjalan memeriksa penghentian atau arahan</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Seberapa sering, dalam detik, server yang menjalankan giliran mencari perintah berhenti atau arahan yang dikirim dari server lain. Jika bus perubahan layanan tersedia, pemeriksaan juga terjadi seketika saat perintah berhenti dikirim, jadi ini hanya cadangan. Nilai lebih rendah bereaksi lebih cepat dan memakan satu kueri kecil per giliran aktif per interval.</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>Pengembalian yang diizinkan per giliran</value>
     </data>

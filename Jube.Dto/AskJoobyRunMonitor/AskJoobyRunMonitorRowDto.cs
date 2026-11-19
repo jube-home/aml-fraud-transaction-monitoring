@@ -122,5 +122,9 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("The fingerprint of the settings the turn ran under.")]
         [Key(24)]
         public string? SettingsStamp { get; set; }
+
+        [Description("When someone asked for the turn to be stopped, in UTC, or null when nobody has.")]
+        [Key(25)]
+        public DateTime? StopRequestedDate { get; set; }
     }
 }

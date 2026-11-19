@@ -66,6 +66,18 @@
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
         <value>ٹرن کتنے ماہر شروع کر سکتا ہے۔ ہر ایک ماڈل سے الگ گفتگو ہے۔ زیادہ تر سوالات کو 0 سے 3 چاہئیں۔</value>
     </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>روکنے کے بعد جواب سمیٹنے کے لیے دیا گیا وقت</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>جب کسی ٹرن کو روکا جاتا ہے، چاہے صارف روکیں دبائے یا منتظم، تو جوبی کو اب تک کے شواہد سے مختصر جواب لکھنے کے لیے اتنا وقت ملتا ہے۔ اگر ماڈل وقت پر جواب نہ دے تو ماڈل کے بغیر ریکارڈ سے خلاصہ بنایا جاتا ہے، اس لیے روکنا ہمیشہ جلد مکمل ہوتا ہے۔ دوسری بار روکنے پر یہ فوراً زبردستی ختم ہو جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>چلتا ہوا ٹرن رکنے یا ہدایت کے لیے کتنی بار جانچتا ہے</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>ٹرن چلانے والا سرور سیکنڈوں میں کتنی بار روکنے کے اشارے یا کسی دوسرے سرور سے بھیجی گئی ہدایت کو دیکھتا ہے۔ جہاں سروس چینج بس دستیاب ہے وہاں روکنے کا اشارہ بھیجتے ہی جانچ فوراً بھی ہوتی ہے، اس لیے یہ متبادل ہے۔ کم قدریں تیز ردعمل دیتی ہیں اور ہر فعال ٹرن کے لیے فی وقفہ ایک چھوٹا کوئری خرچ کرتی ہیں۔</value>
+    </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
         <value>فی ٹرن اجازت شدہ واپسیاں</value>
     </data>

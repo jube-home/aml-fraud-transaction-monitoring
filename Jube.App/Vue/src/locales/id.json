@@ -260,7 +260,10 @@
     "approvalTool": "Alat:",
     "approve": "Setujui",
     "decline": "Tolak",
-    "conversationLog": "Percakapan"
+    "conversationLog": "Percakapan",
+    "forceStop": "Paksa berhenti",
+    "stopRequested": "Menghentikan: Jooby menyelesaikan dengan apa yang dimilikinya. Tekan Hentikan lagi untuk memaksanya.",
+    "stopForced": "Memaksa berhenti."
   },
   "notifications": {
     "label": "Notifikasi",
@@ -6004,7 +6007,9 @@
       "GuardBlock": "Diblokir oleh penjaga",
       "Error": "Kesalahan",
       "Cancelled": "Dibatalkan",
-      "Completed": "Selesai"
+      "Completed": "Selesai",
+      "UserStopped": "Dihentikan atas permintaan",
+      "Abandoned": "Ditinggalkan"
     },
     "stages": {
       "Pattern": "pola",
@@ -6037,8 +6042,8 @@
       "WrapUp": "Giliran dipotong oleh batas dan dijawab dari bukti yang terkumpul sejauh ini.",
       "GuardBlock": "Satu aturan penjaga aktif tiga kali atau lebih pada percakapan selama giliran berjalan.",
       "EffortNoOutput": "Satu eksekusi melakukan tiga panggilan model atau lebih tanpa menghasilkan hasil.",
-      "Steered": "Giliran diarahkan oleh pesan yang diketik. Dicadangkan untuk kontrol langsung.",
-      "UserStopped": "Seseorang menghentikan giliran. Dicadangkan untuk kontrol langsung.",
+      "Steered": "Seseorang mengirim arahan ke giliran ini saat berjalan: orang yang bertanya, atau seorang administrator.",
+      "UserStopped": "Seseorang menekan Hentikan. Giliran diselesaikan dari bukti yang ada, atau dipaksa berakhir.",
       "AnomalousFinish": "Satu panggilan model terpotong oleh batas token atau filter keamanan, yang sering menyebabkan panggilan alat rusak dan percobaan ulang.",
       "RoutingFallback": "Pertanyaan jatuh ke tingkat model atau tanpa kandidat dalam perutean, bukan cocok dengan pola, kemiripan, atau kelanjutan."
     },
@@ -6052,7 +6057,8 @@
       "path": "Jalur",
       "tools": "Panggilan alat",
       "models": "Panggilan model",
-      "health": "Kesehatan"
+      "health": "Kesehatan",
+      "events": "Peristiwa"
     },
     "detail": {
       "title": "Giliran {id}",
@@ -6099,6 +6105,31 @@
         "Delegation": "Spesialis"
       },
       "flowLane": "Rencana dan panggilan alat"
+    },
+    "events": {
+      "none": "Tidak ada yang dilakukan dari luar terhadap giliran ini saat berjalan.",
+      "UserStop": "Penghentian diminta",
+      "UserSteer": "Arahan dikirim",
+      "WrapUp": "Diselesaikan dari bukti"
+    },
+    "control": {
+      "stop": "Hentikan",
+      "forceStop": "Paksa berhenti",
+      "stopping": "Menghentikan",
+      "stopConfirm": "Hentikan giliran ini? Jooby akan menyelesaikan dengan apa yang sudah ditemukan.",
+      "forceConfirm": "Paksa giliran ini berakhir sekarang tanpa menunggu penyelesaian?",
+      "confirm": "Ya, hentikan",
+      "cancel": "Lanjutkan",
+      "steerLabel": "Arahan untuk giliran yang berjalan",
+      "steerPlaceholder": "Misalnya: fokus pada 30 hari terakhir saja.",
+      "steerHint": "Sampai ke panggilan model berikutnya dari giliran itu, di server mana pun yang menjalankannya, dan ditampilkan kepada pengguna sebagai arahan dari administrator.",
+      "steer": "Kirim arahan",
+      "result": {
+        "Accepted": "Penghentian diminta. Giliran sedang diselesaikan.",
+        "Forced": "Memaksa giliran berakhir.",
+        "AlreadyFinished": "Giliran itu sudah selesai.",
+        "steered": "Arahan dikirim ke giliran."
+      }
     }
   }
 }

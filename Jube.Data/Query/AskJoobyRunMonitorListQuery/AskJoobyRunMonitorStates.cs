@@ -24,11 +24,18 @@ namespace Jube.Data.Query.AskJoobyRunMonitorListQuery
         public const byte CompletedStop = 1;
         public const byte ErrorStop = 13;
         public const byte CancelledStop = 14;
+        public const byte UserStoppedStop = 15;
+        public const byte AbandonedStop = 17;
 
-        public static AskJoobyRunMonitorState Of(byte? statusId, byte? stopReasonId, DateTime? createdDate,
+        public static AskJoobyRunMonitorState Of(byte? statusId, byte? stopReasonId, DateTime? activityDate,
             DateTime liveSince)
         {
-            if (statusId == CancelledStatus || stopReasonId == CancelledStop)
+            if (stopReasonId == AbandonedStop)
+            {
+                return AskJoobyRunMonitorState.Abandoned;
+            }
+
+            if (statusId == CancelledStatus || stopReasonId is CancelledStop or UserStoppedStop)
             {
                 return AskJoobyRunMonitorState.Stopped;
             }
@@ -40,7 +47,7 @@ namespace Jube.Data.Query.AskJoobyRunMonitorListQuery
 
             if (statusId == RunningStatus || statusId is null)
             {
-                return createdDate >= liveSince
+                return activityDate >= liveSince
                     ? AskJoobyRunMonitorState.Live
                     : AskJoobyRunMonitorState.Abandoned;
             }

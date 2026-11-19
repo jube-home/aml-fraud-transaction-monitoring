@@ -62,6 +62,14 @@ namespace Jube.Test.AskJooby
             ["AskJoobySettingVersion"] =
                 "the history of changes made to those settings by administrators -- platform configuration " +
                 "history, not something said in any conversation",
+            ["AskJoobyTurnEvent"] =
+                "the timeline of stops, steers and wrap ups raised against a running turn -- operational " +
+                "control telemetry for the runs monitor; the wording of any steer is already in the " +
+                "conversation transcript as a message and the stop reason is on the turn's root run",
+            ["AskJoobyTurnCommand"] =
+                "the durable instruction queue that carries a stop or a steer to the node running a turn -- " +
+                "transport rather than record; what a steer said is already a transcript message and how a " +
+                "stop ended is the root run's stop reason",
             ["AskJoobyEmbeddingCall"] =
                 "per-call embedding usage feeding the EnableAskJoobyCostBanner total -- a billing record, not " +
                 "something said in the conversation",

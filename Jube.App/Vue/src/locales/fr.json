@@ -260,7 +260,10 @@
     "approvalTool": "Outil :",
     "approve": "Approuver",
     "decline": "Refuser",
-    "conversationLog": "Conversation"
+    "conversationLog": "Conversation",
+    "forceStop": "Forcer l'arrêt",
+    "stopRequested": "Arrêt en cours : Jooby conclut à partir de ce qu'il a. Appuyez de nouveau sur Arrêter pour le forcer.",
+    "stopForced": "Arrêt forcé en cours."
   },
   "notifications": {
     "label": "Notifications",
@@ -6004,7 +6007,9 @@
       "GuardBlock": "Bloqué par la garde",
       "Error": "Erreur",
       "Cancelled": "Annulé",
-      "Completed": "Terminé"
+      "Completed": "Terminé",
+      "UserStopped": "Arrêté sur demande",
+      "Abandoned": "Abandonné"
     },
     "stages": {
       "Pattern": "motif",
@@ -6037,8 +6042,8 @@
       "WrapUp": "Le tour a été interrompu par une limite et a répondu d'après les éléments réunis jusque-là.",
       "GuardBlock": "Une règle de garde s'est déclenchée trois fois ou plus sur la conversation pendant le tour.",
       "EffortNoOutput": "Une exécution a fait trois appels de modèle ou plus sans produire de résultat.",
-      "Steered": "Le tour a été orienté par un message saisi. Réservé aux commandes en direct.",
-      "UserStopped": "Une personne a arrêté le tour. Réservé aux commandes en direct.",
+      "Steered": "Quelqu'un a envoyé une consigne au tour pendant son exécution : la personne qui l'a lancé ou un administrateur.",
+      "UserStopped": "Quelqu'un a appuyé sur Arrêter. Le tour a conclu à partir des éléments réunis, ou a été forcé de se terminer.",
       "AnomalousFinish": "Un appel de modèle a été coupé par la limite de jetons ou un filtre de sécurité, ce qui provoque souvent des appels d'outils cassés et des répétitions.",
       "RoutingFallback": "La question est tombée au niveau du modèle ou de l'absence de candidats du routage au lieu de correspondre à un motif, une similarité ou une continuité."
     },
@@ -6052,7 +6057,8 @@
       "path": "Parcours",
       "tools": "Appels d'outils",
       "models": "Appels de modèle",
-      "health": "Santé"
+      "health": "Santé",
+      "events": "Événements"
     },
     "detail": {
       "title": "Tour {id}",
@@ -6099,6 +6105,31 @@
         "Delegation": "Spécialiste"
       },
       "flowLane": "Plans et appels d'outils"
+    },
+    "events": {
+      "none": "Rien n'a été fait de l'extérieur sur ce tour pendant son exécution.",
+      "UserStop": "Arrêt demandé",
+      "UserSteer": "Consigne envoyée",
+      "WrapUp": "Conclu à partir des éléments"
+    },
+    "control": {
+      "stop": "Arrêter",
+      "forceStop": "Forcer l'arrêt",
+      "stopping": "Arrêt en cours",
+      "stopConfirm": "Arrêter ce tour ? Jooby conclura avec ce qu'il a trouvé jusqu'ici.",
+      "forceConfirm": "Forcer la fin de ce tour maintenant, sans attendre la conclusion ?",
+      "confirm": "Oui, l'arrêter",
+      "cancel": "Continuer",
+      "steerLabel": "Consigne pour le tour en cours",
+      "steerPlaceholder": "Par exemple : se concentrer sur les 30 derniers jours seulement.",
+      "steerHint": "Parvient au prochain appel du modèle du tour, quel que soit le serveur qui l'exécute, et s'affiche pour l'utilisateur comme une consigne d'un administrateur.",
+      "steer": "Envoyer la consigne",
+      "result": {
+        "Accepted": "Arrêt demandé. Le tour conclut.",
+        "Forced": "Fin du tour en cours de forçage.",
+        "AlreadyFinished": "Ce tour était déjà terminé.",
+        "steered": "Consigne envoyée au tour."
+      }
     }
   }
 }

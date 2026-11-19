@@ -64,6 +64,8 @@ export const stopReasons = [
   'GuardBlock',
   'Error',
   'Cancelled',
+  'UserStopped',
+  'Abandoned',
 ] as const
 
 export type Alignment = 'None' | 'OnPlan' | 'OffPlan' | 'Repeat'
@@ -94,6 +96,7 @@ export interface RunRow {
   offPlan: number
   health: HealthFlag[]
   settingsStamp: string | null
+  stopRequestedDate: string | null
 }
 
 export interface RunList {
@@ -208,6 +211,21 @@ export interface RunPath {
   marker: PathMarker | null
 }
 
+export interface RunEvent {
+  id: number
+  kind: 'UserStop' | 'UserSteer' | 'WrapUp'
+  detail: string | null
+  createdUser: string | null
+  createdDate: string | null
+}
+
+export interface ControlResult {
+  rootRunId: number
+  outcome: 'Accepted' | 'Forced' | 'AlreadyFinished'
+  state: string
+  stopReason: string | null
+}
+
 export interface RunDetail {
   summary: RunRow
   canControl: boolean
@@ -218,6 +236,7 @@ export interface RunDetail {
   findings: RunFinding[]
   guardRejections: RunGuardRejection[]
   path: RunPath
+  events: RunEvent[]
 }
 
 export interface RunFilter {
@@ -282,6 +301,9 @@ export const runMonitorApi = {
   list: (filter: RunFilter, afterId: number | null) => useApi<RunList>(base, {query: filterQuery(filter, afterId)}),
   get: (rootRunId: number) => useApi<RunDetail>(`${base}/${rootRunId}`),
   toolCall: (rootRunId: number, toolCallId: number) => useApi<RunToolCall>(`${base}/${rootRunId}/ToolCalls/${toolCallId}`),
+  stop: (rootRunId: number) => useApi<ControlResult>(`${base}/${rootRunId}/Stop`, {method: 'POST'}),
+  steer: (rootRunId: number, text: string) =>
+    useApi<ControlResult>(`${base}/${rootRunId}/Steer`, {method: 'POST', body: {text}}),
 }
 
 export const livePollMilliseconds = 3000

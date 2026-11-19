@@ -12,6 +12,7 @@
  */
 
 using System.Globalization;
+using Jube.AskJooby.Control;
 using Jube.AskJooby.Governance.Models;
 using Jube.Data.Context;
 using Jube.Data.Query.AskJoobyRunMonitorListQuery;
@@ -38,7 +39,6 @@ namespace Jube.Service.AskJoobyRunMonitor
         public const int MaximumPageSize = 100;
         public const int ScanChunk = 100;
         public const int MaximumScan = 1000;
-        public const int LiveWindowHours = 2;
 
         private static readonly int[] readPermissions = [ReadPermission, ControlPermission];
         private static readonly int[] controlPermissions = [ControlPermission];
@@ -47,11 +47,11 @@ namespace Jube.Service.AskJoobyRunMonitor
         private readonly ILog audit;
         private readonly PermissionValidation permissionValidation;
         private readonly int tenantRegistryId;
-        private readonly TimeProvider time;
+        private readonly TimeProvider? time;
         private readonly string userName;
 
         private AskJoobyRunMonitorService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog audit, TimeProvider time)
+            PermissionValidation permissionValidation, ILog audit, TimeProvider? time)
         {
             this.dbContext = dbContext;
             this.userName = userName;
@@ -76,7 +76,7 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             return new AskJoobyRunMonitorService(dbContext, userName, tenant,
                 await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false),
-                audit ?? LogManager.GetLogger("Jube.Audit"), time ?? TimeProvider.System);
+                audit ?? LogManager.GetLogger("Jube.Audit"), time);
         }
 
         public async Task<AskJoobyRunMonitorListDto> ListAsync(AskJoobyRunMonitorFilter? request,
@@ -87,7 +87,7 @@ namespace Jube.Service.AskJoobyRunMonitor
             request ??= new AskJoobyRunMonitorFilter();
 
             var scope = Scope(request.TenantRegistryId);
-            var filter = ParseFilter(request, scope);
+            var filter = ParseFilter(request, scope, await LiveSinceAsync(token).ConfigureAwait(false));
             var health = ParseHealth(request.Health);
             var pageSize = Math.Clamp(request.PageSize ?? DefaultPageSize, 1, MaximumPageSize);
             var postFilter = health != AskJoobyRunHealthFlag.None || request.MinTokens is > 0;
@@ -196,7 +196,7 @@ namespace Jube.Service.AskJoobyRunMonitor
         {
             RequireRead();
 
-            var liveSince = LiveSince();
+            var liveSince = await LiveSinceAsync(token).ConfigureAwait(false);
             var factsQuery = new AskJoobyRunMonitorTurnFactsQuery(dbContext);
 
             await RequireRootAsync(rootRunId, token).ConfigureAwait(false);
@@ -284,7 +284,17 @@ namespace Jube.Service.AskJoobyRunMonitor
                 {
                     RuleName = s.RuleName, Pipeline = s.PipelineName, CreatedDate = s.CreatedDate
                 })],
-                Path = turn.Path.Path
+                Path = turn.Path.Path,
+                Events = [.. turn.Events.Select(s => new AskJoobyRunMonitorEventDto
+                {
+                    Id = s.Id,
+                    Kind = Enum.IsDefined(typeof(AskJoobyTurnEventKind), s.KindId)
+                        ? ((AskJoobyTurnEventKind)s.KindId).ToString()
+                        : s.KindId.ToString(CultureInfo.InvariantCulture),
+                    Detail = s.DetailJson,
+                    CreatedUser = s.CreatedUser,
+                    CreatedDate = s.CreatedDate
+                })]
             };
         }
 
@@ -387,7 +397,8 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             var filter = new AskJoobyRunMonitorListFilterDto
             {
-                TenantRegistryId = scope, AfterId = rootRunId + 1, Take = 1, LiveSince = LiveSince()
+                TenantRegistryId = scope, AfterId = rootRunId + 1, Take = 1,
+                LiveSince = await LiveSinceAsync(token).ConfigureAwait(false)
             };
 
             var found = await new AskJoobyRunMonitorListQuery(dbContext).ExecuteAsync(filter, token)
@@ -399,9 +410,13 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
         }
 
-        private DateTime LiveSince()
+        private async Task<DateTime> LiveSinceAsync(CancellationToken token)
         {
-            return time.GetUtcNow().UtcDateTime.AddHours(-LiveWindowHours);
+            var now = time is null
+                ? await new AskJoobyRunRepository(dbContext).DatabaseNowAsync(token).ConfigureAwait(false)
+                : time.GetUtcNow().UtcDateTime;
+
+            return now.AddSeconds(-TurnLiveness.StaleSeconds);
         }
 
         private int? Scope(int? requested)
@@ -416,7 +431,8 @@ namespace Jube.Service.AskJoobyRunMonitor
             return requested;
         }
 
-        private AskJoobyRunMonitorListFilterDto ParseFilter(AskJoobyRunMonitorFilter request, int? scope)
+        private AskJoobyRunMonitorListFilterDto ParseFilter(AskJoobyRunMonitorFilter request, int? scope,
+            DateTime liveSince)
         {
             AskJoobyRunMonitorState? state = null;
 
@@ -449,7 +465,7 @@ namespace Jube.Service.AskJoobyRunMonitor
                 User = request.User?.Trim(),
                 MinDurationMs = request.MinDurationSeconds is > 0 ? request.MinDurationSeconds * 1000L : null,
                 AfterId = request.AfterId,
-                LiveSince = LiveSince()
+                LiveSince = liveSince
             };
         }
 

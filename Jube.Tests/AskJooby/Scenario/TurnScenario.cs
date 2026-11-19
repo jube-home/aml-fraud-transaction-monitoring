@@ -63,6 +63,9 @@ namespace Jube.Test.AskJooby.Scenario
                     .Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .Select(w => w.Id).ToListAsync();
 
+                await dbContext.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).DeleteAsync();
+                await dbContext.AskJoobyTurnCommand.Where(w => conversationIds.Contains(w.AskJoobyConversationId))
+                    .DeleteAsync();
                 await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
@@ -102,6 +105,54 @@ namespace Jube.Test.AskJooby.Scenario
             {
                 await dbContext.TenantRegistry.Where(w => tenantIds.Contains(w.Id)).DeleteAsync();
             }
+        }
+
+        public async Task<string> SeedUserAsync(int tenantId, params int[] permissions)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+            var roleGuid = Guid.NewGuid();
+
+            var roleId = await dbContext.InsertWithInt32IdentityAsync(new RoleRegistry
+            {
+                Guid = roleGuid, Name = $"{DatabaseFixture.Prefix}ScenarioExtraRole{suffix}", Active = 1, Locked = 0,
+                Deleted = 0, TenantRegistryId = tenantId, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+            roleIds.Add(roleId);
+
+            foreach (var permission in permissions)
+            {
+                await dbContext.InsertAsync(new RoleRegistryPermission
+                {
+                    Guid = Guid.NewGuid(), PermissionSpecificationId = permission, RoleRegistryId = roleId,
+                    Active = 1, Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+            }
+
+            var userName = $"{DatabaseFixture.Prefix}ScenarioExtraUser{suffix}";
+            users.Add(userName);
+
+            await dbContext.InsertAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid, Name = userName,
+                Email = $"{userName}@example.invalid", Password = "not-used-by-permission-checks", Active = 1,
+                PasswordLocked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            await dbContext.InsertAsync(new UserInTenant { User = userName, TenantRegistryId = tenantId });
+
+            return userName;
+        }
+
+        public async Task<int> SeedConversationAsync(int tenantRegistryId, string createdUser)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await SeedConversationAsync(dbContext, tenantRegistryId, createdUser);
         }
 
         public async Task<(int TenantId, string UserName)> SeedTenantAsync()
