@@ -95,7 +95,9 @@ The Publish \ Subscribe functionality of Resp is used also, on channels that fol
 
 The Hash Table structures above are, by default, all backed by Resp. Setting the RespHsetOffloadToPostgres environment variable to True, it being False by default, redirects Hash Table reads and writes to a Postgres table, CacheSetHash, instead of Resp. This is a global switch across every Hash Table prefix in the table above, rather than a choice for each structure.
 
-CacheSetHash is hash-partitioned by Key into four partitions, with a composite primary key on (Key, Field) and a covering index over (Key, Field) including ByteValue, IntValue and FloatValue, so that point lookups are satisfied entirely from the index without a heap fetch. Byte-array values (serialised payloads and similar) are stored in ByteValue, whereas numeric increments and decrements, the common case for counters, are stored in IntValue or FloatValue and applied as a single atomic statement, as follows:
+CacheSetHash is hash-partitioned by Key into four partitions, with a composite primary key on (Key, Field) and a covering index over (Key, Field) including ByteValue, IntValue, FloatValue and Deleted, so that point lookups are satisfied entirely from the index without a heap fetch. Byte-array values (serialised payloads and similar) are stored in ByteValue, whereas numeric increments and decrements, the common case for counters, are stored in IntValue or FloatValue and applied as a single atomic statement, as follows:
+
+The application database role has no DELETE grant, so removing a hash field (HDEL) is logical: the row is marked Deleted and its values are emptied, every read filters on Deleted = 0, and setting or incrementing the field again revives the row. Deleted rows are small and are never removed by the application.
 
 ```sql
 INSERT ... ON CONFLICT DO UPDATE SET value = COALESCE(value, 0) + @increment

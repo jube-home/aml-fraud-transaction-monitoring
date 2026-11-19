@@ -67,7 +67,15 @@ Database.
 
 | Test                                                                          | Kind | Verifies                                                                                                                                                                                                                                                                |
 |-------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `TheScriptBackfillsValidatesAndRetiresWithoutTouchingWhatTheEngineWroteAsync` | Fact | The standalone script backfills ArchiveKey for every Archive Key field over the history, validates the counts and sample values, dedupes and builds the request key identity, retires the Case Key Journal expression indexes without dropping them, and is idempotent. |
+| `TheScriptBackfillsValidatesAndRetiresWithoutTouchingWhatTheEngineWroteAsync` | Fact | The standalone script backfills ArchiveKey for every Archive Key field over the history, validates the counts and sample values, dedupes and builds the request key identity, retires the Case Key Journal expression indexes without dropping them, and is idempotent. The test first ages by two days any Archive row created in the last two hours that other tests left behind, because the script leaves every row above the lowest young row to the engine and would otherwise skip the rows the test seeds. |
+
+### RebuildArchiveKeyIndexesAsPartialScriptTests
+
+`Jube.Test.Migrations.RebuildArchiveKeyIndexesAsPartialScriptTests` — 1 test. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheScriptReplacesTheCoveringIndexesWithPartialOnesAndStopsWhenThereIsNothingToDoAsync` | Fact | Starting from full covering indexes, the standalone script builds the six ArchiveKey covering indexes as valid partial indexes (WHERE "Deleted" = 0) under their original names, leaves no temporary index behind and the unique request index untouched, and a second run stops at the first step saying there is nothing to do. |
 
 ### SmokeTestSeedTests
 

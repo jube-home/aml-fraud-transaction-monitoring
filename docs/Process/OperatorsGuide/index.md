@@ -303,7 +303,7 @@ Erasure and subject access, described under [Data Retention and Legal Hold](../.
 | Emitted events | ProcessEmission | Yes | Replaced with an empty object | No |
 | Decision request payload, fingerprint and reason | CaseDecisionRequest | Yes | Cleared | No |
 | The inputs and outputs of each decision table evaluation | ProcessDecisionLog; the engine keeps none | Yes: case values | Deleted for the subject's cases or key value | No |
-| Agent step conversations: title, messages, runs, tool calls, memories, cached data | The Ask Jooby tables | Yes | Cleared or deleted | No |
+| Agent step conversations: title, messages, runs, tool calls, memories, cached data | The Ask Jooby tables | Yes | No: retained for regulatory compliance | No |
 | Who completed, claimed or was emailed about a task | ProcessTaskCompletion, ProcessTaskClaim, ProcessTaskEmail | Staff only | Kept | No |
 | Process definitions, versions, hooks, bindings, offers, working calendar | Their own tables | No | Not applicable | No |
 | Form entries filed by tasks and start forms | CaseWorkflowFormEntry and its values | Yes, as case records | Not erased, like all case forms | No |

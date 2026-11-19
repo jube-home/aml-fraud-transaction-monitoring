@@ -62,8 +62,6 @@ ALTER USER jube_migration NOCREATEDB NOCREATEROLE NOSUPERUSER;
 GRANT USAGE ON SCHEMA public TO jube_app;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO jube_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO jube_app;
--- the inbound queue deletes each row once it is processed, so it alone gets DELETE; every other table stays without it
-GRANT DELETE ON "TransactionInboundQueue" TO jube_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE jube_migration IN SCHEMA public GRANT SELECT, INSERT, UPDATE ON TABLES TO jube_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE jube_migration IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO jube_app;
 GRANT USAGE ON SCHEMA public TO jube_reporting;
@@ -136,11 +134,6 @@ GRANT SELECT, UPDATE ("VariablesJson", "StatusId", "ReasonCode") ON "ProcessOutb
 GRANT SELECT, UPDATE ("EventJson") ON "ProcessEmission" TO jube_purge;
 GRANT SELECT, DELETE ON "ProcessDecisionLog" TO jube_purge;
 GRANT SELECT, UPDATE ("PayloadJson", "FingerprintJson", "DecisionReason") ON "CaseDecisionRequest" TO jube_purge;
-GRANT SELECT ON "AskJoobyConversation" TO jube_purge;
-GRANT UPDATE ("Title") ON "AskJoobyConversation" TO jube_purge;
-GRANT SELECT, UPDATE ("Content", "Detail") ON "AskJoobyMessage" TO jube_purge;
-GRANT SELECT, UPDATE ("Arguments", "Result") ON "AskJoobyToolCall" TO jube_purge;
-GRANT SELECT, UPDATE ("Task", "Result") ON "AskJoobyRun" TO jube_purge;
 EOF
 
 echo "Done."

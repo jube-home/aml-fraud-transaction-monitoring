@@ -24,7 +24,8 @@ namespace Jube.Data.Repository
     {
         private const string OrphanedQueue = """
             FROM "TransactionInboundQueue" q
-            WHERE NOT EXISTS (SELECT 1 FROM "EntityAnalysisModel" m
+            WHERE q."StatusId" IN (4, 5)
+               OR NOT EXISTS (SELECT 1 FROM "EntityAnalysisModel" m
                               WHERE m."Guid" = q."EntityAnalysisModelGuid" AND (m."Deleted" IS NULL OR m."Deleted" = 0))
             """;
 

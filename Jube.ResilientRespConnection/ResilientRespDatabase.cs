@@ -430,14 +430,16 @@ namespace Jube.ResilientRespConnection
                 ? """
                   INSERT INTO "CacheSetHash"("Key","Field","ByteValue")
                   VALUES(@k,@f,@v)
-                  ON CONFLICT("Key","Field") DO NOTHING
+                  ON CONFLICT("Key","Field")
+                  DO UPDATE SET "ByteValue"=EXCLUDED."ByteValue","Deleted"=0
+                  WHERE "CacheSetHash"."Deleted"=1
                   RETURNING true;
                   """
                 : """
                   INSERT INTO "CacheSetHash"("Key","Field","ByteValue")
                   VALUES(@k,@f,@v)
                   ON CONFLICT("Key","Field")
-                  DO UPDATE SET "ByteValue"=EXCLUDED."ByteValue"
+                  DO UPDATE SET "ByteValue"=EXCLUDED."ByteValue","Deleted"=0
                   RETURNING true;
                   """;
 
@@ -466,7 +468,7 @@ namespace Jube.ResilientRespConnection
                                                                        INSERT INTO "CacheSetHash"("Key","Field","ByteValue")
                                                                        VALUES(@k,@f,@v)
                                                                        ON CONFLICT("Key","Field")
-                                                                       DO UPDATE SET "ByteValue"=EXCLUDED."ByteValue";
+                                                                       DO UPDATE SET "ByteValue"=EXCLUDED."ByteValue","Deleted"=0;
                                                                        """);
 
                 cmd.Transaction = tx;
@@ -496,7 +498,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """SELECT "ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=@f;""");
+                """SELECT "ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=@f AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
             cmd.Parameters.AddWithValue("f", field.ToString());
@@ -531,7 +533,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=ANY(@fields);""");
+                """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=ANY(@fields) AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
 
@@ -577,7 +579,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """SELECT count(*) FROM "CacheSetHash" WHERE "Key"=@k;""");
+                """SELECT count(*) FROM "CacheSetHash" WHERE "Key"=@k AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
 
@@ -589,7 +591,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """DELETE FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=@f;""");
+                """UPDATE "CacheSetHash" SET "Deleted"=1,"ByteValue"=NULL,"IntValue"=NULL,"FloatValue"=NULL WHERE "Key"=@k AND "Field"=@f AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
             cmd.Parameters.AddWithValue("f", field.ToString());
@@ -602,7 +604,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """DELETE FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=ANY(@fields);""");
+                """UPDATE "CacheSetHash" SET "Deleted"=1,"ByteValue"=NULL,"IntValue"=NULL,"FloatValue"=NULL WHERE "Key"=@k AND "Field"=ANY(@fields) AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
 
@@ -623,7 +625,7 @@ namespace Jube.ResilientRespConnection
                                                                    INSERT INTO "CacheSetHash"("Key","Field","IntValue")
                                                                    VALUES(@k,@f,@v)
                                                                    ON CONFLICT("Key","Field")
-                                                                   DO UPDATE SET "IntValue"=COALESCE("CacheSetHash"."IntValue",0)+@v
+                                                                   DO UPDATE SET "IntValue"=COALESCE("CacheSetHash"."IntValue",0)+@v,"Deleted"=0
                                                                    RETURNING "IntValue";
                                                                    """);
 
@@ -642,7 +644,7 @@ namespace Jube.ResilientRespConnection
                                                                    INSERT INTO "CacheSetHash"("Key","Field","FloatValue")
                                                                    VALUES(@k,@f,@v)
                                                                    ON CONFLICT("Key","Field")
-                                                                   DO UPDATE SET "FloatValue"=COALESCE("CacheSetHash"."FloatValue",0)+@v
+                                                                   DO UPDATE SET "FloatValue"=COALESCE("CacheSetHash"."FloatValue",0)+@v,"Deleted"=0
                                                                    RETURNING "FloatValue";
                                                                    """);
 
@@ -668,7 +670,7 @@ namespace Jube.ResilientRespConnection
             await using var conn = await OpenAsync();
 
             await using var cmd = new ResilientNpgsqlCommand(conn,
-                """SELECT length("ByteValue"), length("IntValue"::text), length("FloatValue"::text) FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=@f;""");
+                """SELECT length("ByteValue"), length("IntValue"::text), length("FloatValue"::text) FROM "CacheSetHash" WHERE "Key"=@k AND "Field"=@f AND "Deleted"=0;""");
 
             cmd.Parameters.AddWithValue("k", key.ToString());
             cmd.Parameters.AddWithValue("f", field.ToString());
@@ -703,8 +705,8 @@ namespace Jube.ResilientRespConnection
             var like = GlobToLike(pattern);
 
             var sql = like is null
-                ? """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k ORDER BY "Field";"""
-                : """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Field" LIKE @p ORDER BY "Field";""";
+                ? """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Deleted"=0 ORDER BY "Field";"""
+                : """SELECT "Field","ByteValue","IntValue","FloatValue" FROM "CacheSetHash" WHERE "Key"=@k AND "Deleted"=0 AND "Field" LIKE @p ORDER BY "Field";""";
 
             await using var conn = await OpenAsync(token);
             await using var cmd = new ResilientNpgsqlCommand(conn, sql);

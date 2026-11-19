@@ -445,7 +445,7 @@ docker exec -it $(docker ps -q -f name=patroni1) \
 
 ### Creating the database users
 
-Run the least-privilege database user setup **before** scaling Jube up - `jube-api`/`jube-jobs`/`jube-ui` connect as `jube_app`/`jube_reporting`/`jube_migration`/`jube_purge` from the moment they start, and those users don't exist until this script creates them (mirroring the same `service`/`reporting` least-privilege split as the single-node [`CreateUsers.sql`](../../CreateUsers.sql) referenced from [Deploying with Docker](../../DeployingWithDocker/index.html) - `jube_migration` gets DDL rights and the `pg_read_all_settings` role, which a migration needs to read `shared_preload_libraries`, `jube_app` gets DML only (no `DELETE`, save on the `TransactionInboundQueue` table, because the application deletes logically everywhere else), `jube_reporting` gets read-only, and `jube_purge` gets `SELECT`/`DELETE` on only the fixed list of tables `InfrastructureHealthMetricsPurgeStarter` chunk-deletes from, for `jube-jobs`'s `PurgeConnectionString`):
+Run the least-privilege database user setup **before** scaling Jube up - `jube-api`/`jube-jobs`/`jube-ui` connect as `jube_app`/`jube_reporting`/`jube_migration`/`jube_purge` from the moment they start, and those users don't exist until this script creates them (mirroring the same `service`/`reporting` least-privilege split as the single-node [`CreateUsers.sql`](../../CreateUsers.sql) referenced from [Deploying with Docker](../../DeployingWithDocker/index.html) - `jube_migration` gets DDL rights and the `pg_read_all_settings` role, which a migration needs to read `shared_preload_libraries`, `jube_app` gets DML only (no `DELETE` on any table, because the application deletes logically everywhere), `jube_reporting` gets read-only, and `jube_purge` gets `SELECT`/`DELETE` on only the fixed list of tables `InfrastructureHealthMetricsPurgeStarter` chunk-deletes from, for `jube-jobs`'s `PurgeConnectionString`):
 
 ```bash
 sudo chmod +x database.sh
@@ -497,6 +497,28 @@ docker exec -it <container-id> ps aux | grep pgbackrest
 Browse the NAS separately to confirm that the append only file and checkpoints of `garnet1` are landing there too, under `/mnt/garnet`.
 
 Nothing further to clean up here - `secrets-init.sh` never wrote credentials to disk, so there is no bootstrap record to shred.
+
+## Out-of-band index maintenance
+
+Some index changes are too heavy to run inside the application's migration on a large table, because a plain `CREATE INDEX` blocks writes for as long as it takes. Those are shipped as standalone scripts under `Jube.Migrations/Scripts`, run by hand, once, with `psql` as the migration role (`jube_migration`, the owner of the tables), after the application migrations and at a quiet time. They are not run by the application and nothing depends on their having been run, other than speed. Each statement is separated by a `-- @jube:step` line, so that a runner other than `psql` can send them one at a time, as the `CONCURRENTLY` statements cannot run inside a transaction.
+
+### Rebuilding the ArchiveKey covering indexes as partial indexes
+
+The application database role has no `DELETE`, so a removed `ArchiveKey` row is marked `Deleted = 1` and stays in the table, and every read filters on `Deleted = 0`. The covering indexes of `ArchiveKey` should therefore hold live rows only: `IX_ArchiveKey_Key_KeyValueString`, `_KeyValueInteger`, `_KeyValueFloat`, `_KeyValueBoolean`, `_KeyValueDate` and `IX_ArchiveKey_EntryGuid`. When `ArchiveKey` holds fewer than one million rows the migration `AddLogicalDeletionToInboundQueueAndCacheHash` replaces them itself, in one transaction. Above that it leaves them as they are (and `IX_ArchiveKey_EntryGuid` as the earlier migration left it, which is to say absent), and this script is the way to do it without blocking:
+
+```bash
+# Find the primary, then run as the migration role (substitute the password from the secret)
+docker exec -i $(docker ps -qf name=patroni1) \
+  psql "postgresql://jube_migration@localhost:5432/jube" -v ON_ERROR_STOP=1 \
+  < Jube.Migrations/Scripts/RebuildArchiveKeyIndexesAsPartial.sql
+```
+
+For each index it builds a replacement, `<name>_Partial`, with `CREATE INDEX CONCURRENTLY ... WHERE "Deleted" = 0`, checks that every replacement is valid, and only then drops the old index with `DROP INDEX CONCURRENTLY` and renames the replacement to the old name, so reads and writes carry on throughout and a failure before the check leaves the old indexes in place. The unique `IX_ArchiveKey_Entry_Request` and the primary key are left alone on purpose: the upsert that revives a deleted key conflicts on the unique index, which therefore has to keep covering deleted rows.
+
+* It needs disk for one extra copy of each index while it runs, and a generous `maintenance_work_mem` (set it in the session before running) shortens the builds considerably.
+* It sets `lock_timeout` to five seconds, so that waiting for a lock cannot queue every other statement on the table behind it. If a step fails for that reason, run the script again.
+* A run that is interrupted part way is simply run again: an invalid or half built replacement is renamed, dropped and rebuilt. When every index is already partial it stops at the first step with `nothing to do`.
+* The last step prints each index with its definition, size and validity, which is the thing to check afterwards. The table is analysed at the end.
 
 ## Forcing a Compose Change to Apply
 

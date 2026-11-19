@@ -19,6 +19,8 @@ namespace Jube.Dto.Options
     {
         [Description("Pending")] Pending = 1,
         [Description("Processing")] Processing = 2,
-        [Description("Dead")] Dead = 3
+        [Description("Dead")] Dead = 3,
+        [Description("Completed")] Completed = 4,
+        [Description("Deleted")] Deleted = 5
     }
 }

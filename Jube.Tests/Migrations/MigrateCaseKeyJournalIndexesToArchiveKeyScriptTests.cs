@@ -52,6 +52,9 @@ namespace Jube.Test.Migrations
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.ExecuteAsync($"drop index if exists \"{ArchiveKeyRepository.RequestKeyIndexName}\"");
+            await dbContext.ExecuteAsync(
+                "update \"Archive\" set \"CreatedDate\" = \"CreatedDate\" - interval '2 days' " +
+                "where \"CreatedDate\" >= (now() at time zone 'utc') - interval '2 hours'");
             (model, _, _) = await seed.WorkflowAsync(dbContext);
             accountKey = JournalJobsSeed.NewKey();
 

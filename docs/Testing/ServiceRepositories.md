@@ -2700,17 +2700,18 @@ Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content, deletes the decision log rows of the subject's cases and the Ask Jooby conversation of the subject's processes, and leaves another subject's and another tenant's rows with the same business key untouched. |
+| `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content, deletes the decision log rows of the subject's cases, leaves the Ask Jooby conversation of the subject's processes entirely intact (retained for regulatory compliance), and leaves another subject's and another tenant's rows with the same business key untouched. |
 | `AFailureInTheProcessEngineRollsTheWholeErasureBackAsync` | Service | When the engine fails nothing is erased and the request stays Approved, and the next pass completes it. |
 | `ASubjectWithEngineInstancesIsNotErasedWhenNoEngineIsRegisteredAsync` | Service | A subject with engine instances is not erased while no engine is available. |
 
 ### ErasureCoverageTests
 
-`Jube.Test.Service.Repository.Erasure.ErasureCoverageTests` — 4 tests. Category: Convention.
+`Jube.Test.Service.Repository.Erasure.ErasureCoverageTests` — 5 tests. Category: Convention.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason` | Fact | Every process family table is classified as erased or excluded with a reason, so a new table cannot be added without a decision. |
-| `ATableIsNeverBothErasedAndExcludedAndEveryEntryCarriesAReason` | Fact | No table is both erased and excluded and every entry has a real reason. |
+| `EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason` | Fact | Every process family table is classified as erased, retained or excluded with a reason, so a new table cannot be added without a decision. |
+| `ATableIsNeverBothErasedAndExcludedAndEveryEntryCarriesAReason` | Fact | No table is in more than one of erased, retained and excluded and every entry has a real reason. |
+| `AskJoobyConversationTablesAreRetainedForRegulatoryComplianceAndNeverNamedInTheErasureSql` | Fact | The six Ask Jooby conversation tables are classified as retained with the reason "retained for regulatory compliance (owner, 2026-11-19)" and the erasure SQL never names them. |
 | `EveryErasedTableIsNamedInTheErasureSql` | Fact | Every table listed as erased is named in the erasure SQL. |
 | `EveryTableTheErasureSqlWritesToIsClassifiedAsErased` | Fact | Every table the erasure SQL changes is classified. |

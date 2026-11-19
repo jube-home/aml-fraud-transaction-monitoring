@@ -223,7 +223,7 @@ namespace Jube.Test.Retention
         }
 
         [Fact]
-        public async Task InboundQueueRowsOfADeletedOrMissingModelAreRemovedAndLiveOnesKeptAsync()
+        public async Task InboundQueueRowsOfADeletedOrMissingModelOrLogicallyClosedAreRemovedAndLiveOnesKeptAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var live = Guid.NewGuid();
@@ -252,15 +252,23 @@ namespace Jube.Test.Retention
                 }));
             }
 
+            foreach (var status in new short[] { 4, 5 })
+            {
+                ids.Add(await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
+                {
+                    EntityAnalysisModelGuid = live, Payload = [], StatusId = status, EnqueuedBy = "orphan-test"
+                }));
+            }
+
             try
             {
                 var dry = await RetentionPurge.RunAsync(dbContext, 0, true, 1000, now);
-                dry.Queue.Should().BeGreaterThanOrEqualTo(2);
-                (await dbContext.TransactionInboundQueue.CountAsync(w => ids.Contains(w.Id))).Should().Be(3);
+                dry.Queue.Should().BeGreaterThanOrEqualTo(4);
+                (await dbContext.TransactionInboundQueue.CountAsync(w => ids.Contains(w.Id))).Should().Be(5);
 
                 var result = await RetentionPurge.RunAsync(dbContext, 0, false, 1000, now);
 
-                result.Queue.Should().BeGreaterThanOrEqualTo(2);
+                result.Queue.Should().BeGreaterThanOrEqualTo(4);
                 (await dbContext.TransactionInboundQueue.Where(w => ids.Contains(w.Id)).Select(s => s.EntityAnalysisModelGuid)
                     .ToListAsync()).Should().BeEquivalentTo([live]);
             }

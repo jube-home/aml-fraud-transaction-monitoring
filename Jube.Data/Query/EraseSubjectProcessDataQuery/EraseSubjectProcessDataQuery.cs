@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -53,40 +52,17 @@ namespace Jube.Data.Query.EraseSubjectProcessDataQuery
                 WHERE "TenantRegistryId" = @tenant AND "CaseId" IN (SELECT id FROM cases) RETURNING 1),
             decision_log AS (DELETE FROM "ProcessDecisionLog"
                 WHERE "TenantRegistryId" = @tenant
-                  AND ("CaseId" IN (SELECT id FROM cases) OR "CaseKeyValue" = @value) RETURNING 1),
-            convs AS (SELECT "Id" AS id FROM "AskJoobyConversation" WHERE "TenantRegistryId" = @tenant AND "Id" = ANY(
-            """;
-
-        private const string Tail = """
-            )),
-            runs AS (SELECT "Id" AS id FROM "AskJoobyRun" WHERE "AskJoobyConversationId" IN (SELECT id FROM convs)),
-            messages AS (UPDATE "AskJoobyMessage" SET "Content" = NULL, "Detail" = NULL
-                WHERE "AskJoobyConversationId" IN (SELECT id FROM convs) AND ("Content" IS NOT NULL OR "Detail" IS NOT NULL) RETURNING 1),
-            calls AS (UPDATE "AskJoobyToolCall" SET "Arguments" = NULL, "Result" = NULL
-                WHERE "AskJoobyRunId" IN (SELECT id FROM runs) AND ("Arguments" IS NOT NULL OR "Result" IS NOT NULL) RETURNING 1),
-            run_rows AS (UPDATE "AskJoobyRun" SET "Task" = NULL, "Result" = NULL
-                WHERE "Id" IN (SELECT id FROM runs) AND ("Task" IS NOT NULL OR "Result" IS NOT NULL) RETURNING 1),
-            titles AS (UPDATE "AskJoobyConversation" SET "Title" = NULL
-                WHERE "Id" IN (SELECT id FROM convs) AND "Title" IS NOT NULL RETURNING 1),
-            memories AS (DELETE FROM "AskJoobyMemory" WHERE "AskJoobyConversationId" IN (SELECT id FROM convs) RETURNING 1),
-            caches AS (DELETE FROM "AskJoobyDataCache" WHERE "AskJoobyConversationId" IN (SELECT id FROM convs) RETURNING 1)
+                  AND ("CaseId" IN (SELECT id FROM cases) OR "CaseKeyValue" = @value) RETURNING 1)
             SELECT (SELECT count(*) FROM ended) + (SELECT count(*) FROM ledger) + (SELECT count(*) FROM outbox)
                    + (SELECT count(*) FROM emission) + (SELECT count(*) FROM decisions)
-                   + (SELECT count(*) FROM decision_log) AS "ProcessRowsScrubbed",
-                   (SELECT count(*) FROM messages) + (SELECT count(*) FROM calls) + (SELECT count(*) FROM run_rows)
-                   + (SELECT count(*) FROM titles) + (SELECT count(*) FROM memories) + (SELECT count(*) FROM caches)
-                   AS "ConversationRowsScrubbed"
+                   + (SELECT count(*) FROM decision_log) AS "ProcessRowsScrubbed"
             """;
 
         public async Task<EraseSubjectProcessDataQueryDto> ExecuteAsync(int tenantRegistryId, string keyName,
-            string keyValue, IReadOnlyCollection<int> conversationIds, CancellationToken token = default)
+            string keyValue, CancellationToken token = default)
         {
-            var array = conversationIds.Count == 0
-                ? "ARRAY[]::int[]"
-                : "ARRAY[" + string.Join(",", conversationIds.Select(s => s.ToString(System.Globalization.CultureInfo.InvariantCulture))) + "]::int[]";
-
             var rows = await dbContext.QueryToListAsync<EraseSubjectProcessDataQueryDto>(
-                Prefix + Body + array + Tail, token,
+                Prefix + Body, token,
                 ErasureSubjectSql.Parameters(tenantRegistryId, keyName, keyValue)).ConfigureAwait(false);
 
             return rows.First();

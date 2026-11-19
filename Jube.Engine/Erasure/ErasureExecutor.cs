@@ -100,7 +100,7 @@ namespace Jube.Engine.Erasure
             }
 
             await new EraseSubjectProcessDataQuery(dbContext).ExecuteAsync(tenantRegistryId, keyName, keyValue,
-                scope.ConversationIds, token).ConfigureAwait(false);
+                token).ConfigureAwait(false);
         }
     }
 }

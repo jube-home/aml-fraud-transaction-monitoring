@@ -33,15 +33,11 @@ namespace Jube.Test.Convention
             ["Jube.Data/Query/EraseSubjectQuery/EraseSubjectQuery.cs"] =
                 "erasure of a data subject, run by ErasureExecutor on the purge connection (jube_purge)",
             ["Jube.Data/Query/EraseSubjectProcessDataQuery/EraseSubjectProcessDataQuery.cs"] =
-                "erasure of a data subject's process and conversation data, run on the purge connection (jube_purge)",
+                "erasure of a data subject's process data and decision log, run on the purge connection (jube_purge)",
             ["Jube.Data/Repository/RetentionPurgeRepository.cs"] =
-                "retention purge of archive and conversation cache rows, run on the purge connection (jube_purge)",
+                "retention purge of archive rows, conversation cache rows and logically closed inbound queue rows, run on the purge connection (jube_purge)",
             ["Jube.Data/Helpers/ChunkedPurge.cs"] =
-                "chunked purge of infrastructure health metrics, run by InfrastructureHealthMetricsPurgeStarter on the purge connection (jube_purge)",
-            ["Jube.Data/Repository/TransactionInboundQueueRepository.cs"] =
-                "the inbound queue removes each row once processed; it alone carries a DELETE grant for the application role in database.sh, and the owner is to decide whether it becomes logical",
-            ["Jube.ResilientRespConnection/ResilientRespDatabase.cs"] =
-                "the Postgres backed implementation of the Resp cache protocol removes a hash field as HDEL does; the owner is to decide whether it becomes logical or granted DELETE"
+                "chunked purge of infrastructure health metrics, run by InfrastructureHealthMetricsPurgeStarter on the purge connection (jube_purge)"
         };
 
         private static readonly Regex LinqDelete = new(
@@ -92,7 +88,7 @@ namespace Jube.Test.Convention
         private static bool Deletes(string text) => LinqDelete.IsMatch(text) || RawDelete.IsMatch(text);
 
         [Fact]
-        public void ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndQueueCode()
+        public void ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndRetentionCode()
         {
             var offenders = new List<string>();
 
@@ -115,7 +111,7 @@ namespace Jube.Test.Convention
             }
 
             offenders.Should().BeEmpty(
-                "the application database role has no DELETE grant except on the inbound queue, so deletion is logical (Deleted, DeletedDate, DeletedUser) and only erasure and retention under jube_purge, or a migration, remove rows");
+                "the application database role has no DELETE grant at all, so deletion is logical (Deleted, DeletedDate, DeletedUser) and only erasure and retention under jube_purge, or a migration, remove rows");
         }
 
         [Fact]
@@ -132,15 +128,24 @@ namespace Jube.Test.Convention
         }
 
         [Fact]
-        public void TheRestrictedRoleHarnessGrantsDeleteOnTheInboundQueueAlone()
+        public void NeitherTheRestrictedRoleHarnessNorTheClusterScriptGrantsDeleteToTheApplicationRole()
         {
-            var script = File.ReadAllText(Path.Combine(SolutionRoot(), "Jube.Tests", "Infrastructure",
-                "DatabaseFixture", "RestrictedApplicationRole.sql"));
+            var scripts = new[]
+            {
+                Path.Combine(SolutionRoot(), "Jube.Tests", "Infrastructure", "DatabaseFixture", "RestrictedApplicationRole.sql"),
+                Path.Combine(SolutionRoot(), "Jube.Cluster", "database.sh"),
+                Path.Combine(SolutionRoot(), "docs", "GettingStarted", "CreateUsers.sql")
+            };
 
-            var grants = script.Split('\n').Where(l => !l.TrimStart().StartsWith("--", StringComparison.Ordinal))
-                .Where(l => Regex.IsMatch(l, "GRANT\\s+[^;]*\\bDELETE\\b", RegexOptions.IgnoreCase)).ToList();
+            foreach (var path in scripts)
+            {
+                var grants = File.ReadAllText(path).Split('\n')
+                    .Where(l => !l.TrimStart().StartsWith("--", StringComparison.Ordinal))
+                    .Where(l => Regex.IsMatch(l, "GRANT\\s+[^;]*\\bDELETE\\b[^;]*\\bTO\\s+(?:jube_app|service)\\b",
+                        RegexOptions.IgnoreCase)).ToList();
 
-            grants.Should().ContainSingle().Which.Should().Contain("\"TransactionInboundQueue\"");
+                grants.Should().BeEmpty("{0} must not grant DELETE to the application role", Path.GetFileName(path));
+            }
         }
     }
 }

@@ -970,11 +970,13 @@ Unit.
 
 ### DynamicSqlTemplateSchemaSweepTests
 
-`Jube.Test.AskJooby.DynamicSqlTemplateSchemaSweepTests` — 2 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.DynamicSqlTemplateSchemaSweepTests` — 4 tests. Category: AskJooby. Collection: Database.
 
 | Test                                                            | Kind | Verifies                                                            |
 |-----------------------------------------------------------------|------|---------------------------------------------------------------------|
 | `EveryRegisteredTemplateExplainsAgainstTheLiveSchemaAsync`      | Fact | Every registered template explains against the live schema.         |
+| `TheTemplatesOfLogicallyDeletedTablesNeverReturnADeletedRow` | Fact | The templates of the tables the application deletes logically filter on Deleted = 0, and the ArchiveKeyVersion template excludes the versions of a deleted key. |
+| `TheProcessConfigurationAndCalendarTablesAreProtectedRelationsAndNeverRegistered` | Fact | ProcessOffer and the three WorkingCalendar tables are not registered and are refused in protected mode. |
 | `EveryLiveTableIsEitherRegisteredOrBlockedInProtectedModeAsync` | Fact | Every live table is either registered or blocked in protected mode. |
 
 ### ExportCachedTableToolTests

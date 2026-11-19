@@ -46,6 +46,7 @@ namespace Jube.Test.Service.Repository.Erasure
         private readonly List<int> conversations = [];
         private readonly List<int> cases = [];
         private readonly List<int> tenants = [];
+        private readonly List<int> definitions = [];
         private readonly string keyName = "ErPr" + Guid.NewGuid().ToString("N")[..8];
         private readonly RecordingErasureEngine engine = new();
 
@@ -67,6 +68,8 @@ namespace Jube.Test.Service.Repository.Erasure
             var businessKeys = cases.Select(s => s.ToString()).ToList();
             await dbContext.ErasureRequest.Where(w => w.KeyName == keyName).DeleteAsync();
             await dbContext.ProcessInstance.Where(w => businessKeys.Contains(w.BusinessKey)).DeleteAsync();
+            await dbContext.ProcessDefinitionVersion.Where(w => definitions.Contains(w.ProcessDefinitionId)).DeleteAsync();
+            await dbContext.ProcessDefinition.Where(w => definitions.Contains(w.Id)).DeleteAsync();
             await dbContext.ProcessStepLedger.Where(w => w.BusinessKey != null && businessKeys.Contains(w.BusinessKey))
                 .DeleteAsync();
             await dbContext.ProcessOutbox.Where(w => businessKeys.Contains(w.BusinessKey)).DeleteAsync();
@@ -186,14 +189,45 @@ namespace Jube.Test.Service.Repository.Erasure
             return id;
         }
 
-        private static async Task<long> InstanceAsync(DbContext dbContext, int tenant, int caseId, string engineId)
+        private async Task<int> VersionAsync(DbContext dbContext, int tenant)
         {
+            var definitionKey = "ErPr" + Guid.NewGuid().ToString("N")[..12];
+            var definition = await dbContext.InsertWithInt32IdentityAsync(new ProcessDefinition
+            {
+                Guid = Guid.NewGuid(),
+                TenantRegistryId = tenant,
+                DefinitionKey = definitionKey,
+                KindId = 1,
+                Name = "ErasureResidue",
+                CreatedDate = now,
+                CreatedUser = Requester
+            });
+            definitions.Add(definition);
+
+            return await dbContext.InsertWithInt32IdentityAsync(new ProcessDefinitionVersion
+            {
+                ProcessDefinitionId = definition,
+                VersionNumber = 1,
+                StatusId = 1,
+                Content = "<x/>",
+                ContentHash = Guid.NewGuid().ToString("N"),
+                GuardVersion = 1,
+                CreatedDate = now,
+                CreatedUser = Requester,
+                SubmittedUser = Requester
+            });
+        }
+
+        private async Task<long> InstanceAsync(DbContext dbContext, int tenant, int caseId, string engineId)
+        {
+            var version = await VersionAsync(dbContext, tenant);
+
             return await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
             {
                 Guid = Guid.NewGuid(),
                 TenantRegistryId = tenant,
                 DefinitionKey = "review",
-                DefinitionVersionId = 1,
+                DefinitionVersionId = version,
                 BusinessKey = caseId.ToString(),
                 DedupKey = Guid.NewGuid().ToString("N"),
                 EngineInstanceId = engineId,
@@ -343,15 +377,16 @@ namespace Jube.Test.Service.Repository.Erasure
                 .Should().Match<CaseDecisionRequest>(m => !m.PayloadJson.Contains("Jane") && m.FingerprintJson == null
                     && m.DecisionReason == null);
 
-            (await dbContext.AskJoobyConversation.FirstAsync(w => w.Id == conversation)).Title.Should().BeNull();
+            (await dbContext.AskJoobyConversation.FirstAsync(w => w.Id == conversation)).Title
+                .Should().Be("Review of the subject", "Ask Jooby conversations are retained for regulatory compliance");
             (await dbContext.AskJoobyMessage.Where(w => w.AskJoobyConversationId == conversation).ToListAsync())
-                .Should().OnlyContain(m => m.Content == null && m.Detail == null);
+                .Should().OnlyContain(m => m.Content == "Jane Doe account" && m.Detail == "Jane Doe detail");
             var runs = await dbContext.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversation).ToListAsync();
-            runs.Should().OnlyContain(m => m.Task == null && m.Result == null);
+            runs.Should().NotBeEmpty().And.OnlyContain(m => m.Task == "Look at Jane Doe" && m.Result == "Jane Doe is risky");
             (await dbContext.AskJoobyToolCall.Where(w => runs.Select(r => r.Id).Contains(w.AskJoobyRunId!.Value))
-                .ToListAsync()).Should().OnlyContain(m => m.Arguments == null && m.Result == null);
-            (await dbContext.AskJoobyMemory.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeFalse();
-            (await dbContext.AskJoobyDataCache.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeFalse();
+                .ToListAsync()).Should().NotBeEmpty().And.OnlyContain(m => m.Arguments != null && m.Result != null);
+            (await dbContext.AskJoobyMemory.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeTrue();
+            (await dbContext.AskJoobyDataCache.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeTrue();
 
             (await dbContext.ProcessInstance.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == otherCase.ToString()))
                 .EndedNote.Should().NotBeNull();

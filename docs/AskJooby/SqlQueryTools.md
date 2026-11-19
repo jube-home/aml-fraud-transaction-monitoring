@@ -113,6 +113,17 @@ behalf, and the tool's own description repeats the same pattern as advice for wh
 itself the caller's own `WHERE` clause touches, because a bare `"Deleted" = 0` on a column that is usually `NULL`
 rather than `0` silently returns nothing on perfectly live data.
 
+The application database role deletes logically, so the templates of the tables that gained logical deletion
+(`EntityApproval`, `ArchiveKey`, `GraphNodeTag`, `VisualisationRegistryDatasourceSeries` and
+`EntityAnalysisModelSynchronisationNodeStatusEntry`, in addition to `AdvancedAnalyticsCache`, which already did) add
+`t0."Deleted" = 0` themselves, and the `ArchiveKeyVersion` template excludes the versions of a deleted key, so a
+reporting query never returns a removed row. The process configuration tables (`ProcessOffer`, `WorkingCalendar`,
+`WorkingCalendarDay` and `WorkingCalendarHoliday`) are on the protected-relations list with the rest of the process
+family (`ProcessDefinition`, `ProcessBinding`, `ProcessHook` and `ProcessTaskEmail`): they hold configuration with no
+analytical value that an agent or a report author should read, and a calendar query that skipped the `Deleted`
+filter would expose rows an administrator has removed, so they are denied rather than templated. `TransactionInboundQueue`
+and `CacheSetHash` were already denied.
+
 ## Cross-reference
 
 * `docs/AskJooby/DataPointerCache.md` -- what `RunSqlQuery`'s `data_pointer` actually is, how long it lives, and

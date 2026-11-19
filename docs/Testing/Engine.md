@@ -2375,9 +2375,9 @@ Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndQueueCode` | Fact | No production code issues a LINQ DeleteAsync or Delete or a raw DELETE FROM or TRUNCATE, comments aside, except the files on the documented list of erasure, retention purge and queue code. |
+| `ApplicationCodeNeverDeletesPhysicallyOutsideTheDocumentedErasureAndRetentionCode` | Fact | No production code issues a LINQ DeleteAsync or Delete or a raw DELETE FROM or TRUNCATE, comments aside, except the files on the documented list of erasure and retention purge code. The inbound queue and the Postgres backed Resp cache are no longer on it: they delete logically. |
 | `EveryDocumentedExemptionIsARealFileThatStillDeletesAndStatesItsReason` | Fact | Each exemption names a file that exists, still deletes and states why, so a stale exemption is removed. |
-| `TheRestrictedRoleHarnessGrantsDeleteOnTheInboundQueueAlone` | Fact | The restricted role script used by the tests grants DELETE on the inbound queue and nowhere else, as database.sh does. |
+| `NeitherTheRestrictedRoleHarnessNorTheClusterScriptGrantsDeleteToTheApplicationRole` | Fact | The restricted role script used by the tests, `Jube.Cluster/database.sh` and `CreateUsers.sql` grant DELETE to the application role on no table at all. |
 
 ### DataLayerSchemaConventionTests
 
@@ -2467,7 +2467,7 @@ Collection: Database.
 | Test                                                                             | Kind   | Verifies                                                                                                                                           |
 |----------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `OldArchivedTransactionsAreRemovedWithTheirKeysAndTagsAsync`                     | Fact   | Old archived transactions are removed with their keys and tags.                                                                                    |
-| `InboundQueueRowsOfADeletedOrMissingModelAreRemovedAndLiveOnesKeptAsync`         | Fact   | The purge removes inbound queue rows whose model is deleted or missing, counts them in a dry run without removing, and keeps rows of a live model. |
+| `InboundQueueRowsOfADeletedOrMissingModelOrLogicallyClosedAreRemovedAndLiveOnesKeptAsync` | Fact   | The purge removes inbound queue rows whose model is deleted or missing and rows logically closed (Completed or Deleted), counts them in a dry run without removing, and keeps rows of a live model. |
 | `RecentArchivedTransactionsAreKeptAsync`                                         | Fact   | Recent archived transactions are kept.                                                                                                             |
 | `ATransactionAnOpenOrSuspendedCaseWasRaisedFromIsKeptWhateverItsAgeAsync`        | Theory | A transaction an open or suspended case was raised from is kept whatever its age.                                                                  |
 | `ATransactionACaseUnderLegalHoldWasRaisedFromIsKeptEvenWhenTheCaseIsClosedAsync` | Fact   | A transaction a case under legal hold was raised from is kept even when the case is closed.                                                        |
@@ -2574,7 +2574,7 @@ Collection: Database.
 
 | Test                                                                          | Kind    | Verifies                                                                         |
 |-------------------------------------------------------------------------------|---------|----------------------------------------------------------------------------------|
-| `ProcessedRowsAreDeletedAndEachPayloadReachesTheModelAsync`                   | Service | Processed rows are deleted and every payload reaches the model.                  |
+| `ProcessedRowsAreLogicallyCompletedAndEachPayloadReachesTheModelAsync`        | Service | Processed rows are marked Completed with an emptied payload and every payload reaches the model. |
 | `TwoNodesRunningTogetherProcessEveryRowExactlyOnceAsync`                      | Service | Two nodes claiming concurrently process every row exactly once.                  |
 | `AFailureIsRetriedLaterWithAGrowingDelayThenKilledAtTheMaximumAsync`          | Service | A failure is retried later with a delay and marked dead at the maximum attempts. |
 | `AnExceptionRecordsOnlyItsTypeNeverItsMessageAsync`                           | Service | A failure records only the exception type, never its message.                    |
@@ -2594,7 +2594,7 @@ Collection: Database.
 | `RefusalsAreTheSameAsForTheLiveInvokeRouteAsync`                             | Service | Disabled, bad guid, unknown model, empty, oversized, malformed and anonymous requests are refused and nothing is stored. |
 | `AUserWithoutAnApiKeyOnTheModelOrFromAnotherTenantCannotEnqueueAsync`        | Service | A user without access to the model is forbidden and another tenant gets not found.                                       |
 | `AFullQueueAnswersTooManyRequestsAsync`                                      | Service | A full queue answers 429.                                                                                                |
-| `DepthDeadListRequeueAndDeleteNeedTheModelPermissionAndStayInTheTenantAsync` | Service | Depth, dead list, requeue and delete need the model permission and stay inside the tenant.                               |
+| `DepthDeadListRequeueAndDeleteNeedTheModelPermissionAndStayInTheTenantAsync` | Service | Depth, dead list, requeue and delete need the model permission and stay inside the tenant; delete marks the row Deleted with an emptied payload.                               |
 
 ### AmqpInboundConsumerTests
 

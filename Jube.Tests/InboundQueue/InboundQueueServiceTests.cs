@@ -214,7 +214,9 @@ namespace Jube.Test.InboundQueue
 
             await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id).Set(s => s.StatusId, (short)3).UpdateAsync();
             await admin.DeleteAsync(row.Id);
-            (await dbContext.TransactionInboundQueue.CountAsync(w => w.Id == row.Id)).Should().Be(0);
+            var removed = await dbContext.TransactionInboundQueue.SingleAsync(w => w.Id == row.Id);
+            (removed.StatusId, removed.Payload.Length).Should().Be(((short)TransactionInboundQueueStatus.Deleted, 0));
+            (await admin.ListDeadAsync()).Select(d => d.Id).Should().NotContain(row.Id);
         }
     }
 }

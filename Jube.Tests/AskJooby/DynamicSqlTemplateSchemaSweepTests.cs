@@ -62,6 +62,35 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
+        public void TheTemplatesOfLogicallyDeletedTablesNeverReturnADeletedRow()
+        {
+            var allowed = DynamicSqlTableAccess.BuildAllowedTables("jube_sweep_probe", _ => true, 1);
+
+            foreach (var table in new[]
+                     {
+                         "EntityApproval", "ArchiveKey", "GraphNodeTag", "VisualisationRegistryDatasourceSeries",
+                         "EntityAnalysisModelSynchronisationNodeStatusEntry", "AdvancedAnalyticsCache"
+                     })
+            {
+                allowed[table].Should().Contain("t0.\"Deleted\" = 0", $"{table} is logically deleted");
+            }
+
+            allowed["ArchiveKeyVersion"].Should().Contain("t1.\"Deleted\" = 0");
+        }
+
+        [Fact]
+        public void TheProcessConfigurationAndCalendarTablesAreProtectedRelationsAndNeverRegistered()
+        {
+            foreach (var table in new[] { "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday" })
+            {
+                DynamicSqlTableAccess.RegisteredTables.Should().NotContain(table);
+
+                var read = () => PostgresSqlValidator.AssertSelectOnly($"SELECT * FROM \"{table}\"", true);
+                read.Should().Throw<InvalidOperationException>();
+            }
+        }
+
+        [Fact]
         public async Task EveryLiveTableIsEitherRegisteredOrBlockedInProtectedModeAsync()
         {
             var registered = new HashSet<string>(DynamicSqlTableAccess.RegisteredTables, StringComparer.OrdinalIgnoreCase);

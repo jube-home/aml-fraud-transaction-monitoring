@@ -52,7 +52,8 @@ namespace Jube.Test.Service.Repository.Erasure
         public void EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason()
         {
             var unclassified = FamilyTables()
-                .Where(w => !ErasureCoverage.Erased.ContainsKey(w) && !ErasureCoverage.Excluded.ContainsKey(w))
+                .Where(w => !ErasureCoverage.Erased.ContainsKey(w) && !ErasureCoverage.Excluded.ContainsKey(w)
+                            && !ErasureCoverage.Retained.ContainsKey(w))
                 .Select(s => s.Name).Order(StringComparer.Ordinal).ToList();
 
             unclassified.Should().BeEmpty(
@@ -66,8 +67,11 @@ namespace Jube.Test.Service.Repository.Erasure
         public void ATableIsNeverBothErasedAndExcludedAndEveryEntryCarriesAReason()
         {
             ErasureCoverage.Erased.Keys.Intersect(ErasureCoverage.Excluded.Keys).Should().BeEmpty();
+            ErasureCoverage.Erased.Keys.Intersect(ErasureCoverage.Retained.Keys).Should().BeEmpty();
+            ErasureCoverage.Excluded.Keys.Intersect(ErasureCoverage.Retained.Keys).Should().BeEmpty();
 
-            foreach (var (type, reason) in ErasureCoverage.Erased.Concat(ErasureCoverage.Excluded))
+            foreach (var (type, reason) in ErasureCoverage.Erased.Concat(ErasureCoverage.Excluded)
+                         .Concat(ErasureCoverage.Retained))
             {
                 reason.Length.Should().BeGreaterThan(30, $"{type.Name} needs a real reason");
             }
@@ -75,6 +79,24 @@ namespace Jube.Test.Service.Repository.Erasure
             foreach (var type in ErasureCoverage.Excluded.Keys)
             {
                 FamilyTables().Should().Contain(type, $"{type.Name} is excluded but is not in the family");
+            }
+        }
+
+        [Fact]
+        public void AskJoobyConversationTablesAreRetainedForRegulatoryComplianceAndNeverNamedInTheErasureSql()
+        {
+            ErasureCoverage.Retained.Keys.Select(s => s.Name).Order(StringComparer.Ordinal).Should().Equal(
+                "AskJoobyConversation", "AskJoobyDataCache", "AskJoobyMemory", "AskJoobyMessage", "AskJoobyRun",
+                "AskJoobyToolCall");
+
+            ErasureCoverage.Retained.Values.Should().OnlyContain(o =>
+                o == "retained for regulatory compliance (owner, 2026-11-19)");
+
+            var sql = ErasureSql();
+
+            foreach (var type in ErasureCoverage.Retained.Keys)
+            {
+                sql.Should().NotContain("\"" + TableName(type) + "\"", $"{type.Name} is retained and must not be erased");
             }
         }
 

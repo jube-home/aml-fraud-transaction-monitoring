@@ -21,7 +21,7 @@ using LinqToDB.Data;
 
 namespace Jube.Data.Query.GetSubjectProcessScopeQuery
 {
-    public sealed record SubjectProcessScope(IReadOnlyList<string> EngineInstanceIds, IReadOnlyList<int> ConversationIds);
+    public sealed record SubjectProcessScope(IReadOnlyList<string> EngineInstanceIds);
 
     public class GetSubjectProcessScopeQuery(DbContext dbContext)
     {
@@ -34,17 +34,8 @@ namespace Jube.Data.Query.GetSubjectProcessScopeQuery
                 WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
                 UNION
                 SELECT "ProcessInstanceId" FROM "ProcessStepLedger"
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)),
-            conversations AS (
-                SELECT DISTINCT CASE WHEN "ResultJson" LIKE '%conversationId%'
-                    THEN ("ResultJson"::jsonb ->> 'conversationId') END AS id
-                FROM "ProcessStepLedger"
-                WHERE "TenantRegistryId" = @tenant
-                  AND ("BusinessKey" IN (SELECT business_key FROM case_keys)
-                       OR "ProcessInstanceId" IN (SELECT id FROM engine_ids)))
+                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys))
             SELECT 'Engine' AS "Kind", id AS "Value" FROM engine_ids WHERE id IS NOT NULL
-            UNION ALL
-            SELECT 'Conversation', id FROM conversations WHERE id ~ '^[0-9]+$' AND length(id) < 10
             """;
 
         public async Task<SubjectProcessScope> ExecuteAsync(int tenantRegistryId, string keyName, string keyValue,
@@ -53,9 +44,7 @@ namespace Jube.Data.Query.GetSubjectProcessScopeQuery
             var rows = await dbContext.QueryToListAsync<GetSubjectProcessScopeQueryDto>(Sql, token,
                 ErasureSubjectSql.Parameters(tenantRegistryId, keyName, keyValue)).ConfigureAwait(false);
 
-            return new SubjectProcessScope(
-                rows.Where(w => w.Kind == "Engine").Select(s => s.Value).ToList(),
-                rows.Where(w => w.Kind == "Conversation").Select(s => int.Parse(s.Value)).ToList());
+            return new SubjectProcessScope(rows.Where(w => w.Kind == "Engine").Select(s => s.Value).ToList());
         }
     }
 }

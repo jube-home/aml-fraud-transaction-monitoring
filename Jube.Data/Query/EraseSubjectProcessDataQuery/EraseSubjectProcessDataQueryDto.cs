@@ -16,6 +16,5 @@ namespace Jube.Data.Query.EraseSubjectProcessDataQuery
     public class EraseSubjectProcessDataQueryDto
     {
         public long ProcessRowsScrubbed { get; set; }
-        public long ConversationRowsScrubbed { get; set; }
     }
 }

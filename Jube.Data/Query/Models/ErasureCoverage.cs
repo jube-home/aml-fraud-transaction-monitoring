@@ -29,13 +29,17 @@ namespace Jube.Data.Query.Models
             [typeof(ProcessEmission)] = "EventJson is replaced with an empty object; it carried the case key value.",
             [typeof(ProcessDecisionLog)] =
                 "Rows for the subject's cases, or carrying the subject's key value, are deleted; the inputs and outputs of a decision carried case values.",
-            [typeof(CaseDecisionRequest)] = "PayloadJson, FingerprintJson and DecisionReason are cleared.",
-            [typeof(AskJoobyConversation)] = "Title is cleared for conversations an agent step of the subject's process created.",
-            [typeof(AskJoobyMessage)] = "Content and Detail are cleared for those conversations.",
-            [typeof(AskJoobyRun)] = "Task and Result are cleared for those conversations.",
-            [typeof(AskJoobyToolCall)] = "Arguments and Result are cleared for the runs of those conversations.",
-            [typeof(AskJoobyMemory)] = "Rows written in those conversations are deleted.",
-            [typeof(AskJoobyDataCache)] = "Rows cached in those conversations are deleted."
+            [typeof(CaseDecisionRequest)] = "PayloadJson, FingerprintJson and DecisionReason are cleared."
+        };
+
+        public static readonly IReadOnlyDictionary<Type, string> Retained = new Dictionary<Type, string>
+        {
+            [typeof(AskJoobyConversation)] = "retained for regulatory compliance (owner, 2026-11-19)",
+            [typeof(AskJoobyMessage)] = "retained for regulatory compliance (owner, 2026-11-19)",
+            [typeof(AskJoobyRun)] = "retained for regulatory compliance (owner, 2026-11-19)",
+            [typeof(AskJoobyToolCall)] = "retained for regulatory compliance (owner, 2026-11-19)",
+            [typeof(AskJoobyMemory)] = "retained for regulatory compliance (owner, 2026-11-19)",
+            [typeof(AskJoobyDataCache)] = "retained for regulatory compliance (owner, 2026-11-19)"
         };
 
         public static readonly IReadOnlyDictionary<Type, string> Excluded = new Dictionary<Type, string>

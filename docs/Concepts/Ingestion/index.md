@@ -34,7 +34,7 @@ The page is for the operator rather than for the caller: it shows how much is wa
 | Enqueued by | A column of the Dead list. The user having sent the transaction.                                                    |
 | Created     | A column of the Dead list. The date and time, in UTC, at which the transaction was queued.                          |
 | Requeue     | On each dead row. Returns the row to Pending, with its attempts set back to zero, to be tried again straight away.  |
-| Delete      | On each dead row. Removes the row, and with it the transaction, without confirmation being sought.                  |
+| Delete      | On each dead row. Marks the row Deleted and empties the transaction, without confirmation being sought; the retention purge removes it later. |
 
 The Dead list shows the oldest 200 dead rows, never shows a payload, and reads Nothing is dead. when empty. Upon requeueing or deleting a row, Done. is returned and the counts and the list are read again. Where the counts cannot be read the page reads Could not load the queue. in their place. The Created time is given as year, month, day, hour, minute and second.
 
@@ -65,7 +65,7 @@ The caller needs the same access as for the live route, that being an API key wh
 | `429` | More than `InboundQueueMaximumDepth` rows are pending. The caller should back off and retry.                                     |
 | `500` | The transaction could not be stored.                                                                                             |
 
-Each engine node (`EnableInboundQueue`, on by default) claims a batch with `FOR UPDATE SKIP LOCKED`, such that any number of nodes can work the same queue without taking a row twice, runs each transaction through its model, and deletes the row when the model has produced a response. If a node dies with a batch claimed, the claims expire after `InboundQueueVisibilitySeconds` and another node takes the rows. A failure is retried after 5 seconds, then 10, 20 and so on up to 5 minutes; after `InboundQueueMaximumAttempts` the row is marked **Dead** and kept, with a short plain reason (never database or exception text), for an operator.
+Each engine node (`EnableInboundQueue`, on by default) claims a batch with `FOR UPDATE SKIP LOCKED`, such that any number of nodes can work the same queue without taking a row twice, runs each transaction through its model, and marks the row **Completed** (a logical removal that also empties its payload) when the model has produced a response; the retention purge removes Completed and Deleted rows physically. If a node dies with a batch claimed, the claims expire after `InboundQueueVisibilitySeconds` and another node takes the rows. A failure is retried after 5 seconds, then 10, 20 and so on up to 5 minutes; after `InboundQueueMaximumAttempts` the row is marked **Dead** and kept, with a short plain reason (never database or exception text), for an operator.
 
 The reason recorded against a row is one of the following:
 
@@ -100,11 +100,11 @@ An operator with permission 6, Read Write Model, sees the queue at `GET /api/Inb
 
 ### Writing to the queue directly
 
-A producer that cannot make HTTP calls can insert into `TransactionInboundQueue` directly (`EntityAnalysisModelGuid`, `Payload`, `StatusId` 1, `AvailableDate`, `EnqueuedBy`, `CreatedDate`). That bypasses the checks of the API, henceforth it should be granted only to a database role under the control of the site. In a cluster the `jube_app` role is given `DELETE` on this one table, and on no other.
+A producer that cannot make HTTP calls can insert into `TransactionInboundQueue` directly (`EntityAnalysisModelGuid`, `Payload`, `StatusId` 1, `AvailableDate`, `EnqueuedBy`, `CreatedDate`). That bypasses the checks of the API, henceforth it should be granted only to a database role under the control of the site. In a cluster the `jube_app` role has no `DELETE` on any table, this one included: completing or deleting a row only changes its status to Completed or Deleted and empties its payload, and the retention purge, which runs under `jube_purge`, removes those rows.
 
 ### The cost of the design
 
-The cost of this design is write load on the same Postgres that archives every transaction: an insert and a delete per message, and ordinary vacuum work. It suits moderate volumes and integration-challenged sites, while at sustained high volume RabbitMQ should be used.
+The cost of this design is write load on the same Postgres that archives every transaction: an insert and an update per message, and ordinary vacuum work. It suits moderate volumes and integration-challenged sites, while at sustained high volume RabbitMQ should be used.
 
 It should also be understood that an idle node finds new work by polling, every quarter of a second by default, rather than by being woken with LISTEN/NOTIFY, that concurrency is limited for each node and not for each model, and that the inbound queue does not appear in the infrastructure health dashboards, the page described above being the place to observe it.
 

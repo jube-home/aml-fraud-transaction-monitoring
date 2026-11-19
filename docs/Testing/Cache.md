@@ -298,6 +298,14 @@ JubeCache.
 | `DecrementAboveZeroReturnsTheRemainingValueAndKeepsTheHashFieldAsync`        | Fact | Decrement above zero returns the remaining value and keeps the hash field.         |
 | `GetOnANeverIncrementedCounterReturnsZeroDespiteTheInternalCastFailureAsync` | Fact | Get on a never incremented counter returns zero despite the internal cast failure. |
 
+### ResilientRespDatabaseCacheSetHashLogicalDeleteTests
+
+`Jube.Test.Cache.Resp.ResilientRespDatabaseCacheSetHashLogicalDeleteTests` — 1 test. Category: Service. Collection: Database. Runs as the restricted application role when `JubeTestApplicationConnectionString` is set.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `DeletingAHashFieldIsLogicalAndSettingItAgainRevivesItAsync` | Fact | With the hash offload to Postgres, deleting a field (one or several) marks the row Deleted and empties its values without removing it, reads and the length ignore it, and setting (including set if not exists) or incrementing the field again revives it from nothing. |
+
 ### CacheWalRepositoryTests
 
 `Jube.Test.Cache.Resp.CacheWalRepositoryTests` — 6 tests. Category: Unit. Collection: JubeCache.

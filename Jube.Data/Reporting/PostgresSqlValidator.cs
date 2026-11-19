@@ -88,6 +88,7 @@ namespace Jube.Data.Reporting
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
             "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
             "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission", "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
+            "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday",
             "CacheAbstraction", "CachePayload", "CachePayloadLatest",
             "CachePayloadLatestRemovalBatch", "CachePayloadLatestRemovalBatchEntry",
             "CachePayloadLatestRemovalBatchResponseTime",

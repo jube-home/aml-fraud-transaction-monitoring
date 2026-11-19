@@ -72,7 +72,12 @@ namespace Jube.Data.Repository
 
         public Task<int> CompleteAsync(long id, CancellationToken token = default)
         {
-            return dbContext.TransactionInboundQueue.Where(w => w.Id == id).DeleteAsync(token);
+            var completed = (short)TransactionInboundQueueStatus.Completed;
+
+            return dbContext.TransactionInboundQueue.Where(w => w.Id == id)
+                .Set(s => s.StatusId, completed).Set(s => s.Payload, Array.Empty<byte>())
+                .Set(s => s.LockedUntil, (DateTime?)null).Set(s => s.LockedBy, (string)null)
+                .UpdateAsync(token);
         }
 
         public Task<int> RetryAsync(long id, int delaySeconds, string error, CancellationToken token = default)
@@ -190,7 +195,12 @@ namespace Jube.Data.Repository
         {
             var dead = (short)TransactionInboundQueueStatus.Dead;
 
-            return dbContext.TransactionInboundQueue.Where(w => w.Id == id && w.StatusId == dead).DeleteAsync(token);
+            var deleted = (short)TransactionInboundQueueStatus.Deleted;
+
+            return dbContext.TransactionInboundQueue.Where(w => w.Id == id && w.StatusId == dead)
+                .Set(s => s.StatusId, deleted).Set(s => s.Payload, Array.Empty<byte>())
+                .Set(s => s.LockedUntil, (DateTime?)null).Set(s => s.LockedBy, (string)null)
+                .UpdateAsync(token);
         }
 
         private static string Clip(string error)

@@ -77,12 +77,22 @@ namespace Jube.Test.InboundQueue
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await dbContext.TransactionInboundQueue.Where(w => w.EntityAnalysisModelGuid == model)
+            return await dbContext.TransactionInboundQueue
+                .Where(w => w.EntityAnalysisModelGuid == model && w.StatusId < (short)TransactionInboundQueueStatus.Completed)
+                .OrderBy(o => o.Id).ToListAsync();
+        }
+
+        private async Task<List<TransactionInboundQueue>> CompletedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await dbContext.TransactionInboundQueue
+                .Where(w => w.EntityAnalysisModelGuid == model && w.StatusId == (short)TransactionInboundQueueStatus.Completed)
                 .OrderBy(o => o.Id).ToListAsync();
         }
 
         [Fact]
-        public async Task ProcessedRowsAreDeletedAndEachPayloadReachesTheModelAsync()
+        public async Task ProcessedRowsAreLogicallyCompletedAndEachPayloadReachesTheModelAsync()
         {
             await EnqueueAsync(5);
             var seen = new ConcurrentBag<string>();
@@ -97,6 +107,7 @@ namespace Jube.Test.InboundQueue
             count.Should().Be(5);
             seen.Should().BeEquivalentTo(Enumerable.Range(0, 5).Select(i => $"{{\"n\":\"m{i}\"}}"));
             (await RowsAsync()).Should().BeEmpty();
+            (await CompletedAsync()).Should().HaveCount(5).And.OnlyContain(r => r.Payload.Length == 0 && r.LockedBy == null);
         }
 
         [Fact]

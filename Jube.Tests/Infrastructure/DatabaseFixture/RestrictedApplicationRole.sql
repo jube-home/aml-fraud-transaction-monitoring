@@ -10,4 +10,3 @@
 GRANT USAGE ON SCHEMA public TO jube_app;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO jube_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO jube_app;
-GRANT DELETE ON "TransactionInboundQueue" TO jube_app;
