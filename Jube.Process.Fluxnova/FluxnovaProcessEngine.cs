@@ -22,6 +22,8 @@ namespace Jube.Process.Fluxnova
 {
     public sealed class FluxnovaProcessEngine(FluxnovaClient client, IProcessTenantMapper tenants) : IProcessEngine
     {
+        private const int MaximumEraseDepth = 8;
+
         public async Task<EngineHealth> CheckHealthAsync(CancellationToken token = default)
         {
             try
@@ -346,6 +348,69 @@ namespace Jube.Process.Fluxnova
             catch (ProcessEngineNotFoundException)
             {
             }
+        }
+
+        public async Task<int> EraseInstancesAsync(
+            string tenantId, IReadOnlyCollection<string> processInstanceIds, CancellationToken token = default)
+        {
+            var erased = 0;
+            var pending = new Queue<(string Id, int Depth)>(processInstanceIds.Select(id => (id, 0)));
+            var seen = new HashSet<string>(processInstanceIds, StringComparer.Ordinal);
+
+            while (pending.Count > 0)
+            {
+                var (id, depth) = pending.Dequeue();
+                var encoded = Uri.EscapeDataString(id);
+
+                JToken? history;
+
+                try
+                {
+                    history = await client.GetAsync("history/process-instance/" + encoded, token).ConfigureAwait(false);
+                }
+                catch (ProcessEngineNotFoundException)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(FluxnovaJson.Text(history, "tenantId"), tenantId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (depth < MaximumEraseDepth)
+                {
+                    var children = await client.GetAsync("history/process-instance" + FluxnovaJson.Query([
+                        new KeyValuePair<string, string?>("superProcessInstanceId", id),
+                        new KeyValuePair<string, string?>("tenantIdIn", tenantId)
+                    ]), token).ConfigureAwait(false);
+
+                    foreach (var child in children as JArray ?? [])
+                    {
+                        var childId = FluxnovaJson.Text(child, "id");
+
+                        if (childId is not null && seen.Add(childId))
+                        {
+                            pending.Enqueue((childId, depth + 1));
+                        }
+                    }
+                }
+
+                await CancelInstanceAsync(id, "Erased at the request of the data subject.", token)
+                    .ConfigureAwait(false);
+
+                try
+                {
+                    await client.SendAsync(HttpMethod.Delete, "history/process-instance/" + encoded, null, token)
+                        .ConfigureAwait(false);
+                    erased++;
+                }
+                catch (ProcessEngineNotFoundException)
+                {
+                }
+            }
+
+            return erased;
         }
 
         public Task CompleteTaskAsync(

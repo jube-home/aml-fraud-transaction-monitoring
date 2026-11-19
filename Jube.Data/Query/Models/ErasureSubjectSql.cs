@@ -26,6 +26,13 @@ namespace Jube.Data.Query.Models
                    OR (@long IS NOT NULL AND (k."KeyValueLong" = @long OR k."KeyValueInteger" = @long)))
             """;
 
+        public const string SubjectCases = """
+            SELECT c."Id" AS id FROM "Case" c
+            WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+               OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
+                   AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
+            """;
+
         public static LinqToDB.Data.DataParameter[] Parameters(int tenantRegistryId, string keyName, string keyValue,
             params LinqToDB.Data.DataParameter[] extra)
         {

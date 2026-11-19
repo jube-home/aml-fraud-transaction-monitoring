@@ -62,6 +62,9 @@ namespace Jube.Process.Abstractions.Interfaces
 
         Task CancelInstanceAsync(string processInstanceId, string reason, CancellationToken token = default);
 
+        Task<int> EraseInstancesAsync(
+            string tenantId, IReadOnlyCollection<string> processInstanceIds, CancellationToken token = default);
+
         Task CompleteTaskAsync(
             string taskId, IReadOnlyDictionary<string, ProcessVariable>? variables,
             CancellationToken token = default);

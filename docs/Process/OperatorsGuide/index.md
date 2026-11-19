@@ -287,6 +287,26 @@ values. Set `ProcessTaskEmailBaseUrl` (for example `https://jube.example.com`) s
 tasks*; without it the email asks the person to sign in. The setting applies to the whole deployment, not to one tenant, in
 the same way as the case digest email.
 
+## Erasing a data subject
+
+Erasure and subject access, described under [Data Retention and Legal Hold](../../Concepts/Retention/index.html), reaches the data that processes hold about a subject, with the limits stated here.
+
+| Data | Held in | Personal data | Erased | In the access export |
+|------|---------|---------------|--------|----------------------|
+| Process variables, tasks, assignees, comments, activity and history | The process engine, schema `jubeprocess` | Yes: case ids, reasons, form values, agent answers | Yes, by the engine's REST interface: cancel, then delete the history, for each instance on the subject's cases | No |
+| The instance row: business key, state, outcome, started by | ProcessInstance | The case id and staff names | Kept, as the record that a process ran | No |
+| The note on an ended instance | ProcessInstance.EndedNote | Can be | Cleared | No |
+| Step results and messages, including agent answers | ProcessStepLedger | Yes | Cleared | No |
+| Event variables, which include the case key value | ProcessOutbox | Yes | Cleared; an undelivered row is made Dead | No |
+| Emitted events | ProcessEmission | Yes | Replaced with an empty object | No |
+| Decision request payload, fingerprint and reason | CaseDecisionRequest | Yes | Cleared | No |
+| Agent step conversations: title, messages, runs, tool calls, memories, cached data | The Ask Jooby tables | Yes | Cleared or deleted | No |
+| Who completed, claimed or was emailed about a task | ProcessTaskCompletion, ProcessTaskClaim, ProcessTaskEmail | Staff only | Kept | No |
+| Process definitions, versions, hooks, bindings, offers, working calendar | Their own tables | No | Not applicable | No |
+| Form entries filed by tasks and start forms | CaseWorkflowFormEntry and its values | Yes, as case records | Not erased, like all case forms | No |
+
+Two things need an operator's care. First, the process engine must be reachable when an erasure runs; if it is not, the request waits as Approved and the log says why. Second, the database role that performs erasures, `jube_purge` in a cluster, needs the grants in `Jube.Cluster/database.sh`; a database built before the process erasure existed needs the script run again, or the erasure fails with a permission error and is retried on the next pass.
+
 ## The catalogue reconciler
 
 Jube's catalogue, not the engine, is the source of truth for which definitions are approved. Twenty seconds after start

@@ -549,12 +549,13 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### FluxnovaContractTests
 
-`Jube.Test.Process.FluxnovaContractTests` — 12 tests. Category: ProcessContract.
+`Jube.Test.Process.FluxnovaContractTests` — 13 tests. Category: ProcessContract.
 
 | Test                                                                      | Kind   | Verifies |
 |---------------------------------------------------------------------------|--------|----------|
 | `TheEngineIsReachableAndItRefusesUnauthenticatedCallsAsync`               | Fact   | The engine is reachable and it refuses unauthenticated calls. |
 | `ADefinitionDeploysStartsAndLeavesReadableHistoryAsync`                   | Fact   | A definition deploys starts and leaves readable history. |
+| `AnErasedInstanceLeavesNoHistoryOrVariablesAndAnotherTenantsCannotEraseItAsync` | Fact   | An erased instance leaves no history or variables, another tenant cannot erase it, and erasing again is harmless. |
 | `ACancelledInstanceStopsBeingActiveAndCancellingAgainIsHarmlessAsync`     | Fact   | A cancelled instance stops being active and cancelling again is harmless. |
 | `ATenantsWorkerNeverSeesAnotherTenantsTaskAndCompletionIsIdempotentAsync` | Fact   | A tenants worker never sees another tenants task and completion is idempotent. |
 | `AFailureToZeroRetriesRaisesAnIncidentThatHistoryCanReadAsync`            | Fact   | A failure to zero retries raises an incident that history can read. |
@@ -771,6 +772,16 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ATaskHeldByOnePersonIsEmailedToThatPersonAloneAsync`                                      | Fact   | A task held by one person is emailed to that person alone. |
 | `AMailServerThatRefusesIsRecordedAsFailedAndIsNotRetriedOnEverySweepAsync`                 | Fact   | A mail server that refuses is recorded as failed and is not retried on every sweep. |
 | `TheEmailTextIsEscapedSoATaskNameCannotInjectMarkupAsync`                                  | Fact   | The email text is escaped so a task name cannot inject markup. |
+
+### ProcessTaskEmailHostileTextTests
+
+`Jube.Test.Process.ProcessTaskEmailHostileTextTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATaskNameCannotBreakTheSubjectIntoAnotherHeader` | Theory | A task name carrying line breaks or control characters is flattened to one line in the subject. |
+| `ALongTaskNameIsCutInTheSubject` | Fact | A very long task name is cut in the subject. |
+| `EveryAuthorSuppliedTextInTheBodyIsHtmlEncoded` | Fact | The task name, process name and instruction are HTML encoded in the body. |
 
 ### ProcessExpressionEvaluatorTests
 

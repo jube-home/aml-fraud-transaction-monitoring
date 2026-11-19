@@ -201,6 +201,22 @@ namespace Jube.Test.Process
 
         public List<(string InstanceId, string Reason)> Cancellations { get; } = [];
 
+        public List<(string Tenant, IReadOnlyCollection<string> Ids)> Erasures { get; } = [];
+        public Exception? EraseFailure { get; set; }
+
+        public Task<int> EraseInstancesAsync(string tenantId, IReadOnlyCollection<string> processInstanceIds,
+            CancellationToken token = default)
+        {
+            if (EraseFailure is not null)
+            {
+                throw EraseFailure;
+            }
+
+            Erasures.Add((tenantId, processInstanceIds));
+
+            return Task.FromResult(processInstanceIds.Count);
+        }
+
         public Task CancelInstanceAsync(string processInstanceId, string reason, CancellationToken token = default)
         {
             Cancellations.Add((processInstanceId, reason));

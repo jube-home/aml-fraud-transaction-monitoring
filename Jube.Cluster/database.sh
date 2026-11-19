@@ -129,6 +129,16 @@ GRANT SELECT, DELETE ON "AskJoobyMemory" TO jube_purge;
 GRANT SELECT, DELETE ON "AskJoobyDataCache" TO jube_purge;
 GRANT SELECT, DELETE ON "TransactionInboundQueue" TO jube_purge;
 GRANT SELECT ON "Case" TO jube_purge;
+GRANT SELECT, UPDATE ("EndedNote") ON "ProcessInstance" TO jube_purge;
+GRANT SELECT, UPDATE ("ResultJson", "Message") ON "ProcessStepLedger" TO jube_purge;
+GRANT SELECT, UPDATE ("VariablesJson", "StatusId", "ReasonCode") ON "ProcessOutbox" TO jube_purge;
+GRANT SELECT, UPDATE ("EventJson") ON "ProcessEmission" TO jube_purge;
+GRANT SELECT, UPDATE ("PayloadJson", "FingerprintJson", "DecisionReason") ON "CaseDecisionRequest" TO jube_purge;
+GRANT SELECT ON "AskJoobyConversation" TO jube_purge;
+GRANT UPDATE ("Title") ON "AskJoobyConversation" TO jube_purge;
+GRANT SELECT, UPDATE ("Content", "Detail") ON "AskJoobyMessage" TO jube_purge;
+GRANT SELECT, UPDATE ("Arguments", "Result") ON "AskJoobyToolCall" TO jube_purge;
+GRANT SELECT, UPDATE ("Task", "Result") ON "AskJoobyRun" TO jube_purge;
 EOF
 
 echo "Done."

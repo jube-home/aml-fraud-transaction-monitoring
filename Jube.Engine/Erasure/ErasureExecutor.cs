@@ -17,7 +17,10 @@ namespace Jube.Engine.Erasure
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
+    using Data.Process;
+    using Data.Query.EraseSubjectProcessDataQuery;
     using Data.Query.EraseSubjectQuery;
+    using Data.Query.GetSubjectProcessScopeQuery;
     using Data.Query.GetErasureSubjectBlockersQuery;
     using Data.Repository;
     using Dto.Options;
@@ -63,6 +66,9 @@ namespace Jube.Engine.Erasure
                 }
                 else
                 {
+                    await EraseProcessDataAsync(dbContext, request.TenantRegistryId, request.KeyName,
+                        request.KeyValue, token).ConfigureAwait(false);
+
                     var result = await new EraseSubjectQuery(dbContext).ExecuteAsync(request.TenantRegistryId,
                         request.KeyName, request.KeyValue, token).ConfigureAwait(false);
 
@@ -76,6 +82,25 @@ namespace Jube.Engine.Erasure
             }
 
             return new ErasureRunResult(executed, refused);
+        }
+
+        private static async Task EraseProcessDataAsync(DbContext dbContext, int tenantRegistryId, string keyName,
+            string keyValue, CancellationToken token)
+        {
+            var scope = await new GetSubjectProcessScopeQuery(dbContext).ExecuteAsync(tenantRegistryId, keyName,
+                keyValue, token).ConfigureAwait(false);
+
+            if (scope.EngineInstanceIds.Count > 0)
+            {
+                var engine = ProcessErasureEngineRegistry.Current ?? throw new InvalidOperationException(
+                    "The subject has process instances held in the process engine, and the process feature is not " +
+                    "enabled, so they cannot be erased; the request stays approved until the engine is reachable.");
+
+                await engine.EraseAsync(tenantRegistryId, scope.EngineInstanceIds, token).ConfigureAwait(false);
+            }
+
+            await new EraseSubjectProcessDataQuery(dbContext).ExecuteAsync(tenantRegistryId, keyName, keyValue,
+                scope.ConversationIds, token).ConfigureAwait(false);
         }
     }
 }

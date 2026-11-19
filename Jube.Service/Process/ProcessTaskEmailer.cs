@@ -22,6 +22,8 @@ namespace Jube.Service.Process
 {
     public sealed class ProcessTaskEmailer(DbContext dbContext, int tenantRegistryId, ProcessTaskEmailOptions options, ILog log)
     {
+        private const int MaximumSubjectNameCharacters = 120;
+
         public const int MaximumCreatedAgeHours = 24;
 
         public async Task<int> SendAsync(
@@ -89,9 +91,23 @@ namespace Jube.Service.Process
 
         public static string Subject(ProcessTaskEmailKind kind, string taskName)
         {
+            var name = SingleLine(taskName);
+
             return kind == ProcessTaskEmailKind.Overdue
-                ? $"Jube: overdue, you must do this now: {taskName}"
-                : $"Jube: you must now do this: {taskName}";
+                ? $"Jube: overdue, you must do this now: {name}"
+                : $"Jube: you must now do this: {name}";
+        }
+
+        private static string SingleLine(string text)
+        {
+            var builder = new System.Text.StringBuilder(Math.Min(text.Length, MaximumSubjectNameCharacters));
+
+            foreach (var character in text.Take(MaximumSubjectNameCharacters))
+            {
+                builder.Append(char.IsControl(character) ? ' ' : character);
+            }
+
+            return builder.ToString().Trim();
         }
 
         public string Body(

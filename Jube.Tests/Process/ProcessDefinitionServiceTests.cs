@@ -900,6 +900,12 @@ namespace Jube.Test.Process
                 throw new NotSupportedException();
             }
 
+            public Task<int> EraseInstancesAsync(string tenantId, IReadOnlyCollection<string> processInstanceIds,
+                CancellationToken token = default)
+            {
+                throw new NotSupportedException();
+            }
+
             public Task CancelInstanceAsync(string processInstanceId, string reason, CancellationToken token = default)
             {
                 throw new NotSupportedException();

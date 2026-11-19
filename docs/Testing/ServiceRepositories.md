@@ -2693,3 +2693,24 @@ Category: Service. Collection: Database.
 | `EveryVerbRefusesAUserWithoutThePermissionAsync`                     | Service | List, preview, export and request refuse a user without the permission.                                                                                     |
 | `AnotherTenantCannotSeePreviewOrExportTheSubjectAsync`               | Service | Another tenant sees nothing of the subject in preview or export.                                                                                            |
 | `ExportReturnsOnlyTheSubjectsArchivedTransactionsAsync`              | Service | Export returns only the subject's transactions and no case data.                                                                                            |
+
+### ErasureProcessResidueTests
+
+`Jube.Test.Service.Repository.Erasure.ErasureProcessResidueTests` — 3 tests. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content and the Ask Jooby conversation of the subject's processes, and leaves another subject's and another tenant's rows with the same business key untouched. |
+| `AFailureInTheProcessEngineRollsTheWholeErasureBackAsync` | Service | When the engine fails nothing is erased and the request stays Approved, and the next pass completes it. |
+| `ASubjectWithEngineInstancesIsNotErasedWhenNoEngineIsRegisteredAsync` | Service | A subject with engine instances is not erased while no engine is available. |
+
+### ErasureCoverageTests
+
+`Jube.Test.Service.Repository.Erasure.ErasureCoverageTests` — 4 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryProcessAndCaseDecisionTableIsClassifiedAsErasedOrExcludedWithAReason` | Fact | Every process family table is classified as erased or excluded with a reason, so a new table cannot be added without a decision. |
+| `ATableIsNeverBothErasedAndExcludedAndEveryEntryCarriesAReason` | Fact | No table is both erased and excluded and every entry has a real reason. |
+| `EveryErasedTableIsNamedInTheErasureSql` | Fact | Every table listed as erased is named in the erasure SQL. |
+| `EveryTableTheErasureSqlWritesToIsClassifiedAsErased` | Fact | Every table the erasure SQL changes is classified. |

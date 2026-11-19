@@ -633,7 +633,7 @@ namespace Jube.Service.Repository.ProcessInstance
                 if (!variableName.IsMatch(name) || name.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                 {
                     throw new ValidationException(
-                        $"The variable name '{name}' is not allowed: use a letter then letters, digits or " +
+                        "A variable name is not allowed: use a letter then letters, digits or " +
                         "underscores, up to 64 characters, and not a name starting with 'jube'.");
                 }
 

@@ -129,6 +129,32 @@ namespace Jube.Test.Process
         }
 
         [FactIfEngine]
+        public async Task AnErasedInstanceLeavesNoHistoryOrVariablesAndAnotherTenantsCannotEraseItAsync()
+        {
+            var (engine, _) = Connect();
+            var tenant = NewTenant();
+            var tenantId = await DeployPlainAsync(engine, tenant, "jube.step.contract");
+            var businessKey = "case-" + Guid.NewGuid().ToString("N")[..8];
+            var instance = await StartAsync(engine, tenantId, businessKey);
+
+            (await engine.GetVariablesAsync(instance.Id, 10)).Should().ContainKey("amount");
+
+            var erasedByAnother = await engine.EraseInstancesAsync(mapper.ToEngineTenantId(NewTenant()), [instance.Id]);
+
+            erasedByAnother.Should().Be(0);
+            (await engine.FindInstancesAsync(tenantId, businessKey, null, 10)).Should().ContainSingle();
+
+            var erased = await engine.EraseInstancesAsync(tenantId, [instance.Id, "no-such-instance"]);
+
+            erased.Should().Be(1);
+            (await engine.FindInstancesAsync(tenantId, businessKey, null, 10)).Should().BeEmpty();
+            (await engine.GetVariablesAsync(instance.Id, 10)).Should().BeEmpty();
+            (await engine.GetActivityHistoryAsync(instance.Id)).Should().BeEmpty();
+
+            (await engine.EraseInstancesAsync(tenantId, [instance.Id])).Should().Be(0);
+        }
+
+        [FactIfEngine]
         public async Task ACancelledInstanceStopsBeingActiveAndCancellingAgainIsHarmlessAsync()
         {
             var (engine, _) = Connect();
