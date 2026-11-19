@@ -1,0 +1,401 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {createMemoryHistory, createRouter} from 'vue-router'
+import {mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
+import {
+  buildTree,
+  duration,
+  filterQuery,
+  emptyFilter,
+  flattenTree,
+  layoutPath,
+  pollInterval,
+  tokens,
+  type RunDetail,
+  type RunList,
+  type RunNode,
+  type RunPath,
+  type RunRow,
+} from '../askJoobyRunMonitorApi'
+import RunDetailPage from '../RunDetailPage.vue'
+import RunMonitorPage from '../RunMonitorPage.vue'
+import RunPathView from '../RunPathView.vue'
+
+const me = vi.fn()
+
+vi.mock('../../auth/me', async (original) => ({
+  ...(await original<typeof import('../../auth/me')>()),
+  meQueryOptions: {queryKey: ['me-askjooby-runs-test'], queryFn: () => me()},
+}))
+
+let harness: Harness | undefined
+let api: ReturnType<typeof stubApi> | undefined
+
+afterEach(() => {
+  harness?.unmount()
+  harness = undefined
+  api?.restore()
+  api = undefined
+  vi.clearAllMocks()
+})
+
+function row(patch: Partial<RunRow> = {}): RunRow {
+  return {
+    rootRunId: 11,
+    tenantRegistryId: 1,
+    tenantName: null,
+    createdUser: 'analyst',
+    createdDate: '2026-11-19T10:00:00Z',
+    lastActivityDate: '2026-11-19T10:00:30Z',
+    ask: 'How many cases are open?',
+    agent: 'general',
+    routingStage: 'Embedding',
+    state: 'Completed',
+    stopReasonId: 1,
+    stopReason: 'Completed',
+    durationMs: 12_500,
+    inputTokens: 3500,
+    outputTokens: 250,
+    cachedInputTokens: 1400,
+    cost: 0.25,
+    agents: 2,
+    toolCalls: 4,
+    modelCalls: 5,
+    planSteps: 3,
+    planStepsDelegated: 2,
+    offPlan: 0,
+    health: [],
+    settingsStamp: 'ab12cd34',
+    ...patch,
+  }
+}
+
+function list(rows: RunRow[], patch: Partial<RunList> = {}): RunList {
+  return {canControl: false, landlord: false, liveCount: 0, hasMore: false, nextAfterId: null, rows, ...patch}
+}
+
+const path: RunPath = {
+  hasPlan: true,
+  revisions: [],
+  steps: [
+    {number: 1, step: 'Count the cases', specialist: 'case-analyst-summary-statistics', stable: 'case-analyst', check: 'n', status: 'Delegated', delegations: 1},
+    {number: 2, step: 'Look at the trend', specialist: 'case-analyst-trend', stable: 'case-analyst', check: 't', status: 'NoEvidence', delegations: 0},
+  ],
+  items: [
+    {sequence: 1, kind: 'Plan', name: '1', runId: null, toolCallId: null, status: 'Completed', durationMs: null, startedDate: '2026-11-19T10:00:00Z', alignment: 'None', planStepNumber: null, descendants: 0},
+    {sequence: 2, kind: 'Delegation', name: 'case-analyst', runId: 12, toolCallId: null, status: 'Completed', durationMs: 4000, startedDate: '2026-11-19T10:00:05Z', alignment: 'OnPlan', planStepNumber: 1, descendants: 0},
+    {sequence: 3, kind: 'Delegation', name: 'stray', runId: 13, toolCallId: null, status: 'Completed', durationMs: 1000, startedDate: '2026-11-19T10:00:09Z', alignment: 'OffPlan', planStepNumber: null, descendants: 0},
+  ],
+  marker: {sequence: 3, reason: 'UnplannedSpecialist', subject: 'stray', outcome: 'WallClock'},
+}
+
+function node(patch: Partial<RunNode>): RunNode {
+  return {
+    runId: 11,
+    parentRunId: null,
+    agent: 'general',
+    depth: 0,
+    state: 'Completed',
+    durationMs: 1000,
+    createdDate: '2026-11-19T10:00:00Z',
+    inputTokens: 10,
+    outputTokens: 5,
+    cachedInputTokens: 0,
+    toolCalls: 1,
+    modelCalls: 1,
+    task: 'ask',
+    result: 'answer',
+    truncated: false,
+    alignment: 'None',
+    planStepNumber: null,
+    ...patch,
+  }
+}
+
+function detail(patch: Partial<RunDetail> = {}): RunDetail {
+  return {
+    summary: row({health: ['OffPlan', 'WrapUp'], offPlan: 1, state: 'WrappedUp', stopReason: 'WallClock', stopReasonId: 4}),
+    canControl: false,
+    payloadLimit: 500,
+    nodes: [
+      node({}),
+      node({runId: 12, parentRunId: 11, depth: 1, agent: 'case-analyst', alignment: 'OnPlan', planStepNumber: 1}),
+      node({runId: 13, parentRunId: 11, depth: 1, agent: 'stray', alignment: 'OffPlan'}),
+    ],
+    toolCalls: [
+      {id: 5, runId: 11, tool: 'RunSqlQuery', status: 'Completed', durationMs: 20, createdDate: '2026-11-19T10:00:01Z', arguments: '{"sql":"SELECT 1"}', result: 'cut result', truncated: true},
+      {id: 6, runId: 12, tool: 'SearchRag', status: 'Failed', durationMs: 30, createdDate: '2026-11-19T10:00:06Z', arguments: '{}', result: 'x', truncated: false},
+    ],
+    modelCalls: [],
+    findings: [{flag: 'OffPlan', runId: 13, subject: 'stray', count: 1}],
+    guardRejections: [],
+    path,
+    ...patch,
+  }
+}
+
+async function routerAt(location: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {path: '/administration/ask-jooby/runs', name: 'adminAskJoobyRuns', component: {template: '<div/>'}},
+      {path: '/administration/ask-jooby/runs/:rootRunId', name: 'adminAskJoobyRun', component: {template: '<div/>'}},
+    ],
+  })
+
+  await router.push(location)
+  await router.isReady()
+
+  return router
+}
+
+function listRoutes(body: RunList): StubRoute[] {
+  return [['GET', /\/api\/AskJoobyRunMonitor(\?.*)?$/, () => ({status: 200, body})]]
+}
+
+async function click(testId: string): Promise<void> {
+  const element = harness!.byTestId(testId) as HTMLElement
+
+  expect(element, testId).not.toBeNull()
+  element.click()
+  await harness!.settle()
+}
+
+describe('askJoobyRunMonitorApi helpers', () => {
+  it('builds the query from only the filters that were filled in', () => {
+    expect(filterQuery(emptyFilter, null)).toEqual({})
+    expect(
+      filterQuery({...emptyFilter, state: 'Live', agent: ' general ', minTokens: '4000', minDurationSeconds: 'x', tenant: '5'}, 42),
+    ).toEqual({state: 'Live', agent: 'general', minTokens: 4000, tenantRegistryId: 5, afterId: 42})
+  })
+
+  it('polls only while a live filter or live row is present', () => {
+    expect(pollInterval(undefined, emptyFilter)).toBe(false)
+    expect(pollInterval(list([row()]), emptyFilter)).toBe(false)
+    expect(pollInterval(list([row({state: 'Live'})]), emptyFilter)).toBe(3000)
+    expect(pollInterval(undefined, {...emptyFilter, state: 'Live'})).toBe(3000)
+  })
+
+  it('formats durations and token counts', () => {
+    expect(duration(null)).toBe('')
+    expect(duration(450)).toBe('450 ms')
+    expect(duration(12_500)).toBe('12.5 s')
+    expect(duration(125_000)).toBe('2 min 5 s')
+    expect(tokens(950)).toBe('950')
+    expect(tokens(3500)).toBe('3.5k')
+    expect(tokens(2_400_000)).toBe('2.4M')
+  })
+
+  it('nests nodes under their parent in order', () => {
+    const tree = buildTree([node({}), node({runId: 12, parentRunId: 11, depth: 1}), node({runId: 14, parentRunId: 12, depth: 2})])
+
+    expect(tree).toHaveLength(1)
+    expect(flattenTree(tree).map((n) => n.runId)).toEqual([11, 12, 14])
+  })
+
+  it('places an item under its plan step, puts off plan items in their own lane and finds the marker', () => {
+    const layout = layoutPath(path)
+    const under = layout.items.find((entry) => entry.item.sequence === 2)!
+    const off = layout.items.find((entry) => entry.item.sequence === 3)!
+    const first = layout.steps[0]!
+
+    const flow = layout.items.find((entry) => entry.item.sequence === 1)!
+
+    expect(under.lane).toBe('plan')
+    expect(under.x).toBe(first.x + first.width / 2)
+    expect(flow.lane).toBe('flow')
+    expect(flow.y).toBeGreaterThan(under.y)
+    expect(off.lane).toBe('off')
+    expect(off.y).toBeGreaterThan(flow.y)
+    expect(layout.markerX).toBe(off.x)
+    expect(layout.offY).toBe(off.y)
+  })
+
+  it('has no marker for a turn that never left its plan', () => {
+    expect(layoutPath({...path, marker: null}).markerX).toBeNull()
+    expect(layoutPath({hasPlan: false, revisions: [], steps: [], items: [], marker: null}).steps).toEqual([])
+  })
+
+  it('widens the picture so that many tool calls never overlap', () => {
+    const many = Array.from({length: 20}, (_, index) => ({...path.items[0]!, sequence: index + 1, kind: 'ToolCall' as const}))
+    const layout = layoutPath({...path, items: many, marker: null})
+    const xs = layout.items.map((entry) => entry.x)
+
+    expect(layout.width).toBeGreaterThan(900)
+    expect(new Set(xs).size).toBe(20)
+    expect(Math.min(...xs.slice(1).map((x, index) => x - xs[index]!))).toBeGreaterThanOrEqual(100)
+  })
+})
+
+describe('RunMonitorPage', () => {
+  it('denies someone without permission 89 or 90 and loads nothing', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi(listRoutes(list([])))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-denied')).not.toBeNull()
+    expect(api.calls.filter((c) => c.path.startsWith('/api/AskJoobyRunMonitor'))).toEqual([])
+  })
+
+  it('lists each turn with its excerpt, state, plan progress and health badges', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(listRoutes(list([row({health: ['OffPlan', 'RetryLoop'], offPlan: 1}), row({rootRunId: 12, state: 'Live', stopReason: null, stopReasonId: null})], {liveCount: 1})))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-row-11')?.textContent).toContain('How many cases are open?')
+    expect(harness.byTestId('runs-row-11')?.textContent).toContain('2/3')
+    expect(harness.byTestId('runs-state-12')?.textContent).toContain('Live')
+    expect(harness.byTestId('runs-health-11-OffPlan')).not.toBeNull()
+    expect(harness.byTestId('runs-health-11-RetryLoop')).not.toBeNull()
+    expect(harness.byTestId('runs-live-count')?.textContent).toContain('1')
+    expect(harness.byTestId('runs-open-11')?.getAttribute('href')).toBe('/administration/ask-jooby/runs/11')
+  })
+
+  it('shows a tenant column and filter only to a landlord', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: true})
+    api = stubApi(listRoutes(list([row({tenantName: 'Acme'})], {landlord: true})))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-filter-tenant')).not.toBeNull()
+    expect(harness.byTestId('runs-row-11')?.textContent).toContain('Acme')
+  })
+
+  it('sends the chosen filters when applied and starts again from the newest page', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(listRoutes(list([row()])))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    const state = harness.byTestId('runs-filter-state') as HTMLSelectElement
+
+    state.value = 'WrappedUp'
+    state.dispatchEvent(new Event('change', {bubbles: true}))
+    await harness.settle()
+    await click('runs-apply')
+
+    expect(api.calls.some((c) => c.path.includes('state=WrappedUp'))).toBe(true)
+  })
+
+  it('pages to older turns with the cursor and back again', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi([
+      ['GET', /afterId=11/, () => ({status: 200, body: list([row({rootRunId: 10, ask: 'older question'})])})],
+      ['GET', /\/api\/AskJoobyRunMonitor(\?.*)?$/, () => ({status: 200, body: list([row()], {hasMore: true, nextAfterId: 11})})],
+    ])
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    await click('runs-older')
+    expect(harness.byTestId('runs-row-10')?.textContent).toContain('older question')
+
+    await click('runs-newer')
+    expect(harness.byTestId('runs-row-11')).not.toBeNull()
+  })
+
+  it('says so when nothing matches', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(listRoutes(list([])))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-empty')).not.toBeNull()
+  })
+})
+
+describe('RunPathView', () => {
+  it('renders each plan step with its status, the delegations and the left the plan note', async () => {
+    harness = await mountWith(RunPathView, {path})
+
+    expect(harness.byTestId('path-step-1')?.textContent).toContain('handed over')
+    expect(harness.byTestId('path-step-2')?.textContent).toContain('no evidence')
+    expect(harness.byTestId('path-item-3')).not.toBeNull()
+    expect(harness.byTestId('path-marker-line')).not.toBeNull()
+    expect(harness.byTestId('path-marker')?.textContent).toContain('stray')
+    expect(harness.byTestId('path-marker')?.textContent).toContain('the plan did not name it')
+    expect(harness.byTestId('path-no-plan')).toBeNull()
+  })
+
+  it('says no plan was written and still lists delegations', async () => {
+    harness = await mountWith(RunPathView, {path: {...path, hasPlan: false, steps: [], marker: null, items: [path.items[1]!]}})
+
+    expect(harness.byTestId('path-no-plan')).not.toBeNull()
+    expect(harness.byTestId('path-items')?.textContent).toContain('case-analyst')
+    expect(harness.byTestId('path-marker')).toBeNull()
+  })
+})
+
+describe('RunDetailPage', () => {
+  async function open(body: RunDetail, extra: StubRoute[] = []) {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi([...extra, ['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({status: 200, body})]])
+    harness = await mountWith(RunDetailPage, {}, [], [await routerAt('/administration/ask-jooby/runs/11')])
+  }
+
+  it('shows the summary, the health explanations, the tree and the path', async () => {
+    await open(detail())
+
+    expect(harness!.byTestId('run-stop-reason')?.textContent).toContain('Time limit')
+    expect(harness!.byTestId('run-stamp')?.textContent).toContain('ab12cd34')
+    expect(harness!.byTestId('run-health')?.textContent).toContain('Off plan')
+    expect(harness!.byTestId('run-health')?.textContent).toContain('A specialist was sent out')
+    expect(harness!.byTestId('run-node-12')).not.toBeNull()
+    expect(harness!.byTestId('path-view')).not.toBeNull()
+  })
+
+  it('says a turn with no flags is healthy', async () => {
+    await open(detail({summary: row()}))
+
+    expect(harness!.byTestId('run-healthy')).not.toBeNull()
+  })
+
+  it('narrows the tool calls to the selected run and lets the tree select from the path', async () => {
+    await open(detail())
+    await click('run-tab-tools')
+
+    expect(harness!.byTestId('run-tool-5')).not.toBeNull()
+    expect(harness!.byTestId('run-tool-6')).not.toBeNull()
+
+    await click('run-node-12')
+
+    expect(harness!.byTestId('run-tool-5')).toBeNull()
+    expect(harness!.byTestId('run-tool-6')).not.toBeNull()
+  })
+
+  it('offers the full payload only to someone who can control runs', async () => {
+    await open(detail())
+    await click('run-tab-tools')
+
+    expect(harness!.byTestId('run-tool-full-5')).toBeNull()
+  })
+
+  it('fetches the full payload on request for a controller', async () => {
+    await open(detail({canControl: true}), [
+      ['GET', /\/ToolCalls\/5$/, () => ({
+        status: 200,
+        body: {id: 5, runId: 11, tool: 'RunSqlQuery', status: 'Completed', durationMs: 20, createdDate: null, arguments: '{"sql":"SELECT 1"}', result: 'the whole result', truncated: false},
+      })],
+    ])
+    await click('run-tab-tools')
+    await click('run-tool-full-5')
+
+    expect(harness!.byTestId('run-tool-5')?.textContent).toContain('the whole result')
+    expect(harness!.byTestId('run-tool-full-5')).toBeNull()
+  })
+
+  it('says the turn could not be loaded when the server refuses', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({status: 404})]])
+    harness = await mountWith(RunDetailPage, {}, [], [await routerAt('/administration/ask-jooby/runs/11')])
+
+    expect(harness.byTestId('run-failed')).not.toBeNull()
+  })
+})

@@ -39,6 +39,7 @@ const former: Record<string, string> = {
   adminTelemetry: '/administration/telemetry',
   adminWorkingHours: '/administration/working-hours',
   adminAskJoobySettings: '/administration/ask-jooby-settings',
+  adminAskJoobyRuns: '/administration/ask-jooby/runs',
   adminSanctionsLoader: '/administration/sanctions-loader',
   adminPreservation: '/administration/preservation',
   adminGovernance: '/administration/governance',

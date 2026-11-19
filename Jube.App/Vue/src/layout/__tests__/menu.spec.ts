@@ -136,7 +136,7 @@ describe('visibleMenu', () => {
       'adminTenants', 'adminSecurity', 'adminPerformance', 'adminVisualisations', 'adminGraphs',
       'adminTelemetry', 'adminSanctionsLoader', 'adminPreservation', 'adminGovernance', 'adminProcesses',
       'adminProcessHooks', 'adminProcessStatus', 'adminProcessMap', 'adminProcessInstances', 'adminQueue',
-      'adminReplay', 'adminResolution', 'adminEntityRisk', 'adminErasure', 'adminWorkingHours', 'adminAskJoobySettings',
+      'adminReplay', 'adminResolution', 'adminEntityRisk', 'adminErasure', 'adminWorkingHours', 'adminAskJoobySettings', 'adminAskJoobyRuns',
     ]))
   })
 

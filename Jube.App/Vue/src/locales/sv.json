@@ -42,7 +42,8 @@
     "adminHubProcesses": "Processer",
     "adminProcessNew": "Ny process",
     "adminWorkingHours": "Arbetstider",
-    "adminAskJoobySettings": "Ask Jooby-inställningar"
+    "adminAskJoobySettings": "Ask Jooby-inställningar",
+    "adminAskJoobyRuns": "Körningar i Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Brödsmulor",
@@ -80,7 +81,8 @@
       "processDefinitions": "Ladda upp, versionshantera och godkänn processdefinitioner.",
       "processEditor": "Rita en ny process i redigeraren.",
       "workingHours": "De arbetsdagar, arbetstider och helgdagar som tider i arbetstid räknas i.",
-      "askJoobySettings": "Turgränser, sökning, validering och modellinställningar som håller Ask Jooby på rätt spår, med gällande värde, varifrån det kommer och en versionshistorik som du kan återställa."
+      "askJoobySettings": "Turgränser, sökning, validering och modellinställningar som håller Ask Jooby på rätt spår, med gällande värde, varifrån det kommer och en versionshistorik som du kan återställa.",
+      "askJoobyRuns": "Varje tur Ask Jooby har tagit: vem som frågade, hur den slutade, vad den kostade och om den höll sig till planen, med trädet av specialister och vägen för varje tur."
     }
   },
   "prefs": {
@@ -627,7 +629,9 @@
       "85": "Administrera processkrokar",
       "86": "Visa processövervakning",
       "87": "Läs Ask Jooby-inställningar",
-      "88": "Skriv Ask Jooby-inställningar"
+      "88": "Skriv Ask Jooby-inställningar",
+      "89": "Läs körningar i Ask Jooby",
+      "90": "Styr körningar i Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5940,5 +5944,161 @@
     "outputs": "Utdata",
     "statusTitle": "Beslutshistorik i motorn",
     "statusOutstanding": "{count} beslutsbedömningar har fortfarande en kopia i motorn som inte raderats ({exhausted} har använt alla försök och behöver en operatör)."
+  },
+  "askJoobyRuns": {
+    "title": "Körningar i Ask Jooby",
+    "hint": "Varje tur Ask Jooby har tagit, över alla sessioner: vem som frågade, vilken agent som svarade, hur den slutade, vad den kostade och om den höll sig till planen. Öppna en tur för att se trädet av specialister som skickades ut och vägen den tog. Bara de första 200 tecknen av frågan visas här.",
+    "denied": "Du har inte behörighet att se körningar i Ask Jooby.",
+    "failed": "Körningarna kunde inte läsas in. Uppdatera sidan och försök igen.",
+    "empty": "Inga turer matchar dessa filter.",
+    "liveCount": "Pågående turer: {count}",
+    "offPlan": "{count} utanför planen",
+    "newer": "Nyare",
+    "older": "Äldre",
+    "filters": {
+      "state": "Tillstånd",
+      "stopReason": "Orsak till stopp",
+      "health": "Hälsomärke",
+      "agent": "Agent",
+      "user": "Användare",
+      "tenant": "Hyresgästnummer",
+      "from": "Från",
+      "to": "Till",
+      "minDuration": "Minst sekunder",
+      "minTokens": "Minst tokens",
+      "apply": "Använd",
+      "clear": "Rensa",
+      "any": "Alla"
+    },
+    "col": {
+      "started": "Startade",
+      "ask": "Fråga",
+      "agent": "Agent",
+      "state": "Tillstånd",
+      "duration": "Varaktighet",
+      "tokens": "Tokens in / ut / cachade",
+      "cost": "Kostnad",
+      "plan": "Plan",
+      "health": "Hälsa",
+      "work": "Agenter / verktyg"
+    },
+    "states": {
+      "Live": "Pågår",
+      "Completed": "Slutförd",
+      "WrappedUp": "Avslutad i förtid",
+      "Stopped": "Stoppad",
+      "Failed": "Misslyckad",
+      "Abandoned": "Övergiven"
+    },
+    "stopReasons": {
+      "SoftSteer": "Styrd mot avslut",
+      "IterationCap": "Anropsgräns",
+      "WallClock": "Tidsgräns",
+      "Idle": "Tystnade",
+      "Budget": "Tokenbudget",
+      "SpawnCap": "För många agenter",
+      "ToolCap": "För många verktygsanrop",
+      "Depth": "För djupt",
+      "LoopDetected": "Slinga upptäckt",
+      "HandBackCap": "För många återlämningar",
+      "GuardBlock": "Blockerad av vakten",
+      "Error": "Fel",
+      "Cancelled": "Avbruten",
+      "Completed": "Slutförd"
+    },
+    "stages": {
+      "Pattern": "mönster",
+      "Embedding": "likhet",
+      "Continuity": "fortsättning",
+      "Model": "modell",
+      "Default": "standard",
+      "NoCandidates": "inga kandidater"
+    },
+    "health": {
+      "RetryLoop": "Omförsöksslinga",
+      "FanOut": "Utspridning",
+      "Bounce": "Studs",
+      "OffPlan": "Utanför planen",
+      "Drift": "Avdrift",
+      "WrapUp": "Avslutad i förtid",
+      "GuardBlock": "Vaktblockering",
+      "EffortNoOutput": "Ansträngning utan resultat",
+      "Steered": "Styrd",
+      "UserStopped": "Stoppad av användaren",
+      "AnomalousFinish": "Avbruten",
+      "RoutingFallback": "Reservrutt"
+    },
+    "healthExplain": {
+      "RetryLoop": "Samma körning anropade samma verktyg tre gånger eller fler med identiska argument: den gick i cirklar.",
+      "FanOut": "En körning skickade ut fler än fem specialister: kontrollera om delegeringen skenat.",
+      "Bounce": "Kontrollen kom tillbaka till samma agent två nivåer upp i stället för att gå framåt.",
+      "OffPlan": "En specialist som planen inte nämnde skickades ut, eller en tidigare uppgift upprepades.",
+      "Drift": "Turen rörde sig bort från begäran. Reserverat: höjs av avdriftsdetektorn när den är byggd.",
+      "WrapUp": "Turen avbröts av en gräns och svarade utifrån de belägg som samlats hittills.",
+      "GuardBlock": "En vaktregel utlöstes tre gånger eller fler i samtalet medan turen pågick.",
+      "EffortNoOutput": "En körning gjorde tre eller fler modellanrop och gav inget resultat.",
+      "Steered": "Turen styrdes av ett skrivet meddelande. Reserverat för livekontrollerna.",
+      "UserStopped": "En person stoppade turen. Reserverat för livekontrollerna.",
+      "AnomalousFinish": "Ett modellanrop avbröts av tokengränsen eller ett säkerhetsfilter, vilket ofta ger trasiga verktygsanrop och omförsök.",
+      "RoutingFallback": "Frågan föll igenom till modell- eller ingen-kandidat-nivån i routingen i stället för att matcha mönster, likhet eller fortsättning."
+    },
+    "alignment": {
+      "None": "ingen plan",
+      "OnPlan": "enligt plan",
+      "OffPlan": "utanför plan",
+      "Repeat": "upprepning"
+    },
+    "tabs": {
+      "path": "Väg",
+      "tools": "Verktygsanrop",
+      "models": "Modellanrop",
+      "health": "Hälsa"
+    },
+    "detail": {
+      "title": "Tur {id}",
+      "hint": "En tur i sin helhet: trädet av utskickade specialister, varje verktygs- och modellanrop, vad hälsomärkena betyder och vägen den tog mot sin plan. Vägen återskapas från de registrerade verktygsanropen och körningarna.",
+      "back": "Tillbaka till körningarna",
+      "failed": "Turen kunde inte läsas in. Den finns kanske inte, eller så får du inte se den.",
+      "tree": "Körningar i denna tur",
+      "tokens": "Tokens {input} in, {output} ut, {cached} cachade",
+      "stamp": "Inställningsstämpel",
+      "noFlags": "Inga hälsomärken höjdes för den här turen.",
+      "noToolCalls": "Inga verktygsanrop.",
+      "showFull": "Visa i sin helhet",
+      "cut": "Kortat till {limit} tecken.",
+      "cutText": "Uppgiften eller resultatet kortades. Fulltext kräver behörighet att styra körningar i Ask Jooby.",
+      "input": "In",
+      "output": "Ut",
+      "cached": "Cachat",
+      "finish": "Slut",
+      "firstChunk": "Första utdata",
+      "runNumber": "(körning {id})",
+      "guard": "Vaktavslag under turen",
+      "task": "Uppgift",
+      "result": "Resultat"
+    },
+    "path": {
+      "noPlan": "Ingen plan skrevs för den här turen. De specialister den skickade ut listas nedan.",
+      "label": "Planen och vad turen gjorde mot den",
+      "direct": "besvaras direkt",
+      "offLane": "Utanför planen",
+      "left": "Lämnade planen här: {subject} ({reason}). Turen slutade som: {outcome}.",
+      "revision": "Plan {number}",
+      "step": "steg {number}",
+      "status": {
+        "Delegated": "överlämnad",
+        "NoEvidence": "inga belägg"
+      },
+      "reasons": {
+        "UnplannedSpecialist": "planen nämnde den inte",
+        "DuplicateDelegation": "den upprepade en tidigare uppgift"
+      },
+      "kinds": {
+        "Plan": "Plan",
+        "ToolCall": "Verktyg",
+        "Delegation": "Specialist"
+      },
+      "flowLane": "Planer och verktygsanrop"
+    }
   }
 }

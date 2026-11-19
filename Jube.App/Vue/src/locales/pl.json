@@ -42,7 +42,8 @@
     "adminHubProcesses": "Procesy",
     "adminProcessNew": "Nowy proces",
     "adminWorkingHours": "Godziny pracy",
-    "adminAskJoobySettings": "Ustawienia Ask Jooby"
+    "adminAskJoobySettings": "Ustawienia Ask Jooby",
+    "adminAskJoobyRuns": "Przebiegi Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Ścieżka nawigacji",
@@ -80,7 +81,8 @@
       "processDefinitions": "Wczytywanie, wersjonowanie i zatwierdzanie definicji procesów.",
       "processEditor": "Rysowanie nowego procesu w edytorze.",
       "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy.",
-      "askJoobySettings": "Limity tury, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić."
+      "askJoobySettings": "Limity tury, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić.",
+      "askJoobyRuns": "Każda tura Ask Jooby: kto zapytał, jak się skończyła, ile kosztowała i czy trzymała się planu, z drzewem specjalistów i ścieżką każdej tury."
     }
   },
   "prefs": {
@@ -627,7 +629,9 @@
       "85": "Administrowanie hakami procesów",
       "86": "Wyświetlanie monitoringu procesów",
       "87": "Odczyt ustawień Ask Jooby",
-      "88": "Zapis ustawień Ask Jooby"
+      "88": "Zapis ustawień Ask Jooby",
+      "89": "Odczyt przebiegów Ask Jooby",
+      "90": "Sterowanie przebiegami Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5940,5 +5944,161 @@
     "outputs": "Wyjścia",
     "statusTitle": "Historia decyzji w silniku",
     "statusOutstanding": "{count} ocen decyzji nadal ma w silniku kopię, która nie została usunięta ({exhausted} wyczerpało wszystkie próby i wymaga operatora)."
+  },
+  "askJoobyRuns": {
+    "title": "Przebiegi Ask Jooby",
+    "hint": "Każda tura Ask Jooby ze wszystkich sesji: kto zapytał, który agent odpowiedział, jak się skończyła, ile kosztowała i czy trzymała się planu. Otwórz turę, aby zobaczyć drzewo wysłanych specjalistów i przebytą ścieżkę. Tutaj widać tylko pierwsze 200 znaków pytania.",
+    "denied": "Nie masz uprawnień do przeglądania przebiegów Ask Jooby.",
+    "failed": "Nie udało się wczytać przebiegów. Odśwież stronę, aby spróbować ponownie.",
+    "empty": "Żadna tura nie pasuje do tych filtrów.",
+    "liveCount": "Tury w toku: {count}",
+    "offPlan": "{count} poza planem",
+    "newer": "Nowsze",
+    "older": "Starsze",
+    "filters": {
+      "state": "Stan",
+      "stopReason": "Powód zatrzymania",
+      "health": "Znacznik kondycji",
+      "agent": "Agent",
+      "user": "Użytkownik",
+      "tenant": "Numer najemcy",
+      "from": "Od",
+      "to": "Do",
+      "minDuration": "Sekundy co najmniej",
+      "minTokens": "Tokeny co najmniej",
+      "apply": "Zastosuj",
+      "clear": "Wyczyść",
+      "any": "Dowolny"
+    },
+    "col": {
+      "started": "Start",
+      "ask": "Pytanie",
+      "agent": "Agent",
+      "state": "Stan",
+      "duration": "Czas trwania",
+      "tokens": "Tokeny wej. / wyj. / pamięć podr.",
+      "cost": "Koszt",
+      "plan": "Plan",
+      "health": "Kondycja",
+      "work": "Agenci / narzędzia"
+    },
+    "states": {
+      "Live": "W toku",
+      "Completed": "Zakończona",
+      "WrappedUp": "Zakończona wcześniej",
+      "Stopped": "Zatrzymana",
+      "Failed": "Nieudana",
+      "Abandoned": "Porzucona"
+    },
+    "stopReasons": {
+      "SoftSteer": "Skierowana do zakończenia",
+      "IterationCap": "Limit wywołań",
+      "WallClock": "Limit czasu",
+      "Idle": "Brak aktywności",
+      "Budget": "Budżet tokenów",
+      "SpawnCap": "Zbyt wielu agentów",
+      "ToolCap": "Zbyt wiele wywołań narzędzi",
+      "Depth": "Zbyt głęboko",
+      "LoopDetected": "Wykryto pętlę",
+      "HandBackCap": "Zbyt wiele zwrotów",
+      "GuardBlock": "Zablokowana przez straż",
+      "Error": "Błąd",
+      "Cancelled": "Anulowana",
+      "Completed": "Zakończona"
+    },
+    "stages": {
+      "Pattern": "wzorzec",
+      "Embedding": "podobieństwo",
+      "Continuity": "kontynuacja",
+      "Model": "model",
+      "Default": "domyślny",
+      "NoCandidates": "brak kandydatów"
+    },
+    "health": {
+      "RetryLoop": "Pętla ponowień",
+      "FanOut": "Rozgałęzienie",
+      "Bounce": "Odbicie",
+      "OffPlan": "Poza planem",
+      "Drift": "Dryf",
+      "WrapUp": "Zakończona wcześniej",
+      "GuardBlock": "Blokada straży",
+      "EffortNoOutput": "Wysiłek bez wyniku",
+      "Steered": "Pokierowana",
+      "UserStopped": "Zatrzymana przez użytkownika",
+      "AnomalousFinish": "Ucięta",
+      "RoutingFallback": "Routing zapasowy"
+    },
+    "healthExplain": {
+      "RetryLoop": "Ten sam przebieg wywołał to samo narzędzie trzy lub więcej razy z identycznymi argumentami: kręcił się w kółko.",
+      "FanOut": "Jeden przebieg wysłał więcej niż pięciu specjalistów: sprawdź, czy delegowanie nie wymknęło się spod kontroli.",
+      "Bounce": "Sterowanie wróciło do tego samego agenta dwa poziomy wyżej zamiast iść naprzód.",
+      "OffPlan": "Wysłano specjalistę, którego plan nie wymieniał, albo powtórzono wcześniejsze zadanie.",
+      "Drift": "Tura oddaliła się od prośby. Zarezerwowane: zgłosi to detektor dryfu po jego zbudowaniu.",
+      "WrapUp": "Tura została przerwana przez limit i odpowiedziała na podstawie zebranych dotąd dowodów.",
+      "GuardBlock": "Jedna reguła straży zadziałała trzy lub więcej razy w rozmowie podczas tury.",
+      "EffortNoOutput": "Jeden przebieg wykonał trzy lub więcej wywołań modelu i nie dał wyniku.",
+      "Steered": "Turę pokierowano wpisaną wiadomością. Zarezerwowane dla sterowania na żywo.",
+      "UserStopped": "Osoba zatrzymała turę. Zarezerwowane dla sterowania na żywo.",
+      "AnomalousFinish": "Wywołanie modelu zostało ucięte przez limit tokenów lub filtr bezpieczeństwa, co często powoduje uszkodzone wywołania narzędzi i ponowienia.",
+      "RoutingFallback": "Pytanie trafiło na poziom modelu lub braku kandydatów w routingu zamiast dopasować wzorzec, podobieństwo lub kontynuację."
+    },
+    "alignment": {
+      "None": "bez planu",
+      "OnPlan": "zgodnie z planem",
+      "OffPlan": "poza planem",
+      "Repeat": "powtórzenie"
+    },
+    "tabs": {
+      "path": "Ścieżka",
+      "tools": "Wywołania narzędzi",
+      "models": "Wywołania modelu",
+      "health": "Kondycja"
+    },
+    "detail": {
+      "title": "Tura {id}",
+      "hint": "Jedna tura w całości: drzewo wysłanych specjalistów, każde wywołanie narzędzia i modelu, znaczenie znaczników kondycji oraz ścieżka względem planu. Ścieżka jest odtwarzana z zapisanych wywołań narzędzi i przebiegów.",
+      "back": "Powrót do przebiegów",
+      "failed": "Nie udało się wczytać tej tury. Może nie istnieje lub nie masz prawa jej widzieć.",
+      "tree": "Przebiegi w tej turze",
+      "tokens": "Tokeny {input} wej., {output} wyj., {cached} z pamięci podr.",
+      "stamp": "Stempel ustawień",
+      "noFlags": "Dla tej tury nie zgłoszono żadnych znaczników kondycji.",
+      "noToolCalls": "Brak wywołań narzędzi.",
+      "showFull": "Pokaż w całości",
+      "cut": "Skrócono do {limit} znaków.",
+      "cutText": "Zadanie lub wynik został skrócony. Pełny tekst wymaga uprawnienia do sterowania przebiegami Ask Jooby.",
+      "input": "Wej.",
+      "output": "Wyj.",
+      "cached": "Pamięć podr.",
+      "finish": "Zakończenie",
+      "firstChunk": "Pierwsze wyjście",
+      "runNumber": "(przebieg {id})",
+      "guard": "Odrzucenia straży podczas tury",
+      "task": "Zadanie",
+      "result": "Wynik"
+    },
+    "path": {
+      "noPlan": "Dla tej tury nie napisano planu. Wysłani specjaliści są wymienieni poniżej.",
+      "label": "Plan i to, co tura zrobiła względem niego",
+      "direct": "odpowiedź bezpośrednia",
+      "offLane": "Poza planem",
+      "left": "Opuściła plan tutaj: {subject} ({reason}). Tura zakończyła się jako: {outcome}.",
+      "revision": "Plan {number}",
+      "step": "krok {number}",
+      "status": {
+        "Delegated": "przekazany",
+        "NoEvidence": "brak dowodów"
+      },
+      "reasons": {
+        "UnplannedSpecialist": "plan go nie wymieniał",
+        "DuplicateDelegation": "powtórzył wcześniejsze zadanie"
+      },
+      "kinds": {
+        "Plan": "Plan",
+        "ToolCall": "Narzędzie",
+        "Delegation": "Specjalista"
+      },
+      "flowLane": "Plany i wywołania narzędzi"
+    }
   }
 }

@@ -582,6 +582,7 @@ namespace Jube.App
                     wire.MapProcessOfferEndpoints();
                     wire.MapWorkingCalendarEndpoints();
                     wire.MapAskJoobySettingEndpoints();
+                    wire.MapAskJoobyRunMonitorEndpoints();
                     wire.MapProcessSearchEndpoints();
                     wire.MapCaseDecisionRequestEndpoints();
                     wire.MapProcessMonitoringEndpoints();
@@ -1982,9 +1983,17 @@ namespace Jube.App
             var environment = new AskJoobySettingEnvironment(dynamicEnvironment);
 
             services.AddSingleton<IAskJoobySettingEnvironment>(environment);
-            services.AddSingleton<IAskJoobySettings>(new AskJoobySettings(
+            var settings = new AskJoobySettings(
                 new AskJoobySettingOverrideStore(dynamicEnvironment.AppSettings("ConnectionString"), log),
-                environment, TimeProvider.System, AskJoobySettingService.CacheSeconds));
+                environment, TimeProvider.System, AskJoobySettingService.CacheSeconds);
+
+            services.AddSingleton<IAskJoobySettings>(settings);
+
+            if (services.LastOrDefault(d => d.ServiceType == typeof(IServiceChangeBus))?.ImplementationInstance
+                is IServiceChangeBus serviceChangeBus)
+            {
+                AskJoobySettingInvalidation.Attach(serviceChangeBus, settings);
+            }
         }
 
         private static void AddSingletonForAskJoobyTurnTracker(IServiceCollection services)

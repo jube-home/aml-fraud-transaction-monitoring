@@ -19,11 +19,14 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.AskJoobySetting;
+using Jube.Resources;
 using Jube.Service.Exceptions.AskJoobySetting;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.AskJoobySetting
 {
@@ -42,13 +45,19 @@ namespace Jube.Service.AskJoobySetting
         private readonly IAskJoobySettingEnvironment environment;
         private readonly PermissionValidation permissionValidation;
         private readonly IAskJoobySettings settings;
+        private readonly ILog log;
+        private readonly IServiceChangeBus? serviceChangeBus;
+        private readonly IStringLocalizer? strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private AskJoobySettingService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, IAskJoobySettingEnvironment environment,
-            IAskJoobySettings settings)
+            IAskJoobySettings settings, IStringLocalizer? strings, IServiceChangeBus? serviceChangeBus, ILog log)
         {
+            this.log = log;
+            this.strings = strings;
+            this.serviceChangeBus = serviceChangeBus;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -60,7 +69,8 @@ namespace Jube.Service.AskJoobySetting
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
         public static async Task<AskJoobySettingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IAskJoobySettingEnvironment environment, IAskJoobySettings settings, CancellationToken token = default)
+            IAskJoobySettingEnvironment environment, IAskJoobySettings settings, IStringLocalizer? strings = null,
+            IServiceChangeBus? serviceChangeBus = null, CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
@@ -72,7 +82,7 @@ namespace Jube.Service.AskJoobySetting
 
             return new AskJoobySettingService(dbContext, userName, tenant,
                 await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false),
-                environment, settings);
+                environment, settings, strings, serviceChangeBus, log);
         }
 
         public async Task<AskJoobySettingListDto> ListAsync(int? requestedTenant, CancellationToken token = default)
@@ -324,6 +334,8 @@ namespace Jube.Service.AskJoobySetting
 
             settings.Invalidate();
 
+            await AnnounceChangeAsync(scope, token).ConfigureAwait(false);
+
             var list = await BuildAsync(scope, token).ConfigureAwait(false);
 
             return list.Settings.First(f => f.Key == key);
@@ -358,7 +370,40 @@ namespace Jube.Service.AskJoobySetting
             };
         }
 
-        private static AskJoobySettingViewDto View(AskJoobySettingDefinition definition,
+        private async Task AnnounceChangeAsync(int? scope, CancellationToken token)
+        {
+            if (serviceChangeBus is null)
+            {
+                return;
+            }
+
+            try
+            {
+                await AskJoobySettingInvalidation.AnnounceAsync(serviceChangeBus, userName, scope, token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("The other nodes could not be told that an Ask Jooby setting changed. They pick it up when their cache expires.", ex);
+                }
+            }
+        }
+
+        private string Localised(string key, string suffix, string english)
+        {
+            if (strings is null)
+            {
+                return english;
+            }
+
+            var found = strings[key + suffix];
+
+            return found.ResourceNotFound ? english : found.Value;
+        }
+
+        private AskJoobySettingViewDto View(AskJoobySettingDefinition definition,
             ResolvedAskJoobySetting resolved, int? scope, bool canWrite, int latestVersion)
         {
             var secret = definition.Secret;
@@ -367,8 +412,9 @@ namespace Jube.Service.AskJoobySetting
             {
                 Key = definition.Key,
                 Category = definition.Category.ToString(),
-                Label = definition.Label,
-                Description = definition.Description,
+                Label = Localised(definition.Key, AskJoobySettingResources.LabelSuffix, definition.Label),
+                Description = Localised(definition.Key, AskJoobySettingResources.DescriptionSuffix,
+                    definition.Description),
                 Type = definition.Type.ToString(),
                 Unit = definition.Unit,
                 Min = definition.Min?.ToString(System.Globalization.CultureInfo.InvariantCulture),

@@ -166,6 +166,8 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 80     | Approve Entity Risk Ratings                                      | Cases          |
 | 87     | Read Ask Jooby Settings                                          | Analytics      |
 | 88     | Write Ask Jooby Settings                                         | Analytics      |
+| 89     | Read Ask Jooby Runs                                              | Analytics      |
+| 90     | Control Ask Jooby Runs                                           | Analytics      |
 
 {% comment %}TODO(verify): the names above are those of the English locale file and the areas those of the user interface grouping; confirm on a running system that the names served by the catalogue endpoint for the Permissions step agree, in particular for 42 and 43.{% endcomment %}
 

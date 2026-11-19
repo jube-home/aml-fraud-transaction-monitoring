@@ -19,14 +19,17 @@ using Jube.App.Code;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Dto.AskJoobySetting;
+using Jube.Resources;
 using Jube.Service.AskJoobySetting;
 using Jube.Service.Exceptions.AskJoobySetting;
+using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints
 {
@@ -114,7 +117,10 @@ namespace Jube.App.Endpoints
             {
                 var service = await AskJoobySettingService.CreateAsync(dbContext, user, log,
                     httpContext.RequestServices.GetRequiredService<IAskJoobySettingEnvironment>(),
-                    httpContext.RequestServices.GetRequiredService<IAskJoobySettings>(), token);
+                    httpContext.RequestServices.GetRequiredService<IAskJoobySettings>(),
+                    httpContext.RequestServices.GetService<IStringLocalizerFactory>()
+                        ?.Create(typeof(AskJoobySettingResources)),
+                    httpContext.RequestServices.GetService<IServiceChangeBus>(), token);
 
                 return await action(service);
             }

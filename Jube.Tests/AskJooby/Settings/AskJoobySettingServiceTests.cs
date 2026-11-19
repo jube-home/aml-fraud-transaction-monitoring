@@ -21,6 +21,13 @@ using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.AskJoobySetting;
+using Jube.Resources;
+using Jube.Service.Reactivity;
+using Jube.Service.Reactivity.Interfaces;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using System.Globalization;
 using Jube.Service.AskJoobySetting;
 using Jube.Service.Exceptions.AskJoobySetting;
 using Jube.Test.Infrastructure;
@@ -130,14 +137,21 @@ namespace Jube.Test.AskJooby.Settings
         }
 
         private async Task<AskJoobySettingService> ServiceAsync(string user, IAskJoobySettings? settings = null,
-            IReadOnlyDictionary<string, string>? environment = null)
+            IReadOnlyDictionary<string, string>? environment = null, IStringLocalizer? strings = null,
+            IServiceChangeBus? bus = null)
         {
             var context = fx.GetApplicationDbContext();
             opened.Add(context);
 
             return await AskJoobySettingService.CreateAsync(context, user, TestLog.NoOp,
                 new AskJoobySettingEnvironment(TestDynamicEnvironment.Create(environment)),
-                settings ?? new Invalidations());
+                settings ?? new Invalidations(), strings, bus);
+        }
+
+        private static IStringLocalizer Localizer()
+        {
+            return new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance).Create(typeof(AskJoobySettingResources));
         }
 
         private static AskJoobySettingChangeDto Change(string value, string? note = null, int? expected = null)
@@ -613,6 +627,98 @@ namespace Jube.Test.AskJooby.Settings
             view.Note.Should().Be("InvalidIgnored");
             view.Source.Should().Be("Default");
             view.EffectiveValue.Should().Be("3");
+        }
+
+        [Fact]
+        public async Task TheLabelAndDescriptionAreServedInTheCallersLanguageAndFallBackToEnglishAsync()
+        {
+            var (_, reader) = await SeedAsync(false, 87);
+            var previous = CultureInfo.CurrentUICulture;
+
+            try
+            {
+                var service = await ServiceAsync(reader, strings: Localizer());
+
+                CultureInfo.CurrentUICulture = new CultureInfo("fr");
+                var french = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+
+                CultureInfo.CurrentUICulture = new CultureInfo("ka");
+                var georgian = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+
+                CultureInfo.CurrentUICulture = new CultureInfo("en");
+                var english = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+
+                french.Label.Should().Be("Temps alloué à un tour");
+                georgian.Label.Should().Be("ერთი ბიჯისთვის დაშვებული დრო");
+                english.Label.Should().Be("Time allowed for one turn");
+                french.Description.Should().NotBe(english.Description).And.Contain("70");
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
+        }
+
+        [Fact]
+        public async Task WithoutALocalizerTheCatalogueEnglishIsServedAsync()
+        {
+            var (_, reader) = await SeedAsync(false, 87);
+
+            var view = (await (await ServiceAsync(reader)).ListAsync(null)).Settings.Single(s => s.Key == Wall);
+
+            view.Label.Should().Be("Time allowed for one turn");
+        }
+
+        [Fact]
+        public async Task ASaveIsAnnouncedOnTheChangeBusAndAnotherNodeAttachedToItInvalidatesItsCacheAsync()
+        {
+            var (_, landlord) = await SeedAsync(true, 88);
+            var bus = new InProcessServiceChangeBus();
+            var otherNode = new Invalidations();
+
+            using var subscription = AskJoobySettingInvalidation.Attach(bus, otherNode);
+
+            var service = await ServiceAsync(landlord, bus: bus);
+
+            await service.SetAsync(Wall, null, Change("200"));
+
+            otherNode.Count.Should().Be(1, "the other node must drop its cached values on the announcement");
+
+            await DeleteGlobalAsync(Wall);
+        }
+
+        [Fact]
+        public async Task AFailingBusNeverFailsTheSaveAsync()
+        {
+            var (_, landlord) = await SeedAsync(true, 88);
+            var service = await ServiceAsync(landlord, bus: new ThrowingBus());
+
+            var view = await service.SetAsync(Wall, null, Change("210"));
+
+            view.EffectiveValue.Should().Be("210");
+
+            await DeleteGlobalAsync(Wall);
+        }
+
+        private sealed class ThrowingBus : IServiceChangeBus
+        {
+            public Task PublishAsync(Jube.Service.Reactivity.Models.ServiceChangeEvent change,
+                System.Threading.CancellationToken token = default)
+            {
+                throw new InvalidOperationException("backplane down");
+            }
+
+            public IDisposable Subscribe(Func<Jube.Service.Reactivity.Models.ServiceChangeEvent, Task> handler)
+            {
+                return new Noop();
+            }
+
+            private sealed class Noop : IDisposable
+            {
+                public void Dispose()
+                {
+                }
+            }
         }
     }
 }

@@ -1,0 +1,236 @@
+<!-- Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ -->
+
+<script setup vapor lang="ts">
+import {computed, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {RouterLink, useRoute} from 'vue-router'
+import {useMutation, useQuery} from '@tanstack/vue-query'
+import {ListTree} from 'lucide-vue-next'
+import {hasPermission, meQueryOptions} from '../auth/me'
+import FieldHelp from '../components/FieldHelp.vue'
+import {useToasts} from '../stores/toasts'
+import RunPathView from './RunPathView.vue'
+import {
+  alignmentClass,
+  buildTree,
+  duration,
+  flattenTree,
+  healthClass,
+  runKey,
+  runMonitorApi,
+  runsPermissions,
+  stateClass,
+  tokens,
+  type RunToolCall,
+} from './askJoobyRunMonitorApi'
+
+const {t, locale} = useI18n()
+const route = useRoute()
+const toasts = useToasts()
+const me = useQuery(meQueryOptions)
+
+const rootRunId = computed(() => Number(route.params.rootRunId))
+const allowed = computed(() => runsPermissions.some((permission) => hasPermission(me.data.value, permission)))
+
+const loaded = useQuery({
+  queryKey: computed(() => runKey(rootRunId.value)),
+  queryFn: () => runMonitorApi.get(rootRunId.value),
+  enabled: computed(() => allowed.value && Number.isInteger(rootRunId.value) && rootRunId.value > 0),
+  refetchInterval: (query) => (query.state.data?.summary.state === 'Live' ? 3000 : false),
+  retry: false,
+})
+
+const tabs = ['path', 'tools', 'models', 'health'] as const
+
+const tab = ref<(typeof tabs)[number]>('path')
+const selected = ref<number | null>(null)
+const full = ref<Record<number, RunToolCall>>({})
+
+const detail = computed(() => loaded.data.value)
+const nodes = computed(() => flattenTree(buildTree(detail.value?.nodes ?? [])))
+const current = computed(() => nodes.value.find((node) => node.runId === selected.value) ?? nodes.value[0])
+const calls = computed(() =>
+  (detail.value?.toolCalls ?? []).filter((call) => selected.value === null || call.runId === selected.value),
+)
+const models = computed(() =>
+  (detail.value?.modelCalls ?? []).filter((call) => selected.value === null || call.runId === selected.value),
+)
+
+const fetchFull = useMutation({
+  mutationFn: (id: number) => runMonitorApi.toolCall(rootRunId.value, id),
+  onSuccess: (call) => {
+    full.value = {...full.value, [call.id]: call}
+  },
+  onError: (error) => toasts.apiError(error),
+})
+
+function select(runId: number): void {
+  selected.value = selected.value === runId ? null : runId
+}
+
+function shown(call: RunToolCall): RunToolCall {
+  return full.value[call.id] ?? call
+}
+
+function when(value: string | null): string {
+  if (value === null) return ''
+
+  const date = new Date(value.endsWith('Z') ? value : `${value}Z`)
+
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat(locale.value, {dateStyle: 'medium', timeStyle: 'medium'}).format(date)
+}
+</script>
+
+<template>
+  <section class="flex min-w-0 flex-col gap-4" data-testid="adminAskJoobyRun-page">
+    <h1 class="flex items-center gap-2 text-lg font-semibold">
+      <ListTree class="size-4" aria-hidden="true"/>
+      {{ t('askJoobyRuns.detail.title', {id: rootRunId}) }}
+      <FieldHelp :label="t('askJoobyRuns.title')" :text="t('askJoobyRuns.detail.hint')"/>
+    </h1>
+
+    <RouterLink class="link text-sm" :to="{name: 'adminAskJoobyRuns'}" data-testid="run-back">{{ t('askJoobyRuns.detail.back') }}</RouterLink>
+
+    <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="run-denied">{{ t('askJoobyRuns.denied') }}</p>
+
+    <p v-else-if="loaded.isError.value" role="alert" class="text-sm" data-testid="run-failed">{{ t('askJoobyRuns.detail.failed') }}</p>
+
+    <template v-else-if="detail">
+      <div class="border-base-300 flex flex-col gap-2 rounded-lg border p-3" data-testid="run-summary">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge badge-sm" :class="stateClass(detail.summary.state)">{{ t(`askJoobyRuns.states.${detail.summary.state}`) }}</span>
+          <span v-if="detail.summary.stopReason && detail.summary.state !== 'Completed'" class="text-sm" data-testid="run-stop-reason">
+            {{ t(`askJoobyRuns.stopReasons.${detail.summary.stopReason}`) }}
+          </span>
+          <span class="text-sm">{{ when(detail.summary.createdDate) }}</span>
+          <span class="text-sm">{{ detail.summary.createdUser }}</span>
+          <span class="text-sm">{{ duration(detail.summary.durationMs) }}</span>
+          <span class="text-sm" data-testid="run-tokens">
+            {{ t('askJoobyRuns.detail.tokens', {input: tokens(detail.summary.inputTokens), output: tokens(detail.summary.outputTokens), cached: tokens(detail.summary.cachedInputTokens)}) }}
+          </span>
+          <span v-if="detail.summary.cost !== null" class="text-sm">{{ detail.summary.cost.toFixed(4) }}</span>
+          <span v-if="detail.summary.settingsStamp" class="text-sm" data-testid="run-stamp">
+            {{ t('askJoobyRuns.detail.stamp') }} <code>{{ detail.summary.settingsStamp }}</code>
+          </span>
+        </div>
+        <p class="text-sm">{{ detail.summary.ask }}</p>
+        <ul v-if="detail.summary.health.length > 0" class="flex flex-col gap-1" data-testid="run-health">
+          <li v-for="flag in detail.summary.health" :key="flag" class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="badge badge-sm" :class="healthClass(flag)">{{ t(`askJoobyRuns.health.${flag}`) }}</span>
+            <span class="text-base-content/80">{{ t(`askJoobyRuns.healthExplain.${flag}`) }}</span>
+          </li>
+        </ul>
+        <p v-else class="text-base-content/70 text-sm" data-testid="run-healthy">{{ t('askJoobyRuns.detail.noFlags') }}</p>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-4 lg:flex-row">
+        <nav class="lg:w-72 lg:shrink-0" :aria-label="t('askJoobyRuns.detail.tree')" data-testid="run-tree">
+          <h2 class="mb-1 text-sm font-semibold">{{ t('askJoobyRuns.detail.tree') }}</h2>
+          <ul class="flex flex-col gap-1">
+            <li v-for="node in nodes" :key="node.runId" :style="{paddingInlineStart: `${node.depth * 16}px`}">
+              <button type="button" class="hover:bg-base-200 flex w-full flex-wrap items-center gap-1 rounded px-1 py-0.5 text-start text-sm"
+                      :class="current?.runId === node.runId && selected !== null ? 'bg-base-200' : ''"
+                      :aria-pressed="selected === node.runId" :data-testid="`run-node-${node.runId}`" @click="select(node.runId)">
+                <span class="font-medium">{{ node.agent }}</span>
+                <span v-if="node.alignment !== 'None'" class="badge badge-xs" :class="alignmentClass(node.alignment)">{{ t(`askJoobyRuns.alignment.${node.alignment}`) }}</span>
+                <span class="text-base-content/70 text-xs">{{ node.state }} {{ duration(node.durationMs) }} {{ tokens(node.inputTokens + node.outputTokens) }}</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+          <div role="tablist" class="tabs tabs-border">
+            <button v-for="name in tabs" :key="name" role="tab" type="button" class="tab" :class="tab === name ? 'tab-active' : ''"
+                    :aria-selected="tab === name" :data-testid="`run-tab-${name}`" @click="tab = name">
+              {{ t(`askJoobyRuns.tabs.${name}`) }}
+            </button>
+          </div>
+
+          <RunPathView v-if="tab === 'path'" :path="detail.path" @select="select"/>
+
+          <div v-else-if="tab === 'tools'" class="flex flex-col gap-2" data-testid="run-tools">
+            <p v-if="calls.length === 0" class="text-base-content/70 text-sm">{{ t('askJoobyRuns.detail.noToolCalls') }}</p>
+            <article v-for="call in calls" :key="call.id" class="border-base-300 rounded border p-2 text-sm" :data-testid="`run-tool-${call.id}`">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-medium">{{ call.tool }}</span>
+                <span class="badge badge-sm badge-outline">{{ call.status }}</span>
+                <span class="text-base-content/70 text-xs">{{ duration(call.durationMs) }}</span>
+                <span class="text-base-content/70 text-xs">{{ when(call.createdDate) }}</span>
+                <button v-if="detail.canControl && shown(call).truncated" type="button" class="btn btn-xs"
+                        :data-testid="`run-tool-full-${call.id}`" @click="fetchFull.mutate(call.id)">
+                  {{ t('askJoobyRuns.detail.showFull') }}
+                </button>
+              </div>
+              <pre class="bg-base-200 mt-1 max-h-40 overflow-auto rounded p-1 text-xs whitespace-pre-wrap" :data-testid="`run-tool-args-${call.id}`">{{ shown(call).arguments }}</pre>
+              <pre class="bg-base-200 mt-1 max-h-40 overflow-auto rounded p-1 text-xs whitespace-pre-wrap">{{ shown(call).result }}</pre>
+              <p v-if="shown(call).truncated" class="text-base-content/60 text-xs">{{ t('askJoobyRuns.detail.cut', {limit: detail.payloadLimit}) }}</p>
+            </article>
+          </div>
+
+          <div v-else-if="tab === 'models'" class="overflow-auto" data-testid="run-models">
+            <table class="table table-sm">
+              <thead class="text-base-content">
+              <tr>
+                <th>{{ t('askJoobyRuns.col.started') }}</th>
+                <th>{{ t('askJoobyRuns.detail.input') }}</th>
+                <th>{{ t('askJoobyRuns.detail.output') }}</th>
+                <th>{{ t('askJoobyRuns.detail.cached') }}</th>
+                <th>{{ t('askJoobyRuns.detail.finish') }}</th>
+                <th>{{ t('askJoobyRuns.col.duration') }}</th>
+                <th>{{ t('askJoobyRuns.detail.firstChunk') }}</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr v-for="call in models" :key="call.id">
+                <td>{{ when(call.createdDate) }}</td>
+                <td>{{ call.inputTokens }}</td>
+                <td>{{ call.outputTokens }}</td>
+                <td>{{ call.cachedInputTokens }}</td>
+                <td>{{ call.finishReason }}</td>
+                <td>{{ duration(call.durationMs) }}</td>
+                <td>{{ duration(call.firstChunkMs) }}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div v-else class="flex flex-col gap-2 text-sm" data-testid="run-findings">
+            <p v-if="detail.findings.length === 0" class="text-base-content/70">{{ t('askJoobyRuns.detail.noFlags') }}</p>
+            <p v-for="(finding, index) in detail.findings" :key="index">
+              <span class="badge badge-sm me-2" :class="healthClass(finding.flag)">{{ t(`askJoobyRuns.health.${finding.flag}`) }}</span>
+              <span class="font-medium">{{ finding.subject }}</span>
+              <span v-if="finding.runId !== null" class="text-base-content/70 ms-2">{{ t('askJoobyRuns.detail.runNumber', {id: finding.runId}) }}</span>
+              <span v-if="finding.count > 1" class="ms-2">{{ `x${finding.count}` }}</span>
+            </p>
+            <h3 v-if="detail.guardRejections.length > 0" class="mt-2 font-semibold">{{ t('askJoobyRuns.detail.guard') }}</h3>
+            <p v-for="(rejection, index) in detail.guardRejections" :key="`g${index}`">
+              {{ rejection.ruleName }} {{ when(rejection.createdDate) }}
+            </p>
+          </div>
+
+          <div v-if="current && tab !== 'path'" class="border-base-300 rounded border p-2 text-sm" data-testid="run-task">
+            <h3 class="font-semibold">{{ t('askJoobyRuns.detail.task') }}</h3>
+            <p class="whitespace-pre-wrap">{{ current.task }}</p>
+            <h3 class="mt-2 font-semibold">{{ t('askJoobyRuns.detail.result') }}</h3>
+            <p class="whitespace-pre-wrap">{{ current.result }}</p>
+            <p v-if="current.truncated" class="text-base-content/60 text-xs">{{ t('askJoobyRuns.detail.cutText') }}</p>
+          </div>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>

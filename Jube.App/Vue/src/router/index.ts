@@ -270,6 +270,18 @@ export function createAppRouter(
             meta: {titleKey: 'nav.adminAskJoobySettings', ...hubMeta('adminAskJoobySettings')},
           },
           {
+            path: '/administration/ask-jooby/runs',
+            name: 'adminAskJoobyRuns',
+            component: () => import('../askjooby/RunMonitorPage.vue'),
+            meta: {titleKey: 'nav.adminAskJoobyRuns', ...hubMeta('adminAskJoobyRuns')},
+          },
+          {
+            path: '/administration/ask-jooby/runs/:rootRunId',
+            name: 'adminAskJoobyRun',
+            component: () => import('../askjooby/RunDetailPage.vue'),
+            meta: {titleKey: 'nav.adminAskJoobyRuns', ...hubMeta('adminAskJoobyRun')},
+          },
+          {
             path: '/administration/sanctions-loader',
             name: 'adminSanctionsLoader',
             component: () => import('../pages/AdminSanctionsLoaderPage.vue'),

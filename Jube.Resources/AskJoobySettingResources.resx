@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>Time allowed for one turn</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>The longest a single message may take, from the moment it is accepted until its answer is complete, counting the whole tree of specialists it sends out. At 70 percent of this the turn is steered to wrap up; at the limit it stops and answers from the evidence gathered so far. Raise it only for analytics turns that legitimately train or query for minutes; lower it to make a wandering turn give up sooner.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>Silence allowed from the main agent</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>How long the main agent may go without producing any output (text, a tool call or a result) before the turn is stopped as hung. A healthy model call returns in seconds, so this catches a stalled provider rather than slow work. Keep it above the slowest single tool call you expect.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Model calls allowed per turn</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>The total number of calls to the language model, across the main agent and every specialist, that one turn may make. Each tool result is followed by another model call, so this is the cleanest measure of how long a turn has been going round in circles. Ordinary turns use 5 to 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>Tool calls allowed per turn</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>The total number of tool calls across the whole turn. A turn that approaches this is almost always searching without converging. Lowering it makes Jooby commit to an answer earlier; raising it lets large investigations run further.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>Specialists that may be sent out per turn</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>How many specialist agents the turn may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>Hand backs allowed per turn</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>How many times specialists may hand the question back because it is not theirs. Repeated hand backs mean the routing and the question disagree, and bouncing between agents never converges.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>Point at which a turn is steered to finish</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>The share of any turn limit at which Jooby is told, once, to stop gathering and answer. It gives the model a chance to finish gracefully before the hard stop. Lower values steer earlier and keep turns tighter.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>Identical calls tolerated</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>How many times the same tool may be called with the same arguments before the turn is treated as looping and steered to answer. Two is aggressive; above 5 a stuck model repeats itself for a long time.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>Depth of specialists calling specialists</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>How many levels deep a specialist may delegate to another specialist. Each level multiplies the cost of a wrong turn. Four allows main agent, specialist, sub specialist and leaf.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>Reasoning iterations for the main agent</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>The most model and tool iterations the main agent may run inside one request before it is cut off. It is a second line of defence behind the per turn call limits.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>Reasoning iterations for a specialist</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>The most iterations a specialist may run for a single task. Specialists have a narrower job than the main agent, so the allowance is smaller.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>Specialists started in one step</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>The most specialists that may be started together in a single parallel step. Above 8 the results are hard to merge and cost rises quickly.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>Silence allowed from a specialist</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>How long a specialist may go without producing output before it is stopped and the main agent is told it went silent. Specialists run long analytics, so this is much larger than the main agent's silence limit.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tokens allowed per turn</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>The weighted token total, input and output across every model call in the turn, after which it is stopped. Cached input counts at the weight below, so a turn that reuses a large prompt prefix is cheap to run. This is a cost ceiling, not a quality control.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>Tokens allowed per specialist</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>The same token ceiling applied to a single specialist, so one specialist cannot spend the whole turn's budget.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>Longest single model reply</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>The most tokens the model may write in one reply. A reply that reaches it is cut off mid sentence and the turn notes a length stop, so keep it comfortably above the longest report you expect.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>Weight of cached input in the token budget</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>How much a cached input token counts against the token budgets compared with a fresh one. At 0.1 a cached token costs a tenth. Setting 1 makes the budget count raw tokens, which is the conservative choice if your provider does not discount cached input.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>Steer toward the retrieved answer before sending out specialists</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>When True, if the main agent has already retrieved documentation that appears to answer the question and tries to send a specialist out anyway, it is told once to answer from what it has. It guards against delegating a question that retrieval has already settled.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>Documents returned by a documentation search</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>How many documentation passages come back from one search. More passages give the model more to ground on but also more to be distracted by, and each is resent on every later model call. Three to five suits most agents.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>Smallest fused search score kept</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>Passages scoring below this after keyword and vector results are fused are dropped. Fused scores are small, so values in the hundredths are normal. Raise it if irrelevant passages keep appearing; lower it if searches return nothing useful.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>Candidates considered before ranking</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>How many passages the search gathers before the reranker picks the best few. A wider pool finds more but costs more reranking.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>Longest candidate passage passed to the reranker</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>Candidates longer than this are truncated before reranking. It bounds the reranking cost; very long passages are rarely the most relevant.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>Text promoted in full from a search</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>The total characters of the best passages that are returned in full rather than as a pointer. It bounds how much each search adds to the context.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>Smallest reranker score kept</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>Documentation searches allowed per turn</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>How many documentation searches one turn may make. A turn that exhausts it has been searching rather than answering.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>Longest tool result shown to the model</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>Tool results longer than this are truncated before the model sees them, with a note. Each result is resent on every later call, so this is the main lever on how large the context grows during a turn.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>Rerank documentation results</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>When True a reranking model reorders the fused search results. Turning it off is cheaper but noticeably less precise.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>Embed every message for later search</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>When True each message is embedded so past conversations can be searched by meaning. Turning it off saves embedding calls but removes semantic history search.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>Half life of remembered facts</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>How quickly a remembered fact loses weight in recall. After this many days a memory counts for half as much. Shorten it for fast moving facts, lengthen it for stable ones.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>Check answers against the evidence</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>When True a second model pass checks each draft answer against the documentation and tool results it was based on, and a failed check triggers one revision. It is the main defence against invented detail and adds a model call.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>Smallest search score used when checking an answer</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>The retrieval floor applied while validating. Higher than the working floor so that only solid evidence can support or contradict a claim.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>Let the validator think before judging</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>When True the validation call uses the model's reasoning mode. It is slower and dearer and rarely changes the verdict.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>Reasoning effort of the validator</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>0 to 3, used only when validator thinking is on. Higher is slower and more thorough.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>Sampling temperature of the validator</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>Keep at 0 so the validator gives the same verdict on the same evidence.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>Offer follow up suggestions</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>When True a final model call proposes follow up questions under each answer. Turn it off to save that call.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>Use the model's reasoning mode for agents</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>When True the main agent and specialists use the model's reasoning mode. It can improve planning and costs substantially more time and tokens. Change it as an experiment, one variable at a time.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>Reasoning effort of agents</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>0 to 3, used only when reasoning mode is on.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>Sampling temperature of agents</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>Left unset the provider's default applies. Lower values make the agents more repeatable; higher values make them more varied and more likely to wander.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>Tell the provider explicitly that reasoning is off</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>When True and reasoning mode is off, the request carries an explicit instruction to disable it, which some providers need because they think by default.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>Reasoning mode for routing and summaries</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>When True the small utility calls, routing, titles and summaries, use reasoning mode. Almost never worth the cost.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>Reasoning effort of routing and summaries</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>0 to 3, used only when utility reasoning is on.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>Record a fingerprint of each prompt prefix</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>When True each model call stores a hash of the start of its prompt so prompt cache misses can be investigated. It is diagnostic and can be left off.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>Show the cached share of the prompt in the cost banner</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>When True the cost banner states how much of the input was served from the prompt cache.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>Show a cost banner under each answer</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>When True each answer shows its token use and cost.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>Length of the message rate window</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>The window in which the message limits below are counted.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>Messages a user may send per window</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>How many messages one user may send within the rate window before being told to slow down.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>Messages a tenant may send per window</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>How many messages all users of one tenant together may send within the rate window.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>Turns a user may run at once</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>How many of one user's turns may be running at the same moment.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>Turns a tenant may run at once</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>How many turns across one tenant may be running at the same moment. It protects the shared model endpoint from a single tenant.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>Tool calls running in parallel</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>How many tool calls one turn may run at the same moment.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>Results returned by a web search</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>How many web pages a web search returns to the model.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>Depth of a web search</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 for a basic search, 2 for an advanced one that reads pages more thoroughly and costs more.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>Whether the search provider writes a summary</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 none, 1 a basic summary, 2 an advanced summary.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>Whether page text is returned</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 none, 1 plain text, 2 markdown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>Results returned by a company search</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>How many companies a company registry search returns to the model.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>Allow agents to run R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>When True agents may write and run R analysis scripts, where an R server is configured.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>Analyse audited chats with a model</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>When True the chat audit export includes a model written analysis of the conversation. Read when the service starts.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>Time allowed for the audit analysis</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>How long the model written analysis of an audited chat may take.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>Reasoning mode for the audit analysis</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>When True the audit analysis uses reasoning mode.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>Reasoning effort of the audit analysis</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>0 to 3, used only when audit analysis reasoning is on.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>Code and data shown to the audit analysis</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>How many characters of code and tool output the audit analysis may read.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby is switched on</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>Whether Ask Jooby is available at all. Read when the service starts.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby may only read</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>When True agents are given no tools that change anything.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>Writes need the user's approval</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>When True every change an agent proposes waits for the user to approve it in the chat. Leave on.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>Chat model endpoint</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>The base address of the chat completion service.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>Chat model key</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>The key for the chat completion service. Never shown.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>Chat model</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>The model that powers the main agent and specialists. Change one variable at a time while measuring.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>Embedding model</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>The model that embeds text for search and routing.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>Embedding endpoint</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>The base address of the embedding service.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>Embedding key</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>The key for the embedding service. Never shown.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>Reranker model</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>The model that reorders search results.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>Reranker endpoint</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>The base address of the reranking service.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>Reranker key</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>The key for the reranking service. Never shown.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>Validation model</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>The model that checks answers against the evidence.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>Validation endpoint</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>The base address of the validation service. Unset means the chat endpoint.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>Validation key</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>The key for the validation service. Never shown.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>Audit analysis model</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>The model that writes the audit analysis.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>Audit analysis endpoint</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>The base address of the audit analysis service. Unset means the chat endpoint.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>Audit analysis key</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>The key for the audit analysis service. Never shown.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>Prompt injection threshold</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>The score at or above which a chat message is refused as a prompt injection.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>Topic boundary check</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>When True chat messages outside Jube's subject matter are refused.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>Web search provider</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 is Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>Web search key</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>The key for the web search provider. Never shown.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>Web search endpoint</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>The address of the web search provider.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>Company registry key</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>The key for the company registry service. Never shown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>Company registry endpoint</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>The address of the company registry service.</value>
+    </data>
+</root>

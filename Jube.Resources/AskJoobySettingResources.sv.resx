@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>Tillåten tid för en tur</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>Längsta tid för ett meddelande, inklusive specialister. Vid 70 procent styrs turen mot avslut, vid gränsen stannar den och svarar utifrån det som samlats.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>Tillåten tystnad från huvudagenten</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>Hur länge huvudagenten får vara utan utdata innan turen stoppas som hängd.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Tillåtna modellanrop per tur</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Totalt antal anrop till språkmodellen i en tur. Bästa måttet på en tur som går i cirklar. Vanligtvis 5 till 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>Tillåtna verktygsanrop per tur</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>Totalt antal verktygsanrop under hela turen. Att närma sig gränsen betyder nästan alltid sökning utan konvergens.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>Specialister som får skickas ut per tur</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>Hur många specialister turen får starta. Var och en är ett eget samtal med modellen. De flesta frågor behöver 0 till 3.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>Tillåtna återlämningar per tur</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>Hur många gånger specialister får lämna tillbaka frågan för att den inte är deras. Upprepade återlämningar betyder att routing och fråga inte stämmer.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>Punkt där en tur styrs mot avslut</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>Hur stor andel av en turgräns som gör att Jooby en gång ombeds sluta samla och svara. Lägre värden styr tidigare.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>Tolererade identiska anrop</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>Hur många gånger samma verktyg får anropas med samma argument innan turen anses loopa och styrs mot svar.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>Djup av specialister som anropar specialister</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>Hur många nivåer en specialist får delegera. Varje nivå multiplicerar kostnaden för ett misstag. Fyra: huvudagent, specialist, underspecialist, löv.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>Resonemangsiterationer för huvudagenten</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>Flest modell- och verktygsiterationer huvudagenten får köra per begäran. Andra försvarslinjen bakom turgränserna.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>Resonemangsiterationer för en specialist</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>Flest iterationer en specialist får köra för en uppgift. Uppdraget är snävare, så ramen är mindre.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>Specialister som startas i ett steg</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>Flest specialister som startas samtidigt i ett parallellt steg. Över 8 är resultaten svåra att slå ihop och kostnaden stiger.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>Tillåten tystnad från en specialist</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>Hur länge en specialist får vara utan utdata innan den stoppas och huvudagenten underrättas. Mycket längre eftersom analyser tar tid.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tillåtna tokens per tur</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>Viktad tokensumma, in och ut, över alla anrop i turen, varefter den stoppas. Ett kostnadstak, inte en kvalitetskontroll.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>Tillåtna tokens per specialist</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>Samma tokentak för en enskild specialist så att den inte gör slut på hela turens budget.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>Längsta enskilda modellsvar</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>Flest tokens modellen skriver i ett svar. Ett svar som når gränsen klipps mitt i en mening, så håll den över den längsta rapporten.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>Vikt för cachad indata i tokenbudgeten</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>Hur mycket en cachad token räknas i budgetarna jämfört med en ny. Vid 0,1 en tiondel. 1 räknar råa tokens.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>Styr mot det hämtade svaret innan specialister skickas</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>Om huvudagenten redan hämtat dokumentation som svarar men ändå skickar en specialist, uppmanas den en gång att svara med det den har.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>Dokument som returneras av en dokumentationssökning</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>Hur många avsnitt en sökning ger tillbaka. Fler ger mer underlag men också mer distraktion, och varje avsnitt skickas om i varje senare anrop.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>Lägsta bevarade sammanslagna sökpoäng</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>Avsnitt med sammanslagen poäng under detta tas bort. Poängen är små, hundradelar är normalt.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>Kandidater som beaktas före rangordning</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>Hur många avsnitt sökningen samlar innan omrangeraren väljer de bästa. Ett bredare fält hittar mer men kostar mer.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>Längsta kandidatavsnitt till omrangeraren</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>Längre kandidater kortas före omrangering. Begränsar kostnaden; mycket långa avsnitt är sällan mest relevanta.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>Text som lyfts fram i sin helhet från en sökning</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>Totalt antal tecken för de bästa avsnitten som returneras i sin helhet i stället för som pekare. Begränsar vad varje sökning tillför kontexten.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>Lägsta bevarade omrangerarpoäng</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>Avsnitt med lägre omrangerarpoäng tas bort. Standardvärdet -100 tar inte bort något, så en sökning ger alltid sina bästa avsnitt även när inget är relevant.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>Tillåtna dokumentationssökningar per tur</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>Hur många dokumentationssökningar en tur får göra. En tur som tömmer dem har sökt i stället för att svara.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>Längsta verktygsresultat som visas för modellen</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>Längre resultat kortas innan modellen ser dem. Varje resultat skickas om i varje senare anrop, så detta är huvudreglaget för kontextens storlek.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>Omrangera dokumentationsresultat</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>När det är på ordnar en modell om de sammanslagna resultaten. Att stänga av är billigare men mindre träffsäkert.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>Bädda in varje meddelande för senare sökning</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>När det är på bäddas varje meddelande in så att tidigare samtal kan sökas på betydelse. Att stänga av sparar anrop men tar bort semantisk sökning.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>Halveringstid för minnesfakta</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>Hur snabbt ett minnesfaktum tappar vikt vid återkallning. Efter så många dagar räknas det som hälften.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>Kontrollera svar mot belägg</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>När det är på kontrollerar ett andra modellpass varje utkast mot dokumentationen och verktygsresultaten, ett misslyckande ger en revision. Främsta försvaret mot påhittade detaljer; lägger till ett anrop.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>Lägsta sökpoäng som används vid kontroll av svar</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>Hämtningsgolvet vid validering. Högre än arbetsgolvet så att bara solida belägg kan stödja eller motsäga ett påstående.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>Låt kontrollanten tänka före bedömningen</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>När det är på använder valideringsanropet resonemangsläge. Långsammare och dyrare, ändrar sällan utfallet.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>Resonemangsansträngning för kontrollanten</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>0 till 3, används bara när kontrollantens tänkande är på. Högre är långsammare och grundligare.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>Samplingstemperatur för kontrollanten</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>Behåll 0 så att kontrollanten ger samma utfall på samma belägg.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>Erbjud uppföljningsförslag</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>När det är på föreslår ett sista modellanrop uppföljningsfrågor under varje svar. Stäng av för att spara anropet.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>Använd modellens resonemangsläge för agenter</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>När det är på använder huvudagenten och specialisterna resonemangsläge. Kan förbättra planeringen men kostar betydligt mer tid och tokens. Prova en variabel i taget.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>Resonemangsansträngning för agenter</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>0 till 3, används bara när resonemangsläge är på.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>Samplingstemperatur för agenter</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>Om det lämnas orört gäller leverantörens standard. Lägre är mer repeterbart, högre mer varierat och benäget att ströva.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>Tala uttryckligen om för leverantören att resonemang är av</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>När det är på och resonemang är av bär begäran en uttrycklig instruktion att stänga av det, vilket vissa leverantörer behöver.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>Resonemangsläge för routing och sammanfattningar</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>När det är på använder de små hjälpanropen (routing, titlar, sammanfattningar) resonemangsläge. Nästan aldrig värt det.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>Resonemangsansträngning för routing och sammanfattningar</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>0 till 3, används bara när hjälpresonemang är på.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>Registrera ett fingeravtryck av varje promptprefix</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>När det är på lagrar varje anrop en hash av promptens början för att utreda cachemissar. Diagnostiskt, kan lämnas av.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>Visa den cachade andelen av prompten i kostnadsbannern</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>När det är på anger kostnadsbannern hur stor del av indata som kom från promptcachen.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>Visa en kostnadsbanner under varje svar</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>När det är på visar varje svar sin tokenanvändning och kostnad.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>Längd på meddelandefönstret</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>Fönstret inom vilket meddelandegränserna nedan räknas.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>Meddelanden en användare får skicka per fönster</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>Hur många meddelanden en användare får skicka i fönstret innan hen ombeds sakta ned.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>Meddelanden en hyresgäst får skicka per fönster</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>Hur många meddelanden alla användare hos en hyresgäst tillsammans får skicka i fönstret.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>Turer en användare får köra samtidigt</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>Hur många av en användares turer som får pågå samtidigt.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>Turer en hyresgäst får köra samtidigt</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>Hur många av en hyresgästs turer som får pågå samtidigt. Skyddar den delade modellslutpunkten från en enskild hyresgäst.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>Verktygsanrop som körs parallellt</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>Hur många verktygsanrop en tur får köra samtidigt.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>Resultat som returneras av en webbsökning</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>Hur många webbsidor en webbsökning ger tillbaka till modellen.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>Djup på en webbsökning</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 för en grundläggande sökning, 2 för en avancerad som läser sidor grundligare och kostar mer.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>Om sökleverantören skriver en sammanfattning</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 ingen, 1 en grundläggande sammanfattning, 2 en avancerad.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>Om sidtext returneras</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 ingen, 1 ren text, 2 markdown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>Resultat som returneras av en företagssökning</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>Hur många företag en sökning i registret ger tillbaka till modellen.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>Tillåt agenter att köra R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>När det är på får agenter skriva och köra R-analysskript där en R-server är konfigurerad.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>Analysera granskade chattar med en modell</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>När det är på innehåller chattgranskningens export en modellskriven analys. Läses när tjänsten startar.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>Tillåten tid för granskningsanalysen</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>Hur lång tid den modellskrivna analysen av en granskad chatt får ta.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>Resonemangsläge för granskningsanalysen</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>När det är på använder granskningsanalysen resonemangsläge.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>Resonemangsansträngning för granskningsanalysen</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>0 till 3, används bara när granskningsanalysens resonemang är på.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>Kod och data som visas för granskningsanalysen</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>Hur många tecken kod och verktygsutdata granskningsanalysen får läsa.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby är påslaget</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>Om Ask Jooby alls är tillgängligt. Läses när tjänsten startar.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby får bara läsa</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>När det är på får agenter inga verktyg som ändrar något.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>Skrivningar kräver användarens godkännande</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>När det är på väntar varje ändring en agent föreslår på användarens godkännande i chatten. Låt det vara på.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för chattmodellen</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för chattkompletteringstjänsten.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>Nyckel för chattmodellen</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för chattkompletteringstjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>Chattmodell</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>Modellen som driver huvudagenten och specialisterna. Ändra en variabel i taget medan du mäter.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>Inbäddningsmodell</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>Modellen som bäddar in text för sökning och routing.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för inbäddning</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för inbäddningstjänsten.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>Inbäddningsnyckel</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för inbäddningstjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>Omrangeringsmodell</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>Modellen som ordnar om sökresultat.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för omrangering</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för omrangeringstjänsten.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>Omrangeringsnyckel</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för omrangeringstjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>Valideringsmodell</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>Modellen som kontrollerar svar mot belägg.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för validering</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för valideringstjänsten. Orörd betyder chattens adress.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>Valideringsnyckel</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för valideringstjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>Granskningsanalysmodell</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>Modellen som skriver granskningsanalysen.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för granskningsanalys</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för granskningsanalystjänsten. Orörd betyder chattens adress.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>Granskningsanalysnyckel</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för granskningsanalystjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>Tröskel för promptinjektion</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>Poängen vid eller över vilken ett chattmeddelande vägras som promptinjektion.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>Ämnesgränskontroll</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>När det är på vägras chattmeddelanden utanför Jubes ämnesområde.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>Leverantör av webbsökning</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 är Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>Webbsökningsnyckel</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för webbsökleverantören. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för webbsökning</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för webbsökleverantören.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>Företagsregisternyckel</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>Nyckeln för företagsregistertjänsten. Visas aldrig.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>Slutpunkt för företagsregister</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>Basadressen för företagsregistertjänsten.</value>
+    </data>
+</root>

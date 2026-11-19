@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>ایک ٹرن کے لیے اجازت شدہ وقت</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>ایک پیغام کا زیادہ سے زیادہ وقت، ماہرین سمیت۔ 70 فیصد پر ٹرن کو ختم کرنے کی ہدایت ملتی ہے، حد پر وہ رک کر جمع شدہ شواہد سے جواب دیتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>مرکزی ایجنٹ سے اجازت شدہ خاموشی</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>مرکزی ایجنٹ بغیر آؤٹ پٹ کے کتنی دیر رہ سکتا ہے، پھر ٹرن اٹکا ہوا سمجھ کر روکا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>فی ٹرن اجازت شدہ ماڈل کالز</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>ایک ٹرن میں زبان کے ماڈل کو کل کالز۔ ٹرن کے چکر کاٹنے کا بہترین پیمانہ۔ عام طور پر 5 سے 30۔</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>فی ٹرن اجازت شدہ ٹول کالز</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>پورے ٹرن میں ٹول کالز کی کل تعداد۔ اس کے قریب پہنچنا تقریباً ہمیشہ بے نتیجہ تلاش کی علامت ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>فی ٹرن بھیجے جا سکنے والے ماہرین</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>ٹرن کتنے ماہر شروع کر سکتا ہے۔ ہر ایک ماڈل سے الگ گفتگو ہے۔ زیادہ تر سوالات کو 0 سے 3 چاہئیں۔</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>فی ٹرن اجازت شدہ واپسیاں</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>ماہرین کتنی بار سوال واپس کر سکتے ہیں کیونکہ وہ ان کا نہیں۔ بار بار واپسی روٹنگ اور سوال کی عدم مطابقت ہے۔</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>وہ مقام جہاں ٹرن کو ختم کرنے کی ہدایت ملتی ہے</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>کسی ٹرن حد کا وہ حصہ جس پر Jooby سے ایک بار جمع کرنا بند کر کے جواب دینے کو کہا جاتا ہے۔ کم قدر جلد ہدایت دیتی ہے۔</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>برداشت کی جانے والی یکساں کالز</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>ایک ہی ٹول کو یکساں دلائل کے ساتھ کتنی بار بلایا جا سکتا ہے، پھر ٹرن کو لوپ مان کر جواب کی طرف ہدایت دی جاتی ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>ماہرین کے ماہرین کو بلانے کی گہرائی</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>ایک ماہر کتنی سطح تک سونپ سکتا ہے۔ ہر سطح غلطی کی لاگت بڑھاتی ہے۔ چار: مرکزی ایجنٹ، ماہر، ذیلی ماہر، پتا۔</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>مرکزی ایجنٹ کی استدلالی تکرارات</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>ایک درخواست میں مرکزی ایجنٹ کی زیادہ سے زیادہ ماڈل اور ٹول تکرارات۔ ٹرن حدود کے پیچھے دوسری دفاعی لکیر۔</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>ماہر کی استدلالی تکرارات</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>ایک کام کے لیے ماہر کی زیادہ سے زیادہ تکرارات۔ اس کا کام محدود ہے اس لیے حد چھوٹی ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>ایک مرحلے میں شروع کیے گئے ماہرین</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>ایک متوازی مرحلے میں ایک ساتھ زیادہ سے زیادہ ماہرین۔ 8 سے اوپر نتائج جوڑنا مشکل اور لاگت تیزی سے بڑھتی ہے۔</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>ماہر سے اجازت شدہ خاموشی</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>ماہر بغیر آؤٹ پٹ کے کتنی دیر رہ سکتا ہے، پھر اسے روک کر مرکزی ایجنٹ کو بتایا جاتا ہے۔ کافی بڑی کیونکہ تجزیے طویل ہوتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>فی ٹرن اجازت شدہ ٹوکن</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>ٹرن کی تمام کالز پر ان پٹ اور آؤٹ پٹ ٹوکنز کا وزنی مجموعہ جس کے بعد وہ رکتا ہے۔ لاگت کی حد، معیار کی نہیں۔</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>فی ماہر اجازت شدہ ٹوکن</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>یہی ٹوکن حد ایک ماہر پر، تاکہ وہ ٹرن کا پورا بجٹ خرچ نہ کر دے۔</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>ماڈل کا سب سے طویل ایک جواب</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>ایک جواب میں ماڈل کے زیادہ سے زیادہ ٹوکن۔ جو جواب اس تک پہنچے وہ جملے کے بیچ کٹ جاتا ہے، اس لیے متوقع سب سے طویل رپورٹ سے اوپر رکھیں۔</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>ٹوکن بجٹ میں کیشڈ ان پٹ کا وزن</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>بجٹ میں کیشڈ ٹوکن نئے کے مقابلے میں کتنا گنا جاتا ہے۔ 0.1 پر دسواں حصہ۔ 1 خام ٹوکن گنتا ہے۔</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>ماہرین بھیجنے سے پہلے حاصل شدہ جواب کی طرف ہدایت</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>اگر مرکزی ایجنٹ جواب دینے والی دستاویزات پا کر بھی ماہر بھیجے تو اسے ایک بار اپنے پاس موجود سے جواب دینے کو کہا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>دستاویزی تلاش سے لوٹائی گئی دستاویزات</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>ایک تلاش سے کتنے حصے لوٹتے ہیں۔ زیادہ حصے یعنی زیادہ بنیاد اور بھٹکاؤ، اور ہر حصہ بعد کی ہر کال میں دوبارہ بھیجا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>رکھا گیا سب سے چھوٹا مشترکہ تلاش اسکور</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>ملانے کے بعد جن حصوں کا اسکور اس سے کم ہو وہ ہٹا دیے جاتے ہیں۔ اسکور چھوٹے ہوتے ہیں، سویں حصے عام ہیں۔</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>درجہ بندی سے پہلے زیر غور امیدوار</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>درجہ بندی کنندہ کے چننے سے پہلے تلاش کتنے حصے جمع کرتی ہے۔ وسیع ذخیرہ زیادہ پاتا ہے مگر مہنگا ہے۔</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>درجہ بندی کنندہ کو دیا گیا سب سے طویل امیدوار حصہ</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>اس سے طویل امیدوار دوبارہ درجہ بندی سے پہلے کاٹ دیے جاتے ہیں۔ لاگت محدود کرتا ہے؛ بہت طویل حصے شاذ ہی سب سے متعلقہ ہوتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>تلاش سے مکمل طور پر آگے لایا گیا متن</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>بہترین حصوں کے کل حروف جو اشارے کے بجائے مکمل لوٹتے ہیں۔ ہر تلاش سیاق میں کتنا جوڑتی ہے، اسے محدود کرتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>رکھا گیا سب سے چھوٹا درجہ بندی کنندہ اسکور</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>جن حصوں کو درجہ بندی کنندہ اس سے کم اسکور دے وہ ہٹ جاتے ہیں۔ طے شدہ -100 کچھ نہیں ہٹاتا، اس لیے تلاش ہمیشہ بہترین حصے لوٹاتی ہے چاہے کوئی متعلقہ نہ ہو۔</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>فی ٹرن اجازت شدہ دستاویزی تلاشیں</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>ایک ٹرن کتنی دستاویزی تلاشیں کر سکتا ہے۔ جو ختم کر دے وہ جواب دینے کے بجائے تلاش کر رہا تھا۔</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>ماڈل کو دکھایا گیا سب سے طویل ٹول نتیجہ</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>اس سے طویل نتائج ماڈل کے دیکھنے سے پہلے کاٹ دیے جاتے ہیں۔ ہر نتیجہ بعد کی ہر کال میں دوبارہ بھیجا جاتا ہے، اس لیے یہ سیاق کے حجم کا بنیادی ذریعہ ہے۔</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>دستاویزی نتائج کی دوبارہ درجہ بندی</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>فعال ہونے پر ایک ماڈل مشترکہ نتائج کو دوبارہ ترتیب دیتا ہے۔ بند کرنا سستا ہے مگر کم درست۔</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>ہر پیغام کو بعد کی تلاش کے لیے ایمبیڈ کریں</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>فعال ہونے پر ہر پیغام ایمبیڈ ہوتا ہے تاکہ پرانی گفتگو معنی سے تلاش ہو سکے۔ بند کرنے سے کالز بچتی ہیں مگر معنوی تلاش ختم ہو جاتی ہے۔</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>یاد رکھے گئے حقائق کی نصف عمر</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>یاد رکھا گیا حقیقت یاد کرتے وقت کتنی تیزی سے وزن کھوتا ہے۔ اتنے دنوں بعد وہ آدھا گنا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>جوابات کو شواہد سے جانچیں</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>فعال ہونے پر دوسرا ماڈل پاس ہر مسودے کو دستاویزات اور ٹول نتائج سے جانچتا ہے، ناکامی پر ایک نظرثانی ہوتی ہے۔ گھڑی تفصیلات کے خلاف بنیادی دفاع؛ ایک کال بڑھاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>جواب جانچتے وقت استعمال ہونے والا سب سے چھوٹا تلاش اسکور</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>توثیق کے دوران بازیابی کی حد۔ کام کی حد سے بلند، تاکہ صرف ٹھوس شواہد دعوے کی تائید یا تردید کریں۔</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>توثیق کنندہ کو فیصلے سے پہلے سوچنے دیں</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>فعال ہونے پر توثیقی کال استدلالی موڈ استعمال کرتی ہے۔ سست اور مہنگا، فیصلہ شاذ ہی بدلتا ہے۔</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>توثیق کنندہ کی استدلالی کوشش</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>0 سے 3، صرف تب جب توثیق کنندہ کی سوچ فعال ہو۔ زیادہ قدر سست اور زیادہ مکمل ہے۔</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>توثیق کنندہ کا سیمپلنگ درجہ حرارت</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>0 پر رکھیں تاکہ توثیق کنندہ ایک ہی شواہد پر ایک ہی فیصلہ دے۔</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>فالو اپ تجاویز پیش کریں</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>فعال ہونے پر آخری ماڈل کال ہر جواب کے نیچے فالو اپ سوالات تجویز کرتی ہے۔ کال بچانے کے لیے بند کریں۔</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>ایجنٹس کے لیے ماڈل کا استدلالی موڈ استعمال کریں</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>فعال ہونے پر مرکزی ایجنٹ اور ماہرین استدلالی موڈ استعمال کرتے ہیں۔ منصوبہ بندی بہتر کر سکتا ہے مگر کہیں زیادہ وقت اور ٹوکن لیتا ہے۔ ایک وقت میں ایک متغیر آزمائیں۔</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>ایجنٹس کی استدلالی کوشش</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>0 سے 3، صرف تب جب استدلالی موڈ فعال ہو۔</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>ایجنٹس کا سیمپلنگ درجہ حرارت</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>غیر سیٹ ہونے پر فراہم کنندہ کی طے شدہ قدر لاگو ہوتی ہے۔ کم قدر زیادہ دہرائی جانے والی، زیادہ قدر متنوع اور بھٹکنے والی۔</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>فراہم کنندہ کو صراحتاً بتائیں کہ استدلال بند ہے</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>فعال اور استدلال بند ہونے پر درخواست میں اسے بند کرنے کی صریح ہدایت جاتی ہے، جو بعض فراہم کنندگان کو چاہیے جو ڈیفالٹ سوچتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>روٹنگ اور خلاصوں کے لیے استدلالی موڈ</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>فعال ہونے پر چھوٹی معاون کالز (روٹنگ، عنوانات، خلاصے) استدلالی موڈ استعمال کرتی ہیں۔ تقریباً کبھی قابل قدر نہیں۔</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>روٹنگ اور خلاصوں کی استدلالی کوشش</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>0 سے 3، صرف تب جب معاون استدلال فعال ہو۔</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>ہر پرامپٹ کے آغاز کا فنگر پرنٹ درج کریں</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>فعال ہونے پر ہر کال پرامپٹ کے آغاز کا ہیش رکھتی ہے تاکہ کیش مس کی تحقیق ہو سکے۔ تشخیصی، بند چھوڑا جا سکتا ہے۔</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>لاگت بینر میں پرامپٹ کا کیشڈ حصہ دکھائیں</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>فعال ہونے پر لاگت بینر بتاتا ہے کہ ان پٹ کا کتنا حصہ پرامپٹ کیش سے آیا۔</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>ہر جواب کے نیچے لاگت بینر دکھائیں</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>فعال ہونے پر ہر جواب اپنا ٹوکن استعمال اور لاگت دکھاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>پیغام شرح ونڈو کی لمبائی</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>وہ ونڈو جس میں نیچے کی پیغام حدیں گنی جاتی ہیں۔</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>فی ونڈو صارف کتنے پیغام بھیج سکتا ہے</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>ایک صارف ونڈو میں کتنے پیغام بھیج سکتا ہے، پھر اسے رفتار کم کرنے کو کہا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>فی ونڈو ٹیننٹ کتنے پیغام بھیج سکتا ہے</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>ایک ٹیننٹ کے تمام صارفین مل کر ونڈو میں کتنے پیغام بھیج سکتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>صارف بیک وقت کتنے ٹرن چلا سکتا ہے</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>ایک صارف کے کتنے ٹرن ایک ہی وقت میں چل سکتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>ٹیننٹ بیک وقت کتنے ٹرن چلا سکتا ہے</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>ایک ٹیننٹ کے کتنے ٹرن ایک ساتھ چل سکتے ہیں۔ مشترکہ ماڈل اینڈ پوائنٹ کو ایک ٹیننٹ سے بچاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>متوازی چلنے والی ٹول کالز</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>ایک ٹرن ایک ہی وقت میں کتنی ٹول کالز چلا سکتا ہے۔</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>ویب تلاش سے لوٹائے گئے نتائج</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>ایک ویب تلاش ماڈل کو کتنے ویب صفحات لوٹاتی ہے۔</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>ویب تلاش کی گہرائی</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 بنیادی تلاش کے لیے، 2 اعلیٰ کے لیے جو صفحات زیادہ گہرائی سے پڑھتی اور مہنگی ہے۔</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>کیا تلاش فراہم کنندہ خلاصہ لکھتا ہے</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 کوئی نہیں، 1 بنیادی خلاصہ، 2 اعلیٰ خلاصہ۔</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>کیا صفحے کا متن لوٹایا جاتا ہے</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 کوئی نہیں، 1 سادہ متن، 2 مارک ڈاؤن۔</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>کمپنی تلاش سے لوٹائے گئے نتائج</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>کمپنی رجسٹری تلاش ماڈل کو کتنی کمپنیاں لوٹاتی ہے۔</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>ایجنٹس کو R چلانے کی اجازت دیں</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>فعال ہونے پر ایجنٹس R تجزیاتی اسکرپٹس لکھ اور چلا سکتے ہیں جہاں R سرور ترتیب دیا گیا ہو۔</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>آڈٹ شدہ چیٹس کا ماڈل سے تجزیہ</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>فعال ہونے پر چیٹ آڈٹ برآمد میں ماڈل کا لکھا تجزیہ شامل ہوتا ہے۔ سروس شروع ہونے پر پڑھا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>آڈٹ تجزیے کے لیے اجازت شدہ وقت</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>آڈٹ شدہ چیٹ کا ماڈل کا لکھا تجزیہ کتنا وقت لے سکتا ہے۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>آڈٹ تجزیے کے لیے استدلالی موڈ</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>فعال ہونے پر آڈٹ تجزیہ استدلالی موڈ استعمال کرتا ہے۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>آڈٹ تجزیے کی استدلالی کوشش</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>0 سے 3، صرف تب جب آڈٹ تجزیے کا استدلال فعال ہو۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>آڈٹ تجزیے کو دکھایا گیا کوڈ اور ڈیٹا</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>آڈٹ تجزیہ کوڈ اور ٹول آؤٹ پٹ کے کتنے حروف پڑھ سکتا ہے۔</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby فعال ہے</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>آیا Ask Jooby دستیاب ہے یا نہیں۔ سروس شروع ہونے پر پڑھا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby صرف پڑھ سکتا ہے</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>فعال ہونے پر ایجنٹس کو کچھ بھی بدلنے والے ٹولز نہیں دیے جاتے۔</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>تحریر کے لیے صارف کی منظوری درکار ہے</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>فعال ہونے پر ایجنٹ کی ہر تجویز کردہ تبدیلی چیٹ میں صارف کی منظوری کا انتظار کرتی ہے۔ فعال رکھیں۔</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>چیٹ ماڈل اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>چیٹ تکمیل سروس کا بنیادی پتا۔</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>چیٹ ماڈل کلید</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>چیٹ تکمیل سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>چیٹ ماڈل</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>وہ ماڈل جو مرکزی ایجنٹ اور ماہرین کو چلاتا ہے۔ پیمائش کے دوران ایک وقت میں ایک متغیر بدلیں۔</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>ایمبیڈنگ ماڈل</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>وہ ماڈل جو تلاش اور روٹنگ کے لیے متن ایمبیڈ کرتا ہے۔</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>ایمبیڈنگ اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>ایمبیڈنگ سروس کا بنیادی پتا۔</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>ایمبیڈنگ کلید</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>ایمبیڈنگ سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>درجہ بندی کنندہ ماڈل</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>وہ ماڈل جو تلاش کے نتائج کو دوبارہ ترتیب دیتا ہے۔</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>درجہ بندی کنندہ اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>دوبارہ درجہ بندی سروس کا بنیادی پتا۔</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>درجہ بندی کنندہ کلید</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>دوبارہ درجہ بندی سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>توثیق ماڈل</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>وہ ماڈل جو جوابات کو شواہد سے جانچتا ہے۔</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>توثیق اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>توثیق سروس کا بنیادی پتا۔ غیر سیٹ ہونے کا مطلب چیٹ کا پتا۔</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>توثیق کلید</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>توثیق سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>آڈٹ تجزیہ ماڈل</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>وہ ماڈل جو آڈٹ تجزیہ لکھتا ہے۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>آڈٹ تجزیہ اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>آڈٹ تجزیہ سروس کا بنیادی پتا۔ غیر سیٹ ہونے کا مطلب چیٹ کا پتا۔</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>آڈٹ تجزیہ کلید</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>آڈٹ تجزیہ سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>پرامپٹ انجیکشن کی حد</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>وہ اسکور جس پر یا اس سے اوپر چیٹ پیغام پرامپٹ انجیکشن کے طور پر مسترد ہوتا ہے۔</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>موضوعی حد کی جانچ</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>فعال ہونے پر Jube کے موضوع سے باہر کے چیٹ پیغامات مسترد ہوتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>ویب تلاش فراہم کنندہ</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 کا مطلب Tavily ہے۔</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>ویب تلاش کلید</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>ویب تلاش فراہم کنندہ کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>ویب تلاش اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>ویب تلاش فراہم کنندہ کا بنیادی پتا۔</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>کمپنی رجسٹری کلید</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>کمپنی رجسٹری سروس کی کلید۔ کبھی نہیں دکھائی جاتی۔</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>کمپنی رجسٹری اینڈ پوائنٹ</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>کمپنی رجسٹری سروس کا بنیادی پتا۔</value>
+    </data>
+</root>

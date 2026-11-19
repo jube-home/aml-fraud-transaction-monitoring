@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>ერთი ბიჯისთვის დაშვებული დრო</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>ერთი შეტყობინების მაქსიმალური დრო სპეციალისტების ჩათვლით. 70%-ზე ბიჯს დასრულება ეთქმის, ლიმიტზე ჩერდება და შეგროვებულით პასუხობს.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>მთავარი აგენტის დაშვებული სიჩუმე</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>რამდენ ხანს შეიძლება მთავარმა აგენტმა არაფერი გამოიტანოს, სანამ ბიჯი გაჭედილად გაჩერდება.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>ბიჯზე დაშვებული მოდელის გამოძახებები</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>ბიჯში ენობრივი მოდელის გამოძახებების ჯამი. ციკლში ტრიალის საუკეთესო საზომია. ჩვეულებრივ 5-30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>ბიჯზე დაშვებული ინსტრუმენტების გამოძახებები</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>მთელ ბიჯში ინსტრუმენტების გამოძახებების ჯამი. მასთან მიახლოება თითქმის ყოველთვის უშედეგო ძიებას ნიშნავს.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>ბიჯზე გასაგზავნი სპეციალისტები</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>ბიჯს სულ რამდენი სპეციალისტის გაშვება შეუძლია. თითოეული მოდელთან ცალკე საუბარია. უმეტეს კითხვას 0-3 სჭირდება.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>ბიჯზე დაშვებული დაბრუნებები</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>რამდენჯერ შეუძლიათ სპეციალისტებს კითხვის დაბრუნება, რადგან მათი არ არის. განმეორება მარშრუტიზაციისა და კითხვის შეუსაბამობაა.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>წერტილი, სადაც ბიჯს დასრულება ეთქმის</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>ბიჯის ლიმიტის ის წილი, რომელზეც Jooby-ს ერთხელ ეუბნებიან შეგროვების შეწყვეტასა და პასუხს. დაბალი უფრო ადრეა.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>დაშვებული იდენტური გამოძახებები</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>რამდენჯერ შეიძლება იგივე ინსტრუმენტი იგივე არგუმენტებით გამოიძახონ, სანამ ბიჯი ციკლურად ჩაითვლება და პასუხისკენ მიმართავენ.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>სპეციალისტების მიერ სპეციალისტების გამოძახების სიღრმე</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>რამდენ დონეზე შეუძლია სპეციალისტს გადაცემა. ყოველი დონე შეცდომის ფასს ზრდის. ოთხი: მთავარი აგენტი, სპეციალისტი, ქვესპეციალისტი, ფოთოლი.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>მთავარი აგენტის მსჯელობის იტერაციები</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>მთავარი აგენტის მოდელისა და ინსტრუმენტის იტერაციების მაქსიმუმი ერთ მოთხოვნაში. ბიჯის ლიმიტების მიღმა მეორე დაცვაა.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>სპეციალისტის მსჯელობის იტერაციები</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>სპეციალისტის იტერაციების მაქსიმუმი ერთ დავალებაზე. მისი საქმე უფრო ვიწროა, ამიტომ ლიმიტი მცირეა.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>ერთ ნაბიჯში გაშვებული სპეციალისტები</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>პარალელურ ნაბიჯში ერთად გასაშვები სპეციალისტების მაქსიმუმი. 8-ზე მეტზე შედეგების გაერთიანება ჭირს და ღირებულება იზრდება.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>სპეციალისტის დაშვებული სიჩუმე</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>რამდენ ხანს შეიძლება სპეციალისტი უმოქმედოდ იყოს, სანამ გაჩერდება და მთავარ აგენტს შეატყობინებენ. გაცილებით დიდია, რადგან ანალიზები გრძელია.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>ბიჯზე დაშვებული ტოკენები</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>ბიჯის ყველა გამოძახებაზე შეწონილი ტოკენების ჯამი, რის შემდეგაც ჩერდება. ღირებულების ზღვარია, არა ხარისხის.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>სპეციალისტზე დაშვებული ტოკენები</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>იგივე ტოკენების ზღვარი ერთ სპეციალისტზე, რომ ბიჯის მთელი ბიუჯეტი არ დახარჯოს.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>მოდელის ყველაზე გრძელი პასუხი</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>მაქსიმუმი ტოკენებისა ერთ პასუხში. მასზე მისული პასუხი წინადადების შუაში წყდება, ამიტომ უგრძეს მოსალოდნელ ანგარიშზე მაღლა დატოვეთ.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>ქეშირებული შესატანის წონა ტოკენების ბიუჯეტში</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>რამდენად ითვლება ქეშირებული ტოკენი ბიუჯეტებში ახალთან შედარებით. 0.1-ზე მეათედი. 1 ნედლ ტოკენებს ითვლის.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>სპეციალისტების გაგზავნამდე მიღებული პასუხისკენ მიმართვა</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>თუ მთავარმა აგენტმა პასუხის მომცემი დოკუმენტაცია უკვე მიიღო და მაინც აგზავნის სპეციალისტს, ერთხელ ეუბნებიან, ხელთ არსებულით უპასუხოს.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>დოკუმენტაციის ძიებით დაბრუნებული დოკუმენტები</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>რამდენი ნაწყვეტი ბრუნდება ერთი ძიებიდან. მეტი ნიშნავს მეტ საფუძველსა და გაფანტვას, თითოეული კი ყოველ მომდევნო გამოძახებაში თავიდან იგზავნება.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>შენარჩუნებული უმცირესი გაერთიანებული ძიების ქულა</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>გაერთიანების შემდეგ ამაზე დაბალი ქულის ნაწყვეტები იშლება. ქულები მცირეა, მეასედები ნორმალურია.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>რანჟირებამდე განხილული კანდიდატები</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>რამდენ ნაწყვეტს აგროვებს ძიება, სანამ გადამრანჟირებელი საუკეთესოებს აირჩევს. ფართო გუნდი მეტს პოულობს, მაგრამ უფრო ძვირია.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>გადამრანჟირებელს გადაცემული უგრძესი კანდიდატი ნაწყვეტი</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>ამაზე გრძელი კანდიდატები გადარანჟირებამდე იკვეცება. ზღუდავს ღირებულებას; ძალიან გრძელი ნაწყვეტები იშვიათად არის ყველაზე რელევანტური.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>ძიებიდან სრულად გამოტანილი ტექსტი</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>საუკეთესო ნაწყვეტების სიმბოლოების ჯამი, რომლებიც მაჩვენებლის ნაცვლად სრულად ბრუნდება. ზღუდავს, რამდენს უმატებს ძიება კონტექსტს.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>შენარჩუნებული უმცირესი გადამრანჟირებლის ქულა</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>გადამრანჟირებლის მიერ ამაზე დაბალი ქულის ნაწყვეტები იშლება. ნაგულისხმევი -100 არაფერს შლის, ამიტომ ძიება ყოველთვის საუკეთესოებს აბრუნებს, თუნდაც არარელევანტურს.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>ბიჯზე დაშვებული დოკუმენტაციის ძიებები</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>რამდენი ძიება შეუძლია ერთ ბიჯს. ვინც ამოწურავს, პასუხის ნაცვლად ეძებდა.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>მოდელისთვის ნაჩვენები უგრძესი ინსტრუმენტის შედეგი</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>ამაზე გრძელი შედეგები მოდელის დანახვამდე იკვეცება. ყოველი შედეგი ყოველ მომდევნო გამოძახებაში თავიდან იგზავნება, ამიტომ ეს კონტექსტის ზომის მთავარი ბერკეტია.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>დოკუმენტაციის შედეგების გადარანჟირება</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>ჩართვისას გადარანჟირების მოდელი გაერთიანებულ შედეგებს თავიდან აწესრიგებს. გამორთვა იაფია, მაგრამ ნაკლებად ზუსტი.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>ყოველი შეტყობინების ჩაშენება მოგვიანებითი ძიებისთვის</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>ჩართვისას ყოველი შეტყობინება ჩაიშენება, რათა ძველი საუბრები მნიშვნელობით მოიძებნოს. გამორთვა გამოძახებებს ზოგავს, მაგრამ სემანტიკურ ძიებას აკლებს.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>დამახსოვრებული ფაქტების ნახევარგამოყოფის პერიოდი</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>რამდენად სწრაფად კარგავს დამახსოვრებული ფაქტი წონას გახსენებისას. ამდენი დღის შემდეგ ნახევრად ითვლება.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>პასუხების მტკიცებულებებთან შემოწმება</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>ჩართვისას მოდელის მეორე გავლა ყოველ დრაფტს დოკუმენტაციასა და შედეგებს ადარებს, წარუმატებლობა ერთ გადახედვას იწვევს. გამოგონილი დეტალების წინააღმდეგ მთავარი დაცვაა და ერთ გამოძახებას ამატებს.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>პასუხის შემოწმებისას გამოყენებული უმცირესი ძიების ქულა</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>ვალიდაციისას მოძიების ზღვარი. სამუშაოზე მაღალია, რომ მხოლოდ მყარმა მტკიცებულებამ დაადასტუროს ან უარყოს მტკიცება.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>ვალიდატორს მიეცეს ფიქრის საშუალება განსჯამდე</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>ჩართვისას ვალიდაციის გამოძახება მსჯელობის რეჟიმს იყენებს. უფრო ნელი და ძვირია, განაჩენს იშვიათად ცვლის.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>ვალიდატორის მსჯელობის ძალისხმევა</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>0-დან 3-მდე, მხოლოდ ვალიდატორის ფიქრის ჩართვისას. მაღალი უფრო ნელი და საფუძვლიანია.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>ვალიდატორის შერჩევის ტემპერატურა</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>დატოვეთ 0, რომ ვალიდატორმა იგივე მტკიცებულებაზე იგივე განაჩენი გასცეს.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>გაგრძელების შეთავაზებების ჩვენება</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>ჩართვისას ბოლო გამოძახება ყოველი პასუხის ქვეშ გაგრძელების კითხვებს გვთავაზობს. გამორთეთ გამოძახების დასაზოგად.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>აგენტებისთვის მოდელის მსჯელობის რეჟიმის გამოყენება</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>ჩართვისას მთავარი აგენტი და სპეციალისტები მსჯელობის რეჟიმს იყენებენ. შეიძლება გეგმარება გააუმჯობესოს, მაგრამ გაცილებით მეტ დროსა და ტოკენს ხარჯავს. ცადეთ ერთ ცვლადს ერთდროულად.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>აგენტების მსჯელობის ძალისხმევა</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>0-დან 3-მდე, მხოლოდ მსჯელობის რეჟიმის ჩართვისას.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>აგენტების შერჩევის ტემპერატურა</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>დაუყენებელი რჩება პროვაიდერის ნაგულისხმევი. დაბალი უფრო განმეორებადია, მაღალი — მრავალფეროვანი და გადახვევისკენ მიდრეკილი.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>პროვაიდერისთვის პირდაპირ თქმა, რომ მსჯელობა გამორთულია</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>ჩართვისას და მსჯელობის გამორთვისას მოთხოვნა მის გამორთვის პირდაპირ მითითებას შეიცავს, რაც ზოგ პროვაიდერს სჭირდება.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>მარშრუტიზაციისა და შეჯამებების მსჯელობის რეჟიმი</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>ჩართვისას მცირე დამხმარე გამოძახებები (მარშრუტიზაცია, სათაურები, შეჯამებები) მსჯელობის რეჟიმს იყენებს. თითქმის არასოდეს ღირს.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>მარშრუტიზაციისა და შეჯამებების მსჯელობის ძალისხმევა</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>0-დან 3-მდე, მხოლოდ დამხმარე მსჯელობის ჩართვისას.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>ყოველი პრომპტის დასაწყისის ანაბეჭდის ჩაწერა</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>ჩართვისას ყოველი გამოძახება ინახავს პრომპტის დასაწყისის ჰეშს ქეშის ჩავარდნების გამოსაძიებლად. დიაგნოსტიკურია, გამორთული შეიძლება დარჩეს.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>ხარჯის ბანერში პრომპტის ქეშირებული წილის ჩვენება</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>ჩართვისას ხარჯის ბანერი აჩვენებს, შემოსვლის რა წილი მოვიდა პრომპტის ქეშიდან.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>ყოველი პასუხის ქვეშ ხარჯის ბანერის ჩვენება</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>ჩართვისას ყოველი პასუხი აჩვენებს ტოკენების გამოყენებასა და ღირებულებას.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>შეტყობინებების სიჩქარის ფანჯრის სიგრძე</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>ფანჯარა, რომელშიც ქვემოთ მოცემული შეტყობინებების ლიმიტები ითვლება.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>ფანჯარაში მომხმარებლის მიერ გასაგზავნი შეტყობინებები</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>რამდენი შეტყობინება შეუძლია ერთ მომხმარებელს ფანჯარაში, სანამ შენელებას სთხოვენ.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>ფანჯარაში ტენანტის მიერ გასაგზავნი შეტყობინებები</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>რამდენი შეტყობინება შეუძლიათ ერთი ტენანტის ყველა მომხმარებელს ერთად ფანჯარაში.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>ერთდროულად მომხმარებლის მიერ გასაშვები ბიჯები</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>ერთი მომხმარებლის რამდენი ბიჯი შეიძლება ერთდროულად მიმდინარეობდეს.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>ერთდროულად ტენანტის მიერ გასაშვები ბიჯები</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>ერთი ტენანტის რამდენი ბიჯი შეიძლება ერთდროულად მიმდინარეობდეს. იცავს საერთო მოდელის წერტილს ერთი ტენანტისგან.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>პარალელურად მიმდინარე ინსტრუმენტების გამოძახებები</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>რამდენი ინსტრუმენტის გამოძახება შეუძლია ერთ ბიჯს ერთდროულად.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>ვებძიებით დაბრუნებული შედეგები</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>რამდენ ვებგვერდს უბრუნებს ვებძიება მოდელს.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>ვებძიების სიღრმე</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 ძირითადი ძიებისთვის, 2 გაფართოებულისთვის, რომელიც გვერდებს უფრო საფუძვლიანად კითხულობს და ძვირია.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>წერს თუ არა საძიებო პროვაიდერი შეჯამებას</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 არაფერი, 1 ძირითადი შეჯამება, 2 გაფართოებული შეჯამება.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>ბრუნდება თუ არა გვერდის ტექსტი</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 არაფერი, 1 უბრალო ტექსტი, 2 მარკდაუნი.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>კომპანიების ძიებით დაბრუნებული შედეგები</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>რამდენ კომპანიას უბრუნებს რეესტრის ძიება მოდელს.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>აგენტებისთვის R-ის გაშვების დაშვება</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>ჩართვისას აგენტებს შეუძლიათ R ანალიზის სკრიპტების წერა და გაშვება, სადაც R სერვერია გამართული.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>აუდიტირებული ჩატების მოდელით ანალიზი</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>ჩართვისას ჩატის აუდიტის ექსპორტი მოდელის დაწერილ ანალიზს მოიცავს. იკითხება სერვისის გაშვებისას.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზისთვის დაშვებული დრო</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>რამდენ ხანს შეიძლება გაგრძელდეს აუდიტირებული ჩატის მოდელის ანალიზი.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზის მსჯელობის რეჟიმი</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>ჩართვისას აუდიტის ანალიზი მსჯელობის რეჟიმს იყენებს.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზის მსჯელობის ძალისხმევა</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>0-დან 3-მდე, მხოლოდ აუდიტის ანალიზის მსჯელობის ჩართვისას.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზისთვის ნაჩვენები კოდი და მონაცემები</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>რამდენი სიმბოლო კოდისა და ინსტრუმენტის გამოსავლის წაკითხვა შეუძლია აუდიტის ანალიზს.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby ჩართულია</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>ხელმისაწვდომია თუ არა საერთოდ Ask Jooby. იკითხება სერვისის გაშვებისას.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby მხოლოდ კითხულობს</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>ჩართვისას აგენტებს არაფრის შემცვლელი ინსტრუმენტი არ ეძლევათ.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>ჩაწერას მომხმარებლის დამტკიცება სჭირდება</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>ჩართვისას აგენტის შეთავაზებული ყოველი ცვლილება ჩატში მომხმარებლის დამტკიცებას ელოდება. დატოვეთ ჩართული.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>ჩატის მოდელის მისამართი</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>ჩატის დასრულების სერვისი-ის საბაზისო მისამართი.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>ჩატის მოდელის გასაღები</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>ჩატის დასრულების სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>ჩატის მოდელი</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>მოდელი, რომელიც მთავარ აგენტსა და სპეციალისტებს ამუშავებს. გაზომვისას ერთ ცვლადს ერთდროულად ცვალეთ.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>ჩაშენების მოდელი</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>მოდელი, რომელიც ტექსტს ძიებისა და მარშრუტიზაციისთვის ჩაშენებს.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>ჩაშენების მისამართი</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>ჩაშენების სერვისი-ის საბაზისო მისამართი.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>ჩაშენების გასაღები</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>ჩაშენების სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>გადამრანჟირებლის მოდელი</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>მოდელი, რომელიც ძიების შედეგებს თავიდან აწესრიგებს.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>გადამრანჟირებლის მისამართი</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>გადარანჟირების სერვისი-ის საბაზისო მისამართი.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>გადამრანჟირებლის გასაღები</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>გადარანჟირების სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>ვალიდაციის მოდელი</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>მოდელი, რომელიც პასუხებს მტკიცებულებებთან ამოწმებს.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>ვალიდაციის მისამართი</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>ვალიდაციის სერვისი-ის საბაზისო მისამართი. დაუყენებელი ნიშნავს ჩატის მისამართს.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>ვალიდაციის გასაღები</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>ვალიდაციის სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზის მოდელი</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>მოდელი, რომელიც აუდიტის ანალიზს წერს.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზის მისამართი</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>აუდიტის ანალიზის სერვისი-ის საბაზისო მისამართი. დაუყენებელი ნიშნავს ჩატის მისამართს.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>აუდიტის ანალიზის გასაღები</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>აუდიტის ანალიზის სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>პრომპტ-ინექციის ზღვარი</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>ქულა, რომელზეც ან მასზე მაღლა ჩატის შეტყობინება პრომპტ-ინექციად უარყოფილია.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>თემის საზღვრის შემოწმება</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>ჩართვისას Jube-ის თემატიკის გარეთ მყოფი ჩატის შეტყობინებები უარყოფილია.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>ვებძიების პროვაიდერი</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 არის Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>ვებძიების გასაღები</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>ვებძიების პროვაიდერი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>ვებძიების მისამართი</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>ვებძიების პროვაიდერი-ის საბაზისო მისამართი.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>კომპანიების რეესტრის გასაღები</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>კომპანიების რეესტრის სერვისი-ის გასაღები. არასოდეს ჩანს.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>კომპანიების რეესტრის მისამართი</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>კომპანიების რეესტრის სერვისი-ის საბაზისო მისამართი.</value>
+    </data>
+</root>

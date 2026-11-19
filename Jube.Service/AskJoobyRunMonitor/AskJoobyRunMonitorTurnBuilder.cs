@@ -1,0 +1,163 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Observability.Models;
+using Jube.Data.Poco;
+using Jube.Data.Query.AskJoobyRunMonitorListQuery;
+using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Dto.AskJoobyRunMonitor;
+using Jube.Service.AskJoobyConversation;
+using Jube.Service.AskJoobyConversation.Models;
+using Jube.Service.AskJoobyRunMonitor.Models;
+
+namespace Jube.Service.AskJoobyRunMonitor
+{
+    public static class AskJoobyRunMonitorTurnBuilder
+    {
+        private static readonly AskJoobyRunHealthFlag[] badgeOrder =
+        [
+            AskJoobyRunHealthFlag.RetryLoop, AskJoobyRunHealthFlag.FanOut, AskJoobyRunHealthFlag.Bounce,
+            AskJoobyRunHealthFlag.OffPlan, AskJoobyRunHealthFlag.Drift, AskJoobyRunHealthFlag.WrapUp,
+            AskJoobyRunHealthFlag.GuardBlock, AskJoobyRunHealthFlag.EffortNoOutput, AskJoobyRunHealthFlag.Steered,
+            AskJoobyRunHealthFlag.UserStopped, AskJoobyRunHealthFlag.AnomalousFinish,
+            AskJoobyRunHealthFlag.RoutingFallback
+        ];
+
+        public static AskJoobyRunMonitorTurn Assemble(AskJoobyRunMonitorTurnRunDto root, AskJoobyRunMonitorTurnFactsDto facts,
+            DateTime liveSince)
+        {
+            var runs = facts.Runs.Where(w => w.RootRunId == root.Id).ToList();
+            var runIds = runs.Select(s => s.Id).ToHashSet();
+            var toolCalls = facts.ToolCalls.Where(w => runIds.Contains(w.RunId)).ToList();
+            var modelCalls = facts.ModelCalls.Where(w => runIds.Contains(w.RunId)).ToList();
+            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId, root.CreatedDate, liveSince);
+
+            var path = AskJoobyRunPathBuilder.Build(root, runs, toolCalls, Outcome(root, state));
+
+            var routings = facts.Routings.Where(w => w.Id == root.RoutingId)
+                .Select(s => new AskJoobyRouting { Id = s.Id, Stage = s.Stage, AgentType = s.AgentType }).ToList();
+
+            var end = (root.CreatedDate ?? DateTime.UtcNow).AddMilliseconds(root.DurationMs ?? 0).AddSeconds(2);
+
+            var turnGuard = facts.GuardRejections
+                .Where(w => w.ConversationId == root.ConversationId && w.CreatedDate >= root.CreatedDate
+                            && (root.DurationMs == null || w.CreatedDate <= end))
+                .ToList();
+
+            var guard = turnGuard
+                .Select(s => new AskJoobyAgentGuardRejection { RuleName = s.RuleName, PipelineName = s.PipelineName })
+                .ToList();
+
+            var health = RunHealthEvaluator.Evaluate(
+                [.. runs.Select(s => new AskJoobyRun
+                {
+                    Id = s.Id, ParentAskJoobyRunId = s.ParentRunId, AgentType = s.AgentType, Depth = s.Depth,
+                    Result = s.Result
+                })],
+                [.. toolCalls.Select(s => new AskJoobyToolCall
+                {
+                    Id = s.Id, AskJoobyRunId = s.RunId, ToolName = s.ToolName, Arguments = s.Arguments
+                })],
+                [.. modelCalls.Select(s => new AskJoobyModelCall
+                {
+                    Id = s.Id, AskJoobyRunId = s.RunId, FinishReasonId = s.FinishReasonId
+                })],
+                routings, guard);
+
+            var flags = health.Flags;
+
+            if (path.OffPlan > 0)
+            {
+                flags |= AskJoobyRunHealthFlag.OffPlan;
+            }
+
+            if (state == AskJoobyRunMonitorState.WrappedUp)
+            {
+                flags |= AskJoobyRunHealthFlag.WrapUp;
+            }
+
+            return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags);
+        }
+
+        public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn, AskJoobyRunMonitorTurnFactsDto facts,
+            DateTime liveSince, IReadOnlyDictionary<int, string> tenantNames, int askCharacters)
+        {
+            var root = turn.Root;
+            var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId, root.CreatedDate, liveSince);
+            var runIds = turn.Runs.Select(s => s.Id).ToHashSet();
+
+            var costs = facts.Costs.Where(w => runIds.Contains(w.RunId)).ToList();
+            var routing = facts.Routings.FirstOrDefault(f => f.Id == root.RoutingId);
+
+            var activity = turn.ToolCalls.Select(s => s.CreatedDate)
+                .Concat(turn.ModelCalls.Select(s => s.CreatedDate)).Concat(turn.Runs.Select(s => s.CreatedDate))
+                .Where(w => w != null).DefaultIfEmpty(null).Max();
+
+            return new AskJoobyRunMonitorRowDto
+            {
+                RootRunId = root.Id,
+                TenantRegistryId = root.TenantRegistryId,
+                TenantName = root.TenantRegistryId is { } tenant && tenantNames.TryGetValue(tenant, out var name)
+                    ? name
+                    : null,
+                CreatedUser = root.CreatedUser,
+                CreatedDate = root.CreatedDate,
+                LastActivityDate = activity,
+                Ask = Excerpt(root.Task, askCharacters),
+                Agent = root.AgentType,
+                RoutingStage = routing?.Stage is { } stage ? ((AgentRoutingStage)stage).ToString() : null,
+                State = state.ToString(),
+                StopReasonId = root.StopReasonId,
+                StopReason = root.StopReasonId is { } stop && Enum.IsDefined(typeof(TurnStopReason), (int)stop)
+                    ? ((TurnStopReason)stop).ToString()
+                    : null,
+                DurationMs = root.DurationMs,
+                InputTokens = turn.ModelCalls.Sum(s => (long)(s.InputTokens ?? 0)),
+                OutputTokens = turn.ModelCalls.Sum(s => (long)(s.OutputTokens ?? 0)),
+                CachedInputTokens = turn.ModelCalls.Sum(s => (long)(s.CachedInputTokens ?? 0)),
+                Cost = costs.Count == 0 ? null : costs.Sum(s => s.TotalCost ?? 0),
+                Agents = Math.Max(0, turn.Runs.Count - 1),
+                ToolCalls = turn.ToolCalls.Count,
+                ModelCalls = turn.ModelCalls.Count,
+                PlanSteps = turn.Path.PlanSteps,
+                PlanStepsDelegated = turn.Path.PlanStepsDelegated,
+                OffPlan = turn.Path.OffPlan,
+                Health = Badges(turn.Flags),
+                SettingsStamp = root.SettingsStamp
+            };
+        }
+
+        public static List<string> Badges(AskJoobyRunHealthFlag flags)
+        {
+            return [.. badgeOrder.Where(w => flags.HasFlag(w)).Select(s => s.ToString())];
+        }
+
+        public static string Excerpt(string? text, int characters)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
+            return text.Length <= characters ? text : text[..characters];
+        }
+
+        private static string Outcome(AskJoobyRunMonitorTurnRunDto root, AskJoobyRunMonitorState state)
+        {
+            return root.StopReasonId is { } stop && Enum.IsDefined(typeof(TurnStopReason), (int)stop)
+                ? ((TurnStopReason)stop).ToString()
+                : state.ToString();
+        }
+    }
+}

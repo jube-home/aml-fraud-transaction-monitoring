@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>Czas dozwolony na jedną turę</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>Najdłuższy czas jednej wiadomości łącznie ze specjalistami. Przy 70 procentach tura dostaje polecenie zakończenia, przy limicie zatrzymuje się i odpowiada z zebranych dowodów.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>Dozwolona cisza głównego agenta</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>Jak długo główny agent może nic nie wytwarzać, zanim tura zostanie zatrzymana jako zawieszona.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Dozwolone wywołania modelu na turę</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Łączna liczba wywołań modelu językowego w turze. Najlepsza miara kręcenia się w kółko. Zwykła tura zużywa 5 do 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>Dozwolone wywołania narzędzi na turę</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>Łączna liczba wywołań narzędzi w całej turze. Zbliżanie się do niej prawie zawsze oznacza szukanie bez zbieżności.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>Specjaliści wysyłani na turę</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>Ilu specjalistów tura może uruchomić. Każdy to osobna rozmowa z modelem. Większość pytań wymaga 0 do 3.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>Dozwolone zwroty na turę</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>Ile razy specjaliści mogą oddać pytanie, bo nie jest ich. Powtarzane zwroty oznaczają rozbieżność routingu i pytania.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>Punkt, w którym tura jest kierowana do zakończenia</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>Jaki procent limitu tury powoduje jednorazowe polecenie dla Jooby, by przestał zbierać i odpowiedział. Niższe wartości działają wcześniej.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>Tolerowane identyczne wywołania</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>Ile razy to samo narzędzie może być wywołane z tymi samymi argumentami, zanim tura zostanie uznana za pętlę i skierowana do odpowiedzi.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>Głębokość specjalistów wywołujących specjalistów</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>Na ile poziomów specjalista może delegować. Każdy poziom mnoży koszt błędu. Cztery: agent główny, specjalista, podspecjalista, liść.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>Iteracje rozumowania głównego agenta</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>Największa liczba iteracji modelu i narzędzi głównego agenta w żądaniu. Druga linia obrony za limitami tury.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>Iteracje rozumowania specjalisty</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>Największa liczba iteracji specjalisty dla zadania. Jego praca jest węższa, więc limit mniejszy.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>Specjaliści uruchamiani w jednym kroku</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>Najwięcej specjalistów uruchamianych razem w kroku równoległym. Powyżej 8 trudno scalić wyniki, a koszt rośnie.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>Dozwolona cisza specjalisty</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>Jak długo specjalista może nic nie wytwarzać, zanim zostanie zatrzymany, a główny agent poinformowany. Znacznie dłuższy, bo analizy trwają.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>Dozwolone tokeny na turę</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>Ważona suma tokenów wejściowych i wyjściowych ze wszystkich wywołań tury, po której tura się zatrzymuje. Limit kosztu, nie jakości.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>Dozwolone tokeny na specjalistę</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>Ten sam limit tokenów dla jednego specjalisty, by nie wydał całego budżetu tury.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>Najdłuższa pojedyncza odpowiedź modelu</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>Najwięcej tokenów w jednej odpowiedzi. Odpowiedź, która go osiągnie, urywa się w pół zdania, więc trzymaj go ponad najdłuższym spodziewanym raportem.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>Waga danych z pamięci podręcznej w budżecie tokenów</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>Jak bardzo token z pamięci podręcznej liczy się w budżetach wobec nowego. Przy 0,1 jedna dziesiąta. 1 liczy surowe tokeny.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>Kierowanie do pobranej odpowiedzi przed wysłaniem specjalistów</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>Jeśli główny agent pobrał już dokumentację, która odpowiada, a mimo to wysyła specjalistę, raz słyszy, by odpowiedział tym, co ma.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>Dokumenty zwracane przez wyszukiwanie dokumentacji</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>Ile fragmentów wraca z jednego wyszukiwania. Więcej to więcej podstaw i rozpraszania, a każdy jest wysyłany ponownie przy każdym kolejnym wywołaniu.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>Najmniejszy zachowany scalony wynik wyszukiwania</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>Fragmenty z wynikiem scalonym poniżej tej wartości są odrzucane. Wyniki są małe, setne części to norma.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>Kandydaci rozważani przed rankingiem</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>Ile fragmentów zbiera wyszukiwanie, zanim reranker wybierze najlepsze. Szersza pula znajduje więcej, ale kosztuje więcej.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>Najdłuższy fragment kandydujący dla rerankera</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>Dłuższe fragmenty są obcinane przed rerankingiem. Ogranicza koszt; bardzo długie rzadko są najtrafniejsze.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>Tekst promowany w całości z wyszukiwania</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>Łączna liczba znaków najlepszych fragmentów zwracanych w całości zamiast wskaźnika. Ogranicza, ile każde wyszukiwanie dodaje do kontekstu.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>Najmniejszy zachowany wynik rerankera</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>Fragmenty ocenione poniżej tej wartości są odrzucane. Domyślne -100 nie odrzuca niczego, więc wyszukiwanie zawsze zwraca najlepsze fragmenty, nawet nietrafne.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>Dozwolone wyszukiwania dokumentacji na turę</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>Ile wyszukiwań dokumentacji może wykonać tura. Tura, która je wyczerpie, szukała zamiast odpowiadać.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>Najdłuższy wynik narzędzia pokazany modelowi</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>Dłuższe wyniki są obcinane, zanim zobaczy je model. Każdy wynik jest wysyłany ponownie przy każdym wywołaniu, więc to główna dźwignia rozmiaru kontekstu.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>Reranking wyników dokumentacji</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>Gdy włączone, model rerankingu porządkuje scalone wyniki. Wyłączenie jest tańsze, ale mniej precyzyjne.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>Osadzaj każdą wiadomość na potrzeby późniejszego wyszukiwania</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>Gdy włączone, każda wiadomość jest osadzana, by dawne rozmowy przeszukiwać według znaczenia. Wyłączenie oszczędza wywołania, ale usuwa semantyczne przeszukiwanie.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>Okres półtrwania zapamiętanych faktów</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>Jak szybko zapamiętany fakt traci wagę przy przywoływaniu. Po tylu dniach liczy się o połowę mniej.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>Sprawdzaj odpowiedzi względem dowodów</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>Gdy włączone, drugi przebieg modelu sprawdza każdy szkic względem dokumentacji i wyników narzędzi, a niepowodzenie wywołuje rewizję. Główna obrona przed zmyślonymi szczegółami; dodaje jedno wywołanie.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>Najmniejszy wynik wyszukiwania przy sprawdzaniu odpowiedzi</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>Próg pobierania podczas walidacji. Wyższy niż roboczy, by tylko solidne dowody potwierdzały lub podważały twierdzenie.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>Pozwól walidatorowi myśleć przed oceną</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>Gdy włączone, wywołanie walidacji używa trybu rozumowania. Wolniejsze i droższe, rzadko zmienia werdykt.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>Wysiłek rozumowania walidatora</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>Od 0 do 3, tylko gdy myślenie walidatora jest włączone. Wyższe jest wolniejsze i dokładniejsze.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>Temperatura próbkowania walidatora</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>Zostaw 0, aby walidator wydawał ten sam werdykt dla tych samych dowodów.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>Proponuj sugestie dalszych kroków</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>Gdy włączone, końcowe wywołanie modelu proponuje pytania uzupełniające pod odpowiedzią. Wyłącz, aby oszczędzić wywołanie.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>Użyj trybu rozumowania modelu dla agentów</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>Gdy włączone, główny agent i specjaliści używają trybu rozumowania. Może poprawić planowanie, ale kosztuje znacznie więcej czasu i tokenów. Próbuj jedną zmienną naraz.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>Wysiłek rozumowania agentów</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>Od 0 do 3, tylko gdy tryb rozumowania jest włączony.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>Temperatura próbkowania agentów</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>Bez ustawienia obowiązuje wartość dostawcy. Niższe są powtarzalniejsze, wyższe bardziej zróżnicowane i skłonne do błądzenia.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>Poinformuj dostawcę wprost, że rozumowanie jest wyłączone</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>Gdy włączone i rozumowanie wyłączone, żądanie zawiera wyraźne polecenie jego wyłączenia, potrzebne dostawcom myślącym domyślnie.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>Tryb rozumowania dla routingu i podsumowań</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>Gdy włączone, małe wywołania pomocnicze (routing, tytuły, podsumowania) używają rozumowania. Prawie nigdy nie warto.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>Wysiłek rozumowania routingu i podsumowań</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>Od 0 do 3, tylko gdy rozumowanie pomocnicze jest włączone.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>Zapisuj odcisk każdego prefiksu promptu</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>Gdy włączone, każde wywołanie zapisuje skrót początku promptu do badania chybień pamięci podręcznej. Diagnostyczne, można zostawić wyłączone.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>Pokaż udział pamięci podręcznej promptu w pasku kosztu</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>Gdy włączone, pasek kosztu podaje, jaka część wejścia pochodziła z pamięci podręcznej promptów.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>Pokaż pasek kosztu pod każdą odpowiedzią</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>Gdy włączone, każda odpowiedź pokazuje zużycie tokenów i koszt.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>Długość okna limitu wiadomości</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>Okno, w którym liczone są poniższe limity wiadomości.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>Wiadomości, które użytkownik może wysłać na okno</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>Ile wiadomości jeden użytkownik może wysłać w oknie, zanim poproszony zostanie o zwolnienie.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>Wiadomości, które najemca może wysłać na okno</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>Ile wiadomości wszyscy użytkownicy jednego najemcy mogą wysłać łącznie w oknie.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>Tury, które użytkownik może prowadzić jednocześnie</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>Ile tur jednego użytkownika może działać w tej samej chwili.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>Tury, które najemca może prowadzić jednocześnie</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>Ile tur jednego najemcy może działać naraz. Chroni współdzielony punkt końcowy modelu przed pojedynczym najemcą.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>Wywołania narzędzi działające równolegle</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>Ile wywołań narzędzi jedna tura może wykonywać w tej samej chwili.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>Wyniki zwracane przez wyszukiwanie w sieci</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>Ile stron internetowych wyszukiwanie w sieci zwraca modelowi.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>Głębokość wyszukiwania w sieci</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 dla wyszukiwania podstawowego, 2 dla zaawansowanego, które czyta strony dokładniej i kosztuje więcej.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>Czy dostawca wyszukiwania pisze podsumowanie</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 brak, 1 podstawowe podsumowanie, 2 zaawansowane.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>Czy zwracany jest tekst stron</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 brak, 1 zwykły tekst, 2 markdown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>Wyniki zwracane przez wyszukiwanie firm</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>Ile firm wyszukiwanie w rejestrze zwraca modelowi.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>Zezwól agentom na uruchamianie R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>Gdy włączone, agenci mogą pisać i uruchamiać skrypty analizy R tam, gdzie skonfigurowano serwer R.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>Analizuj audytowane czaty modelem</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>Gdy włączone, eksport audytu czatu zawiera analizę napisaną przez model. Odczytywane przy starcie usługi.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>Czas dozwolony na analizę audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>Jak długo może trwać analiza audytowanego czatu napisana przez model.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>Tryb rozumowania dla analizy audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>Gdy włączone, analiza audytu używa trybu rozumowania.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>Wysiłek rozumowania analizy audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>Od 0 do 3, tylko gdy rozumowanie analizy audytu jest włączone.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>Kod i dane pokazywane analizie audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>Ile znaków kodu i wyników narzędzi może przeczytać analiza audytu.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby jest włączony</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>Czy Ask Jooby jest w ogóle dostępny. Odczytywane przy starcie usługi.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby może tylko czytać</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>Gdy włączone, agenci nie dostają narzędzi zmieniających cokolwiek.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>Zapisy wymagają zgody użytkownika</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>Gdy włączone, każda zmiana proponowana przez agenta czeka na zatwierdzenie przez użytkownika w czacie. Zostaw włączone.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy modelu czatu</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi uzupełniania czatu.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>Klucz modelu czatu</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi uzupełniania czatu. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>Model czatu</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>Model napędzający głównego agenta i specjalistów. Podczas pomiarów zmieniaj jedną zmienną naraz.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>Model osadzania</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>Model osadzający tekst na potrzeby wyszukiwania i routingu.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy osadzania</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi osadzania.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>Klucz osadzania</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi osadzania. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>Model rerankera</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>Model porządkujący wyniki wyszukiwania na nowo.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy rerankera</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi rerankingu.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>Klucz rerankera</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi rerankingu. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>Model walidacji</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>Model sprawdzający odpowiedzi względem dowodów.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy walidacji</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi walidacji. Brak ustawienia oznacza adres czatu.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>Klucz walidacji</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi walidacji. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>Model analizy audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>Model piszący analizę audytu.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy analizy audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi analizy audytu. Brak ustawienia oznacza adres czatu.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>Klucz analizy audytu</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi analizy audytu. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>Próg wstrzyknięcia promptu</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>Wynik, od którego wiadomość czatu jest odrzucana jako wstrzyknięcie promptu.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>Kontrola granic tematu</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>Gdy włączone, wiadomości spoza tematyki Jube są odrzucane.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>Dostawca wyszukiwania w sieci</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 oznacza Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>Klucz wyszukiwania w sieci</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>Klucz dostawcy wyszukiwania w sieci. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy wyszukiwania w sieci</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy dostawcy wyszukiwania w sieci.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>Klucz rejestru firm</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>Klucz usługi rejestru firm. Nigdy nie jest pokazywany.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>Punkt końcowy rejestru firm</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>Adres bazowy usługi rejestru firm.</value>
+    </data>
+</root>

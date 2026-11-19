@@ -153,6 +153,16 @@ describe('locale files', () => {
       'askJoobySettings.notes.',
       'askJoobySettings.issues.',
       'askJoobySettings.actions.',
+      'askJoobyRuns.states.',
+      'askJoobyRuns.stopReasons.',
+      'askJoobyRuns.stages.',
+      'askJoobyRuns.health.',
+      'askJoobyRuns.healthExplain.',
+      'askJoobyRuns.alignment.',
+      'askJoobyRuns.tabs.',
+      'askJoobyRuns.path.status.',
+      'askJoobyRuns.path.reasons.',
+      'askJoobyRuns.path.kinds.',
     ]
 
     const unused = english.keys.filter(

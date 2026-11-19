@@ -42,7 +42,8 @@
     "adminHubProcesses": "Proses",
     "adminProcessNew": "Proses baru",
     "adminWorkingHours": "Jam kerja",
-    "adminAskJoobySettings": "Pengaturan Ask Jooby"
+    "adminAskJoobySettings": "Pengaturan Ask Jooby",
+    "adminAskJoobyRuns": "Eksekusi Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Jejak navigasi",
@@ -80,7 +81,8 @@
       "processDefinitions": "Unggah, beri versi, dan setujui definisi proses.",
       "processEditor": "Gambar proses baru di editor.",
       "workingHours": "Hari kerja, jam kerja, dan hari libur yang dipakai untuk menghitung tenggat dalam jam kerja.",
-      "askJoobySettings": "Batas giliran, pencarian, validasi, dan pengaturan model yang menjaga Ask Jooby tetap di jalurnya, lengkap dengan nilai yang berlaku, asalnya, dan riwayat versi yang dapat dikembalikan."
+      "askJoobySettings": "Batas giliran, pencarian, validasi, dan pengaturan model yang menjaga Ask Jooby tetap di jalurnya, lengkap dengan nilai yang berlaku, asalnya, dan riwayat versi yang dapat dikembalikan.",
+      "askJoobyRuns": "Setiap giliran Ask Jooby: siapa yang bertanya, bagaimana berakhir, biayanya, dan apakah tetap pada rencana, beserta pohon spesialis dan jalur setiap giliran."
     }
   },
   "prefs": {
@@ -627,7 +629,9 @@
       "85": "Mengelola Hook Proses",
       "86": "Lihat Pemantauan Proses",
       "87": "Baca Pengaturan Ask Jooby",
-      "88": "Tulis Pengaturan Ask Jooby"
+      "88": "Tulis Pengaturan Ask Jooby",
+      "89": "Baca Eksekusi Ask Jooby",
+      "90": "Kendalikan Eksekusi Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5940,5 +5944,161 @@
     "outputs": "Keluaran",
     "statusTitle": "Riwayat keputusan di mesin",
     "statusOutstanding": "{count} evaluasi keputusan masih memiliki salinan di mesin yang belum dihapus ({exhausted} telah memakai semua percobaan dan memerlukan operator)."
+  },
+  "askJoobyRuns": {
+    "title": "Eksekusi Ask Jooby",
+    "hint": "Setiap giliran yang diambil Ask Jooby di semua sesi: siapa yang bertanya, agen mana yang menjawab, bagaimana berakhir, berapa biayanya, dan apakah tetap pada rencananya. Buka sebuah giliran untuk melihat pohon spesialis yang dikirim dan jalur yang ditempuh. Hanya 200 karakter pertama pertanyaan yang ditampilkan di sini.",
+    "denied": "Anda tidak memiliki izin untuk melihat eksekusi Ask Jooby.",
+    "failed": "Eksekusi tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+    "empty": "Tidak ada giliran yang cocok dengan filter ini.",
+    "liveCount": "Giliran yang sedang berjalan: {count}",
+    "offPlan": "{count} di luar rencana",
+    "newer": "Lebih baru",
+    "older": "Lebih lama",
+    "filters": {
+      "state": "Status",
+      "stopReason": "Alasan berhenti",
+      "health": "Lencana kesehatan",
+      "agent": "Agen",
+      "user": "Pengguna",
+      "tenant": "Nomor penyewa",
+      "from": "Dari",
+      "to": "Sampai",
+      "minDuration": "Detik minimal",
+      "minTokens": "Token minimal",
+      "apply": "Terapkan",
+      "clear": "Bersihkan",
+      "any": "Semua"
+    },
+    "col": {
+      "started": "Mulai",
+      "ask": "Pertanyaan",
+      "agent": "Agen",
+      "state": "Status",
+      "duration": "Durasi",
+      "tokens": "Token masuk / keluar / cache",
+      "cost": "Biaya",
+      "plan": "Rencana",
+      "health": "Kesehatan",
+      "work": "Agen / alat"
+    },
+    "states": {
+      "Live": "Berjalan",
+      "Completed": "Selesai",
+      "WrappedUp": "Diselesaikan lebih awal",
+      "Stopped": "Dihentikan",
+      "Failed": "Gagal",
+      "Abandoned": "Ditinggalkan"
+    },
+    "stopReasons": {
+      "SoftSteer": "Diarahkan untuk selesai",
+      "IterationCap": "Batas panggilan",
+      "WallClock": "Batas waktu",
+      "Idle": "Diam",
+      "Budget": "Anggaran token",
+      "SpawnCap": "Terlalu banyak agen",
+      "ToolCap": "Terlalu banyak panggilan alat",
+      "Depth": "Terlalu dalam",
+      "LoopDetected": "Perulangan terdeteksi",
+      "HandBackCap": "Terlalu banyak pengembalian",
+      "GuardBlock": "Diblokir oleh penjaga",
+      "Error": "Kesalahan",
+      "Cancelled": "Dibatalkan",
+      "Completed": "Selesai"
+    },
+    "stages": {
+      "Pattern": "pola",
+      "Embedding": "kemiripan",
+      "Continuity": "kelanjutan",
+      "Model": "model",
+      "Default": "bawaan",
+      "NoCandidates": "tanpa kandidat"
+    },
+    "health": {
+      "RetryLoop": "Perulangan coba ulang",
+      "FanOut": "Menyebar",
+      "Bounce": "Pantulan",
+      "OffPlan": "Di luar rencana",
+      "Drift": "Menyimpang",
+      "WrapUp": "Diselesaikan lebih awal",
+      "GuardBlock": "Blokir penjaga",
+      "EffortNoOutput": "Upaya tanpa hasil",
+      "Steered": "Diarahkan",
+      "UserStopped": "Dihentikan pengguna",
+      "AnomalousFinish": "Terpotong",
+      "RoutingFallback": "Cadangan perutean"
+    },
+    "healthExplain": {
+      "RetryLoop": "Alat yang sama dipanggil tiga kali atau lebih dengan argumen identik oleh eksekusi yang sama: berputar-putar di tempat.",
+      "FanOut": "Satu eksekusi mengirim lebih dari lima spesialis: periksa delegasi yang tak terkendali.",
+      "Bounce": "Kendali kembali ke agen yang sama dua tingkat di atas, alih-alih maju.",
+      "OffPlan": "Spesialis yang tidak disebut rencana dikirim, atau tugas sebelumnya diulang.",
+      "Drift": "Giliran menjauh dari permintaan. Dicadangkan: akan dimunculkan pendeteksi penyimpangan setelah dibangun.",
+      "WrapUp": "Giliran dipotong oleh batas dan dijawab dari bukti yang terkumpul sejauh ini.",
+      "GuardBlock": "Satu aturan penjaga aktif tiga kali atau lebih pada percakapan selama giliran berjalan.",
+      "EffortNoOutput": "Satu eksekusi melakukan tiga panggilan model atau lebih tanpa menghasilkan hasil.",
+      "Steered": "Giliran diarahkan oleh pesan yang diketik. Dicadangkan untuk kontrol langsung.",
+      "UserStopped": "Seseorang menghentikan giliran. Dicadangkan untuk kontrol langsung.",
+      "AnomalousFinish": "Satu panggilan model terpotong oleh batas token atau filter keamanan, yang sering menyebabkan panggilan alat rusak dan percobaan ulang.",
+      "RoutingFallback": "Pertanyaan jatuh ke tingkat model atau tanpa kandidat dalam perutean, bukan cocok dengan pola, kemiripan, atau kelanjutan."
+    },
+    "alignment": {
+      "None": "tanpa rencana",
+      "OnPlan": "sesuai rencana",
+      "OffPlan": "di luar rencana",
+      "Repeat": "pengulangan"
+    },
+    "tabs": {
+      "path": "Jalur",
+      "tools": "Panggilan alat",
+      "models": "Panggilan model",
+      "health": "Kesehatan"
+    },
+    "detail": {
+      "title": "Giliran {id}",
+      "hint": "Satu giliran secara lengkap: pohon spesialis yang dikirim, setiap panggilan alat dan model, arti lencana kesehatan, dan jalur yang ditempuh terhadap rencananya. Jalur dibangun ulang dari panggilan alat dan eksekusi yang tercatat.",
+      "back": "Kembali ke eksekusi",
+      "failed": "Giliran ini tidak dapat dimuat. Mungkin tidak ada atau Anda tidak diizinkan melihatnya.",
+      "tree": "Eksekusi dalam giliran ini",
+      "tokens": "Token {input} masuk, {output} keluar, {cached} cache",
+      "stamp": "Cap pengaturan",
+      "noFlags": "Tidak ada lencana kesehatan untuk giliran ini.",
+      "noToolCalls": "Tidak ada panggilan alat.",
+      "showFull": "Tampilkan lengkap",
+      "cut": "Dipotong hingga {limit} karakter.",
+      "cutText": "Tugas atau hasil dipotong. Teks lengkap memerlukan izin untuk mengendalikan eksekusi Ask Jooby.",
+      "input": "Masuk",
+      "output": "Keluar",
+      "cached": "Cache",
+      "finish": "Selesai",
+      "firstChunk": "Keluaran pertama",
+      "runNumber": "(eksekusi {id})",
+      "guard": "Penolakan penjaga selama giliran",
+      "task": "Tugas",
+      "result": "Hasil"
+    },
+    "path": {
+      "noPlan": "Tidak ada rencana yang ditulis untuk giliran ini. Spesialis yang dikirim tercantum di bawah.",
+      "label": "Rencana dan apa yang dilakukan giliran terhadapnya",
+      "direct": "dijawab langsung",
+      "offLane": "Di luar rencana",
+      "left": "Keluar dari rencana di sini: {subject} ({reason}). Giliran berakhir sebagai: {outcome}.",
+      "revision": "Rencana {number}",
+      "step": "langkah {number}",
+      "status": {
+        "Delegated": "diserahkan",
+        "NoEvidence": "tanpa bukti"
+      },
+      "reasons": {
+        "UnplannedSpecialist": "rencana tidak menyebutnya",
+        "DuplicateDelegation": "mengulang tugas sebelumnya"
+      },
+      "kinds": {
+        "Plan": "Rencana",
+        "ToolCall": "Alat",
+        "Delegation": "Spesialis"
+      },
+      "flowLane": "Rencana dan panggilan alat"
+    }
   }
 }

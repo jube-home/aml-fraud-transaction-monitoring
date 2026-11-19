@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>الوقت المسموح به للدور الواحد</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>أطول مدة لرسالة واحدة بما في ذلك كل المتخصصين. عند 70% يُوجَّه الدور للإنهاء وعند الحد يتوقف ويجيب مما جُمع.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>الصمت المسموح به من الوكيل الرئيسي</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>المدة التي قد يمضيها الوكيل الرئيسي دون أي ناتج قبل إيقاف الدور باعتباره معلّقاً.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>استدعاءات النموذج المسموحة لكل دور</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>إجمالي استدعاءات نموذج اللغة في الدور. أوضح مقياس لدوران الدور في حلقة. المعتاد 5 إلى 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>استدعاءات الأدوات المسموحة لكل دور</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>إجمالي استدعاءات الأدوات في الدور كله. الاقتراب منه يعني عادةً بحثاً بلا تقارب.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>المتخصصون الذين يمكن إرسالهم لكل دور</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>عدد الوكلاء المتخصصين الذين قد يبدأهم الدور. كل واحد محادثة منفصلة مع النموذج. معظم الأسئلة تحتاج 0 إلى 3.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>إعادات التسليم المسموحة لكل دور</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>كم مرة قد يعيد المتخصصون السؤال لأنه ليس من اختصاصهم. التكرار يعني تعارض التوجيه والسؤال.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>النقطة التي يُوجَّه عندها الدور للإنهاء</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>نسبة أي حد للدور يُطلب عندها من Jooby مرة واحدة التوقف عن الجمع والإجابة. الأقل يوجّه أبكر.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>الاستدعاءات المتطابقة المسموحة</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>كم مرة تُستدعى الأداة نفسها بالوسائط نفسها قبل اعتبار الدور في حلقة وتوجيهه للإجابة.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>عمق استدعاء المتخصصين لمتخصصين</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>كم مستوى قد يفوّض فيه المتخصص إلى آخر. كل مستوى يضاعف كلفة الخطأ. أربعة: وكيل رئيسي، متخصص، متخصص فرعي، ورقة.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>تكرارات الاستدلال للوكيل الرئيسي</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>أقصى تكرارات النموذج والأداة للوكيل الرئيسي في طلب واحد. خط دفاع ثانٍ خلف حدود الدور.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>تكرارات الاستدلال للمتخصص</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>أقصى تكرارات المتخصص لمهمة واحدة. عمله أضيق لذا المخصص أصغر.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>المتخصصون المبدوءون في خطوة واحدة</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>أكثر المتخصصين الذين يُبدأون معاً في خطوة متوازية. فوق 8 يصعب دمج النتائج وترتفع الكلفة.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>الصمت المسموح به من متخصص</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>المدة التي قد يمضيها المتخصص دون ناتج قبل إيقافه وإبلاغ الوكيل الرئيسي. أكبر بكثير لأن التحليلات طويلة.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>الرموز المسموحة لكل دور</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>إجمالي الرموز المرجّح، الداخلة والخارجة، عبر كل استدعاءات الدور، وبعده يتوقف. سقف للكلفة لا للجودة.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>الرموز المسموحة لكل متخصص</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>سقف الرموز نفسه على متخصص واحد حتى لا ينفق ميزانية الدور كلها.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>أطول رد واحد للنموذج</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>أكثر الرموز التي يكتبها النموذج في رد واحد. الرد الذي يبلغها يُقطع وسط الجملة، فأبقِها فوق أطول تقرير متوقع.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>وزن المدخلات المخزنة في ميزانية الرموز</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>مقدار حساب الرمز المخزن من الميزانيتين مقارنةً بالجديد. عند 0.1 يُحسب بعُشر. القيمة 1 تعدّ الرموز الخام.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>التوجيه نحو الإجابة المسترجعة قبل إرسال المتخصصين</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>إن استرجع الوكيل الرئيسي توثيقاً يجيب السؤال ثم حاول إرسال متخصص، يُقال له مرة أن يجيب مما لديه.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>المستندات المعادة من بحث التوثيق</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>عدد مقاطع التوثيق العائدة من بحث واحد. الأكثر يعني مادة أكبر وتشتيتاً أكبر، وكل مقطع يُعاد إرساله في كل استدعاء لاحق.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>أدنى درجة بحث مدمجة محتفظ بها</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>المقاطع التي تقل درجتها عن هذا بعد دمج نتائج الكلمات والمتجهات تُسقط. الدرجات صغيرة فالمئات طبيعية.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>المرشحون المنظور فيهم قبل الترتيب</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>عدد المقاطع التي يجمعها البحث قبل أن يختار المُعيد الأفضل. المجموعة الأوسع تجد أكثر لكن إعادة الترتيب أغلى.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>أطول مقطع مرشح يُمرَّر إلى المُعيد</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>المرشحون الأطول من هذا يُقتطعون قبل إعادة الترتيب. يحدّ الكلفة؛ المقاطع الطويلة جداً نادراً ما تكون الأنسب.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>النص المرقّى كاملاً من بحث</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>مجموع أحرف أفضل المقاطع التي تُعاد كاملة لا كمؤشر. يحدّ ما يضيفه كل بحث إلى السياق.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>أدنى درجة مُعيد ترتيب محتفظ بها</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>المقاطع التي يمنحها المُعيد درجة أقل من هذا تُسقط. الافتراضي -100 لا يسقط شيئاً فيعود البحث بأفضل مقاطعه ولو لم يكن أي منها وثيق الصلة.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>عمليات بحث التوثيق المسموحة لكل دور</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>عدد عمليات بحث التوثيق التي قد يجريها دور واحد. من يستنفدها كان يبحث بدل أن يجيب.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>أطول نتيجة أداة تُعرض للنموذج</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>نتائج الأدوات الأطول تُقتطع قبل أن يراها النموذج. كل نتيجة تُعاد في كل استدعاء لاحق، فهذا أهم رافعة لحجم السياق.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>إعادة ترتيب نتائج التوثيق</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>عند التفعيل يعيد نموذج ترتيب النتائج المدمجة. إيقافه أرخص لكنه أقل دقة بوضوح.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>تضمين كل رسالة للبحث لاحقاً</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>عند التفعيل تُضمَّن كل رسالة ليمكن البحث في المحادثات السابقة بالمعنى. إيقافه يوفر استدعاءات لكنه يزيل بحث السجل الدلالي.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>نصف عمر الحقائق المتذكَّرة</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>سرعة فقدان الحقيقة المتذكَّرة وزنها عند الاسترجاع. بعد هذا العدد من الأيام تُحسب بنصف وزنها.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>التحقق من الإجابات مقابل الأدلة</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>عند التفعيل يفحص تمرير نموذج ثانٍ كل مسودة مقابل التوثيق ونتائج الأدوات، والفشل يؤدي إلى مراجعة. الدفاع الأول ضد التفاصيل المختلقة ويضيف استدعاءً.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>أدنى درجة بحث تُستخدم عند فحص إجابة</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>حد الاسترجاع أثناء التحقق. أعلى من حد العمل ليستطيع الدليل المتين وحده دعم الادعاء أو دحضه.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>السماح للمدقق بالتفكير قبل الحكم</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>عند التفعيل يستخدم استدعاء التحقق وضع الاستدلال. أبطأ وأغلى وقلما يغيّر الحكم.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>جهد استدلال المدقق</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>من 0 إلى 3، ويُستخدم فقط عند تفعيل تفكير المدقق. الأعلى أبطأ وأدق.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>درجة حرارة أخذ العينات للمدقق</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>أبقِه عند 0 ليعطي المدقق الحكم نفسه على الدليل نفسه.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>عرض اقتراحات المتابعة</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>عند التفعيل يقترح استدعاء نموذج أخير أسئلة متابعة تحت كل إجابة. أوقفه لتوفير الاستدعاء.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>استخدام وضع استدلال النموذج للوكلاء</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>عند التفعيل يستخدم الوكيل الرئيسي والمتخصصون وضع الاستدلال. قد يحسّن التخطيط لكنه يكلف وقتاً ورموزاً أكثر بكثير. جرّبه متغيراً واحداً في كل مرة.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>جهد استدلال الوكلاء</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>من 0 إلى 3، ويُستخدم فقط عند تفعيل وضع الاستدلال.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>درجة حرارة أخذ العينات للوكلاء</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>إن تُرك غير مضبوط يُطبَّق افتراضي المزوّد. الأقل أكثر تكراراً والأعلى أكثر تنوعاً وأقرب للشرود.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>إبلاغ المزوّد صراحةً بإيقاف الاستدلال</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>عند التفعيل وكان الاستدلال متوقفاً يحمل الطلب تعليمة صريحة بتعطيله، ويحتاجها بعض المزوّدين لأنهم يفكرون افتراضياً.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>وضع الاستدلال للتوجيه والملخصات</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>عند التفعيل تستخدم الاستدعاءات الصغيرة، التوجيه والعناوين والملخصات، وضع الاستدلال. لا يستحق الكلفة تقريباً أبداً.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>جهد استدلال التوجيه والملخصات</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>من 0 إلى 3، ويُستخدم فقط عند تفعيل استدلال الاستدعاءات المساعدة.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>تسجيل بصمة لبداية كل موجّه</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>عند التفعيل يخزّن كل استدعاء تجزئة لبداية موجّهه للتحقيق في إخفاقات ذاكرة الموجّه. تشخيصي ويمكن تركه معطلاً.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>عرض الحصة المخزنة من الموجّه في شريط التكلفة</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>عند التفعيل يذكر شريط التكلفة قدر المدخلات التي خُدمت من ذاكرة الموجّه.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>عرض شريط التكلفة تحت كل إجابة</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>عند التفعيل تُظهر كل إجابة استهلاك الرموز وكلفتها.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>طول نافذة معدل الرسائل</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>النافذة التي تُحسب فيها حدود الرسائل أدناه.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>الرسائل التي يمكن للمستخدم إرسالها لكل نافذة</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>كم رسالة قد يرسلها مستخدم واحد ضمن النافذة قبل أن يُطلب منه التمهل.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>الرسائل التي يمكن للمستأجر إرسالها لكل نافذة</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>كم رسالة قد يرسلها كل مستخدمي مستأجر واحد معاً ضمن النافذة.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>الأدوار التي يمكن للمستخدم تشغيلها معاً</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>كم دوراً لمستخدم واحد قد يعمل في اللحظة نفسها.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>الأدوار التي يمكن للمستأجر تشغيلها معاً</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>كم دوراً عبر مستأجر واحد قد يعمل معاً. يحمي نقطة النموذج المشتركة من مستأجر واحد.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>استدعاءات الأدوات الجارية بالتوازي</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>كم استدعاء أداة قد يشغّله دور واحد في اللحظة نفسها.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>النتائج المعادة من بحث الويب</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>كم صفحة ويب يعيدها بحث الويب إلى النموذج.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>عمق بحث الويب</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 لبحث أساسي و2 لبحث متقدم يقرأ الصفحات بتمعّن ويكلف أكثر.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>هل يكتب مزوّد البحث ملخصاً</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 لا شيء، 1 ملخص أساسي، 2 ملخص متقدم.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>هل يُعاد نص الصفحة</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 لا شيء، 1 نص عادي، 2 ماركداون.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>النتائج المعادة من بحث الشركات</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>كم شركة يعيدها بحث سجل الشركات إلى النموذج.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>السماح للوكلاء بتشغيل R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>عند التفعيل قد يكتب الوكلاء سكربتات تحليل R ويشغّلونها حيث يُضبط خادم R.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>تحليل المحادثات المدقَّقة بنموذج</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>عند التفعيل يتضمن تصدير تدقيق المحادثة تحليلاً كتبه نموذج. يُقرأ عند بدء الخدمة.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>الوقت المسموح به لتحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>المدة التي قد يستغرقها التحليل الذي يكتبه نموذج لمحادثة مدقَّقة.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>وضع الاستدلال لتحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>عند التفعيل يستخدم تحليل التدقيق وضع الاستدلال.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>جهد استدلال تحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>من 0 إلى 3، ويُستخدم فقط عند تفعيل استدلال تحليل التدقيق.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>الشيفرة والبيانات المعروضة لتحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>كم حرفاً من الشيفرة ومخرجات الأدوات قد يقرأ تحليل التدقيق.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby مفعّل</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>هل Ask Jooby متاح أصلاً. يُقرأ عند بدء الخدمة.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby يقرأ فقط</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>عند التفعيل لا تُعطى الوكلاء أدوات تغيّر أي شيء.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>الكتابة تحتاج موافقة المستخدم</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>عند التفعيل ينتظر كل تغيير يقترحه وكيل موافقة المستخدم في المحادثة. أبقِه مفعّلاً.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان نموذج المحادثة</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة إكمال المحادثة.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>مفتاح نموذج المحادثة</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة إكمال المحادثة. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>نموذج المحادثة</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>النموذج الذي يشغّل الوكيل الرئيسي والمتخصصين. غيّر متغيراً واحداً في كل مرة أثناء القياس.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>نموذج التضمين</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>النموذج الذي يضمّن النص للبحث والتوجيه.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان التضمين</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة التضمين.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>مفتاح التضمين</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة التضمين. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>نموذج إعادة الترتيب</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>النموذج الذي يعيد ترتيب نتائج البحث.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان إعادة الترتيب</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة إعادة الترتيب.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>مفتاح إعادة الترتيب</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة إعادة الترتيب. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>نموذج التحقق</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>النموذج الذي يفحص الإجابات مقابل الأدلة.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان التحقق</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة التحقق. عدم الضبط يعني عنوان المحادثة.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>مفتاح التحقق</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة التحقق. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>نموذج تحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>النموذج الذي يكتب تحليل التدقيق.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان تحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة تحليل التدقيق. عدم الضبط يعني عنوان المحادثة.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>مفتاح تحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة تحليل التدقيق. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>عتبة حقن الموجّه</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>الدرجة التي تُرفض عندها رسالة المحادثة أو ما فوقها بوصفها حقن موجّه.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>فحص حدود الموضوع</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>عند التفعيل تُرفض رسائل المحادثة الخارجة عن موضوع Jube.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>مزوّد بحث الويب</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 هو Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>مفتاح بحث الويب</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>مفتاح مزوّد بحث الويب. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان بحث الويب</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ مزوّد بحث الويب.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>مفتاح سجل الشركات</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>مفتاح خدمة سجل الشركات. لا يُعرض أبداً.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>عنوان سجل الشركات</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>العنوان الأساسي لـ خدمة سجل الشركات.</value>
+    </data>
+</root>

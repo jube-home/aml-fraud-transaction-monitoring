@@ -42,7 +42,8 @@
     "adminHubProcesses": "Processes",
     "adminProcessNew": "New process",
     "adminWorkingHours": "Working hours",
-    "adminAskJoobySettings": "Ask Jooby settings"
+    "adminAskJoobySettings": "Ask Jooby settings",
+    "adminAskJoobyRuns": "Ask Jooby runs"
   },
   "adminHub": {
     "breadcrumb": "Breadcrumb",
@@ -80,7 +81,8 @@
       "processDefinitions": "Upload, version and approve process definitions.",
       "processEditor": "Draw a new process in the editor.",
       "workingHours": "The working days, hours and holidays that due times in working hours are counted in.",
-      "askJoobySettings": "The turn limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert."
+      "askJoobySettings": "The turn limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert.",
+      "askJoobyRuns": "Every turn Ask Jooby has taken: who asked, how it ended, what it cost and whether it stayed on its plan, with the tree of specialists and the path of each turn."
     }
   },
   "prefs": {
@@ -627,7 +629,9 @@
       "85": "Administer Process Hooks",
       "86": "View Process Monitoring",
       "87": "Read Ask Jooby Settings",
-      "88": "Write Ask Jooby Settings"
+      "88": "Write Ask Jooby Settings",
+      "89": "Read Ask Jooby Runs",
+      "90": "Control Ask Jooby Runs"
     }
   },
   "roleAllocation": {
@@ -5940,5 +5944,161 @@
     "outputs": "Outputs",
     "statusTitle": "Decision history in the engine",
     "statusOutstanding": "{count} decision evaluations still have a copy in the engine that has not been deleted ({exhausted} have used every attempt and need an operator)."
+  },
+  "askJoobyRuns": {
+    "title": "Ask Jooby runs",
+    "hint": "Every turn Ask Jooby has taken, across all sessions: who asked, which agent answered, how it ended, what it cost, and whether it stayed on its plan. Open a turn to see the tree of specialists it sent out and the path it took. Only the first 200 characters of the question are shown here.",
+    "denied": "You do not have permission to see Ask Jooby runs.",
+    "failed": "The runs could not be loaded. Refresh the page to try again.",
+    "empty": "No turns match these filters.",
+    "liveCount": "Turns running now: {count}",
+    "offPlan": "{count} off plan",
+    "newer": "Newer",
+    "older": "Older",
+    "filters": {
+      "state": "State",
+      "stopReason": "Stop reason",
+      "health": "Health badge",
+      "agent": "Agent",
+      "user": "User",
+      "tenant": "Tenant number",
+      "from": "From",
+      "to": "To",
+      "minDuration": "Seconds at least",
+      "minTokens": "Tokens at least",
+      "apply": "Apply",
+      "clear": "Clear",
+      "any": "Any"
+    },
+    "col": {
+      "started": "Started",
+      "ask": "Question",
+      "agent": "Agent",
+      "state": "State",
+      "duration": "Duration",
+      "tokens": "Tokens in / out / cached",
+      "cost": "Cost",
+      "plan": "Plan",
+      "health": "Health",
+      "work": "Agents / tool calls"
+    },
+    "states": {
+      "Live": "Live",
+      "Completed": "Completed",
+      "WrappedUp": "Wrapped up",
+      "Stopped": "Stopped",
+      "Failed": "Failed",
+      "Abandoned": "Abandoned"
+    },
+    "stopReasons": {
+      "SoftSteer": "Steered to finish",
+      "IterationCap": "Call limit",
+      "WallClock": "Time limit",
+      "Idle": "Went quiet",
+      "Budget": "Token budget",
+      "SpawnCap": "Too many agents",
+      "ToolCap": "Too many tool calls",
+      "Depth": "Too deep",
+      "LoopDetected": "Loop detected",
+      "HandBackCap": "Too many hand backs",
+      "GuardBlock": "Blocked by the guard",
+      "Error": "Error",
+      "Cancelled": "Cancelled",
+      "Completed": "Completed"
+    },
+    "stages": {
+      "Pattern": "pattern",
+      "Embedding": "similarity",
+      "Continuity": "continuation",
+      "Model": "model",
+      "Default": "default",
+      "NoCandidates": "no candidates"
+    },
+    "health": {
+      "RetryLoop": "Retry loop",
+      "FanOut": "Fan out",
+      "Bounce": "Bounce",
+      "OffPlan": "Off plan",
+      "Drift": "Drift",
+      "WrapUp": "Wrapped up",
+      "GuardBlock": "Guard block",
+      "EffortNoOutput": "Effort without output",
+      "Steered": "Steered",
+      "UserStopped": "Stopped by user",
+      "AnomalousFinish": "Cut off",
+      "RoutingFallback": "Routing fallback"
+    },
+    "healthExplain": {
+      "RetryLoop": "The same tool was called three or more times with identical arguments by the same run: it was chasing its own tail.",
+      "FanOut": "One run sent out more than five specialists: check for runaway delegation.",
+      "Bounce": "Control came back to the same agent it started with, two levels up, instead of moving forward.",
+      "OffPlan": "A specialist was sent out that the plan did not name, or an earlier task was repeated.",
+      "Drift": "The turn moved away from the request. Reserved: raised by the drift detector once it is built.",
+      "WrapUp": "The turn was cut short by a limit and answered from the evidence gathered so far.",
+      "GuardBlock": "One guard rule fired three or more times on the conversation while the turn ran.",
+      "EffortNoOutput": "A run made three or more model calls and produced no result.",
+      "Steered": "The turn was steered by a typed message. Reserved for the live controls.",
+      "UserStopped": "A person stopped the turn. Reserved for the live controls.",
+      "AnomalousFinish": "A model call was cut off by the token limit or a safety filter, which often causes broken tool calls and retries.",
+      "RoutingFallback": "The question fell through to the model or the no candidates tier of routing rather than matching a pattern, similarity or continuation."
+    },
+    "alignment": {
+      "None": "no plan",
+      "OnPlan": "on plan",
+      "OffPlan": "off plan",
+      "Repeat": "repeat"
+    },
+    "tabs": {
+      "path": "Path",
+      "tools": "Tool calls",
+      "models": "Model calls",
+      "health": "Health"
+    },
+    "detail": {
+      "title": "Turn {id}",
+      "hint": "One turn in full: the tree of specialists it sent out, each tool and model call, what the health badges mean, and the path it took against its plan. The path is rebuilt from the recorded tool calls and runs.",
+      "back": "Back to the runs",
+      "failed": "This turn could not be loaded. It may not exist or you may not be allowed to see it.",
+      "tree": "Runs in this turn",
+      "tokens": "Tokens {input} in, {output} out, {cached} cached",
+      "stamp": "Settings stamp",
+      "noFlags": "No health badges were raised for this turn.",
+      "noToolCalls": "No tool calls.",
+      "showFull": "Show in full",
+      "cut": "Cut to {limit} characters.",
+      "cutText": "The task or result was cut. Full text needs the permission to control Ask Jooby runs.",
+      "input": "In",
+      "output": "Out",
+      "cached": "Cached",
+      "finish": "Finish",
+      "firstChunk": "First output",
+      "runNumber": "(run {id})",
+      "guard": "Guard rejections during the turn",
+      "task": "Task",
+      "result": "Result"
+    },
+    "path": {
+      "noPlan": "No plan was written for this turn. Any specialists it sent out are listed below.",
+      "label": "The plan and what the turn did against it",
+      "direct": "answered directly",
+      "offLane": "Off the plan",
+      "left": "Left the plan here: {subject} ({reason}). The turn ended as: {outcome}.",
+      "revision": "Plan {number}",
+      "step": "step {number}",
+      "status": {
+        "Delegated": "handed over",
+        "NoEvidence": "no evidence"
+      },
+      "reasons": {
+        "UnplannedSpecialist": "the plan did not name it",
+        "DuplicateDelegation": "it repeated an earlier task"
+      },
+      "kinds": {
+        "Plan": "Plan",
+        "ToolCall": "Tool",
+        "Delegation": "Specialist"
+      },
+      "flowLane": "Plans and tool calls"
+    }
   }
 }

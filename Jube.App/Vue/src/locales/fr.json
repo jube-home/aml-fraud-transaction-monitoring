@@ -42,7 +42,8 @@
     "adminHubProcesses": "Processus",
     "adminProcessNew": "Nouveau processus",
     "adminWorkingHours": "Heures ouvrées",
-    "adminAskJoobySettings": "Paramètres d'Ask Jooby"
+    "adminAskJoobySettings": "Paramètres d'Ask Jooby",
+    "adminAskJoobyRuns": "Exécutions d'Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Fil d'Ariane",
@@ -80,7 +81,8 @@
       "processDefinitions": "Téléverser, versionner et approuver les définitions de processus.",
       "processEditor": "Dessiner un nouveau processus dans l'éditeur.",
       "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées.",
-      "askJoobySettings": "Les limites de tour, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir."
+      "askJoobySettings": "Les limites de tour, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir.",
+      "askJoobyRuns": "Chaque tour d'Ask Jooby : qui a demandé, comment il s'est terminé, ce qu'il a coûté et s'il est resté sur son plan, avec l'arbre des spécialistes et le parcours de chaque tour."
     }
   },
   "prefs": {
@@ -627,7 +629,9 @@
       "85": "Administrer les crochets de processus",
       "86": "Consulter la supervision des processus",
       "87": "Consulter les paramètres d'Ask Jooby",
-      "88": "Modifier les paramètres d'Ask Jooby"
+      "88": "Modifier les paramètres d'Ask Jooby",
+      "89": "Lire les exécutions d'Ask Jooby",
+      "90": "Contrôler les exécutions d'Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5940,5 +5944,161 @@
     "outputs": "Sorties",
     "statusTitle": "Historique des décisions dans le moteur",
     "statusOutstanding": "{count} évaluations de décision ont encore dans le moteur une copie non supprimée ({exhausted} ont épuisé toutes les tentatives et nécessitent un opérateur)."
+  },
+  "askJoobyRuns": {
+    "title": "Exécutions d'Ask Jooby",
+    "hint": "Chaque tour d'Ask Jooby, toutes sessions confondues : qui a posé la question, quel agent a répondu, comment le tour s'est terminé, ce qu'il a coûté et s'il est resté sur son plan. Ouvrez un tour pour voir l'arbre des spécialistes envoyés et le chemin suivi. Seuls les 200 premiers caractères de la question sont affichés ici.",
+    "denied": "Vous n'avez pas la permission de voir les exécutions d'Ask Jooby.",
+    "failed": "Les exécutions n'ont pas pu être chargées. Actualisez la page pour réessayer.",
+    "empty": "Aucun tour ne correspond à ces filtres.",
+    "liveCount": "Tours en cours : {count}",
+    "offPlan": "{count} hors plan",
+    "newer": "Plus récents",
+    "older": "Plus anciens",
+    "filters": {
+      "state": "État",
+      "stopReason": "Motif d'arrêt",
+      "health": "Badge de santé",
+      "agent": "Agent",
+      "user": "Utilisateur",
+      "tenant": "Numéro de locataire",
+      "from": "Du",
+      "to": "Au",
+      "minDuration": "Secondes au moins",
+      "minTokens": "Jetons au moins",
+      "apply": "Appliquer",
+      "clear": "Effacer",
+      "any": "Tous"
+    },
+    "col": {
+      "started": "Début",
+      "ask": "Question",
+      "agent": "Agent",
+      "state": "État",
+      "duration": "Durée",
+      "tokens": "Jetons entrée / sortie / cache",
+      "cost": "Coût",
+      "plan": "Plan",
+      "health": "Santé",
+      "work": "Agents / outils"
+    },
+    "states": {
+      "Live": "En cours",
+      "Completed": "Terminé",
+      "WrappedUp": "Conclu tôt",
+      "Stopped": "Arrêté",
+      "Failed": "Échec",
+      "Abandoned": "Abandonné"
+    },
+    "stopReasons": {
+      "SoftSteer": "Orienté vers la fin",
+      "IterationCap": "Limite d'appels",
+      "WallClock": "Limite de temps",
+      "Idle": "Silence",
+      "Budget": "Budget de jetons",
+      "SpawnCap": "Trop d'agents",
+      "ToolCap": "Trop d'appels d'outils",
+      "Depth": "Trop profond",
+      "LoopDetected": "Boucle détectée",
+      "HandBackCap": "Trop de renvois",
+      "GuardBlock": "Bloqué par la garde",
+      "Error": "Erreur",
+      "Cancelled": "Annulé",
+      "Completed": "Terminé"
+    },
+    "stages": {
+      "Pattern": "motif",
+      "Embedding": "similarité",
+      "Continuity": "continuité",
+      "Model": "modèle",
+      "Default": "défaut",
+      "NoCandidates": "aucun candidat"
+    },
+    "health": {
+      "RetryLoop": "Boucle de répétition",
+      "FanOut": "Éventail",
+      "Bounce": "Rebond",
+      "OffPlan": "Hors plan",
+      "Drift": "Dérive",
+      "WrapUp": "Conclu tôt",
+      "GuardBlock": "Blocage de la garde",
+      "EffortNoOutput": "Effort sans résultat",
+      "Steered": "Orienté",
+      "UserStopped": "Arrêté par l'utilisateur",
+      "AnomalousFinish": "Coupé",
+      "RoutingFallback": "Repli du routage"
+    },
+    "healthExplain": {
+      "RetryLoop": "Le même outil a été appelé trois fois ou plus avec des arguments identiques par la même exécution : elle tournait en rond.",
+      "FanOut": "Une exécution a envoyé plus de cinq spécialistes : vérifiez une délégation incontrôlée.",
+      "Bounce": "Le contrôle est revenu au même agent de départ, deux niveaux plus haut, au lieu d'avancer.",
+      "OffPlan": "Un spécialiste non prévu par le plan a été envoyé, ou une tâche précédente a été répétée.",
+      "Drift": "Le tour s'est éloigné de la demande. Réservé : levé par le détecteur de dérive quand il sera construit.",
+      "WrapUp": "Le tour a été interrompu par une limite et a répondu d'après les éléments réunis jusque-là.",
+      "GuardBlock": "Une règle de garde s'est déclenchée trois fois ou plus sur la conversation pendant le tour.",
+      "EffortNoOutput": "Une exécution a fait trois appels de modèle ou plus sans produire de résultat.",
+      "Steered": "Le tour a été orienté par un message saisi. Réservé aux commandes en direct.",
+      "UserStopped": "Une personne a arrêté le tour. Réservé aux commandes en direct.",
+      "AnomalousFinish": "Un appel de modèle a été coupé par la limite de jetons ou un filtre de sécurité, ce qui provoque souvent des appels d'outils cassés et des répétitions.",
+      "RoutingFallback": "La question est tombée au niveau du modèle ou de l'absence de candidats du routage au lieu de correspondre à un motif, une similarité ou une continuité."
+    },
+    "alignment": {
+      "None": "sans plan",
+      "OnPlan": "dans le plan",
+      "OffPlan": "hors plan",
+      "Repeat": "répétition"
+    },
+    "tabs": {
+      "path": "Parcours",
+      "tools": "Appels d'outils",
+      "models": "Appels de modèle",
+      "health": "Santé"
+    },
+    "detail": {
+      "title": "Tour {id}",
+      "hint": "Un tour en détail : l'arbre des spécialistes envoyés, chaque appel d'outil et de modèle, le sens des badges de santé et le parcours suivi par rapport au plan. Le parcours est reconstitué à partir des appels d'outils et des exécutions enregistrés.",
+      "back": "Retour aux exécutions",
+      "failed": "Ce tour n'a pas pu être chargé. Il n'existe peut-être pas, ou vous n'avez pas le droit de le voir.",
+      "tree": "Exécutions de ce tour",
+      "tokens": "Jetons {input} en entrée, {output} en sortie, {cached} en cache",
+      "stamp": "Empreinte des paramètres",
+      "noFlags": "Aucun badge de santé n'a été levé pour ce tour.",
+      "noToolCalls": "Aucun appel d'outil.",
+      "showFull": "Afficher en entier",
+      "cut": "Coupé à {limit} caractères.",
+      "cutText": "La tâche ou le résultat a été coupé. Le texte complet exige la permission de contrôler les exécutions d'Ask Jooby.",
+      "input": "Entrée",
+      "output": "Sortie",
+      "cached": "Cache",
+      "finish": "Fin",
+      "firstChunk": "Première sortie",
+      "runNumber": "(exécution {id})",
+      "guard": "Rejets de la garde pendant le tour",
+      "task": "Tâche",
+      "result": "Résultat"
+    },
+    "path": {
+      "noPlan": "Aucun plan n'a été écrit pour ce tour. Les spécialistes envoyés sont listés ci-dessous.",
+      "label": "Le plan et ce que le tour a fait par rapport à lui",
+      "direct": "répondu directement",
+      "offLane": "Hors du plan",
+      "left": "A quitté le plan ici : {subject} ({reason}). Le tour s'est terminé ainsi : {outcome}.",
+      "revision": "Plan {number}",
+      "step": "étape {number}",
+      "status": {
+        "Delegated": "confiée",
+        "NoEvidence": "aucune trace"
+      },
+      "reasons": {
+        "UnplannedSpecialist": "le plan ne le nommait pas",
+        "DuplicateDelegation": "il répétait une tâche précédente"
+      },
+      "kinds": {
+        "Plan": "Plan",
+        "ToolCall": "Outil",
+        "Delegation": "Spécialiste"
+      },
+      "flowLane": "Plans et appels d'outils"
+    }
   }
 }

@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '0BEC211F58CAB5C6'
+export const typesHash = '4E59D0664F0D9711'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -942,6 +942,210 @@ function d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto(value: unknown): unknow
     qualifiedName: a[8] ?? null,
     content: a[9] ?? null,
     score: a[10] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    summary: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto(a[0] ?? null),
+    canControl: a[1] ?? null,
+    payloadLimit: a[2] ?? null,
+    nodes: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorNodeDto))(a[3] ?? null),
+    toolCalls: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorToolCallDto))(a[4] ?? null),
+    modelCalls: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorModelCallDto))(a[5] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorHealthFindingDto))(a[6] ?? null),
+    guardRejections: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto))(a[7] ?? null),
+    path: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto(a[8] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    ruleName: a[0] ?? null,
+    pipeline: a[1] ?? null,
+    createdDate: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorHealthFindingDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    flag: a[0] ?? null,
+    runId: a[1] ?? null,
+    subject: a[2] ?? null,
+    count: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorListDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    canControl: a[0] ?? null,
+    landlord: a[1] ?? null,
+    liveCount: a[2] ?? null,
+    hasMore: a[3] ?? null,
+    nextAfterId: a[4] ?? null,
+    rows: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto))(a[5] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorModelCallDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    runId: a[1] ?? null,
+    inputTokens: a[2] ?? null,
+    outputTokens: a[3] ?? null,
+    cachedInputTokens: a[4] ?? null,
+    finishReason: a[5] ?? null,
+    durationMs: a[6] ?? null,
+    firstChunkMs: a[7] ?? null,
+    createdDate: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorNodeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    runId: a[0] ?? null,
+    parentRunId: a[1] ?? null,
+    agent: a[2] ?? null,
+    depth: a[3] ?? null,
+    state: a[4] ?? null,
+    durationMs: a[5] ?? null,
+    createdDate: a[6] ?? null,
+    inputTokens: a[7] ?? null,
+    outputTokens: a[8] ?? null,
+    cachedInputTokens: a[9] ?? null,
+    toolCalls: a[10] ?? null,
+    modelCalls: a[11] ?? null,
+    task: a[12] ?? null,
+    result: a[13] ?? null,
+    truncated: a[14] ?? null,
+    alignment: a[15] ?? null,
+    planStepNumber: a[16] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    hasPlan: a[0] ?? null,
+    revisions: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathRevisionDto))(a[1] ?? null),
+    steps: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto))(a[2] ?? null),
+    items: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathItemDto))(a[3] ?? null),
+    marker: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathMarkerDto(a[4] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathItemDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    sequence: a[0] ?? null,
+    kind: a[1] ?? null,
+    name: a[2] ?? null,
+    runId: a[3] ?? null,
+    toolCallId: a[4] ?? null,
+    status: a[5] ?? null,
+    durationMs: a[6] ?? null,
+    startedDate: a[7] ?? null,
+    alignment: a[8] ?? null,
+    planStepNumber: a[9] ?? null,
+    descendants: a[10] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathMarkerDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    sequence: a[0] ?? null,
+    reason: a[1] ?? null,
+    subject: a[2] ?? null,
+    outcome: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathRevisionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    number: a[0] ?? null,
+    createdDate: a[1] ?? null,
+    accepted: a[2] ?? null,
+    steps: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto))(a[3] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    number: a[0] ?? null,
+    step: a[1] ?? null,
+    specialist: a[2] ?? null,
+    stable: a[3] ?? null,
+    check: a[4] ?? null,
+    status: a[5] ?? null,
+    delegations: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    rootRunId: a[0] ?? null,
+    tenantRegistryId: a[1] ?? null,
+    tenantName: a[2] ?? null,
+    createdUser: a[3] ?? null,
+    createdDate: a[4] ?? null,
+    lastActivityDate: a[5] ?? null,
+    ask: a[6] ?? null,
+    agent: a[7] ?? null,
+    routingStage: a[8] ?? null,
+    state: a[9] ?? null,
+    stopReasonId: a[10] ?? null,
+    stopReason: a[11] ?? null,
+    durationMs: a[12] ?? null,
+    inputTokens: a[13] ?? null,
+    outputTokens: a[14] ?? null,
+    cachedInputTokens: a[15] ?? null,
+    cost: a[16] ?? null,
+    agents: a[17] ?? null,
+    toolCalls: a[18] ?? null,
+    modelCalls: a[19] ?? null,
+    planSteps: a[20] ?? null,
+    planStepsDelegated: a[21] ?? null,
+    offPlan: a[22] ?? null,
+    health: a[23] ?? null,
+    settingsStamp: a[24] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorToolCallDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    runId: a[1] ?? null,
+    tool: a[2] ?? null,
+    status: a[3] ?? null,
+    durationMs: a[4] ?? null,
+    createdDate: a[5] ?? null,
+    arguments: a[6] ?? null,
+    result: a[7] ?? null,
+    truncated: a[8] ?? null,
   }
 }
 
@@ -11533,6 +11737,19 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.AskJoobyConversation.AskJoobyStreamItemDto': d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto,
   'Jube.Dto.AskJoobyMemory.AskJoobyMemoryDto': d_Jube_Dto_AskJoobyMemory_AskJoobyMemoryDto,
   'Jube.Dto.AskJoobyRagChunk.AskJoobyRagChunkDto': d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorDetailDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorGuardRejectionDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorHealthFindingDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorHealthFindingDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorListDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorListDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorModelCallDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorModelCallDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorNodeDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorNodeDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathItemDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathItemDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathMarkerDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathMarkerDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathRevisionDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathRevisionDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorPathStepDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorRowDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto,
+  'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorToolCallDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorToolCallDto,
   'Jube.Dto.AskJoobySetting.AskJoobySettingChangeDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingChangeDto,
   'Jube.Dto.AskJoobySetting.AskJoobySettingListDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingListDto,
   'Jube.Dto.AskJoobySetting.AskJoobySettingRevertDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingRevertDto,

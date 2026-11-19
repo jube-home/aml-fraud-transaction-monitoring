@@ -1997,7 +1997,7 @@ Category: Unit.
 
 ### AskJoobySettingServiceTests
 
-`Jube.Test.AskJooby.Settings.AskJoobySettingServiceTests` — 24 tests. Category: Service. Collection: Database.
+`Jube.Test.AskJooby.Settings.AskJoobySettingServiceTests` — 28 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2025,6 +2025,10 @@ Category: Unit.
 | `TheUniqueIndexRefusesASecondLiveOverrideOfTheSameKeyAtTheSameScopeAsync` | Fact | The unique index refuses a second live override of the same key at the same scope. |
 | `ANoteOverFiveHundredCharactersIsRefusedAsync` | Fact | A note over five hundred characters is refused. |
 | `AStoredValueThatIsOutOfRangeBySqlIsIgnoredAndFlaggedInTheViewAsync` | Fact | A stored value that is out of range by sql is ignored and flagged in the view. |
+| `TheLabelAndDescriptionAreServedInTheCallersLanguageAndFallBackToEnglishAsync` | Fact | The label and description are served in the callers language and fall back to english. |
+| `WithoutALocalizerTheCatalogueEnglishIsServedAsync` | Fact | Without a localizer the catalogue english is served. |
+| `ASaveIsAnnouncedOnTheChangeBusAndAnotherNodeAttachedToItInvalidatesItsCacheAsync` | Fact | A save is announced on the change bus and another node attached to it invalidates its cache. |
+| `AFailingBusNeverFailsTheSaveAsync` | Fact | A failing bus never fails the save. |
 
 ### AskJoobySettingTurnWiringTests
 
@@ -2048,3 +2052,76 @@ Category: Unit.
 | `ACallWithoutToolsGivesTheWrapUpTextAndUtilityCallsGetTheirOwnAsync` | Fact | A call without tools gives the wrap up text and utility calls get their own. |
 | `AThrowStepThrowsAndAHangStepWaitsUntilCancelledAsync` | Fact | A throw step throws and a hang step waits until cancelled. |
 | `ThePlaceholderInSqlIsReplacedByTheCallNumberAsync` | Fact | The placeholder in sql is replaced by the call number. |
+
+### RunHealthEvaluatorTests
+
+`Jube.Test.AskJooby.RunMonitor.RunHealthEvaluatorTests` — 7 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AQuietTurnRaisesNoFlag` | Fact | A quiet turn raises no flag. |
+| `IdenticalCallsAtTheThresholdRaiseARetryLoopFindingAndOneBelowDoesNot` | Fact | Identical calls at the threshold raise a retry loop finding and one below does not. |
+| `ABounceBackToTheGrandparentAgentIsFlagged` | Fact | A bounce back to the grandparent agent is flagged. |
+| `MoreThanFiveChildrenIsFanOutAndExactlyFiveIsNot` | Fact | More than five children is fan out and exactly five is not. |
+| `EffortWithoutAResultAnAnomalousFinishAndARoutingFallbackAreAllReported` | Fact | Effort without a result an anomalous finish and a routing fallback are all reported. |
+| `ARuleThatFiresThreeTimesIsAGuardBlockFinding` | Fact | A rule that fires three times is a guard block finding. |
+| `TheAuditMarkdownAndTheMonitorAgreeOnTheCountOfFlaggedItems` | Fact | The audit markdown and the monitor agree on the count of flagged items. |
+
+### AskJoobyRunPathBuilderTests
+
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunPathBuilderTests` — 8 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AThreeStepPlanWithOneOffPlanDelegationPutsEachDelegationUnderItsStepAndMarksTheOffPlanOne` | Fact | A three step plan with one off plan delegation puts each delegation under its step and marks the off plan one. |
+| `ATurnWithNoPlanSaysSoAndStillListsItsDelegations` | Fact | A turn with no plan says so and still lists its delegations. |
+| `AnotherSpecialistOfAPlannedStableCountsAsOnThePlan` | Fact | Another specialist of a planned stable counts as on the plan. |
+| `TheSameSpecialistGivenTheSameTaskTwiceIsARepeatAtTheStepOfTheFirst` | Fact | The same specialist given the same task twice is a repeat at the step of the first. |
+| `ARefusedPlanIsListedButNeverInForceAndALaterPlanReplacesAnEarlierOne` | Fact | A refused plan is listed but never in force and a later plan replaces an earlier one. |
+| `AHandBackPlanWithNoSpecialistLeavesItsStepWithNoEvidenceAndDeepRunsAreCounted` | Fact | A hand back plan with no specialist leaves its step with no evidence and deep runs are counted. |
+| `AStepIsDelegatedWhenItsSpecialistRanBeneathAStableTheTurnSentOut` | Fact | A step is delegated when its specialist ran beneath a stable the turn sent out. |
+| `MalformedPlanArgumentsNeverThrowAndYieldARefusedRevision` | Fact | Malformed plan arguments never throw and yield a refused revision. |
+
+### AskJoobyRunMonitorServiceTests
+
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorServiceTests` — 18 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AUserSeesOnlyTheirOwnTenantAndALandlordSeesEveryTenantWithItsNameAsync` | Fact | A user sees only their own tenant and a landlord sees every tenant with its name. |
+| `WithoutThePermissionEveryOperationIsForbiddenAndControlImpliesRead` | Fact | Without the permission every operation is forbidden and control implies read. |
+| `AnAnonymousCallerIsNotAuthenticatedAsync` | Fact | An anonymous caller is not authenticated. |
+| `EachStateFilterNarrowsToItsOwnRunsAndTheRowCarriesTheState` | Fact | Each state filter narrows to its own runs and the row carries the state. |
+| `StopReasonAgentUserDurationAndTimeFiltersEachNarrowTheList` | Fact | Stop reason agent user duration and time filters each narrow the list. |
+| `UnrecognisedFilterValuesAreRejectedWithoutDatabaseText` | Fact | Unrecognised filter values are rejected without database text. |
+| `KeysetPagingIsStableWhenNewerTurnsArriveBetweenPages` | Fact | Keyset paging is stable when newer turns arrive between pages. |
+| `TheListCarriesAnExcerptOfTheAskAndNeverTheAnswerOrAnyPayload` | Fact | The list carries an excerpt of the ask and never the answer or any payload. |
+| `TokensCostAndCountsAreSummedAcrossTheWholeTreeAndMatchTheRecordedTurnCost` | Fact | Tokens cost and counts are summed across the whole tree and match the recorded turn cost. |
+| `TheHealthFilterFindsOnlyTurnsWithThatBadgeAndPagesThroughQuietOnes` | Fact | The health filter finds only turns with that badge and pages through quiet ones. |
+| `AStoppedWithAReasonTurnRaisesTheWrapUpBadgeAndTheRoutingStageIsNamed` | Fact | A stopped with a reason turn raises the wrap up badge and the routing stage is named. |
+| `TheDetailReturnsTheTreeInOrderWithDepthPerNodeTokensAndStatus` | Fact | The detail returns the tree in order with depth per node tokens and status. |
+| `WithoutControlTasksResultsAndToolPayloadsAreCutAndWithControlTheyAreFull` | Fact | Without control tasks results and tool payloads are cut and with control they are full. |
+| `TheFullToolCallNeedsControlAndIsNotFoundForAnotherTenantOrAnotherTurn` | Fact | The full tool call needs control and is not found for another tenant or another turn. |
+| `AnotherTenantsTurnAndAChildRunAreBothNotFoundWhileALandlordMayOpenAny` | Fact | Another tenants turn and a child run are both not found while a landlord may open any. |
+| `ThePathOfARecordedTurnShowsThePlanTheDelegationsUnderTheirStepsAndWhereItLeftThePlan` | Fact | The path of a recorded turn shows the plan the delegations under their steps and where it left the plan. |
+| `GuardRejectionsOnTheConversationDuringTheTurnRaiseTheGuardBlockBadge` | Fact | Guard rejections on the conversation during the turn raise the guard block badge. |
+| `ATurnWithNoPlanAndNoDelegationsHasAnEmptyPathAndNoBadges` | Fact | A turn with no plan and no delegations has an empty path and no badges. |
+
+### AskJoobyRunMonitorScenarioTests
+
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorScenarioTests` — 3 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AScriptedTurnAppearsInTheListWithItsAskStampStateAndCountsAndInTheDetailAsOneNodeAsync` | Fact | A scripted turn appears in the list with its ask stamp state and counts and in the detail as one node. |
+| `ATurnWrappedUpAtTheCallLimitShowsAsWrappedUpWithItsStopReasonAndBadgeAsync` | Fact | A turn wrapped up at the call limit shows as wrapped up with its stop reason and badge. |
+| `APlannedTurnShowsItsPlanItsDelegationAndTheStepItServedAsync` | Fact | A planned turn shows its plan its delegation and the step it served. |
+
+### AskJoobySettingResourceLocalisationTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingResourceLocalisationTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheEnglishFileHoldsALabelAndADescriptionForEveryCatalogueSettingAndNothingElse` | Fact | The english file holds a label and a description for every catalogue setting and nothing else. |
+| `EveryLanguageHasExactlyTheSameKeysAsEnglishAndIsTranslatedNotCopied` | Theory | Every language has exactly the same keys as english and is translated not copied. |

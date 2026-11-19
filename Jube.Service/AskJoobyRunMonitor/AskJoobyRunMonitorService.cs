@@ -1,0 +1,478 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System.Globalization;
+using Jube.AskJooby.Governance.Models;
+using Jube.Data.Context;
+using Jube.Data.Query.AskJoobyRunMonitorListQuery;
+using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
+using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
+using Jube.Dto.AskJoobyRunMonitor;
+using Jube.Service.AskJoobyConversation.Models;
+using Jube.Service.AskJoobyRunMonitor.Models;
+using Jube.Service.Exceptions.AskJoobyRunMonitor;
+using Jube.Service.Security;
+using log4net;
+
+namespace Jube.Service.AskJoobyRunMonitor
+{
+    public sealed class AskJoobyRunMonitorService
+    {
+        public const int ReadPermission = 89;
+        public const int ControlPermission = 90;
+        public const int AskCharacters = 200;
+        public const int ExcerptCharacters = 200;
+        public const int PayloadCharacters = 500;
+        public const int DefaultPageSize = 25;
+        public const int MaximumPageSize = 100;
+        public const int ScanChunk = 100;
+        public const int MaximumScan = 1000;
+        public const int LiveWindowHours = 2;
+
+        private static readonly int[] readPermissions = [ReadPermission, ControlPermission];
+        private static readonly int[] controlPermissions = [ControlPermission];
+
+        private readonly DbContext dbContext;
+        private readonly ILog audit;
+        private readonly PermissionValidation permissionValidation;
+        private readonly int tenantRegistryId;
+        private readonly TimeProvider time;
+        private readonly string userName;
+
+        private AskJoobyRunMonitorService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation, ILog audit, TimeProvider time)
+        {
+            this.dbContext = dbContext;
+            this.userName = userName;
+            this.tenantRegistryId = tenantRegistryId;
+            this.permissionValidation = permissionValidation;
+            this.audit = audit;
+            this.time = time;
+        }
+
+        public static IReadOnlyList<int> RequiredPermissions => readPermissions;
+
+        public static async Task<AskJoobyRunMonitorService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+            TimeProvider? time = null, ILog? audit = null, CancellationToken token = default)
+        {
+            if (string.IsNullOrWhiteSpace(userName))
+            {
+                throw new NotAuthenticatedException("The request is not authenticated.");
+            }
+
+            var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
+                .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
+
+            return new AskJoobyRunMonitorService(dbContext, userName, tenant,
+                await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false),
+                audit ?? LogManager.GetLogger("Jube.Audit"), time ?? TimeProvider.System);
+        }
+
+        public async Task<AskJoobyRunMonitorListDto> ListAsync(AskJoobyRunMonitorFilter? request,
+            CancellationToken token = default)
+        {
+            RequireRead();
+
+            request ??= new AskJoobyRunMonitorFilter();
+
+            var scope = Scope(request.TenantRegistryId);
+            var filter = ParseFilter(request, scope);
+            var health = ParseHealth(request.Health);
+            var pageSize = Math.Clamp(request.PageSize ?? DefaultPageSize, 1, MaximumPageSize);
+            var postFilter = health != AskJoobyRunHealthFlag.None || request.MinTokens is > 0;
+            var take = postFilter ? ScanChunk : pageSize + 1;
+
+            var listQuery = new AskJoobyRunMonitorListQuery(dbContext);
+            var factsQuery = new AskJoobyRunMonitorTurnFactsQuery(dbContext);
+
+            var rows = new List<AskJoobyRunMonitorRowDto>();
+            var cursor = filter.AfterId;
+            var hasMore = false;
+            var scanned = 0;
+            int? next = null;
+
+            while (true)
+            {
+                filter.AfterId = cursor;
+                filter.Take = take;
+
+                var roots = await listQuery.ExecuteAsync(filter, token).ConfigureAwait(false);
+
+                if (roots.Count == 0)
+                {
+                    break;
+                }
+
+                var ids = roots.Select(s => s.RootRunId).ToList();
+                var facts = await factsQuery.ExecuteAsync(ids, false, token).ConfigureAwait(false);
+
+                var tenantNames = permissionValidation.Landlord
+                    ? await listQuery.TenantNamesAsync(
+                        roots.Where(w => w.TenantRegistryId != null).Select(s => s.TenantRegistryId.Value), token)
+                        .ConfigureAwait(false)
+                    : [];
+
+                var filled = false;
+
+                for (var i = 0; i < roots.Count; i++)
+                {
+                    var root = roots[i];
+                    var rootRun = facts.Runs.First(f => f.Id == root.RootRunId);
+                    var turn = AskJoobyRunMonitorTurnBuilder.Assemble(rootRun, facts, filter.LiveSince);
+                    var row = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, filter.LiveSince, tenantNames, AskCharacters);
+
+                    cursor = root.RootRunId;
+
+                    if (health != AskJoobyRunHealthFlag.None && (turn.Flags & health) == AskJoobyRunHealthFlag.None)
+                    {
+                        continue;
+                    }
+
+                    if (request.MinTokens is > 0 && row.InputTokens + row.OutputTokens < request.MinTokens)
+                    {
+                        continue;
+                    }
+
+                    rows.Add(row);
+
+                    if (rows.Count < pageSize)
+                    {
+                        continue;
+                    }
+
+                    filled = true;
+                    hasMore = i < roots.Count - 1 || roots.Count == take;
+                    next = root.RootRunId;
+
+                    break;
+                }
+
+                scanned += roots.Count;
+
+                if (filled)
+                {
+                    break;
+                }
+
+                if (roots.Count < take)
+                {
+                    break;
+                }
+
+                if (scanned >= MaximumScan)
+                {
+                    hasMore = true;
+                    next = cursor;
+
+                    break;
+                }
+            }
+
+            var live = await listQuery.CountLiveAsync(scope, filter.LiveSince, token).ConfigureAwait(false);
+
+            return new AskJoobyRunMonitorListDto
+            {
+                CanControl = permissionValidation.Validate(controlPermissions),
+                Landlord = permissionValidation.Landlord,
+                LiveCount = live,
+                HasMore = hasMore,
+                NextAfterId = hasMore ? next : null,
+                Rows = rows
+            };
+        }
+
+        public async Task<AskJoobyRunMonitorDetailDto> GetAsync(int rootRunId, CancellationToken token = default)
+        {
+            RequireRead();
+
+            var liveSince = LiveSince();
+            var factsQuery = new AskJoobyRunMonitorTurnFactsQuery(dbContext);
+
+            await RequireRootAsync(rootRunId, token).ConfigureAwait(false);
+
+            var facts = await factsQuery.ExecuteAsync([rootRunId], true, token).ConfigureAwait(false);
+            var root = facts.Runs.First(f => f.Id == rootRunId);
+            var turn = AskJoobyRunMonitorTurnBuilder.Assemble(root, facts, liveSince);
+
+            var canControl = permissionValidation.Validate(controlPermissions);
+
+            var tenantNames = permissionValidation.Landlord && root.TenantRegistryId is { } tenant
+                ? await new AskJoobyRunMonitorListQuery(dbContext).TenantNamesAsync([tenant], token)
+                    .ConfigureAwait(false)
+                : [];
+
+            if (canControl)
+            {
+                AuditFullRead("Get", rootRunId, null);
+            }
+
+            return Detail(turn, facts, liveSince, tenantNames, canControl);
+        }
+
+        public async Task<AskJoobyRunMonitorToolCallDto> GetToolCallAsync(int rootRunId, int toolCallId,
+            CancellationToken token = default)
+        {
+            RequireRead();
+
+            if (!permissionValidation.Validate(controlPermissions))
+            {
+                throw new ForbiddenException("The permission needed to see full tool call payloads is not held.",
+                    controlPermissions);
+            }
+
+            await RequireRootAsync(rootRunId, token).ConfigureAwait(false);
+
+            var factsQuery = new AskJoobyRunMonitorTurnFactsQuery(dbContext);
+            var facts = await factsQuery.ExecuteAsync([rootRunId], false, token).ConfigureAwait(false);
+            var runIds = facts.Runs.Select(s => s.Id).ToHashSet();
+
+            var call = await factsQuery.ToolCallAsync(toolCallId, token).ConfigureAwait(false);
+
+            if (call is null || !runIds.Contains(call.RunId))
+            {
+                throw new NotFoundException("That tool call does not exist.");
+            }
+
+            AuditFullRead("ToolCall", rootRunId, toolCallId);
+
+            return ToolCall(call, true);
+        }
+
+        private AskJoobyRunMonitorDetailDto Detail(AskJoobyRunMonitorTurn turn, AskJoobyRunMonitorTurnFactsDto facts,
+            DateTime liveSince, IReadOnlyDictionary<int, string> tenantNames, bool canControl)
+        {
+            var summary = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, liveSince, tenantNames, AskCharacters);
+
+            var nodes = turn.Runs.OrderBy(o => o.Depth ?? 0).ThenBy(o => o.CreatedDate ?? DateTime.MinValue)
+                .ThenBy(o => o.Id)
+                .Select(run => Node(run, turn, canControl)).ToList();
+
+            return new AskJoobyRunMonitorDetailDto
+            {
+                Summary = summary,
+                CanControl = canControl,
+                PayloadLimit = PayloadCharacters,
+                Nodes = nodes,
+                ToolCalls = [.. turn.ToolCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
+                    .Select(s => ToolCall(s, canControl))],
+                ModelCalls = [.. turn.ModelCalls.OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id)
+                    .Select(s => new AskJoobyRunMonitorModelCallDto
+                    {
+                        Id = s.Id,
+                        RunId = s.RunId,
+                        InputTokens = s.InputTokens,
+                        OutputTokens = s.OutputTokens,
+                        CachedInputTokens = s.CachedInputTokens,
+                        FinishReason = ((AskJoobyFinishReason)(s.FinishReasonId ?? 0)).ToString(),
+                        DurationMs = s.DurationMs,
+                        FirstChunkMs = s.FirstChunkMs,
+                        CreatedDate = s.CreatedDate
+                    })],
+                Findings = Findings(turn),
+                GuardRejections = [.. turn.GuardRejections.Select(s => new AskJoobyRunMonitorGuardRejectionDto
+                {
+                    RuleName = s.RuleName, Pipeline = s.PipelineName, CreatedDate = s.CreatedDate
+                })],
+                Path = turn.Path.Path
+            };
+        }
+
+        private static List<AskJoobyRunMonitorHealthFindingDto> Findings(AskJoobyRunMonitorTurn turn)
+        {
+            var findings = turn.Health.Findings.Select(s => new AskJoobyRunMonitorHealthFindingDto
+            {
+                Flag = s.Flag.ToString(), RunId = s.RunId, Subject = s.Subject, Count = s.Count
+            }).ToList();
+
+            if (turn.Path.OffPlan > 0 && turn.Path.Path.Marker is { } marker)
+            {
+                findings.Add(new AskJoobyRunMonitorHealthFindingDto
+                {
+                    Flag = nameof(AskJoobyRunHealthFlag.OffPlan),
+                    RunId = turn.Path.Path.Items.FirstOrDefault(f => f.Sequence == marker.Sequence)?.RunId,
+                    Subject = marker.Subject ?? string.Empty,
+                    Count = turn.Path.OffPlan
+                });
+            }
+
+            if (turn.Flags.HasFlag(AskJoobyRunHealthFlag.WrapUp))
+            {
+                findings.Add(new AskJoobyRunMonitorHealthFindingDto
+                {
+                    Flag = nameof(AskJoobyRunHealthFlag.WrapUp), RunId = turn.Root.Id,
+                    Subject = turn.Root.StopReasonId is { } stop && Enum.IsDefined(typeof(TurnStopReason), (int)stop)
+                        ? ((TurnStopReason)stop).ToString()
+                        : string.Empty,
+                    Count = 1
+                });
+            }
+
+            return findings;
+        }
+
+        private static AskJoobyRunMonitorNodeDto Node(AskJoobyRunMonitorTurnRunDto run, AskJoobyRunMonitorTurn turn,
+            bool canControl)
+        {
+            turn.Path.Alignments.TryGetValue(run.Id, out var alignment);
+
+            var calls = turn.ModelCalls.Where(w => w.RunId == run.Id).ToList();
+            var task = canControl ? run.Task : AskJoobyRunMonitorTurnBuilder.Excerpt(run.Task, ExcerptCharacters);
+            var result = canControl ? run.Result : AskJoobyRunMonitorTurnBuilder.Excerpt(run.Result, ExcerptCharacters);
+
+            return new AskJoobyRunMonitorNodeDto
+            {
+                RunId = run.Id,
+                ParentRunId = run.ParentRunId,
+                Agent = run.AgentType,
+                Depth = run.Depth ?? 0,
+                State = AskJoobyRunPathBuilder.RunStatus(run.StatusId),
+                DurationMs = run.DurationMs,
+                CreatedDate = run.CreatedDate,
+                InputTokens = calls.Sum(s => (long)(s.InputTokens ?? 0)),
+                OutputTokens = calls.Sum(s => (long)(s.OutputTokens ?? 0)),
+                CachedInputTokens = calls.Sum(s => (long)(s.CachedInputTokens ?? 0)),
+                ToolCalls = turn.ToolCalls.Count(c => c.RunId == run.Id),
+                ModelCalls = calls.Count,
+                Task = task,
+                Result = result,
+                Truncated = (run.Task?.Length ?? 0) > (task?.Length ?? 0) || (run.Result?.Length ?? 0) > (result?.Length ?? 0),
+                Alignment = alignment?.Alignment ?? AskJoobyRunPathBuilder.AlignmentNone,
+                PlanStepNumber = alignment?.PlanStepNumber
+            };
+        }
+
+        private static AskJoobyRunMonitorToolCallDto ToolCall(AskJoobyRunMonitorTurnToolCallDto call, bool full)
+        {
+            var arguments = full ? call.Arguments : AskJoobyRunMonitorTurnBuilder.Excerpt(call.Arguments, PayloadCharacters);
+            var result = full ? call.Result : AskJoobyRunMonitorTurnBuilder.Excerpt(call.Result, PayloadCharacters);
+
+            return new AskJoobyRunMonitorToolCallDto
+            {
+                Id = call.Id,
+                RunId = call.RunId,
+                Tool = call.ToolName,
+                Status = AskJoobyRunPathBuilder.ToolStatus(call.StatusId),
+                DurationMs = call.DurationMs,
+                CreatedDate = call.CreatedDate,
+                Arguments = arguments,
+                Result = result,
+                Truncated = (call.Arguments?.Length ?? 0) > (arguments?.Length ?? 0)
+                            || (call.Result?.Length ?? 0) > (result?.Length ?? 0)
+            };
+        }
+
+        private void AuditFullRead(string operation, int rootRunId, int? toolCallId)
+        {
+            if (audit.IsInfoEnabled)
+            {
+                audit.Info($"area=AskJoobyRunMonitor op={operation}Full actor={userName} " +
+                           $"tenant={tenantRegistryId} entityId={rootRunId} toolCallId={toolCallId?.ToString(CultureInfo.InvariantCulture) ?? "-"}");
+            }
+        }
+
+        private async Task RequireRootAsync(int rootRunId, CancellationToken token)
+        {
+            var scope = permissionValidation.Landlord ? (int?)null : tenantRegistryId;
+
+            var filter = new AskJoobyRunMonitorListFilterDto
+            {
+                TenantRegistryId = scope, AfterId = rootRunId + 1, Take = 1, LiveSince = LiveSince()
+            };
+
+            var found = await new AskJoobyRunMonitorListQuery(dbContext).ExecuteAsync(filter, token)
+                .ConfigureAwait(false);
+
+            if (found.Count == 0 || found[0].RootRunId != rootRunId)
+            {
+                throw new NotFoundException("That turn does not exist.");
+            }
+        }
+
+        private DateTime LiveSince()
+        {
+            return time.GetUtcNow().UtcDateTime.AddHours(-LiveWindowHours);
+        }
+
+        private int? Scope(int? requested)
+        {
+            if (!permissionValidation.Landlord)
+            {
+                return requested is null || requested == tenantRegistryId
+                    ? tenantRegistryId
+                    : throw new NotFoundException("That tenant does not exist.");
+            }
+
+            return requested;
+        }
+
+        private AskJoobyRunMonitorListFilterDto ParseFilter(AskJoobyRunMonitorFilter request, int? scope)
+        {
+            AskJoobyRunMonitorState? state = null;
+
+            if (!string.IsNullOrWhiteSpace(request.State))
+            {
+                state = Enum.TryParse<AskJoobyRunMonitorState>(request.State, true, out var parsed)
+                        && Enum.IsDefined(parsed)
+                    ? parsed
+                    : throw new ValidationException("The state is not one of Live, Completed, WrappedUp, Stopped, Failed or Abandoned.");
+            }
+
+            byte? stop = null;
+
+            if (!string.IsNullOrWhiteSpace(request.StopReason))
+            {
+                stop = Enum.TryParse<TurnStopReason>(request.StopReason, true, out var reason)
+                       && Enum.IsDefined(reason)
+                    ? (byte)reason
+                    : throw new ValidationException("The stop reason is not recognised.");
+            }
+
+            return new AskJoobyRunMonitorListFilterDto
+            {
+                TenantRegistryId = scope,
+                From = request.From,
+                To = request.To,
+                State = state,
+                StopReasonId = stop,
+                AgentType = request.Agent?.Trim(),
+                User = request.User?.Trim(),
+                MinDurationMs = request.MinDurationSeconds is > 0 ? request.MinDurationSeconds * 1000L : null,
+                AfterId = request.AfterId,
+                LiveSince = LiveSince()
+            };
+        }
+
+        private static AskJoobyRunHealthFlag ParseHealth(string? health)
+        {
+            if (string.IsNullOrWhiteSpace(health))
+            {
+                return AskJoobyRunHealthFlag.None;
+            }
+
+            return Enum.TryParse<AskJoobyRunHealthFlag>(health, true, out var parsed) && parsed != AskJoobyRunHealthFlag.None
+                   && Enum.IsDefined(parsed)
+                ? parsed
+                : throw new ValidationException("The health badge is not recognised.");
+        }
+
+        private void RequireRead()
+        {
+            if (!permissionValidation.ActiveUser || !permissionValidation.Validate(readPermissions))
+            {
+                throw new ForbiddenException("The permission needed to see Ask Jooby runs is not held.",
+                    readPermissions);
+            }
+        }
+    }
+}
