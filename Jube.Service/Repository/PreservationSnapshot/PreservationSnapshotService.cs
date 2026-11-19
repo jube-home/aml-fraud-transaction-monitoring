@@ -686,7 +686,7 @@ namespace Jube.Service.Repository.PreservationSnapshot
         private async Task<Data.Poco.PreservationSnapshot> RestoreAsync(int id,
             CancellationToken token)
         {
-            var library = new Library(dbContext, userName);
+            var library = new Library(dbContext, userName, Jube.Service.Process.ProcessGuardProvider.Current);
 
             try
             {

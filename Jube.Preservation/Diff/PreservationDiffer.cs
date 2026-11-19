@@ -31,7 +31,8 @@ namespace Jube.Preservation.Diff
         private static readonly HashSet<string> ignored = new(StringComparer.Ordinal)
         {
             "Id", "Guid", "TenantRegistryId", "InheritedId", "ImportId", "Version", "Deleted", "DeletedDate",
-            "DeletedUser", "CreatedDate", "CreatedUser", "UpdatedDate", "UpdatedUser"
+            "DeletedUser", "CreatedDate", "CreatedUser", "UpdatedDate", "UpdatedUser", "BindingId", "ScopeId",
+            "DeploymentId", "EngineDefinitionId", "DeployedDate"
         };
 
         private static readonly Lazy<HashSet<string>> entityNames = new(Exported);

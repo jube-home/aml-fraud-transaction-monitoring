@@ -2091,6 +2091,7 @@
       "askJoobyAnalyticsHint": "Instances, modèles entraînés et historique d'entraînement.",
       "models": "Modèles et leur configuration",
       "approvals": "Historique des approbations",
+      "processes": "Processus, offres et horaires de travail",
       "always": "Toujours inclus"
     },
     "summary": {

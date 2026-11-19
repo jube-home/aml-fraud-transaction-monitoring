@@ -121,7 +121,7 @@ The JEMP import and export tab begins with a panel titled Package password, hold
 
 ### Export
 
-The step titled Export a package lists what the package would carry. Models and their configuration, and the Approval history, are marked Always included. Each kind of optional data has its own switch, and beside it the number of items it carries and how large it is, taken from the live configuration, with a running total of the size before compression and encryption:
+The step titled Export a package lists what the package would carry. Models and their configuration, the Approval history, and the Processes (definitions, bindings, hooks, offers and working hours), are marked Always included. Each kind of optional data has its own switch, and beside it the number of items it carries and how large it is, taken from the live configuration, with a running total of the size before compression and encryption:
 
 | Switch             | Default | Carries                                                                             |
 |--------------------|---------|-------------------------------------------------------------------------------------|
@@ -132,9 +132,9 @@ The step titled Export a package lists what the package would carry. Models and 
 | Exhaustive         | Off     | Exhaustive models and training data, which has the potential to be very large.      |
 | Advanced Analytics | On      | Advanced Analytics instances, trained models and training history.                  |
 
-The step is introduced with: Download this environment's configuration as an encrypted .jemp package to import into another environment. Models and approval history are always included; choose what else to carry. Beside each row is written its content in the form Items 12, nested 340, being the number of items of that kind and the number of rows held beneath them, and its size, and the running total reads About 1.2 MB before compression and encryption., rising and falling as the switches are moved. The switches return to their defaults upon the page being reloaded. Where the content cannot be established the step states What the package would carry could not be worked out., and a download that fails is reported as The package could not be exported.
+The step is introduced with: Download this environment's configuration as an encrypted .jemp package to import into another environment. Models, approval history and processes are always included; choose what else to carry. Beside each row is written its content in the form Items 12, nested 340, being the number of items of that kind and the number of rows held beneath them, and its size, and the running total reads About 1.2 MB before compression and encryption., rising and falling as the switches are moved. The switches return to their defaults upon the page being reloaded. Where the content cannot be established the step states What the package would carry could not be worked out., and a download that fails is reported as The package could not be exported.
 
-What travels, and what does not, is henceforth as follows. Always: the Models with everything defined beneath them, the Case Workflows, and the approval history of each. By choice: Visualisations, Roles, Lists, Dictionaries, Exhaustive models and Advanced Analytics. Never: transactions, cases, users, sanctions entries, overrides, the code of Inline Scripts, anything held in the cache, and the remainder set out under Production Data above. In the first example, the package made in test with the defaults carries the default model, its rules, its Case Workflow, the Lists IPDenyList and WatchedAccounts with their values and the Dictionary VolumeThresholdByAccountId, yet none of the demonstration transactions nor the three demonstration cases.
+What travels, and what does not, is henceforth as follows. Always: the Models with everything defined beneath them, the Case Workflows, the approval history of each, and the process configuration described under Processes below. By choice: Visualisations, Roles, Lists, Dictionaries, Exhaustive models and Advanced Analytics. Never: transactions, cases, users, sanctions entries, overrides, the code of Inline Scripts, anything held in the cache, and the remainder set out under Production Data above. In the first example, the package made in test with the defaults carries the default model, its rules, its Case Workflow, the Lists IPDenyList and WatchedAccounts with their values and the Dictionary VolumeThresholdByAccountId, yet none of the demonstration transactions nor the three demonstration cases.
 
 Clicking Download package compresses and encrypts the export model to the scheme below and saves a file. The file name is a GUID allocated in the auditing of the export process, as described below. The file extension is .jemp, which stands for Jube Encrypted Message Pack.
 
@@ -275,6 +275,7 @@ An import identifier will have been created, outside a transaction and before an
 The import process follows the following steps, assuming deserialisation has taken place:
 
 * The Privilege limit is checked, and the import is refused where it is exceeded.
+* Every process definition version that could be approved is inspected by the process definition guard, and the import is refused where one fails.
 * The safety snapshot of the configuration about to be replaced is taken.
 * A database transaction is opened, and a lock is taken for the tenant, such that a second import into the same tenant waits for the first.
 * For each entity (which is to say table) and for the tenant that the user is switched into, not the tenant of origination, all data is deleted logically (subject to audit). The import identifier is used to identify the import event that brought about the logical delete, such that it can be rolled back conceptually.
@@ -292,6 +293,16 @@ Every entity under maker checker governance carries its approval history in the 
 A file having no such records is the exception, and for that file alone the import falls back to the earlier behaviour: every imported entity is stamped approved at its current version, attributed to the importing user. The preview warns of this beforehand.
 
 One boundary is deliberate, in that the superseded row copies in the Version tables are audit history and are not exported, so an entity that was awaiting approval of a pending change imports with its pending change as the current row and its last approved version recorded in the history but not substitutable. Approving or retracting the pending change in the importing tenant resolves it, exactly as it would have in the tenant of origin.
+
+## Processes
+
+The process feature's configuration travels in every package, in a section of its own, so that a process designed and approved in a lower environment is promoted to a higher one by the same atomic import as the models and case workflows it acts on. It is not a switch, because a binding names a case workflow status by identity and would be meaningless without them.
+
+Carried: the process definitions (BPMN processes and DMN decision tables), every version of each with the approval history written on the version, the processes offered for a case status or workflow, the process bindings, the process hooks, and the tenant's working calendar with its working periods and holidays. Never carried, with the reason: process instances, the step ledger, the outbox, emissions, task claims, task completions, task emails and case decision requests, all of which are the running state of one environment, keyed by its own cases and by engine task ids that exist nowhere else.
+
+On import every draft, pending or approved version is inspected by the process definition guard of the importing environment before the safety snapshot is taken, and a package holding a version that the guard refuses, or whose recorded key or hash does not match its document, is refused whole. An approved version keeps its approval history verbatim and arrives with its deployment cleared, so that the catalogue reconciler deploys it to the engine of the importing environment immediately after the import commits, and at the latest on its next pass. References from bindings, offers and hooks to case entities and workflows are remapped to the entities the same import created, and one that cannot be resolved is dropped. The Operator's Guide, under Moving processes between environments, sets out how definitions already present in the target are merged, why a version a running instance refers to is never deleted, and what is left to do by hand (the run-as user).
+
+The same section is part of every snapshot, so restoring a snapshot puts the process configuration back as it was, and the safety snapshot taken before an import can undo a process import.
 
 ## Role Import and Orphaned Users
 

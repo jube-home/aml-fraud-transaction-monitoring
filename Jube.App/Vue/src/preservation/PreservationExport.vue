@@ -67,6 +67,7 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
 const always = computed(() => [
   {key: 'models', label: t('preservation.flag.models')},
   {key: 'approvals', label: t('preservation.flag.approvals')},
+  {key: 'processes', label: t('preservation.flag.processes')},
 ])
 
 const total = computed(() =>

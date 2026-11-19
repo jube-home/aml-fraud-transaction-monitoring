@@ -47,7 +47,7 @@ namespace Jube.Test.Preservation
         public void EverySectionIsAlwaysPresent()
         {
             PreservationSummariser.Summarise([]).Select(s => s.Key).Should().Equal("models", "visualisations",
-                "roles", "lists", "dictionaries", "exhaustive", "advancedAnalytics", "approvals");
+                "roles", "lists", "dictionaries", "exhaustive", "advancedAnalytics", "approvals", "processes");
         }
 
         [Fact]

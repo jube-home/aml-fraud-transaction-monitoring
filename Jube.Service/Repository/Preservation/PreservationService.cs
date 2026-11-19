@@ -23,6 +23,7 @@ using Jube.Preservation.Models;
 using Jube.Resources;
 using Jube.Service.Exceptions.Repository.Preservation;
 using Jube.Service.Observability;
+using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.Service.Repository.PreservationSnapshot;
@@ -138,7 +139,7 @@ namespace Jube.Service.Repository.Preservation
 
                 var bytes = await ReadBoundedAsync(files[0].Content, token).ConfigureAwait(false);
 
-                var library = new Library(dbContext, userName);
+                var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
 
                 await library.ImportAsync(bytes, new ImportOptions
                 {
@@ -147,6 +148,7 @@ namespace Jube.Service.Repository.Preservation
                 }, token).ConfigureAwait(false);
 
                 op.Rows(1);
+                await ReconcileProcessDefinitionsAsync(token).ConfigureAwait(false);
                 await PublishImportedAsync(token).ConfigureAwait(false);
 
                 await PreservationSnapshotRetention.RunAsync(dbContext, userName, tenantRegistryId, limits, log,
@@ -188,13 +190,16 @@ namespace Jube.Service.Repository.Preservation
 
                 throw new ForbiddenException(strings[PreservationResources.PermissionDenied], permissions);
             }
-            catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException)
+            catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException
+                                           or InvalidProcessPreservationException)
             {
                 op.Outcome("invalid-file");
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"Preservation.Import: package could not be decrypted user={userName}");
+                    log.Warn(ex is InvalidProcessPreservationException
+                        ? $"Preservation.Import: process content refused user={userName} reason={ex.Message}"
+                        : $"Preservation.Import: package could not be decrypted user={userName}");
                 }
 
                 throw new InvalidPreservationFileException(strings[PreservationResources.InvalidPreservationFile],
@@ -411,6 +416,31 @@ namespace Jube.Service.Repository.Preservation
         {
             return new PreservationComparer(dbContext, userName, tenantRegistryId, strings, log,
                 limits.MaximumDecompressedBytes);
+        }
+
+        private async Task ReconcileProcessDefinitionsAsync(CancellationToken token)
+        {
+            var engine = ProcessServiceRegistry.Engine;
+            var tenantMapper = ProcessServiceRegistry.TenantMapper;
+
+            if (engine is null || tenantMapper is null)
+            {
+                return;
+            }
+
+            try
+            {
+                await new ProcessCatalogueReconciler(dbContext, engine, tenantMapper, ProcessGuardProvider.Current,
+                    log).ReconcileOnceAsync(token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Preservation.Import: the imported process definitions could not be deployed now " +
+                             $"and will be deployed by the next catalogue pass ({ex.GetType().Name}).");
+                }
+            }
         }
 
         private async Task PublishImportedAsync(CancellationToken token)

@@ -2091,6 +2091,7 @@
       "askJoobyAnalyticsHint": "Instancje, wytrenowane modele i historia treningu.",
       "models": "Modele i ich konfiguracja",
       "approvals": "Historia zatwierdzeń",
+      "processes": "Procesy, oferty i godziny pracy",
       "always": "Zawsze dołączane"
     },
     "summary": {

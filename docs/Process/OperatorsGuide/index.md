@@ -322,6 +322,22 @@ and every two minutes afterwards, on every node, a reconciler walks every approv
 
 A rebuilt engine therefore needs no manual redeployment; allow up to two minutes (or restart a node) for it to catch up.
 
+## Moving processes between environments
+
+Process configuration is promoted from a lower environment to a higher one by [Preservation](../../Configuration/Preservation/index.md), in the same single package and the same single transaction as the models and case workflows the processes act on. The package always carries the process definitions with every version (including the approval history written on each version: who submitted it, who decided it, when, and the reason a version was rejected), the processes offered for each case status or workflow, the process bindings, the process hooks and the tenant's working calendar. It never carries instances, the step ledger, the outbox, emissions, task claims and completions, task emails or decision requests: those are the running state of one environment and refer to its own cases and to engine task ids that exist nowhere else.
+
+On import:
+
+1. **Every document is run through the guard again**, in the target environment, before anything is touched. A draft, pending or approved version that the guard refuses, whose recorded key or hash does not match its document, or a package with two approved versions of one definition, is refused as a whole with the same answer as any other unreadable package, and no safety snapshot is taken. The reason is written to the server log. The topics, called keys and decision keys of each version are recomputed from the document rather than trusted from the file.
+2. **An approved version arrives approved, and undeployed.** Its approval history is kept verbatim, but the deployment recorded on it in the source environment means nothing here, so the deployment id, the engine definition id and the deployed date are cleared. The immediate pass of the catalogue reconciler described above, or at the latest the next scheduled one, deploys it to this environment's engine. If the engine cannot be reached the version stays approved and is deployed when it can be.
+3. **Definitions are merged, not deleted blindly.** A definition (by kind and key) that is already in the target keeps its row, and each version is matched by the hash of its document: a match takes the lifecycle (status, submission, decision, reason) from the package, any other version is added with its own number or, if that number is taken, the next one. Where the package approves a version, the target's other approved versions of that definition become Superseded; where it approves none, they become Retired. A version that a process instance still refers to is never deleted. A definition the package does not carry is deleted with its versions, unless an instance still refers to one of them, in which case its approved version is retired and the definition stays.
+4. **Bindings, offers and hooks are replaced.** The target's own are removed and the package's inserted with new guids. Each of them names a case entity by guid (a model, a workflow, a status, a form, a macro or an action) and a hook may name a case workflow by id; every one of those references is remapped to the entity of the same identity that the same import created. A binding, offer or hook whose entity is not in the package is dropped, as is a hook whose binding was dropped, because its reference would otherwise point at something unrelated in the target.
+5. **The working calendar is replaced**, after its time zone and periods are validated.
+
+A package made before processes were carried has no process section. Importing it leaves the target's process configuration exactly as it was. A package made now by an environment that has no processes carries an empty section, and importing it empties the target's, as the rest of the configuration is replaced by an import.
+
+The run-as user named on an approved version is a user of the source environment. Users are never carried, so create a user of that name in the target (or submit a new version naming one that exists) before the process starts a service task; until then an instance of the process fails at its first step.
+
 ## When the engine is down
 
 | What                         | Behaviour                                                                                                         |
@@ -340,4 +356,5 @@ A rebuilt engine therefore needs no manual redeployment; allow up to two minutes
 - Each person asking for the same kind of action on the same case sees the first request, not a second one.
 
 - Per-topic concurrency caps do not exist; only a global and a per-tenant cap do.
+- Preservation never carries the run-as user, because users are never carried; the preview of an import does not yet warn that the run-as user of an approved version is missing in the target.
 - CI runs the engine contract tests only when an engine is available; without one they are skipped.

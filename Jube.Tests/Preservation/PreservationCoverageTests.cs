@@ -40,6 +40,20 @@ namespace Jube.Test.Preservation
             typeof(AdvancedAnalyticsTrainingRunMetric), typeof(AdvancedAnalyticsTrainingRunCurvePoint)
         ];
 
+        private static readonly Type[] processRoundTripped =
+        [
+            typeof(ProcessDefinition), typeof(ProcessDefinitionVersion), typeof(ProcessOffer),
+            typeof(ProcessBinding), typeof(ProcessHook), typeof(WorkingCalendar), typeof(WorkingCalendarDay),
+            typeof(WorkingCalendarHoliday)
+        ];
+
+        private static readonly Type[] processRuntime =
+        [
+            typeof(ProcessInstance), typeof(ProcessStepLedger), typeof(ProcessOutbox), typeof(ProcessEmission),
+            typeof(ProcessTaskClaim), typeof(ProcessTaskCompletion), typeof(ProcessTaskEmail),
+            typeof(CaseDecisionRequest)
+        ];
+
         private static readonly HashSet<Type> tablesWithTheirOwnRoundTripTests =
         [
             typeof(ExhaustiveInstanceCsv),
@@ -107,7 +121,7 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public void EveryExhaustiveAndAnalyticsTableIsExportedOrExplicitlyExcludedWithAReason()
+        public void EveryExhaustiveAnalyticsAndProcessTableIsExportedOrExplicitlyExcludedWithAReason()
         {
             var reachable = ReachableFromPayload();
 
@@ -121,11 +135,13 @@ namespace Jube.Test.Preservation
                 "these tables belong to a family the tenant export covers but are neither carried by the export nor " +
                 "listed in PreservationCoverage.Excluded with a reason. To carry a table: (1) give the Poco a " +
                 "[MessagePackObject] and a [Key] on every column, appending keys only; (2) add an " +
-                "IEnumerable<ThePoco> property to its parent Poco (Exhaustive tables) or to AdvancedAnalyticsPayload " +
-                "(AdvancedAnalytics tables) using the next unused [Key]; (3) load it in Preservation.ExportPayloadAsync " +
-                "or AdvancedAnalyticsPreservation.ExportAsync; (4) delete or soft delete the tenant's existing rows " +
-                "and insert it, remapping every foreign key, in Preservation.ImportAsync or " +
-                "AdvancedAnalyticsPreservation.ImportAsync; (5) add it to ExhaustiveTreeSpec.Links (Exhaustive) or to " +
+                "IEnumerable<ThePoco> property to its parent Poco (Exhaustive tables), to AdvancedAnalyticsPayload " +
+                "(AdvancedAnalytics tables) or to ProcessPayload (Process, WorkingCalendar and CaseDecisionRequest " +
+                "tables) using the next unused [Key]; (3) load it in Preservation.ExportPayloadAsync, " +
+                "AdvancedAnalyticsPreservation.ExportAsync or ProcessPreservation.ExportAsync; (4) delete or soft " +
+                "delete the tenant's existing rows and insert it, remapping every foreign key, in " +
+                "Preservation.ImportAsync, AdvancedAnalyticsPreservation.ImportAsync or " +
+                "ProcessPreservation.ImportAsync, re-running the Process guard over any definition; (5) add it to ExhaustiveTreeSpec.Links (Exhaustive) or to " +
                 "AdvancedAnalyticsSeed and the round trip test (AdvancedAnalytics); (6) document it in " +
                 "docs/AdvancedAnalytics/PreservationAnalytics.md. If the table must not travel, add it to " +
                 "PreservationCoverage.Excluded with the reason instead");
@@ -162,6 +178,27 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
+        public void TheProcessPayloadCarriesExactlyTheConfigurationTablesAndTheRuntimeTablesAreExcluded()
+        {
+            var carried = typeof(ProcessPayload).GetProperties()
+                .Select(s => s.PropertyType.GetGenericArguments().Single()).ToList();
+
+            carried.Should().BeEquivalentTo(processRoundTripped);
+
+            typeof(Payload).GetProperty(nameof(Payload.Process))!.PropertyType.Should().Be(typeof(ProcessPayload));
+
+            PreservationCoverage.Excluded.Keys.Where(w => processRuntime.Contains(w)).Should()
+                .BeEquivalentTo(processRuntime, "instances, the step ledger, the outbox, emissions, task claims, " +
+                                                "completions, emails and decision requests are runtime data");
+
+            CoveredPocos().Where(w => w.Name.StartsWith("Process", StringComparison.Ordinal)
+                                      || w.Name.StartsWith("WorkingCalendar", StringComparison.Ordinal)
+                                      || w.Name == nameof(CaseDecisionRequest))
+                .Where(w => !PreservationCoverage.Excluded.ContainsKey(w))
+                .Should().BeEquivalentTo(processRoundTripped);
+        }
+
+        [Fact]
         public void TheExhaustiveTreeSpecCoversEveryExportedExhaustiveTable()
         {
             var exportedExhaustive = ReachableFromPayload()
@@ -178,7 +215,7 @@ namespace Jube.Test.Preservation
         {
             return CoveredPocos().Select(s => new object[] { s })
                 .Concat(new[]
-                        { typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(Wrapper), typeof(EntityPermission) }
+                        { typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(ProcessPayload), typeof(Wrapper), typeof(EntityPermission) }
                     .Select(s => new object[] { s }));
         }
 

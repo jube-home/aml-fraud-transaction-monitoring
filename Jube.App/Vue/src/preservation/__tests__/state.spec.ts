@@ -90,6 +90,15 @@ describe('selectedBytes', () => {
     expect(selectedBytes(summary, {...defaultOptions(), exhaustive: true})).toBe(5460)
   })
 
+  it('always counts the process configuration', () => {
+    const withProcesses: Summary = {
+      ...summary,
+      sections: [...summary.sections, {key: 'processes', count: 2, rows: 6, bytes: 70}],
+    }
+
+    expect(selectedBytes(withProcesses, {...defaultOptions(), lists: false, roles: false})).toBe(190)
+  })
+
   it('is zero before the summary arrives', () => {
     expect(selectedBytes(undefined, defaultOptions())).toBe(0)
   })

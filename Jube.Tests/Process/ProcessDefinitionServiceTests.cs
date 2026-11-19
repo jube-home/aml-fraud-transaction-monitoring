@@ -781,7 +781,7 @@ namespace Jube.Test.Process
             }
         }
 
-        private sealed class FakeEngine : IProcessEngine
+        internal sealed class FakeEngine : IProcessEngine
         {
             private int deployments;
 

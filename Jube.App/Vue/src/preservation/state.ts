@@ -41,7 +41,7 @@ export function passwordAcceptable(password: string, summary: Summary | undefine
   return password.length >= (summary?.minimumPasswordLength ?? defaultMinimumPasswordLength)
 }
 
-export const alwaysIncluded = ['models', 'approvals']
+export const alwaysIncluded = ['models', 'approvals', 'processes']
 
 export function defaultOptions(): MoveOptions {
   return {

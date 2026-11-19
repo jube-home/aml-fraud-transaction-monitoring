@@ -28,6 +28,14 @@ namespace Jube.Data.Repository
         public const short StatusKind = 3;
         public const short WorkflowKind = 4;
 
+        public Task<List<ProcessOffer>> ListAsync(CancellationToken token = default)
+        {
+            return dbContext.ProcessOffer
+                .Where(w => w.TenantRegistryId == tenantRegistryId)
+                .OrderBy(o => o.EntityKindId).ThenBy(o => o.EntityGuid).ThenBy(o => o.SortOrder).ThenBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
         public Task<List<ProcessOffer>> ListForEntityAsync(short entityKindId, Guid entityGuid,
             CancellationToken token = default)
         {

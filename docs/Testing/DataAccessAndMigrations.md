@@ -313,13 +313,39 @@ Database.
 |-----------------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
 | `ASameTenantImportKeepsEachWorkflowPointingAtItsVisualisationRegistryAsync` | Fact | A same tenant import keeps each workflow pointing at its visualisation registry. |
 
+### ProcessPreservationTests
+
+`Jube.Test.Preservation.ProcessPreservationTests` — 9 tests (the seventh is a theory of 7 cases). Category: Service. Collection: Database.
+
+| Test                                                                                       | Kind   | Verifies                                                                                                                                 |
+|--------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `ProcessConfigurationRoundTripsIntoAnotherTenantWithItsReferencesRemappedAsync`            | Fact   | Definitions, versions with their approval history, offers, bindings, hooks and the calendar round trip, with deployment cleared and every case reference remapped. |
+| `AnImportReplacesTheTargetsExistingProcessConfigurationAsync`                              | Fact   | An import removes the target's own definitions, hooks and calendar that the package does not carry.                                      |
+| `AVersionAnInstanceRunsIsNeverDeletedAndTheNewApprovedVersionSupersedesItAsync`            | Fact   | A version a process instance refers to is kept and superseded, and a definition the package omits is retired rather than deleted.        |
+| `RestoringASnapshotPutsTheApprovedVersionBackAndRemovesWhatWasAddedAfterItAsync`           | Fact   | A snapshot restore puts the approved version and the hooks back and removes a version added after it.                                    |
+| `AnImportedApprovedVersionIsDeployedByTheCatalogueReconcilerAsync`                         | Fact   | The catalogue reconciler deploys an imported approved version to the engine and records the new deployment.                              |
+| `APackageFromBeforeProcessesWereCarriedLeavesTheTargetsProcessConfigurationAloneAsync`     | Fact   | A package with no process section leaves the target's process configuration untouched.                                                   |
+| `APackageWithContentTheGuardWouldRefuseIsRefusedBeforeAnythingChangesAsync`                | Theory | A package with a forbidden element, a wrong hash or key, bad content, two approved versions, an unknown status or time zone is refused before any change or snapshot. |
+| `AFailureWhileImportingProcessConfigurationRollsTheWholeImportBackAsync`                   | Fact   | A failure while inserting process rows rolls back the model changes and every process row of the same import.                            |
+| `TheExportCarriesNoRuntimeProcessDataAsync`                                                | Fact   | A snapshot body holds none of the runtime process data of an instance.                                                                   |
+
+### PreservationSchemaCoverageTests
+
+`Jube.Test.Preservation.PreservationSchemaCoverageTests` — 2 tests. Category: Convention.
+
+| Test                                                                                              | Kind | Verifies                                                                                                                       |
+|---------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------|
+| `EveryTableInTheSchemaIsCarriedExcludedOrClassifiedSoANewTableCannotBeAddedUnreviewed`            | Fact | Every table in the schema is carried by the export, excluded with a reason or classified, so a new table cannot be added unreviewed. |
+| `EveryOpenGapNamesARealTableThatIsStillNotCarried`                                                | Fact | Every open gap names a real table that is still not carried, so a gap is removed once it is closed.                            |
+
 ### PreservationCoverageTests
 
-`Jube.Test.Preservation.PreservationCoverageTests` — 8 tests. Category: Convention.
+`Jube.Test.Preservation.PreservationCoverageTests` — 9 tests. Category: Convention.
 
 | Test                                                                          | Kind   | Verifies                                                                                  |
 |-------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
-| `EveryExhaustiveAndAnalyticsTableIsExportedOrExplicitlyExcludedWithAReason`   | Fact   | Every exhaustive and analytics table is exported or explicitly excluded with a reason.    |
+| `EveryExhaustiveAnalyticsAndProcessTableIsExportedOrExplicitlyExcludedWithAReason` | Fact   | Every exhaustive, analytics and process table is exported or explicitly excluded with a reason. |
+| `TheProcessPayloadCarriesExactlyTheConfigurationTablesAndTheRuntimeTablesAreExcluded` | Fact   | The process payload carries exactly the configuration tables and the runtime tables are excluded. |
 | `ExclusionsAreRealFamilyTablesThatAreNotAlsoExportedAndCarryAReason`          | Fact   | Exclusions are real family tables that are not also exported and carry a reason.          |
 | `TheCacheIsExcludedAndTheAnalyticsPayloadCarriesExactlyTheRoundTrippedTables` | Fact   | The cache is excluded and the analytics payload carries exactly the round tripped tables. |
 | `TheExhaustiveTreeSpecCoversEveryExportedExhaustiveTable`                     | Fact   | The exhaustive tree spec covers every exported exhaustive table.                          |
@@ -729,7 +755,7 @@ never asserted.
 
 ### PreservationDifferTests
 
-`Jube.Test.Preservation.PreservationDifferTests` — 20 tests. Category: Unit.
+`Jube.Test.Preservation.PreservationDifferTests` — 21 tests. Category: Unit.
 
 | Test                                                               | Kind   | Verifies                                                                      |
 |--------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
@@ -751,6 +777,7 @@ never asserted.
 | `SectionsAreCountedSeparately`                                     | Fact   | Sections are counted separately.                                              |
 | `APropertyPresentOnOneSideOnlyIsAChange`                           | Fact   | A property present on one side only is a change.                              |
 | `ThePayloadIsTakenFromAWrapperBody`                                | Fact   | The payload is taken from a wrapper body.                                     |
+| `ProcessRowsThatDifferOnlyInEnvironmentSpecificIdsAndDeploymentAreUnchanged` | Fact   | Process rows that differ only in environment specific ids and deployment are unchanged. |
 | `AnEmptyCollectionAndAMissingOneAreTheSame`                        | Fact   | An empty collection and a missing one are the same.                           |
 | `NullAndMissingValuesAreTheSame`                                   | Fact   | Null and missing values are the same.                                         |
 

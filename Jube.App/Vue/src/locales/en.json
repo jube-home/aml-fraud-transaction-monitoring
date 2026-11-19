@@ -2091,6 +2091,7 @@
       "askJoobyAnalyticsHint": "Instances, trained models and training history.",
       "models": "Models and their configuration",
       "approvals": "Approval history",
+      "processes": "Processes, offers and working hours",
       "always": "Always included"
     },
     "summary": {

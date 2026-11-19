@@ -30,6 +30,7 @@ namespace Jube.Preservation.Diff
             var exhaustiveDatasets = Array(payload, "ExhaustiveInstanceCsv").Concat(Array(payload, "ExhaustiveInstanceJson"))
                 .ToList();
 
+            var process = payload["Process"] as JObject;
             var modelBytes = Bytes(models) - Bytes(lists) - Bytes(dictionaries) - Bytes(exhaustiveInstances);
 
             return
@@ -53,7 +54,10 @@ namespace Jube.Preservation.Diff
                     payload["AdvancedAnalytics"] is JObject analytics ? Objects([analytics]) - 1 : 0,
                     payload["AdvancedAnalytics"] is JObject ? Bytes([payload["AdvancedAnalytics"]!]) : 0),
                 new SummarySection("approvals", Array(payload, "EntityApproval").Count, 0,
-                    Bytes(Array(payload, "EntityApproval")))
+                    Bytes(Array(payload, "EntityApproval"))),
+                new SummarySection("processes", process is null ? 0 : Array(process, "ProcessDefinition").Count,
+                    process is null ? 0 : Objects([process]) - 1 - Array(process, "ProcessDefinition").Count,
+                    process is null ? 0 : Bytes([process]))
             ];
         }
 

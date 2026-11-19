@@ -29,8 +29,11 @@ namespace Jube.Preservation
     using Newtonsoft.Json;
     using MessagePack;
     using Models;
+    using Process.Abstractions.Interfaces;
+    using BindingKind = Jube.Process.Abstractions.Models.ProcessBindingEntityKind;
 
-    public class Preservation(DbContext dbContext, string userName) : IAsyncDisposable
+    public class Preservation(DbContext dbContext, string userName, IProcessDefinitionGuard? processGuard = null)
+        : IAsyncDisposable
     {
         private static readonly JsonSerializerSettings BodyJsonSettings = new()
         {
@@ -185,6 +188,10 @@ namespace Jube.Preservation
                 var callerPermissions = await new Data.Security.PermissionValidation()
                     .GetPermissionsAsync(dbContext, userName, log4net.LogManager.GetLogger(typeof(Preservation)))
                     .ConfigureAwait(false);
+
+                var processImportPlan = wrapper.Payload?.Process == null
+                    ? null
+                    : ProcessPreservation.Prepare(wrapper.Payload.Process, import.TenantRegistryId, processGuard);
 
                 await SnapshotAsync(BeforeImportOptions, BeforeImportSource, "Before import of " + wrapper.Guid,
                     token).ConfigureAwait(false);
@@ -709,6 +716,7 @@ namespace Jube.Preservation
                 var entityAnalysisModelExhaustiveSearchInstanceRekey = new Dictionary<Guid, Guid>();
                 var entityAnalysisModelActivationRuleRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowRekey = new Dictionary<Guid, Guid>();
+                var caseWorkflowIdMap = new Dictionary<int, int>();
                 var caseWorkflowsXPathRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsActionRekey = new Dictionary<Guid, Guid>();
                 var caseWorkflowsDisplayRekey = new Dictionary<Guid, Guid>();
@@ -1677,6 +1685,8 @@ namespace Jube.Preservation
                         foreach (var oldEntityAnalysisModelCaseWorkflow in oldEntityAnalysisModel
                                      .CaseWorkflow)
                         {
+                            var oldCaseWorkflowId = oldEntityAnalysisModelCaseWorkflow.Id;
+
                             oldEntityAnalysisModelCaseWorkflow.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             oldEntityAnalysisModelCaseWorkflow.ImportId = import.Id;
 
@@ -1698,6 +1708,8 @@ namespace Jube.Preservation
                             var entityAnalysisModelCaseWorkflowId =
                                 (await caseWorkflowRepository.InsertAsync(oldEntityAnalysisModelCaseWorkflow, token))
                                 .Id;
+
+                            caseWorkflowIdMap[oldCaseWorkflowId] = entityAnalysisModelCaseWorkflowId;
 
                             foreach (var oldCaseWorkflowsXPath in oldEntityAnalysisModelCaseWorkflow
                                          .CaseWorkflowXPath)
@@ -2532,6 +2544,35 @@ namespace Jube.Preservation
                     }
                 }
 
+                if (wrapper.Payload?.Process != null && processImportPlan != null)
+                {
+                    var processKnownGuids = PackageReferenceGuard.Collect(wrapper.Payload.EntityAnalysisModel);
+
+                    foreach (var rekeyed in new[]
+                             {
+                                 entityAnalysisModelRekey, caseWorkflowRekey, caseWorkflowsActionRekey,
+                                 caseWorkflowsFormRekey, caseWorkflowsMacroRekey, caseWorkflowsStatusRekey
+                             })
+                    {
+                        processKnownGuids.UnionWith(rekeyed.Keys);
+                    }
+
+                    var processReferences = new ProcessImportReferences(
+                        new Dictionary<short, IReadOnlyDictionary<Guid, Guid>>
+                        {
+                            [(short)BindingKind.Form] = caseWorkflowsFormRekey,
+                            [(short)BindingKind.Macro] = caseWorkflowsMacroRekey,
+                            [(short)BindingKind.Status] = caseWorkflowsStatusRekey,
+                            [(short)BindingKind.Workflow] = caseWorkflowRekey,
+                            [(short)BindingKind.Action] = caseWorkflowsActionRekey,
+                            [(short)BindingKind.Model] = entityAnalysisModelRekey
+                        }, caseWorkflowIdMap, processKnownGuids);
+
+                    await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
+                        .ImportAsync(wrapper.Payload.Process, processImportPlan, processReferences, token)
+                        .ConfigureAwait(false);
+                }
+
                 await new RecoverOrphanedUsersQuery(dbContext, import.TenantRegistryId, userName)
                     .ExecuteAsync(callerPermissions.Landlord ? null : callerPermissions.Permissions, token);
 
@@ -3361,6 +3402,9 @@ namespace Jube.Preservation
                 payload.EntityPermission.VisualisationRegistryDatasourceRole =
                     await visualisationRegistryDatasourceRole.GetAllDescAsync(token);
             }
+
+            payload.Process = await new ProcessPreservation(dbContext, tenantRegistryId, userName)
+                .ExportAsync(token).ConfigureAwait(false);
 
             payload.EntityApproval = await ExportEntityApprovalsAsync(payload, tenantRegistryId, token);
 
