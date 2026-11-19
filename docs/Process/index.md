@@ -16,13 +16,14 @@ The feature is **on in the Docker quickstart** (the compose file starts the engi
 is evaluated and no screen is shown that was not there before: cases, forms, actions, macros and approvals behave
 exactly as they always have. Nothing in the case management system depends on a process being available.
 
-This section has four guides and a record of the decisions behind the design.
+This section has four guides, a set of worked scenarios and a record of the decisions behind the design.
 
 | Guide                                      | For                                   | Read it to                                                            |
 |--------------------------------------------|---------------------------------------|-----------------------------------------------------------------------|
 | [Analyst's guide](AnalystsGuide/index.md)  | People who work cases                 | Find and complete the tasks a process has asked of you                |
 | [Designer's guide](DesignersGuide/index.md) | People who draw and approve processes | Author a diagram, understand what the guard refuses and why, wire hooks |
 | [Operator's guide](OperatorsGuide/index.md) | People who run Jube                   | Switch the feature on, watch it, and know what happens when the engine is down |
+| [Scenarios](Scenarios/index.md)            | Anyone learning by doing              | Follow a seeded worked example from the demonstration data, as the people who would do it |
 | [Decisions](Decisions/index.md)            | Anyone asking "why is it like this?"  | See each design decision, the reason and the alternative rejected     |
 
 ## Vocabulary

@@ -19,5 +19,5 @@ using Jube.Process.Abstractions.Models;
 namespace Jube.Service.Process.Library
 {
     public sealed record ProcessLibraryDefinition(
-        string Key, string Name, string Description, string Xml, ProcessDefinitionKind Kind);
+        string Key, string Name, string Description, string Xml, ProcessDefinitionKind Kind, string? RunAsUser = null);
 }

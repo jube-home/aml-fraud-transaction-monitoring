@@ -648,6 +648,25 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `TheStepsTableIsGeneratedFromTheDiagramDocumentationAndIsDeterministic` | Fact   | The steps table is generated from the diagram documentation and is deterministic. |
 | `TheDesignersGuideEmbedsTheSameStepsTableForEveryLibraryProcess`        | Fact   | The designers guide embeds the same steps table for every library process. |
 
+### ProcessScenarioTests
+
+`Jube.Test.Process.ProcessScenarioTests` — 12 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThereAreBetweenFifteenAndTwentyFiveScenarioProcessesAndEveryOneIsInTheLibraryList` | Fact | There are between fifteen and twenty five scenario processes and every one is in the library list. |
+| `EveryScenarioLibraryDiagramPassesTheGuardWithNoFindingsAndNoWarnings` | Theory | Every scenario library diagram passes the guard with no findings and no warnings. |
+| `EveryScenarioLibraryDiagramRunsWithDefaultChoicesToAnEndEvent` | Theory | Every scenario library diagram runs with default choices to an end event. |
+| `EveryToolStepOfAScenarioNamesARegisteredReadOrAllowedWriteToolAndHasAnErrorBoundary` | Theory | Every tool step of a scenario names a registered read or allowed write tool and has an error boundary. |
+| `TheScenarioCatalogueNamesRealProcessesSeededCasesAndStartsThatAreAllDefined` | Fact | The scenario catalogue names real processes seeded cases and starts that are all defined. |
+| `EveryScenarioHasAPageThatNamesItsSeededKeyItsSignersAndTheFiveSections` | Theory | Every scenario has a page that names its seeded key its signers and the five sections. |
+| `TheStepsTablesOnTheScenarioPagesAreGeneratedFromTheDiagrams` | Fact | The steps tables on the scenario pages are generated from the diagrams. |
+| `EveryStepNameQuotedInAScenarioStepsTableExistsInTheDiagramItDescribes` | Fact | Every step name quoted in a scenario steps table exists in the diagram it describes. |
+| `EveryInterfaceLabelInBoldOnAScenarioPageExistsInTheEnglishLocale` | Fact | Every interface label in bold on a scenario page exists in the english locale. |
+| `EveryScenarioPageCarriesShotMarkersWithUniqueIdsAndOnlyTheStepsVocabulary` | Fact | Every scenario page carries shot markers with unique ids and only the steps vocabulary. |
+| `TheScenarioIndexListsEveryScenarioWithItsSeededKeyAndSigners` | Fact | The scenario index lists every scenario with its seeded key and signers. |
+| `TheDemonstrationTenantSeedNamesTheSentinelAndEveryStartedCaseIsSeeded` | Fact | The demonstration tenant seed names the sentinel and every started case is seeded. |
+
 ### ToolStepExecutorTests
 
 `Jube.Test.Process.ToolStepExecutorTests` — 10 tests. Category: Service.

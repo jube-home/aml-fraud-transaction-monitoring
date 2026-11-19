@@ -212,7 +212,7 @@ namespace Jube.Test.Migrations
 
             (await Db.ExecuteAsync<int>("""
                 select count(*)::int from "Case" c join "Archive" a on a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid"
-                where c."CaseKeyValue" like 'PRC-%'
+                where c."CaseKeyValue" like 'PRC-CLOSE-%' or c."CaseKeyValue" like 'PRC-REOPEN-%'
                 """)).Should().Be(6);
         }
     }

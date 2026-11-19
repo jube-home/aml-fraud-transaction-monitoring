@@ -1,0 +1,83 @@
+---
+layout: default
+title: Reopen review
+nav_order: 2
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Reopen review
+
+## What this teaches
+
+Reopening a closed case is a decision too. The same *Review and decide* process that guards a close can guard a reopen, so that a case closed with a reason cannot quietly be put back in the queue, or back out of it, by one person.
+
+## What is seeded
+
+Seeded key: `PRC-REOPEN-1`. Two closed cases in the *Reported* status of the *Detailed Account Financial Transactions Cases* workflow, `PRC-REOPEN-1` and `PRC-REOPEN-2`. The reopen binding of the workflow, installed switched off, is switched on by the scenario seed the first time it runs, but only while nobody has edited it, so a deliberate change is never undone.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Administrator`
+- `Reviewer`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:decision-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | Requested |
+| Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. |
+| Rejected? | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
+| P7D | Wait | Waits seven days for the review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Apply | Jube | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply) |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | Rejected |
+| Applied | End | Applied |
+| Expired | End | Expired |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Administrator`.
+2. Open **Cases** and search by case key for `PRC-REOPEN-1`, then open the case.
+3. Under **Decide** choose **Reopen**. Confirm the request.
+4. The banner says that reopening the case is waiting for review. The case is still closed.
+5. Sign out and sign in as `Reviewer`. In **Needs your action** choose the case key of `PRC-REOPEN-1`.
+6. Under **Decide** choose **Next step**. The tile reads *Next step: Review the request*.
+7. Choose **Approve** and press **Done**. The case is back in the queue.
+8. Repeat with `PRC-REOPEN-2`, choosing **Reject** with a **Reason**. The case stays closed.
+
+{% comment %}SHOT id=scenario-reopen-review-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The reopen request appears on a closed case in the same way a close request appears on an open one. Approval puts the case back in its status and the case journal records the reopening; rejection leaves it closed with the reviewer's reason shown on the decisions card.
+
+## What to look at afterwards
+
+- **Process instances**, process *Review and decide*, business key the case id: outcomes *Applied* and *Rejected*.
+- **Process hooks** and the bindings of the workflow show the reopen binding as enabled; the *Decide with a process* panel of the workflow lists the eight decisions.
+
+{% comment %}SHOT id=scenario-reopen-review-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+A reopened case can be closed again, which is itself a four eyes close (see *Four eyes close*). `PRC-REOPEN-2` was rejected and is still closed and reopenable. Recreate the database volumes to return everything to the seeded state.

@@ -1,0 +1,90 @@
+---
+layout: default
+title: Offered processes per status
+nav_order: 8
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Offered processes per status
+
+## What this teaches
+
+Which processes a person may start by hand is decided by a designer for each status. A status can offer its own list, and the workflow offers a default list to every status that offers none, so a person is never shown a process that does not belong where the case is.
+
+## What is seeded
+
+Seeded key: `PRC-CLOSE-2`. The *Restricted* status offers *Request information*, *Escalate on breach* and *Platform health review*. *First Line Review* offers only *Request information*. The *Detailed Account Financial Transactions Cases* workflow offers a default list to every other status, which the scenario seed fills with the processes of these pages.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Administrator`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:request-information -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Information needed | Start | Information needed |
+| Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done. |
+| Reply? | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days. |
+| Reply received | Wait |  |
+| 3 days | Wait | Waits three days for the reply. If none has arrived by then the information is chased. |
+| Review the reply | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome. |
+| Chase the information | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done. |
+| Answered? | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
+| Chased | End | Chased |
+| Reviewed | End | Reviewed |
+<!-- /steps -->
+
+<!-- steps:escalate-on-breach -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Service level missed | Start | Service level missed |
+| Review the breach | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
+| Escalate? | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated. |
+| Reviewed | End | Reviewed |
+| Escalated | End | Escalated |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Administrator`.
+2. Open **Cases** and search by case key for `PRC-CLOSE-2`, then open the case.
+3. Under **Decide** choose **Start a process**. The list shows three processes, those of *Restricted*. Close it without starting anything.
+4. Move the case to *First Line Review* with **Status**, **Move to status** and **Save changes**, and open **Start a process** again: the list now has one process.
+5. Move it to *Supervisor Review* and look again: the list is the workflow default.
+6. Open **Models**, open the workflow and find **Offered processes** to change the lists.
+
+{% comment %}SHOT id=scenario-offered-processes-per-status-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The list changes with the status, and a status with no process offered has no **Start a process** tile at all.
+
+## What to look at afterwards
+
+- **Process map** shows every status with the processes attached to it.
+- If a process is not offered, the server refuses the start and names the processes that are.
+
+{% comment %}SHOT id=scenario-offered-processes-per-status-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Move the case back to *Restricted*.

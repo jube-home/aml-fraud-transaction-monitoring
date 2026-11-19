@@ -1,0 +1,89 @@
+---
+layout: default
+title: Payment hold release or refusal
+nav_order: 24
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Payment hold release or refusal
+
+## What this teaches
+
+A payment held for review is released or refused only after two different people have looked at it. A held payment is a block in the archived transaction (`hold`, in state Held, Declined, Released or Refused) together with a payment hold diary on the case; asking to release or refuse it is a decision request, and the *Decide on a held payment* process puts it through two reviews before it is applied.
+
+## What is seeded
+
+Seeded key: `PRC-HOLD-1`. `PRC-HOLD-1` and `PRC-HOLD-2`, open cases in *Supervisor Review* each with one held payment and a payment hold diary six hours ahead. The payment hold release and refusal bindings of the *Detailed Account Financial Transactions Cases* workflow, installed pointing at *Review and decide* and switched off, are pointed at *Decide on a held payment* and switched on with two reviewers needed, once, and only while nobody has edited them. No release hook is seeded, because a release moves money in a payment system that a demonstration does not have, so releasing is refused with *None handles this payment* and the walkthrough refuses.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Supervisor`
+- `Administrator`
+- `Reviewer`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:payment-hold-decision -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Hold decision requested | Start | Hold decision requested |
+| List the held payments | Jube | Lists the payments held on the case, with the range that held each and its deadline, so both reviewers see the same facts. (jube.tool.CaseHoldList) |
+| First review | Person | Read the held payment, its deadline and the reason given. Approve if the decision should go ahead, or reject it and say why. A second person reviews it after you. |
+| Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject the request; Approved by the first reviewer to Second review. |
+| PT8H | Wait | Waits eight hours for the first review. If nobody has reviewed the request by then it expires and the payment stays held. |
+| Reject the request | Jube | Rejects the request and tells the person who made it. The payment stays held. (jube.tool.DecisionReject) |
+| Second review | Person | The first reviewer approved the request. Read the held payment again and approve if it should go ahead, or reject it and say why. |
+| Expire the request | Jube | Expires the request because nobody reviewed it in time. The payment stays held. (jube.decision.expire) |
+| Rejected | End | Rejected |
+| Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject the request; Approved by both reviewers to Apply the decision. |
+| PT8H | Wait | Waits eight hours for the second review. If nobody has reviewed the request by then it expires and the payment stays held. |
+| Expired | End | Expired |
+| Apply the decision | Jube | Applies the release or refusal to the held payment once two people other than the requester have approved it. (jube.tool.DecisionApply) |
+| Applied | End | Applied |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Supervisor`.
+2. Open **Cases** and search by case key for `PRC-HOLD-1`, then open the case.
+3. Under **Decide** choose **Held payment**. The held payment is listed with its state, **Due by** and **Release hook** (none).
+4. Choose **Refuse**, write a **Reason** and press **Refuse payment**.
+5. The case says that refusing the held payment is waiting for review. The payment is still held.
+6. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step**, choose **Approve** and press **Done**.
+7. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step**, **Approve** and **Done**.
+8. Open **Held payment** again. The payment is *Refused* by the requester's reason, with who and when.
+9. Repeat with `PRC-HOLD-2`, but reject at *First review* with a **Reason**. The payment stays held.
+
+{% comment %}SHOT id=scenario-payment-hold-decision-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The first tool step *List the held payments* has run by itself before the first review, so both reviewers see the same facts. Approval by both reviewers applies the refusal; a rejection at either step leaves the payment held; eight hours without a review expires the request and leaves it held.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Decide on a held payment* to see the instance, its diagram with the path taken, who completed each step and the variables.
+- On the case, **Held payment** shows the decision, who made it and the reason.
+
+{% comment %}SHOT id=scenario-payment-hold-decision-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+A refused payment cannot be refused again. Use `PRC-HOLD-2`, or recreate the database volumes to return both payments to Held.

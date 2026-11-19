@@ -84,7 +84,8 @@ namespace Jube.Service.Process.Library
             new(ReviewRoutingKey, "Review routing",
                 "A decision table that names the review queue for a case from its priority: 4 and above is senior, " +
                 "everything else standard. Edit the table to match the tenant, then submit and approve it.",
-                ReviewRouting(), ProcessDefinitionKind.Dmn)
+                ReviewRouting(), ProcessDefinitionKind.Dmn),
+            .. ProcessScenarioLibrary.Definitions
         ];
 
         private static string Task(

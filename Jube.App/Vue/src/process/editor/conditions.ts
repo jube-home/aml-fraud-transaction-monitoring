@@ -21,8 +21,10 @@ export function outcomeCondition(taskId: string, key: string): string {
   return '${!empty ' + variable + ' && ' + variable + " == '" + key + "'}"
 }
 
-export function verdictCondition(verdict: string): string {
-  return '${!empty verdict && verdict == ' + "'" + verdict + "'}"
+export function verdictCondition(stepId: string, verdict: string): string {
+  const variable = `${safeVariable(stepId)}_verdict`
+
+  return '${!empty ' + variable + ' && ' + variable + " == '" + verdict + "'}"
 }
 
 export const verdicts = ['OK', 'DEGRADED', 'CRITICAL'] as const
@@ -31,14 +33,18 @@ export const standardOutcomes = ['approve', 'reject'] as const
 
 export type ConditionChoice =
   | { kind: 'outcome'; taskId: string; key: string }
-  | { kind: 'verdict'; verdict: string }
+  | { kind: 'verdict'; stepId: string; verdict: string }
 
 export function conditionFor(choice: ConditionChoice): string {
-  return choice.kind === 'outcome' ? outcomeCondition(choice.taskId, choice.key) : verdictCondition(choice.verdict)
+  return choice.kind === 'outcome'
+    ? outcomeCondition(choice.taskId, choice.key)
+    : verdictCondition(choice.stepId, choice.verdict)
 }
 
 export function encodeChoice(choice: ConditionChoice): string {
-  return choice.kind === 'outcome' ? `outcome|${choice.taskId}|${choice.key}` : `verdict|${choice.verdict}`
+  return choice.kind === 'outcome'
+    ? `outcome|${choice.taskId}|${choice.key}`
+    : `verdict|${choice.stepId}|${choice.verdict}`
 }
 
 export function decodeChoice(value: string): ConditionChoice | null {
@@ -46,7 +52,7 @@ export function decodeChoice(value: string): ConditionChoice | null {
 
   if (parts[0] === 'outcome' && parts.length === 3) return {kind: 'outcome', taskId: parts[1]!, key: parts[2]!}
 
-  if (parts[0] === 'verdict' && parts.length === 2) return {kind: 'verdict', verdict: parts[1]!}
+  if (parts[0] === 'verdict' && parts.length === 3) return {kind: 'verdict', stepId: parts[1]!, verdict: parts[2]!}
 
   return null
 }

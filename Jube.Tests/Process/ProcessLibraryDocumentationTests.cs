@@ -92,7 +92,8 @@ namespace Jube.Test.Process
             var guide = File.ReadAllText(Guide).Replace("\r\n", "\n");
             var changed = false;
 
-            foreach (var library in ProcessLibrary.Definitions.Where(d => d.Kind == ProcessDefinitionKind.Bpmn))
+            foreach (var library in ProcessLibrary.Definitions.Where(d => d.Kind == ProcessDefinitionKind.Bpmn
+                                                                          && !ProcessScenarioCatalogue.LibraryKeys.Contains(d.Key)))
             {
                 var begin = LibraryStepsTable.BeginMarker(library.Key);
                 var expected = LibraryStepsTable.Block(library.Key, library.Xml);

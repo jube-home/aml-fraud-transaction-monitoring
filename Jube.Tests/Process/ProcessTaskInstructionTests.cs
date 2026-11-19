@@ -25,7 +25,7 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessTaskInstructionTests
     {
-        private static readonly ProcessDefinitionGuard guard = new();
+        private static readonly ProcessDefinitionGuard guard = new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
 
         private static string Task(string inner, string properties = "")
         {

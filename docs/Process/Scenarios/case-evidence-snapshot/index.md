@@ -1,0 +1,73 @@
+---
+layout: default
+title: Automatic evidence snapshot
+nav_order: 26
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Automatic evidence snapshot
+
+## What this teaches
+
+A process with no person in it. It reads the case summary and looks for similar cases through two Jube tools and ends by itself, so a case can carry a record of what Jube knew when it ran. It shows what *Steps run by Jube* look like and how an automatic process ends.
+
+## What is seeded
+
+Seeded key: `PRC-SNAPSHOT-1`. `PRC-SNAPSHOT-1`, an open case in *Supervisor Review*, with a *Take an evidence snapshot* instance that has already run to completion.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Administrator`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:case-evidence-snapshot -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Snapshot requested | Start | Snapshot requested |
+| Read the case summary | Jube | Reads the summary of the case so the snapshot records its state. (jube.tool.CaseSummaryGet) |
+| Look for similar cases | Jube | Finds cases that look like this one so the snapshot records what was alike. (jube.tool.CaseSimilarityGet) |
+| Snapshot taken | End | Snapshot taken |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Administrator`.
+2. Open **Administration**, then **Process instances**.
+3. Choose **Completed**, search for `PRC-SNAPSHOT-1` and open the row.
+4. Read the diagram: every step is marked as done. Under **Steps run by Jube** are *Read the case summary* and *Look for similar cases*, with topics `jube.tool.CaseSummaryGet` and `jube.tool.CaseSimilarityGet`.
+5. Start another one: open the case, choose **Start a process** under **Decide**, choose *Take an evidence snapshot* and press **Start**. It finishes within seconds.
+
+{% comment %}SHOT id=scenario-case-evidence-snapshot-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The instance has the outcome *Snapshot taken*. If either tool fails, the error path ends it as *Partial snapshot* or *Snapshot could not be taken*.
+
+## What to look at afterwards
+
+- **Variables** lists each step's result under its step id, for example `summary_result`.
+- **Process instances**: search for the case key and filter on the process *Take an evidence snapshot* to see the instance, its diagram with the path taken, who completed each step and the variables.
+
+{% comment %}SHOT id=scenario-case-evidence-snapshot-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start it again by hand as often as you like; each start is a new instance.

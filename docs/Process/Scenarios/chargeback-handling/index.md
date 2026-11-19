@@ -1,0 +1,88 @@
+---
+layout: default
+title: Chargeback handling
+nav_order: 18
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Chargeback handling
+
+## What this teaches
+
+A process that waits for an outside party and decides on what comes back. The analyst decides whether to dispute, assembles evidence, and waits up to fourteen days for the scheme's response, which a case note records.
+
+## What is seeded
+
+Seeded key: `PRC-CHARGEBACK-1`. `PRC-CHARGEBACK-1`, an open case in *Supervisor Review*. No instance is running: you start it.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:chargeback-handling -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Chargeback received | Start | Chargeback received |
+| Read the case summary | Jube | Reads the summary of the case so the assessor starts from the original transaction. (jube.tool.CaseSummaryGet) |
+| Assess the chargeback | Person | Compare the chargeback reason with the original transaction and any delivery or authorisation evidence. Choose Dispute it if there is a defence, or Accept the chargeback, and say why for a dispute. |
+| Dispute? | Choice | Decides from the assessment. A dispute goes to evidence gathering, anything else accepts the chargeback. Arrows: Dispute it to Assemble the evidence; Accept the chargeback to Chargeback accepted. |
+| Assemble the evidence | Person | Gather proof of authorisation, delivery and customer contact, attach each to the case with a note, submit the dispute to the card scheme and press Done. |
+| Chargeback accepted | End | Chargeback accepted |
+| Response? | Choice | Waits for whichever happens first: a case note records the scheme's response, or fourteen days pass. Arrows: (unnamed) to Response received; (unnamed) to 14 days. |
+| Response received | Wait |  |
+| 14 days | Wait | Waits fourteen days for the scheme to respond. If it has not by then the case is treated as lost. |
+| Decide the outcome | Person | Read the scheme's response on the case. Choose Dispute won or Dispute lost, and say why. |
+| No response, treated as lost | End | No response, treated as lost |
+| Won? | Choice | Decides from the outcome recorded. A lost dispute ends as lost, anything else ends as won. Arrows: Dispute lost to Dispute lost; Dispute won to Dispute won. |
+| Dispute lost | End | Dispute lost |
+| Dispute won | End | Dispute won |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-CHARGEBACK-1`, then open the case.
+3. Under **Decide** choose **Start a process**, choose *Handle a chargeback* and press **Start**.
+4. Under **Decide** choose **Next step**. The tile reads *Next step: Assess the chargeback*.
+5. Under **Outcome** choose *Dispute it*, write the **Reason (required)** and press **Done**.
+6. Under **Decide** choose **Next step**. The tile reads *Next step: Assemble the evidence*.
+7. Press **Done**. The process waits at *Response?*.
+8. Add a **Note** saying the scheme has answered.
+9. Sign out and sign in as `Supervisor`. Under **Decide** choose **Next step**. The tile reads *Next step: Decide the outcome*.
+10. Choose *Dispute won* with a reason and press **Done**. The process ends as *Dispute won*.
+
+{% comment %}SHOT id=scenario-chargeback-handling-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: Accepting the chargeback ends the process at once as *Chargeback accepted*. Fourteen days with no response ends as *No response, treated as lost*.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Handle a chargeback* to see the instance, its diagram with the path taken, who completed each step and the variables.
+
+{% comment %}SHOT id=scenario-chargeback-handling-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

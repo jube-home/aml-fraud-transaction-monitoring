@@ -1,0 +1,84 @@
+---
+layout: default
+title: Adverse media and PEP review
+nav_order: 14
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Adverse media and PEP review
+
+## What this teaches
+
+A branch that depends on what is found. Adverse media goes to a seriousness check and political exposure straight to senior approval; only a serious finding needs a different person.
+
+## What is seeded
+
+Seeded key: `PRC-MEDIA-1`. `PRC-MEDIA-1`, an open case in *Supervisor Review*, with a *Review adverse media and PEP findings* instance running at *Review the media and PEP findings*. The tool step *Look for similar cases* has run.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:adverse-media-and-pep-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Findings to review | Start | Findings to review |
+| Look for similar cases | Jube | Finds cases that look like this one so the reviewer can see how earlier findings were treated. (jube.tool.CaseSimilarityGet) |
+| Review the media and PEP findings | Person | Read each finding and its source. Choose Nothing adverse if none applies, Adverse media found for negative coverage, or Politically exposed person, and say why for the last two. |
+| Finding? | Choice | Decides from the reviewer's choice. Adverse media goes to a seriousness check, political exposure goes straight to senior approval, and anything else ends with nothing adverse. Arrows: Adverse media found to Assess how serious the finding is; Politically exposed person to Senior approval of the relationship; Nothing adverse to Nothing adverse. |
+| Assess how serious the finding is | Person | Judge how recent, reliable and relevant the coverage is. Choose Minor, note it, or Serious, escalate, and say why for the second. |
+| Senior approval of the relationship | Person | Read the findings and decide whether the relationship may continue. You must be a different person from the reviewer. |
+| Nothing adverse | End | Nothing adverse |
+| Serious? | Choice | Decides whether the finding is serious. A serious one goes to senior approval, anything else is noted. Arrows: Serious to Senior approval of the relationship; Minor to Minor finding noted. |
+| Continue? | Choice | Decides whether senior management allowed the relationship to continue. Arrows: Decline the relationship to Relationship declined; Continue the relationship to Relationship continues. |
+| Minor finding noted | End | Minor finding noted |
+| Relationship declined | End | Relationship declined |
+| Relationship continues | End | Relationship continues |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-MEDIA-1`, then open the case.
+3. Under **Decide** choose **Next step**. The tile reads *Next step: Review the media and PEP findings*.
+4. Under **Outcome** choose *Adverse media found*, write the reason and press **Done**.
+5. Under **Decide** choose **Next step**. The tile reads *Next step: Assess how serious the finding is*.
+6. Choose *Serious, escalate* with a reason and press **Done**.
+7. Sign out and sign in as `Supervisor`. Under **Decide** choose **Next step**. The tile reads *Next step: Senior approval of the relationship*.
+8. Choose *Decline the relationship* with a reason and press **Done**. The process ends as *Relationship declined*.
+
+{% comment %}SHOT id=scenario-adverse-media-and-pep-review-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: A minor finding ends as *Minor finding noted*, nothing adverse as *Nothing adverse*, and political exposure goes directly to the senior approval.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Review adverse media and PEP findings* to see the instance, its diagram with the path taken, who completed each step and the variables.
+
+{% comment %}SHOT id=scenario-adverse-media-and-pep-review-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

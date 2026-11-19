@@ -190,6 +190,8 @@ namespace Jube.Service.Process.Library
                 .Replace("{formName}", Literal(ProcessLibrary.PlatformHealthStartFormName))
                 .Replace("{formHtml}", Literal(ProcessLibrary.PlatformHealthStartFormHtml)), token)
                 .ConfigureAwait(false);
+
+            await new ProcessScenarioSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
         }
 
         private static string Literal(string value)

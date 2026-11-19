@@ -1,0 +1,86 @@
+---
+layout: default
+title: Two reviews then decide
+nav_order: 5
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Two reviews then decide
+
+## What this teaches
+
+A stronger check than four eyes: two different people other than the requester must approve, one after the other, before the action is applied. The strength is set on the binding as *Reviewers needed*, not in the diagram. Here the action is moving a case into the *Fraudulent* status.
+
+## What is seeded
+
+Seeded key: `PRC-TWOREVIEW-1`. `PRC-TWOREVIEW-1`, an open case in *Supervisor Review*. The scenario seed attaches *Two reviews then decide* to the *Fraudulent* status of the *Detailed Account Financial Transactions Cases* workflow as a status move, with two reviewers needed.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Supervisor`
+- `Administrator`
+- `Reviewer`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:decision-two-reviews -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Requested | Start | Requested |
+| First review | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you. |
+| Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject; Approved by the first reviewer to Second review. |
+| P7D | Wait | Waits seven days for the first review. If nobody has reviewed the request by then it expires. |
+| Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
+| Second review | Person | Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why. |
+| Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
+| Rejected | End | Rejected |
+| Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject; Approved by both reviewers to Apply. |
+| P7D | Wait | Waits seven days for the second review. If nobody has reviewed the request by then it expires. |
+| Expired | End | Expired |
+| Apply | Jube | Applies the requested decision to the case, once both reviewers have approved it. (jube.decision.apply) |
+| Applied | End | Applied |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Supervisor`.
+2. Open **Cases** and search by case key for `PRC-TWOREVIEW-1`, then open the case.
+3. Under **Decide** choose **Status**, choose *Fraudulent* under **Move to status** and press **Save changes**.
+4. The banner says that moving the case to another status is waiting for review. The case stays in *Supervisor Review*.
+5. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step**, choose **Approve** and press **Done**.
+6. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step**, **Approve** and **Done**.
+7. Open the case again. It is in *Fraudulent*. Neither reviewer could have been the requester, and the second could not have been the first.
+
+{% comment %}SHOT id=scenario-two-reviews-then-decide-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: After the first approval the case still has not moved and the task is for the second reviewer. A rejection by either reviewer ends the process as *Rejected* and the case stays where it was.
+
+## What to look at afterwards
+
+- **Process instances**, process *Two reviews then decide*: both reviews, in order, with who completed each.
+- The decisions card on the case shows *Reviewed by* both names.
+
+{% comment %}SHOT id=scenario-two-reviews-then-decide-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Move the case back (this is a move out of *Fraudulent*, which is not bound) and repeat. Recreate the database volumes to restore the seed.

@@ -184,6 +184,7 @@ namespace Jube.Service.Process.Library
                 CalledKeysJson = ProcessDefinitionMapper.ToJson(guarded.CalledDefinitionKeys),
                 DecisionKeysJson = ProcessDefinitionMapper.ToJson(guarded.DecisionKeys),
                 RequiredPermissionsJson = "[]",
+                RunAsUser = library.RunAsUser,
                 SubmittedUser = Installer,
                 SubmittedDate = now,
                 DecidedUser = Installer,

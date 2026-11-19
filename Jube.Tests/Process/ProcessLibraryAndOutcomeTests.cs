@@ -44,7 +44,7 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessLibraryAndOutcomeTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private static readonly ProcessDefinitionGuard guard = new();
+        private static readonly ProcessDefinitionGuard guard = new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
 
         [Fact]
         public void EveryLibraryProcessPassesTheDeploymentGuardAndUsesOnlyTheDecisionTopicsItNeeds()

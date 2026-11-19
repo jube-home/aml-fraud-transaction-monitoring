@@ -1,0 +1,82 @@
+---
+layout: default
+title: Platform health review
+nav_order: 9
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Platform health review
+
+## What this teaches
+
+A process that asks an Ask Jooby agent a question and routes on its answer, with a start form that collects who to tell. The agent's reply begins with a verdict of OK, DEGRADED or CRITICAL; OK ends the process, anything else becomes a task, and CRITICAL emails first. If Ask Jooby is not available the error path takes the process to the same review task, so the walkthrough works either way.
+
+## What is seeded
+
+Seeded key: `PRC-CLOSE-2`. The process, its start form (*Platform health review request*) and its offers on *Restricted* and on the workflow. No instance is seeded, because the verdict comes from a live agent that this seed cannot produce honestly.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Administrator`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:platform-health-review -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Health check requested | Start | Health check requested |
+| Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
+| Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
+| No action needed | End | No action needed |
+| Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
+| Review the platform summary | Person | Read the evidence. Fix what you can, then say what you did. |
+| Escalate? | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged. |
+| PT30M | Wait | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated. |
+| Tell engineering it is escalated | Jube | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email) |
+| False alarm | End | False alarm |
+| Acknowledged | End | Acknowledged |
+| Escalated | End | Escalated |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Administrator`.
+2. Open **Cases** and search by case key for `PRC-CLOSE-2`, then open the case.
+3. Under **Decide** choose **Start a process**, choose *Platform health review* fill in the email address or addresses to tell, and press **Start**.
+4. With Ask Jooby enabled the agent answers within a minute. An OK ends the process as *No action needed*.
+5. Under **Decide** choose **Next step**. The tile reads *Next step: Review the platform summary*.
+6. Under **Outcome** choose *Acknowledged*, *Escalate to engineering* or *False alarm*. Escalate and false alarm need a reason.
+
+{% comment %}SHOT id=scenario-platform-health-review-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: Without Ask Jooby the instance shows an incident-free path through *Assess the platform* to *Review the platform summary*, because the step has an error path. With it, the instance's agent run is listed under the steps.
+
+## What to look at afterwards
+
+- **Process instances**: the instance, the agent run and the variable `assess_verdict`.
+- Silence for thirty minutes emails and ends as *Escalated*.
+
+{% comment %}SHOT id=scenario-platform-health-review-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start it again by hand once the first instance has finished.

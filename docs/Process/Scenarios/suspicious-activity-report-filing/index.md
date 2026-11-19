@@ -1,0 +1,82 @@
+---
+layout: default
+title: Suspicious activity report filing
+nav_order: 16
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Suspicious activity report filing
+
+## What this teaches
+
+A loop and a deadline. A report can be sent back for rework as many times as needed, and a timer on the filing step escalates a report that has not been recorded as filed within two days.
+
+## What is seeded
+
+Seeded key: `PRC-SAR-1`. `PRC-SAR-1`, an open case in *Supervisor Review*, with a *File a suspicious activity report* instance running at *Draft the report*.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:suspicious-activity-report-filing -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Suspicion confirmed | Start | Suspicion confirmed |
+| Draft the report | Person | Write the narrative, name the parties and list the transactions on the case, attach the draft with a case note, then press Done. |
+| Approve the report for filing | Person | Read the draft. Choose Approve for filing, Send back for rework or Decide not to file, and say why for the last two. You must be a different person from the author. |
+| Decision? | Choice | Decides from the approver's choice. Rework returns to the draft, a decision not to file ends the process, and anything else goes to filing. Arrows: Send back for rework to Draft the report; Decide not to file to Decided not to file; Approve for filing to File the report with the authority. |
+| Decided not to file | End | Decided not to file |
+| File the report with the authority | Person | Submit the approved report to the financial intelligence unit, then record the reference number in a case note and press Done. |
+| Report filed | End | Report filed |
+| P2D | Wait | Waits two days for the filing to be recorded. If it has not been by then the filing is escalated. |
+| Escalated, filing at risk | End | Escalated, filing at risk |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-SAR-1`, then open the case.
+3. Under **Decide** choose **Next step**. The tile reads *Next step: Draft the report*.
+4. Press **Done**.
+5. Sign out and sign in as `Supervisor`. Under **Decide** choose **Next step**. The tile reads *Next step: Approve the report for filing*.
+6. Under **Outcome** choose *Send back for rework*, write the **Reason (required)** and press **Done**. The draft returns to the analyst.
+7. As `Analyst` complete *Draft the report* again, then as `Supervisor` choose *Approve for filing*.
+8. Under **Decide** choose **Next step**. The tile reads *Next step: File the report with the authority*.
+9. Record the reference in a note and press **Done**. The process ends as *Report filed*.
+
+{% comment %}SHOT id=scenario-suspicious-activity-report-filing-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: Rework returns to the draft; *Decide not to file* ends as *Decided not to file*; if filing is not recorded within two days the process ends as *Escalated, filing at risk*.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *File a suspicious activity report* to see the instance, its diagram with the path taken, who completed each step and the variables.
+
+{% comment %}SHOT id=scenario-suspicious-activity-report-filing-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

@@ -1,0 +1,85 @@
+---
+layout: default
+title: Source of funds request
+nav_order: 12
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Source of funds request
+
+## What this teaches
+
+Waiting for evidence that a case note delivers. The process asks, waits for the reply or five days of silence, looks for similar cases by itself, and a supervisor assesses the evidence. It reuses the message *information-received*, so the hook that already delivers replies for *Request information* wakes it as well.
+
+## What is seeded
+
+Seeded key: `PRC-FUNDS-1`. `PRC-FUNDS-1`, an open case in *Supervisor Review*, with a *Request the source of funds* instance running at *Send the request*.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:source-of-funds-request -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Source of funds needed | Start | Source of funds needed |
+| Send the request | Person | Write to the customer asking for evidence of where the funds came from, such as payslips, a sale contract or statements. Record what you asked for and when in a case note, then press Done. |
+| Reply? | Choice | Waits for whichever happens first: a case note records the reply, or five days pass in silence. Arrows: (unnamed) to Evidence received; (unnamed) to 5 days. |
+| Evidence received | Wait |  |
+| 5 days | Wait | Waits five days for the evidence. If none has arrived by then the customer is chased. |
+| Look for similar cases | Jube | Finds cases that look like this one so the assessor can see how earlier ones were settled. (jube.tool.CaseSimilarityGet) |
+| Chase the customer | Person | The customer has not replied in five days. Contact them again, record it in a case note, then press Done. |
+| Assess the evidence | Person | Read the evidence recorded on the case and the similar cases. Choose Source explained if it accounts for the funds, or Not explained and say what is missing. |
+| Chased | End | Chased |
+| Explained? | Choice | Decides whether the evidence explained the funds. If it did not, the case is referred to the reporting officer. Arrows: Source explained to Source of funds accepted; Not explained to Not explained, referred to the reporting officer. |
+| Source of funds accepted | End | Source of funds accepted |
+| Not explained, referred to the reporting officer | End | Not explained, referred to the reporting officer |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-FUNDS-1`, then open the case.
+3. Under **Decide** choose **Next step**. The tile reads *Next step: Send the request*.
+4. Press **Done**. The process waits at *Reply?*.
+5. Under **Decide** choose **Note**, write that the customer sent their payslips and press **Add note**.
+6. The hook wakes the process, the tool step *Look for similar cases* runs, and the review appears. Sign out and sign in as `Supervisor`.
+7. Under **Decide** choose **Next step**. The tile reads *Next step: Assess the evidence*.
+8. Under **Outcome** choose *Source explained* and press **Done**. The process ends as *Source of funds accepted*. *Not explained* needs a **Reason (required)** and ends as *Not explained, referred to the reporting officer*.
+
+{% comment %}SHOT id=scenario-source-of-funds-request-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: Before the note the process waits and the case card says so. After it the assessment task appears for the supervisor role, due in eight working hours.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Request the source of funds* to see the instance, its diagram with the path taken, who completed each step and the variables.
+- If five days pass in silence the timer starts *Chase the customer* instead; that variant needs time and is not seeded.
+
+{% comment %}SHOT id=scenario-source-of-funds-request-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

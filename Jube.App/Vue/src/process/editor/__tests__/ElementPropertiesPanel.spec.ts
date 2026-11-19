@@ -27,6 +27,7 @@ import {
   readProperties,
   readStep,
   readTimer,
+  writeStep,
   type ElementLike,
   type Services,
 } from '../moddleAccess'
@@ -404,9 +405,20 @@ describe('ElementPropertiesPanel', () => {
     expect(readCondition(first!)).toBe("${!empty review_outcome && review_outcome == 'reject'}")
     expect((harness!.byTestId('editor-condition-0') as HTMLInputElement).value).toContain('review_outcome')
 
-    await pick('editor-insert-1', 'verdict|CRITICAL')
+    expect(harness!.byTestId('editor-insert-1')!.querySelectorAll('optgroup')).toHaveLength(1)
 
-    expect(readCondition(second!)).toBe("${!empty verdict && verdict == 'CRITICAL'}")
+    writeStep(loaded!.services, loaded!.element('close'), 'jube.agent.Triage')
+    revision++
+    harness!.mounted.setProps({revision})
+    await harness!.settle()
+
+    const groups = [...harness!.byTestId('editor-insert-1')!.querySelectorAll('optgroup')].map((g) => g.label)
+
+    expect(groups).toContain('Verdict of an agent step')
+
+    await pick('editor-insert-1', 'verdict|close|CRITICAL')
+
+    expect(readCondition(second!)).toBe("${!empty close_verdict && close_verdict == 'CRITICAL'}")
 
     await type('editor-condition-1', '${true}')
 

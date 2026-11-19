@@ -1,0 +1,80 @@
+---
+layout: default
+title: Dormant account reactivation
+nav_order: 19
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Dormant account reactivation
+
+## What this teaches
+
+Verification before approval, and a different approver. A failed verification ends the process at once without troubling the supervisor.
+
+## What is seeded
+
+Seeded key: `PRC-DORMANT-1`. `PRC-DORMANT-1`, an open case in *Supervisor Review*. No instance is running: you start it.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:dormant-account-reactivation -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Dormant account active | Start | Dormant account active |
+| Read the case checklist | Jube | Reads the checklist of the case so the verifier sees which checks are already done. (jube.tool.CaseChecklistGet) |
+| Verify the customer's identity | Person | Contact the customer and verify their identity against the file. Choose Identity verified, or Could not verify and say why. |
+| Verified? | Choice | Decides from the verification. If identity could not be verified the account stays dormant, anything else goes to approval. Arrows: Could not verify to Identity not verified, kept dormant; Identity verified to Approve reactivation. |
+| Identity not verified, kept dormant | End | Identity not verified, kept dormant |
+| Approve reactivation | Person | Read the verification and the activity that triggered this. Choose Reactivate or Keep dormant, and say why for the second. You must be a different person from the verifier. |
+| Reactivate? | Choice | Decides whether the supervisor approved. If not, the account stays dormant. Arrows: Keep dormant to Kept dormant; Reactivate the account to Account reactivated. |
+| Kept dormant | End | Kept dormant |
+| Account reactivated | End | Account reactivated |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-DORMANT-1`, then open the case.
+3. Under **Decide** choose **Start a process**, choose *Reactivate a dormant account* and press **Start**.
+4. Under **Decide** choose **Next step**. The tile reads *Next step: Verify the customer's identity*.
+5. Under **Outcome** choose *Identity verified* and press **Done**.
+6. Sign out and sign in as `Supervisor`. Under **Decide** choose **Next step**. The tile reads *Next step: Approve reactivation*.
+7. Choose *Reactivate the account* and press **Done**. The process ends as *Account reactivated*. *Keep dormant* needs a **Reason (required)**.
+
+{% comment %}SHOT id=scenario-dormant-account-reactivation-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The tool step *Read the case checklist* runs first. *Could not verify* ends as *Identity not verified, kept dormant*.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Reactivate a dormant account* to see the instance, its diagram with the path taken, who completed each step and the variables.
+
+{% comment %}SHOT id=scenario-dormant-account-reactivation-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

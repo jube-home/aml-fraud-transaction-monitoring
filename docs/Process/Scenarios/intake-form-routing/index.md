@@ -1,0 +1,79 @@
+---
+layout: default
+title: Form collects then routes
+nav_order: 25
+parent: Scenarios
+grand_parent: Processes
+---
+
+# Form collects then routes
+
+## What this teaches
+
+A case form inside a process. The task opens a case form, the answers become process variables through the task's declared field mapping, and a gateway routes on them: urgent goes to a supervisor within an hour, anything else to an analyst within a day.
+
+## What is seeded
+
+Seeded key: `PRC-INTAKE-1`. `PRC-INTAKE-1`, an open case in *Supervisor Review*, and the case form *Alert intake form* in the workflow (visible to the four seeded users' roles). No instance is running: you start it.
+
+The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
+
+## Who signs in
+
+- `Analyst`
+- `Supervisor`
+
+The accounts and their passwords are described in the [Analyst's guide](../../AnalystsGuide/index.md). `Supervisor` and `Analyst` are seeded in the same way as `Reviewer`, with the same arrangements for the first sign-in.
+
+## The steps
+
+This table is generated from the documentation inside the process diagram itself, so it always matches the diagram that runs.
+
+<!-- steps:intake-form-routing -->
+| Step | Kind | What happens |
+|------|------|--------------|
+| Intake needed | Start | Intake needed |
+| Complete the intake form | Person | Open the form, record whether you reached the customer and how urgent the case is, summarise what you learned, and submit it. |
+| Urgent? | Choice | Decides from the urgency recorded on the form. Urgent goes to an urgent review, anything else to a routine review. Arrows: Urgent to Urgent review; Routine to Routine review. |
+| Urgent review | Person | The intake form says this case is urgent. Review it now, decide what happens next and record the decision in a case note, then press Done. |
+| Routine review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
+| Urgent review done | End | Urgent review done |
+| Routine review done | End | Routine review done |
+<!-- /steps -->
+
+## Walkthrough
+
+1. Sign in as `Analyst`.
+2. Open **Cases** and search by case key for `PRC-INTAKE-1`, then open the case.
+3. Under **Decide** choose **Start a process**, choose *Intake form then route* and press **Start**.
+4. Under **Decide** choose **Next step**. The tile reads *Next step: Complete the intake form*.
+5. The form opens in a window. Answer *Was the customer reached?* and *How urgent is it?*, write a summary and press **Submit and complete**.
+6. If you chose Urgent, sign out and sign in as `Supervisor`: **Needs your action** lists *Urgent review*. If you chose Routine, *Routine review* is for the analyst role.
+7. Press **Done** on the review. The process ends as *Urgent review done* or *Routine review done*.
+
+{% comment %}SHOT id=scenario-intake-form-routing-needs-action
+     route=/cases
+     steps=none
+     frame=section:Needs your action
+     state=the Cases page with the Needs your action panel listing the task of this scenario for the signed-in person, with the case key as a link and its due time
+     conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
+     alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
+
+What you will see: The form is recorded against the case in the usual way, and the variables `contacted` and `urgency` appear on the instance.
+
+## What to look at afterwards
+
+- **Process instances**: search for the case key and filter on the process *Intake form then route* to see the instance, its diagram with the path taken, who completed each step and the variables.
+- Open the form in the workflow to see the template that the task draws.
+
+{% comment %}SHOT id=scenario-intake-form-routing-instances
+     route=/administration/processes/instances
+     steps=none
+     frame=page
+     state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
+     conveys=every instance of the scenario is found, and its progress read, on the Process instances page
+     alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+## How to reset
+
+Start the process again by hand from **Decide**, **Start a process** on the same case once the first instance has finished, or recreate the database volumes of the stack to return the seeded case and instance to their first state.

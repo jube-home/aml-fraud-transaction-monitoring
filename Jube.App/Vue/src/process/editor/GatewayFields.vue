@@ -28,6 +28,7 @@ import {
   readDefaultFlowId,
   readName,
   readProperties,
+  readStep,
   writeCondition,
   writeDefaultFlow,
   type ElementLike,
@@ -90,6 +91,19 @@ const tasks = computed<TaskChoices[]>(() => {
     })
 })
 
+interface AgentStepChoices {
+  id: string
+  name: string
+}
+
+const agentSteps = computed<AgentStepChoices[]>(() => {
+  void props.revision
+
+  return props.elements
+    .filter((element) => kindOf(element) === 'ServiceTask' && readStep(element).startsWith('jube.agent.'))
+    .map((element) => ({id: element.id, name: readName(element) || element.id}))
+})
+
 function commitCondition(row: FlowRow, event: Event): void {
   writeCondition(props.services, row.flow, (event.target as HTMLInputElement).value)
 }
@@ -148,8 +162,10 @@ const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
                         :value="encodeChoice({kind: 'outcome', taskId: task.id, key})">{{ key }}
                 </option>
               </optgroup>
-              <optgroup :label="t('editor.agentVerdict')">
-                <option v-for="verdict in verdicts" :key="verdict" :value="encodeChoice({kind: 'verdict', verdict})">
+              <optgroup v-for="step in agentSteps" :key="step.id"
+                        :label="agentSteps.length > 1 ? `${t('editor.agentVerdict')}: ${step.name}` : t('editor.agentVerdict')">
+                <option v-for="verdict in verdicts" :key="verdict"
+                        :value="encodeChoice({kind: 'verdict', stepId: step.id, verdict})">
                   {{ verdict }}
                 </option>
               </optgroup>

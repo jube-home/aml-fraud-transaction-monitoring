@@ -160,6 +160,11 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 await EnforceOfferAndLimitsAsync(definitionKey, businessKey, token).ConfigureAwait(false);
 
+                if (int.TryParse(businessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var businessCaseId))
+                {
+                    variables["caseId"] = businessCaseId.ToString(CultureInfo.InvariantCulture);
+                }
+
                 var dedupKey = ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid());
 
                 if (request.Entry is not null)

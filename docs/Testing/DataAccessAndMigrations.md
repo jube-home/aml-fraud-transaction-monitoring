@@ -96,6 +96,20 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 | `TheStartFormIsSeededOnceInTheDemonstrationWorkflowWithRolesAndOffersAsync`            | Fact   | The start form is seeded once in the demonstration workflow with roles and offers. |
 | `PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync`             | Fact   | Prc cases are seeded once without checklist items and the closed ones are closed. |
 
+### ProcessScenarioSeedTests
+
+`Jube.Test.Migrations.ProcessScenarioSeedTests` — 7 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryScenarioCaseIsSeededOnceAndSeedingAgainAddsNothingAsync` | Fact | Every scenario case is seeded once and seeding again adds nothing. |
+| `EverySeededCaseIsOpenAndInTheStatusItIsMeantToBeInAsync` | Fact | Every seeded case is open and in the status it is meant to be in. |
+| `TheHeldPaymentsAreHeldInTheArchiveAndCarryAPaymentHoldDiaryAsync` | Fact | The held payments are held in the archive and carry a payment hold diary. |
+| `TheDefaultOffersTheBindingsAndTheIntakeFormAreSeededAsync` | Fact | The default offers the bindings and the intake form are seeded. |
+| `TheSupervisorAndAnalystRolesCanReachTheDemonstrationWorkflowItsStatusesAndTheIntakeFormAsync` | Fact | The supervisor and analyst roles can reach the demonstration workflow its statuses and the intake form. |
+| `ABindingAPersonHasEditedIsNeverSwitchedBackOnByTheSeedAsync` | Fact | A binding a person has edited is never switched back on by the seed. |
+| `TheIntakeFormIsATemplateWhoseFieldsAreTheOnesTheProcessMapsToVariables` | Fact | The intake form is a template whose fields are the ones the process maps to variables. |
+
 ### ScaleSeedScriptTests
 
 `Jube.Test.Migrations.ScaleSeedScriptTests` — 2 tests. Category: Service. Collection: Database.

@@ -68,13 +68,14 @@ describe('gateway conditions', () => {
     expect(outcomeCondition('Activity-1', 'ok')).toContain('Activity_1_outcome')
   })
 
-  it('writes the verdict condition the platform library uses', () => {
-    expect(verdictCondition('CRITICAL')).toBe("${!empty verdict && verdict == 'CRITICAL'}")
+  it('writes the verdict condition the platform library uses, prefixed with the agent step id', () => {
+    expect(verdictCondition('assess', 'CRITICAL')).toBe("${!empty assess_verdict && assess_verdict == 'CRITICAL'}")
+    expect(verdictCondition('Activity-1', 'OK')).toContain('Activity_1_verdict')
   })
 
   it('carries a choice through a select value and back', () => {
     const outcome = {kind: 'outcome', taskId: 'review', key: 'approve'} as const
-    const verdict = {kind: 'verdict', verdict: 'OK'} as const
+    const verdict = {kind: 'verdict', stepId: 'assess', verdict: 'OK'} as const
 
     expect(decodeChoice(encodeChoice(outcome))).toEqual(outcome)
     expect(decodeChoice(encodeChoice(verdict))).toEqual(verdict)
