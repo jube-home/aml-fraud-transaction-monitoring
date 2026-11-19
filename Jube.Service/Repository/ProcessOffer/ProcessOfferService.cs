@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Query.GetProcessCaseScopeQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessOffer;
 using Jube.Process.Abstractions.Models;
@@ -155,8 +156,19 @@ namespace Jube.Service.Repository.ProcessOffer
                              where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
                              select new
                              {
-                                 c.CaseWorkflowGuid, c.CaseWorkflowStatusGuid, c.ClosedStatusId, c.Locked, c.LockedUser
+                                 c.CaseWorkflowGuid,
+                                 c.CaseWorkflowStatusGuid,
+                                 c.ClosedStatusId,
+                                 c.Locked,
+                                 c.LockedUser
                              }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            if (row is not null
+                && !(await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
+                    .VisibleIdsAsync([caseId], token).ConfigureAwait(false)).Contains(caseId))
+            {
+                throw new NotFoundException("There is no such case.");
+            }
 
             return row is null
                 ? null

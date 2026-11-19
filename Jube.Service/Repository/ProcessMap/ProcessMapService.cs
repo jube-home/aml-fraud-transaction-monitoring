@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using Jube.Data.Context;
+using Jube.Data.Query.GetProcessCaseScopeQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessMap;
 using Jube.Process.Abstractions.Models;
@@ -49,9 +50,12 @@ namespace Jube.Service.Repository.ProcessMap
         private readonly DbContext dbContext;
         private readonly PermissionValidation permissionValidation;
         private readonly int tenantRegistryId;
+        private readonly string userName;
 
-        private ProcessMapService(DbContext dbContext, int tenantRegistryId, PermissionValidation permissionValidation)
+        private ProcessMapService(
+            DbContext dbContext, string userName, int tenantRegistryId, PermissionValidation permissionValidation)
         {
+            this.userName = userName;
             this.dbContext = dbContext;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
@@ -70,7 +74,7 @@ namespace Jube.Service.Repository.ProcessMap
             var tenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, userName, token)
                 .ConfigureAwait(false) ?? throw new NotAuthenticatedException("The request is not authenticated.");
 
-            return new ProcessMapService(dbContext, tenant,
+            return new ProcessMapService(dbContext, userName, tenant,
                 await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false));
         }
 
@@ -262,7 +266,10 @@ namespace Jube.Service.Repository.ProcessMap
                 throw new ValidationException($"At most {MaximumCases} cases can be asked about at once.");
             }
 
-            var keys = caseIds.Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
+            var hidden = await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
+                .HiddenIdsAsync([.. caseIds], token).ConfigureAwait(false);
+
+            var keys = caseIds.Where(id => !hidden.Contains(id)).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
 
             var counts = (await dbContext.ProcessInstance
                     .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == RunningState
@@ -272,8 +279,10 @@ namespace Jube.Service.Repository.ProcessMap
                 .ToDictionary(r => r.Key, r => r.Count, StringComparer.Ordinal);
 
             return caseIds.Select(id => new ProcessCaseStateDto(id,
-                counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count) ? count : 0,
-                waitingOnMe.Contains(id))).ToList();
+                !hidden.Contains(id) && counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
+                    ? count
+                    : 0,
+                !hidden.Contains(id) && waitingOnMe.Contains(id))).ToList();
         }
 
         private void Require()

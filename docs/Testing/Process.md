@@ -86,7 +86,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessDefinitionServiceTests
 
-`Jube.Test.Process.ProcessDefinitionServiceTests` — 18 tests. Category: Service.
+`Jube.Test.Process.ProcessDefinitionServiceTests` — 21 tests. Category: Service.
 
 | Test                                                                                              | Kind   | Verifies |
 |---------------------------------------------------------------------------------------------------|--------|----------|
@@ -94,6 +94,9 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `OnlyHoldersOfThePermissionsCanAuthorApproveOrReadAsync`                                          | Fact   | Only holders of the permissions can author approve or read. |
 | `ADefinitionInOneTenantIsInvisibleToAnotherAsync`                                                 | Fact   | ADefinition in one tenant is invisible to another. |
 | `SubmittingNeedsARealRunAsUserInTheSameTenantAndRealPermissionIdsAsync`                           | Fact   | Submitting needs areal run as user in the same tenant and real permission ids. |
+| `ASubmitterCannotNameARunAsUserWhoHoldsPermissionsTheSubmitterLacksAsync` | Fact | A submitter cannot name a run as user who holds permissions the submitter lacks. |
+| `ApprovalChecksTheSubmitterAgainAndStillNeedsADifferentApproverAsync` | Fact | Approval checks the submitter again and still needs a different approver. |
+| `AVersionInstalledByTheSystemLibraryIsExemptFromTheRunAsCheckAsync` | Fact | A version installed by the system library is exempt from the run as check. |
 | `ADecisionTableNeedsNoRunAsUserAndTheMakerCannotBeTheCheckerAsync`                                | Fact   | ADecision table needs no run as user and the maker cannot be the checker. |
 | `ApprovalDeploysTheGuardedBytesRecordsTheDeploymentAndSupersedesTheOldVersionAsync`               | Fact   | Approval deploys the guarded bytes records the deployment and supersedes the old version. |
 | `AProcessWithNoPurposeStatementIsWarnedAtUploadAndRefusedAtApprovalUntilItHasOneAsync` | Fact   | A process with no purpose statement is warned at upload and refused at approval until it has one. |
@@ -605,6 +608,20 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `AskJoobyWillNotStartAProcessOnAClosedCaseOrOneLockedToSomeoneElseAsync`                         | Fact   | Ask jooby will not start a process on a closed case or one locked to someone else. |
 | `AskJoobyWillNotStartASecondRunningInstanceUnlessTheProcessIsReEntrantAsync`                     | Fact   | Ask jooby will not start a second running instance unless the process is re entrant. |
 | `HowAProcessWasStartedIsRecordedAndShownAsync`                                                   | Fact   | How a process was started is recorded and shown. |
+
+### ProcessCaseScopeAndCapTests
+
+`Jube.Test.Process.ProcessCaseScopeAndCapTests` — 7 tests. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AHolderOfTheStartPermissionWhoseRolesCannotSeeTheCaseCannotStartAProcessOnItAsync` | Fact | A holder of the start permission whose roles cannot see the case cannot start a process on it, while a role that can may and a business key that is not a case behaves as before. |
+| `OffersForACaseAreHiddenFromARoleThatCannotSeeTheCaseAsync` | Fact | Offers for a case are hidden from a role that cannot see the case. |
+| `TheCaseStatesOfACaseThatTheRolesCannotSeeShowNoProcessInformationAsync` | Fact | The case states of a case that the roles cannot see show no process information. |
+| `SearchHidesInstancesOnCasesTheRolesCannotSeeAndDoesNotRevealTheirCaseKeyAsync` | Fact | Search hides instances on cases the roles cannot see and does not reveal their case key, including by case key value. |
+| `ManualStartsAreRefusedOncePerMinuteCapIsReachedButARepeatedRequestIsNotAsync` | Fact | Manual starts are refused once the per minute cap is reached but a repeated request is not. |
+| `ManualStartsAreRefusedWhenTheRunningInstanceCeilingIsReachedAsync` | Fact | Manual starts are refused when the running instance ceiling is reached. |
+| `TheDefaultCapsAreSensibleAndApplyWhenNoSettingIsGivenAsync` | Fact | The default caps are sensible and apply when no setting is given. |
 
 ### ProcessToolRegistryTests
 

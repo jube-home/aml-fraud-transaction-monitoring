@@ -15,6 +15,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using System.Text;
 using Jube.Data.Context;
+using Jube.Data.Query.GetProcessCaseScopeQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessSearch;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
@@ -287,6 +288,10 @@ namespace Jube.Service.Repository.ProcessSearch
                 _ => filtered
             };
 
+            var hidden = new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName).HiddenBusinessKeys();
+
+            filtered = filtered.Where(w => !hidden.Contains(w.BusinessKey));
+
             if (!string.IsNullOrWhiteSpace(query.DefinitionKey))
             {
                 var definitionKey = query.DefinitionKey.Trim();
@@ -305,13 +310,9 @@ namespace Jube.Service.Repository.ProcessSearch
             {
                 var value = query.CaseKeyValue.Trim();
 
-                var caseKeys = (await (from c in dbContext.Case
-                                       join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                                       from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                           .DefaultIfEmpty()
-                                       where c.CaseKeyValue == value && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                                                     && (w.Deleted == 0 || w.Deleted == null)
-                                       select c.Id).Take(MaximumCaseKeyMatches).ToListAsync(token).ConfigureAwait(false))
+                var caseKeys = (await new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
+                                   .VisibleCases().Where(c => c.CaseKeyValue == value).Select(c => c.Id)
+                                   .Take(MaximumCaseKeyMatches).ToListAsync(token).ConfigureAwait(false))
                     .Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
 
                 filtered = filtered.Where(w => caseKeys.Contains(w.BusinessKey));
@@ -441,12 +442,9 @@ namespace Jube.Service.Repository.ProcessSearch
                 return [];
             }
 
-            var found = await (from c in dbContext.Case
-                               join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                               from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
-                                   .DefaultIfEmpty()
-                               where ids.Contains(c.Id) && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                                         && (w.Deleted == 0 || w.Deleted == null)
+            var found = await (from c in new GetProcessCaseScopeQuery(dbContext, tenantRegistryId, userName)
+                                   .VisibleCases()
+                               where ids.Contains(c.Id)
                                select new CaseMatch { Id = c.Id, CaseKeyValue = c.CaseKeyValue })
                 .ToListAsync(token).ConfigureAwait(false);
 

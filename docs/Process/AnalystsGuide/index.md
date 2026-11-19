@@ -117,7 +117,7 @@ case while you hold it. The panel shows "Held by <name>" on a task someone else 
 
 ## Finding processes
 
-Administration, then Processes, then Process instances is a search page for every process Jube has started, running or finished. It needs permission 82 and shows only the processes you may start.
+Administration, then Processes, then Process instances is a search page for every process Jube has started, running or finished. It needs permission 82 and shows only the processes you may start, and only on cases your roles can see on the Cases page; a process on a case your roles hide is not listed, and you cannot start one on it. If a process has too many instances running or started in the last minute, Start is refused and you should try again shortly.
 
 {% comment %}SHOT id=process-search-page
      route=/administration/processes/instances

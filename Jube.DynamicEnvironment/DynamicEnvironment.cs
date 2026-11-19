@@ -1590,6 +1590,12 @@ namespace Jube.DynamicEnvironment
                     "ProcessWorkerMaxConcurrencyPerTenant", "4"
                 },
                 {
+                    "ProcessManualMaxStartsPerMinute", "60"
+                },
+                {
+                    "ProcessManualMaxConcurrentInstances", "200"
+                },
+                {
                     "JUBE_HOOK_ALLOWED_HOSTS", ""
                 },
                 {

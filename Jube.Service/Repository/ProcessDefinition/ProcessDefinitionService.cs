@@ -28,6 +28,7 @@ using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
 using Jube.Service.Observability;
+using Jube.Service.Process.Library;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using LinqToDB;
@@ -295,7 +296,8 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 var permissionIds = (request.RequiredPermissions ?? []).Distinct().Order().ToList();
 
-                await ValidateAuthorityAsync(definition, request.RunAsUser, permissionIds, token)
+                await ValidateAuthorityAsync(definition, request.RunAsUser, permissionIds, permissionValidation,
+                        token)
                     .ConfigureAwait(false);
 
                 version.RunAsUser = definition.KindId == (byte)ProcessDefinitionKind.Bpmn
@@ -412,7 +414,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 }
 
                 await ValidateAuthorityAsync(definition, version.RunAsUser,
-                    ProcessDefinitionMapper.ToDto(definition, version, false).RequiredPermissions, token)
+                    ProcessDefinitionMapper.ToDto(definition, version, false).RequiredPermissions,
+                    await SubmitterAsync(version, token).ConfigureAwait(false), token)
                     .ConfigureAwait(false);
 
                 var deployed = await engine.DeployAsync(inspected.Definition, token).ConfigureAwait(false);
@@ -506,7 +509,8 @@ namespace Jube.Service.Repository.ProcessDefinition
         }
 
         private async Task ValidateAuthorityAsync(
-            DefinitionRow definition, string? runAsUser, IReadOnlyList<int> permissionIds, CancellationToken token)
+            DefinitionRow definition, string? runAsUser, IReadOnlyList<int> permissionIds,
+            PermissionValidation? submitter, CancellationToken token)
         {
             if (permissionIds.Count > MaximumRequiredPermissions)
             {
@@ -552,6 +556,35 @@ namespace Jube.Service.Repository.ProcessDefinition
                 throw new ValidationException(
                     "The run-as user must be an active user in the same tenant as the definition.");
             }
+
+            if (submitter is not null
+                && (!submitter.ActiveUser || !runAs.Permissions.All(submitter.Holds)))
+            {
+                throw new ForbiddenException(
+                    "The run-as user holds permissions that the person submitting the process does not hold, so it cannot run as that user.",
+                    authorPermissions);
+            }
+        }
+
+        private async Task<PermissionValidation?> SubmitterAsync(ProcessDefinitionVersion version, CancellationToken token)
+        {
+            if (version.DecisionReason is not null
+                && string.Equals(version.SubmittedUser, ProcessLibraryInstaller.Installer, StringComparison.Ordinal)
+                && version.DecisionReason.StartsWith(ProcessLibraryInstaller.InstalledReasonPrefix,
+                    StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            if (string.IsNullOrWhiteSpace(version.SubmittedUser))
+            {
+                throw new ForbiddenException(
+                    "The run-as user holds permissions that the person submitting the process does not hold, so it cannot run as that user.",
+                    authorPermissions);
+            }
+
+            return await PermissionValidation.CreateAsync(dbContext, version.SubmittedUser, log, token)
+                .ConfigureAwait(false);
         }
 
         private async Task RequireApprovedAsync(ProcessDefinitionKind kind, string key, CancellationToken token)

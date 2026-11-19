@@ -15,6 +15,7 @@ using Jube.Data.Security.Models;
 
 namespace Jube.Service.Security
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
@@ -36,6 +37,7 @@ namespace Jube.Service.Security
             return new PermissionValidation(loaded);
         }
 
+        public IReadOnlyList<int> Permissions => dto.Permissions;
         public bool Landlord => dto.Landlord;
         public bool ActiveUser => dto.ActiveUser;
         public bool Validate(int[] specs) => specs.Any(s => dto.Permissions.Contains(s));

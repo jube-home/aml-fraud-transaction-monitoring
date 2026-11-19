@@ -102,7 +102,7 @@ namespace Jube.Test.Process
         public async Task AnAcceptedDocumentBecomesADraftAndARefusedOneIsReportedAndNeverStoredAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var service = await ServiceAsync(author);
 
             var refused = await service.UploadAsync(Upload(ProcessDocuments.Process(
@@ -137,7 +137,7 @@ namespace Jube.Test.Process
         {
             var tenant = await SeedTenantAsync();
             var nobody = await SeedUserAsync(tenant, 1);
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var approver = await SeedUserAsync(tenant, 44);
 
             var none = await ServiceAsync(nobody);
@@ -187,7 +187,7 @@ namespace Jube.Test.Process
         {
             var tenant = await SeedTenantAsync();
             var otherTenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var outsider = await SeedUserAsync(otherTenant, 1);
             var service = await ServiceAsync(author);
@@ -225,10 +225,101 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task ASubmitterCannotNameARunAsUserWhoHoldsPermissionsTheSubmitterLacksAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81);
+            var powerful = await SeedUserAsync(tenant, 1, 85, 84);
+            var modest = await SeedUserAsync(tenant, 81);
+            var service = await ServiceAsync(author);
+
+            var version = (await service.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
+
+            var refused = await Record.ExceptionAsync(() => service.SubmitAsync(version.Id, Submit(powerful)));
+
+            refused.Should().BeOfType<ForbiddenException>();
+            refused!.Message.Should().NotContain("85").And.NotContain(powerful);
+
+            (await service.GetVersionAsync(version.Id)).Status.Should().Be((int)ProcessDefinitionVersionStatus.Draft);
+
+            (await service.SubmitAsync(version.Id, Submit(modest))).Status
+                .Should().Be((int)ProcessDefinitionVersionStatus.PendingApproval);
+        }
+
+        [Fact]
+        public async Task ApprovalChecksTheSubmitterAgainAndStillNeedsADifferentApproverAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81, 1, 44);
+            var runAs = await SeedUserAsync(tenant, 1);
+            var approver = await SeedUserAsync(tenant, 44);
+            var engine = new FakeEngine();
+            var authoring = await ServiceAsync(author, engine: engine);
+            var approving = await ServiceAsync(approver, engine: engine);
+
+            var version = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
+
+            await authoring.SubmitAsync(version.Id, Submit(runAs));
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                var roleGuid = await dbContext.UserRegistry.Where(w => w.Name == runAs).Select(s => s.RoleRegistryGuid)
+                    .FirstAsync();
+                var roleId = await dbContext.RoleRegistry.Where(w => w.Guid == roleGuid).Select(s => s.Id).FirstAsync();
+
+                await dbContext.InsertAsync(new RoleRegistryPermission
+                {
+                    Guid = Guid.NewGuid(),
+                    PermissionSpecificationId = 85,
+                    RoleRegistryId = roleId,
+                    Active = 1,
+                    Locked = 0,
+                    Deleted = 0,
+                    Version = 1,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+            }
+
+            (await Record.ExceptionAsync(() => approving.ApproveAsync(version.Id))).Should().BeOfType<ForbiddenException>();
+            engine.Deployments.Should().BeEmpty();
+
+            (await Record.ExceptionAsync(() => authoring.ApproveAsync(version.Id)))
+                .Should().BeOfType<ConflictException>("the submitter still cannot approve their own version");
+        }
+
+        [Fact]
+        public async Task AVersionInstalledByTheSystemLibraryIsExemptFromTheRunAsCheckAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81, 1);
+            var runAs = await SeedUserAsync(tenant, 1, 85);
+            var approver = await SeedUserAsync(tenant, 44);
+            var engine = new FakeEngine();
+            var authoring = await ServiceAsync(author, engine: engine);
+
+            var version = (await authoring.UploadAsync(Upload(ProcessDocuments.Plain()))).Version!;
+
+            await authoring.SubmitAsync(version.Id, Submit(author));
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.ProcessDefinitionVersion.Where(w => w.Id == version.Id)
+                    .Set(s => s.RunAsUser, runAs)
+                    .Set(s => s.SubmittedUser, Jube.Service.Process.Library.ProcessLibraryInstaller.Installer)
+                    .Set(s => s.DecisionReason, Jube.Service.Process.Library.ProcessLibraryInstaller.InstalledReasonPrefix)
+                    .UpdateAsync();
+            }
+
+            (await (await ServiceAsync(approver, engine: engine)).ApproveAsync(version.Id)).Status
+                .Should().Be((int)ProcessDefinitionVersionStatus.Approved);
+        }
+
+        [Fact]
         public async Task ADecisionTableNeedsNoRunAsUserAndTheMakerCannotBeTheCheckerAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81, 44);
+            var author = await SeedUserAsync(tenant, 81, 44, 1);
             var checker = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
@@ -259,7 +350,7 @@ namespace Jube.Test.Process
         public async Task ApprovalDeploysTheGuardedBytesRecordsTheDeploymentAndSupersedesTheOldVersionAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -294,7 +385,7 @@ namespace Jube.Test.Process
         public async Task AProcessWithNoPurposeStatementIsWarnedAtUploadAndRefusedAtApprovalUntilItHasOneAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -335,7 +426,7 @@ namespace Jube.Test.Process
         public async Task APersonStepThatSaysNothingIsWarnedAtUploadAndSubmitAndRefusedAtApprovalUntilItIsDocumentedAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -393,7 +484,7 @@ namespace Jube.Test.Process
         public async Task AnEngineFailureLeavesTheVersionPendingSoApprovalCanBeRetriedAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine { Fail = true };
@@ -419,7 +510,7 @@ namespace Jube.Test.Process
         public async Task ADocumentTheGuardNoLongerAcceptsCannotBeApprovedAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -441,7 +532,7 @@ namespace Jube.Test.Process
         public async Task ADefinitionThatCallsAnUnapprovedProcessOrDecisionCannotBeApprovedAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -482,7 +573,7 @@ namespace Jube.Test.Process
         public async Task RejectionNeedsAReasonAndASubmitterCanRetractButNobodyElseCanAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var colleague = await SeedUserAsync(tenant, 81);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
@@ -516,7 +607,7 @@ namespace Jube.Test.Process
         public async Task RetiringSuspendsTheProcessInTheEngineAndMarksItsApprovedVersionRetiredAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var runAs = await SeedUserAsync(tenant, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
@@ -541,7 +632,7 @@ namespace Jube.Test.Process
         public async Task ADecisionTableCannotBeRetiredBecauseTheEngineCannotSuspendItAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var approver = await SeedUserAsync(tenant, 44);
             var engine = new FakeEngine();
             var authoring = await ServiceAsync(author, engine: engine);
@@ -574,7 +665,7 @@ namespace Jube.Test.Process
         private async Task<(int Tenant, int VersionId)> ApprovedDmnAsync()
         {
             var tenant = await SeedTenantAsync();
-            var author = await SeedUserAsync(tenant, 81);
+            var author = await SeedUserAsync(tenant, 81, 1);
             var checker = await SeedUserAsync(tenant, 44);
 
             var version = (await (await ServiceAsync(author)).UploadAsync(new ProcessDefinitionUploadRequestDto

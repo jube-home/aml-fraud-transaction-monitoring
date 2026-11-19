@@ -49,6 +49,10 @@ namespace Jube.Service.Repository.ProcessInstance
         public const int RetryAttempts = 3;
         public const string AskJoobyStartedVia = "ask-jooby";
         public const string ApiStartedVia = "api";
+        public const string ManualStartsPerMinuteSetting = "ProcessManualMaxStartsPerMinute";
+        public const string ManualConcurrentInstancesSetting = "ProcessManualMaxConcurrentInstances";
+        public const int DefaultManualStartsPerMinute = 60;
+        public const int DefaultManualConcurrentInstances = 200;
         public const string UiStartedVia = "ui";
 
         private static readonly int[] startPermissions = [StartPermission];
@@ -160,12 +164,14 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 await EnforceOfferAndLimitsAsync(definitionKey, businessKey, token).ConfigureAwait(false);
 
+                var dedupKey = ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid());
+
+                await EnforceCapsAsync(definitionKey, dedupKey, token).ConfigureAwait(false);
+
                 if (int.TryParse(businessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var businessCaseId))
                 {
                     variables["caseId"] = businessCaseId.ToString(CultureInfo.InvariantCulture);
                 }
-
-                var dedupKey = ProcessStarter.ManualDedupKey(userName, request.RequestId ?? Guid.NewGuid());
 
                 if (request.Entry is not null)
                 {
@@ -504,6 +510,35 @@ namespace Jube.Service.Repository.ProcessInstance
                 throw new ConflictException(
                     $"'{definitionKey}' is already running for this business key, and it does not allow a second one to run at the same time.");
             }
+        }
+
+        private async Task EnforceCapsAsync(string definitionKey, string dedupKey, CancellationToken token)
+        {
+            var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
+
+            if (await instances.GetByDedupKeyAsync(dedupKey, token).ConfigureAwait(false) is not null)
+            {
+                return;
+            }
+
+            var perMinute = ReadCap(ManualStartsPerMinuteSetting, DefaultManualStartsPerMinute);
+            var concurrent = ReadCap(ManualConcurrentInstancesSetting, DefaultManualConcurrentInstances);
+
+            if (await instances.CountManualStartedSinceAsync(definitionKey, DateTime.UtcNow.AddMinutes(-1), token)
+                    .ConfigureAwait(false) >= perMinute
+                || await instances.CountRunningAsync(definitionKey, token).ConfigureAwait(false) >= concurrent)
+            {
+                throw new ConflictException(
+                    "This process has reached the number of instances that can be started by hand or by a tool, so no more can be started for now. Try again shortly.");
+            }
+        }
+
+        private int ReadCap(string setting, int fallback)
+        {
+            return int.TryParse(dynamicEnvironment?.AppSettings(setting), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out var value) && value > 0
+                ? value
+                : fallback;
         }
 
         private async Task<bool> ReEntrantAsync(string definitionKey, CancellationToken token)

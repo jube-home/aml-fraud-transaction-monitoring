@@ -212,5 +212,23 @@ namespace Jube.Data.Repository
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.HookId == hookId && w.CreatedDate >= since)
                 .CountAsync(token);
         }
+
+        public Task<int> CountManualStartedSinceAsync(string definitionKey, DateTime since,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.HookId == null
+                                                                   && w.DefinitionKey == definitionKey
+                                                                   && w.CreatedDate >= since)
+                .CountAsync(token);
+        }
+
+        public Task<int> CountRunningAsync(string definitionKey, CancellationToken token = default)
+        {
+            return dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.DefinitionKey == definitionKey
+                                                                   && w.StateId == 1)
+                .CountAsync(token);
+        }
     }
 }

@@ -37,6 +37,8 @@ Nothing in this recipe is needed unless processes are enabled.
 | ProcessWorkerLockSeconds             | 120                                | How long a fetched task is held before the engine offers it again                           |
 | ProcessWorkerMaxConcurrency          | 8                                  | Steps in progress at once on a node                                                         |
 | ProcessWorkerMaxConcurrencyPerTenant | 4                                  | The share of those one tenant may use, so one tenant cannot starve the rest                 |
+| ProcessManualMaxStartsPerMinute      | 60                                 | The most instances of one process that people or tool steps may start in a minute for a tenant; more are refused until the minute passes |
+| ProcessManualMaxConcurrentInstances  | 200                                | The most running instances of one process a tenant may have before a manual or tool start is refused. Hooks keep their own limits |
 | ProcessTaskEmail                     | False                              | Email people when a task is created for them and when it becomes overdue (see *Emailing people about their tasks*) |
 | ProcessTaskEmailBaseUrl              | null                               | The address people use to reach Jube, so the email can link to the case                     |
 

@@ -44,6 +44,12 @@ was deliberately left out. There is no purge yet.
 **Steps act as the definition's run-as account, with that account's permissions.** *Reason:* a process must not be a
 way to do more than a person could. *Rejected:* acting as the system, with its own wider rights.
 
+**The run-as user may hold nothing the submitter does not (decided 2026-11-19).** *Reason:* the maker-checker rule alone let a person with the authoring permission name an administrator as the run-as user, and the approver was not asked to compare permissions. Submission and approval now both require the submitter to hold every permission of the run-as user, and the approver must still be a different person. Library processes installed by the system are exempt. *Rejected:* flagging service accounts, which Jube has no concept of.
+
+**Processes on a case follow the case's role scoping (decided 2026-11-19).** *Reason:* a holder of permission 82 could start, search or see offers for a case their workflow and status roles hide on the Cases page. Starting, searching, offers and case states now apply the same workflow and status roles; a case the roles cannot see is reported as not found. A business key that is not a case behaves as before.
+
+**Manual and tool starts are capped like hooks (decided 2026-11-19).** *Reason:* an approved process that starts itself could fork without limit. Each process has a per-minute and a running-instance ceiling for a tenant (`ProcessManualMaxStartsPerMinute`, 60, and `ProcessManualMaxConcurrentInstances`, 200); a start over either is refused with a generic message, and repeating a request that already started something is never refused.
+
 **A step's outcome is recorded before it is reported.** Redelivery replays the ledger; an unknown outcome fails for a
 person. *Reason:* a retry must never send a second email or close a case twice.
 
