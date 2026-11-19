@@ -242,6 +242,19 @@ function span(seconds: number | null): string {
         </div>
       </section>
 
+      <section v-if="(status.data.value.decisionLog?.outstanding ?? 0) > 0" class="flex min-w-0 flex-col gap-1"
+               data-testid="status-decision-log">
+        <h2 class="text-base font-semibold">{{ t('decisionLog.statusTitle') }}</h2>
+        <p role="alert" class="text-warning text-sm" data-testid="status-decision-log-outstanding">
+          {{
+            t('decisionLog.statusOutstanding', {
+              count: status.data.value.decisionLog.outstanding,
+              exhausted: status.data.value.decisionLog.exhausted,
+            })
+          }}
+        </p>
+      </section>
+
       <section class="flex min-w-0 flex-col gap-1" data-testid="status-emissions">
         <h2 class="text-base font-semibold">{{ t('processStatus.emissions') }}</h2>
         <p class="text-sm">

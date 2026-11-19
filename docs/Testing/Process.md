@@ -521,10 +521,12 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### FluxnovaAdapterTests
 
-`Jube.Test.Process.FluxnovaAdapterTests` — 24 tests. Category: Unit.
+`Jube.Test.Process.FluxnovaAdapterTests` — 26 tests. Category: Unit.
 
 | Test                                                                             | Kind   | Verifies |
 |----------------------------------------------------------------------------------|--------|----------|
+| `DecisionHistoryComesBackWithItsInstanceStepVersionInputsAndOutputsAsync`        | Fact   | Decision history comes back with its instance, step, version, inputs and outputs, and the query asks for inputs, outputs, tenant, key and time. |
+| `DeletingDecisionHistoryPostsTheIdAndAMissingRecordIsHarmlessAsync`              | Fact   | Deleting decision history posts the id to the batch delete and a missing record is harmless. |
 | `HealthReportsVersionAndSendsBasicCredentialsAsync`                              | Fact   | Health reports version and sends basic credentials. |
 | `HealthDistinguishesRefusedCredentialsFromAnUnreachableEngineAsync`              | Fact   | Health distinguishes refused credentials from an unreachable engine. |
 | `ASlowEngineIsReportedAsUnavailableNotAsAHangAsync`                              | Fact   | A slow engine is reported as unavailable not as a hang. |
@@ -552,13 +554,15 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### FluxnovaContractTests
 
-`Jube.Test.Process.FluxnovaContractTests` — 13 tests. Category: ProcessContract.
+`Jube.Test.Process.FluxnovaContractTests` — 15 tests. Category: ProcessContract.
 
 | Test                                                                      | Kind   | Verifies |
 |---------------------------------------------------------------------------|--------|----------|
 | `TheEngineIsReachableAndItRefusesUnauthenticatedCallsAsync`               | Fact   | The engine is reachable and it refuses unauthenticated calls. |
 | `ADefinitionDeploysStartsAndLeavesReadableHistoryAsync`                   | Fact   | A definition deploys starts and leaves readable history. |
 | `AnErasedInstanceLeavesNoHistoryOrVariablesAndAnotherTenantsCannotEraseItAsync` | Fact   | An erased instance leaves no history or variables, another tenant cannot erase it, and erasing again is harmless. |
+| `AStandaloneDecisionEvaluationShowsItsInputsAndOutputsInTheHistoryAndLeavesNoneOnceDeletedAsync` | Fact   | A standalone decision evaluation shows its inputs, outputs and matched rule in the engine history, another tenant never sees it, and deleting it leaves none and deleting again is harmless. |
+| `ADecisionTaskInsideAProcessCarriesTheInstanceAndLeavesNoHistoryOnceDeletedAsync` | Fact   | A decision task inside a process carries the instance and the step in the engine history, deleting that history leaves the running instance and its variables alone. |
 | `ACancelledInstanceStopsBeingActiveAndCancellingAgainIsHarmlessAsync`     | Fact   | A cancelled instance stops being active and cancelling again is harmless. |
 | `ATenantsWorkerNeverSeesAnotherTenantsTaskAndCompletionIsIdempotentAsync` | Fact   | A tenants worker never sees another tenants task and completion is idempotent. |
 | `AFailureToZeroRetriesRaisesAnIncidentThatHistoryCanReadAsync`            | Fact   | A failure to zero retries raises an incident that history can read. |
@@ -622,6 +626,22 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ManualStartsAreRefusedOncePerMinuteCapIsReachedButARepeatedRequestIsNotAsync` | Fact | Manual starts are refused once the per minute cap is reached but a repeated request is not. |
 | `ManualStartsAreRefusedWhenTheRunningInstanceCeilingIsReachedAsync` | Fact | Manual starts are refused when the running instance ceiling is reached. |
 | `TheDefaultCapsAreSensibleAndApplyWhenNoSettingIsGivenAsync` | Fact | The default caps are sensible and apply when no setting is given. |
+
+### ProcessDecisionLogTests
+
+`Jube.Test.Process.ProcessDecisionLogTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ADecisionEvaluatedByAProcessIsLoggedForTheCaseAndTheEnginesCopyIsDeletedAsync` | Fact | A decision evaluated by a process is logged for the case with its step, version, inputs, outputs, matched rules and run as user, and the engine's copy is deleted. |
+| `AnEvaluationIsNeverLoggedTwiceAsync` | Fact | An evaluation the engine still lists is not logged a second time. |
+| `AnEvaluationTheEngineStillListsIsAskedAboutAgainOnlyAfterTheSettlingTimeAsync` | Fact | An evaluation the engine still lists after it accepted the deletion is not asked about again until the settling time has passed. |
+| `AFailedDeletionLeavesTheRowOutstandingBacksOffAndIsReportedUntilItSucceedsAsync` | Fact | A failed deletion leaves the row outstanding with a reason code, waits out the back-off, and succeeds on the next pass. |
+| `ARowThatUsedEveryAttemptStaysOutstandingAndIsCountedAsExhaustedAsync` | Fact | A row that used every attempt stays outstanding and is counted as exhausted for the status page. |
+| `AnEvaluationNoProcessOwnsIsDeletedWithoutARowOnlyAfterTheGraceAsync` | Fact | An engine history record no process of Jube owns is left alone inside the grace and deleted without a row after it. |
+| `AStandaloneEvaluationIsLoggedForTheCaseWithoutAProcessAndTheEnginesCopyIsDeletedAsync` | Fact | A standalone evaluation through the evaluator is logged for the case with no process and the engine's copy is deleted straight away. |
+| `ACaseCanBeReadOnlyByAHolderOfTheCasePermissionWhoseRolesSeeTheCaseAsync` | Fact | The log of a case is read only by a holder of the case permission whose roles see the case; another role gets not found, a user without the permission is refused, and the instance and decision filters narrow the list. |
+| `ALogicallyDeletedRowIsNeverListedAsync` | Fact | A logically deleted row is never listed. |
 
 ### ProcessToolRegistryTests
 

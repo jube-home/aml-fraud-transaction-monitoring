@@ -50,6 +50,7 @@ namespace Jube.Data.Query.GetCaseNarrativeFactsQuery
             const string sameTenant = """
                                       and exists (select 1 from "Case" c
                                           join "CaseWorkflow" w on w."Guid" = c."CaseWorkflowGuid"
+                                              and (w."Deleted" is null or w."Deleted" = 0)
                                           join "EntityAnalysisModel" m on m."Id" = w."EntityAnalysisModelId"
                                           where c."Id" = n."CaseId" and m."TenantRegistryId" =
                                               (select t."TenantRegistryId" from "EntityAnalysisModel" t where t."Id" = @model))

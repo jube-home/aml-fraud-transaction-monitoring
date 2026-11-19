@@ -74,6 +74,7 @@ namespace Jube.Data.Context
         public ITable<ProcessInstance> ProcessInstance => this.GetTable<ProcessInstance>();
         public ITable<ProcessStepLedger> ProcessStepLedger => this.GetTable<ProcessStepLedger>();
         public ITable<ProcessEmission> ProcessEmission => this.GetTable<ProcessEmission>();
+        public ITable<ProcessDecisionLog> ProcessDecisionLog => this.GetTable<ProcessDecisionLog>();
         public ITable<CaseDecisionRequest> CaseDecisionRequest => this.GetTable<CaseDecisionRequest>();
         public ITable<ProcessBinding> ProcessBinding => this.GetTable<ProcessBinding>();
         public ITable<ProcessOffer> ProcessOffer => this.GetTable<ProcessOffer>();

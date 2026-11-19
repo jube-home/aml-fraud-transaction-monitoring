@@ -147,6 +147,7 @@ namespace Jube.Data.Repository
                   AND n."SourceId" <> @askJooby AND n."CreatedDate" IS NOT NULL
                   AND EXISTS (SELECT 1 FROM "Case" c
                               JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid"
+                                  AND (w."Deleted" IS NULL OR w."Deleted" = 0)
                               JOIN "EntityAnalysisModel" m ON m."Id" = w."EntityAnalysisModelId"
                               WHERE c."Id" = n."CaseId" AND m."TenantRegistryId" = @tenant)
                 ORDER BY n."CreatedDate"

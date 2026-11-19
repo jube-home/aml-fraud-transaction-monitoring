@@ -43,6 +43,7 @@ namespace Jube.Service.Process.Library
                                    join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
                                    join m in dbContext.EntityAnalysisModel on w.EntityAnalysisModelId equals m.Id
                                    where c.CaseKeyValue == caseKeyValue && m.TenantRegistryId != null
+                                         && (w.Deleted == 0 || w.Deleted == null)
                                    select new { c.Id, Tenant = m.TenantRegistryId!.Value })
                     .FirstOrDefaultAsync(token).ConfigureAwait(false);
 

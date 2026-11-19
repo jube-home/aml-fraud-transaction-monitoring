@@ -154,6 +154,7 @@ namespace Jube.Service.Repository.ProcessOffer
                              from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId)
                                  .DefaultIfEmpty()
                              where c.Id == caseId && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                                   && (w.Deleted == 0 || w.Deleted == null)
                              select new
                              {
                                  c.CaseWorkflowGuid,

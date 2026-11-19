@@ -133,6 +133,7 @@ GRANT SELECT, UPDATE ("EndedNote") ON "ProcessInstance" TO jube_purge;
 GRANT SELECT, UPDATE ("ResultJson", "Message") ON "ProcessStepLedger" TO jube_purge;
 GRANT SELECT, UPDATE ("VariablesJson", "StatusId", "ReasonCode") ON "ProcessOutbox" TO jube_purge;
 GRANT SELECT, UPDATE ("EventJson") ON "ProcessEmission" TO jube_purge;
+GRANT SELECT, DELETE ON "ProcessDecisionLog" TO jube_purge;
 GRANT SELECT, UPDATE ("PayloadJson", "FingerprintJson", "DecisionReason") ON "CaseDecisionRequest" TO jube_purge;
 GRANT SELECT ON "AskJoobyConversation" TO jube_purge;
 GRANT UPDATE ("Title") ON "AskJoobyConversation" TO jube_purge;

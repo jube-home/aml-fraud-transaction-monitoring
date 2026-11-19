@@ -423,6 +423,47 @@ namespace Jube.Test.Process
                 "/engine-rest/decision-definition/key/risk_band/tenant-id/jube-7/evaluate");
         }
 
+        [Fact]
+        public async Task DecisionHistoryComesBackWithItsInstanceStepVersionInputsAndOutputsAsync()
+        {
+            var (engine, _, handler) = Create(_ => Json(HttpStatusCode.OK,
+                "[{\"id\":\"d1\",\"decisionDefinitionId\":\"risk_band:4:abc\",\"decisionDefinitionKey\":\"risk_band\","
+                + "\"processInstanceId\":\"p1\",\"activityId\":\"route\",\"tenantId\":\"jube-7\","
+                + "\"evaluationTime\":\"2026-11-19T09:00:00.000+0000\","
+                + "\"inputs\":[{\"clauseName\":\"Score\",\"type\":\"Integer\",\"value\":91}],"
+                + "\"outputs\":[{\"ruleId\":\"r1\",\"variableName\":\"band\",\"type\":\"String\",\"value\":\"HIGH\"}]}]"));
+
+            var history = await engine.ListDecisionHistoryAsync("jube-7", "risk_band",
+                new DateTimeOffset(2026, 11, 19, 8, 0, 0, TimeSpan.Zero), 50);
+
+            var item = history.Should().ContainSingle().Subject;
+
+            item.Should().Match<DecisionEvaluation>(m => m.Id == "d1" && m.DefinitionVersion == 4
+                && m.ProcessInstanceId == "p1" && m.ActivityId == "route" && m.TenantId == "jube-7");
+            item.Inputs.Should().ContainSingle().Which.Should().Be(new DecisionInput("Score", "Integer", "91"));
+            item.Outputs.Should().ContainSingle().Which.Should().Be(new DecisionOutput("r1", "band", "String", "HIGH"));
+
+            var query = handler.Requests.Single().Uri.Query;
+
+            query.Should().Contain("includeInputs=true").And.Contain("includeOutputs=true")
+                .And.Contain("tenantIdIn=jube-7").And.Contain("decisionDefinitionKey=risk_band")
+                .And.Contain("evaluatedAfter=2026-11-19T08%3A00%3A00.000%2B0000");
+        }
+
+        [Fact]
+        public async Task DeletingDecisionHistoryPostsTheIdAndAMissingRecordIsHarmlessAsync()
+        {
+            var (engine, _, handler) = Create(_ => Json(HttpStatusCode.NotFound, "{\"message\":\"gone\"}"));
+
+            await engine.DeleteDecisionHistoryAsync("d1");
+
+            var request = handler.Requests.Single();
+
+            request.Uri.AbsolutePath.Should().Be("/engine-rest/history/decision-instance/delete");
+            JObject.Parse(request.Body!)["historicDecisionInstanceIds"]!.Select(t => t.Value<string>())
+                .Should().Equal("d1");
+        }
+
         private sealed class FakeClock : TimeProvider
         {
             private DateTimeOffset now = new(2026, 11, 17, 12, 0, 0, TimeSpan.Zero);

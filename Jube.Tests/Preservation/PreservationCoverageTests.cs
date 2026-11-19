@@ -50,6 +50,7 @@ namespace Jube.Test.Preservation
         private static readonly Type[] processRuntime =
         [
             typeof(ProcessInstance), typeof(ProcessStepLedger), typeof(ProcessOutbox), typeof(ProcessEmission),
+            typeof(ProcessDecisionLog),
             typeof(ProcessTaskClaim), typeof(ProcessTaskCompletion), typeof(ProcessTaskEmail),
             typeof(CaseDecisionRequest)
         ];

@@ -47,6 +47,11 @@ export interface OutboxSummary {
   oldestPendingSeconds: number | null
 }
 
+export interface DecisionLogSummary {
+  outstanding: number
+  exhausted: number
+}
+
 export interface EmissionSummary {
   recorded: number
   failed: number
@@ -99,6 +104,7 @@ export interface ProcessStatus {
   outbox: OutboxSummary
   steps: StepSummary
   emissions: EmissionSummary
+  decisionLog: DecisionLogSummary
   enabledHooks: number
   definitions: DefinitionSummary[]
   metrics: Metrics

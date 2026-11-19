@@ -2700,7 +2700,7 @@ Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content and the Ask Jooby conversation of the subject's processes, and leaves another subject's and another tenant's rows with the same business key untouched. |
+| `ErasureLeavesNoProcessResidueForTheSubjectAndTouchesNobodyElseAsync` | Service | An erasure asks the engine to erase the subject's instances only, clears the instance note, step results, outbox variables, emission events, decision request content, deletes the decision log rows of the subject's cases and the Ask Jooby conversation of the subject's processes, and leaves another subject's and another tenant's rows with the same business key untouched. |
 | `AFailureInTheProcessEngineRollsTheWholeErasureBackAsync` | Service | When the engine fails nothing is erased and the request stays Approved, and the next pass completes it. |
 | `ASubjectWithEngineInstancesIsNotErasedWhenNoEngineIsRegisteredAsync` | Service | A subject with engine instances is not erased while no engine is available. |
 

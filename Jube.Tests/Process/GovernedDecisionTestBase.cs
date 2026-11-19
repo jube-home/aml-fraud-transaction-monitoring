@@ -103,6 +103,7 @@ namespace Jube.Test.Process
                 await dbContext.ProcessTaskCompletion.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessBinding.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessEmission.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value)).DeleteAsync();
+                await dbContext.ProcessDecisionLog.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessStepLedger.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessInstance.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
                 await dbContext.ProcessOutbox.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();

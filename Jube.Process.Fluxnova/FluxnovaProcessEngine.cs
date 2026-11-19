@@ -11,11 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Jube.Process.Fluxnova
@@ -430,6 +432,77 @@ namespace Jube.Process.Fluxnova
                 new JObject { ["variables"] = FluxnovaVariables.ToWire(variables) }, token).ConfigureAwait(false);
 
             return (response as JArray ?? []).Select(row => FluxnovaVariables.FromWire(row)).ToList();
+        }
+
+        public async Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
+            string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
+            CancellationToken token = default)
+        {
+            var query = FluxnovaJson.Query([
+                new KeyValuePair<string, string?>("includeInputs", "true"),
+                new KeyValuePair<string, string?>("includeOutputs", "true"),
+                new KeyValuePair<string, string?>("decisionDefinitionKey", decisionKey),
+                new KeyValuePair<string, string?>("tenantIdIn", tenantId),
+                new KeyValuePair<string, string?>("evaluatedAfter", evaluatedAfter?.UtcDateTime.ToString(
+                    "yyyy-MM-dd'T'HH:mm:ss.fff'+0000'", CultureInfo.InvariantCulture)),
+                new KeyValuePair<string, string?>("sortBy", "evaluationTime"),
+                new KeyValuePair<string, string?>("sortOrder", "asc"),
+                new KeyValuePair<string, string?>("maxResults",
+                    Math.Clamp(maxResults, 1, 1000).ToString(CultureInfo.InvariantCulture))
+            ]);
+
+            var response = await client.GetAsync("history/decision-instance" + query, token).ConfigureAwait(false);
+
+            return (response as JArray ?? []).Select(item => new DecisionEvaluation(
+                FluxnovaJson.Text(item, "id") ?? string.Empty,
+                FluxnovaJson.Text(item, "decisionDefinitionKey") ?? string.Empty,
+                VersionOf(FluxnovaJson.Text(item, "decisionDefinitionId")),
+                FluxnovaJson.Text(item, "tenantId"),
+                FluxnovaJson.Text(item, "processInstanceId"),
+                FluxnovaJson.Text(item, "activityId"),
+                FluxnovaJson.Date(item, "evaluationTime"),
+                FluxnovaJson.Text(item, "userId"),
+                (item["inputs"] as JArray ?? []).Select(input => new DecisionInput(
+                    FluxnovaJson.Text(input, "clauseName") ?? FluxnovaJson.Text(input, "clauseId") ?? string.Empty,
+                    FluxnovaJson.Text(input, "type"), ValueOf(input))).ToList(),
+                (item["outputs"] as JArray ?? []).Select(output => new DecisionOutput(
+                    FluxnovaJson.Text(output, "ruleId") ?? string.Empty,
+                    FluxnovaJson.Text(output, "variableName") ?? FluxnovaJson.Text(output, "clauseName") ?? string.Empty,
+                    FluxnovaJson.Text(output, "type"), ValueOf(output))).ToList())).ToList();
+        }
+
+        public async Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)
+        {
+            try
+            {
+                await client.SendAsync(HttpMethod.Post, "history/decision-instance/delete",
+                    new JObject { ["historicDecisionInstanceIds"] = new JArray(decisionInstanceId) }, token)
+                    .ConfigureAwait(false);
+            }
+            catch (ProcessEngineNotFoundException)
+            {
+            }
+        }
+
+        private static int VersionOf(string? decisionDefinitionId)
+        {
+            var parts = (decisionDefinitionId ?? string.Empty).Split(':');
+
+            return parts.Length >= 2 && int.TryParse(parts[^2], NumberStyles.None, CultureInfo.InvariantCulture,
+                out var version)
+                ? version
+                : 0;
+        }
+
+        private static string? ValueOf(JToken item)
+        {
+            var value = item["value"];
+
+            return value is null || value.Type == JTokenType.Null
+                ? null
+                : value.Type == JTokenType.String
+                    ? value.Value<string>()
+                    : value.ToString(Formatting.None);
         }
 
         private static void AddDeployed(List<DeployedDefinition> into, JToken? map, ProcessDefinitionKind kind)

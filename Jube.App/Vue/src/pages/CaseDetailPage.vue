@@ -42,6 +42,7 @@ import CaseResearchSection from '../cases/detail/CaseResearchSection.vue'
 import CaseDispatches from '../cases/detail/CaseDispatches.vue'
 import CaseDecisions from '../cases/detail/CaseDecisions.vue'
 import CaseProcesses from '../cases/detail/CaseProcesses.vue'
+import CaseDecisionLog from '../cases/detail/CaseDecisionLog.vue'
 import CaseFormEntries from '../cases/detail/CaseFormEntries.vue'
 import CaseNetwork from '../cases/detail/CaseNetwork.vue'
 import CaseDashboard from '../cases/detail/CaseDashboard.vue'
@@ -494,6 +495,8 @@ useJoobyPageContext(() => ({pageName: 'Case', state: 'edit', record: {id: caseId
           </aside>
 
           <CaseProcesses :case-id="detail.data.value.id"/>
+
+          <CaseDecisionLog :case-id="detail.data.value.id"/>
 
           <CaseDecide
             v-if="!panes.right.value"

@@ -2342,6 +2342,14 @@ Collection: Database.
 | `EveryNamedSystemModeRepositoryStillCarriesTheEscape`               | Fact | Every allow list entry still carries the escape, so the list stays exact.                                           |
 | `NoRowLevelEscapeLetsARowWithNoTenantMatchEveryCaller`              | Fact | No query matches a row with no tenant by testing the row's tenant for a missing value.                              |
 
+### DecisionEvaluationConventionTests
+
+`Jube.Test.Convention.DecisionEvaluationConventionTests` — 1 test. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OnlyTheDecisionEvaluatorEvaluatesADecisionOnTheEngineSoEveryEvaluationIsLogged` | Fact | Only the decision evaluator calls the engine to evaluate a decision, so every standalone evaluation is logged. |
+
 ### SoftDeletedGuidTwinConventionTests
 
 `Jube.Test.Convention.SoftDeletedGuidTwinConventionTests` — 2 tests. Category: Convention.

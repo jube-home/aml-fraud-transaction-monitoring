@@ -1014,6 +1014,18 @@ namespace Jube.Test.Process
             {
                 throw new NotSupportedException();
             }
+
+            public Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
+                string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
+                CancellationToken token = default)
+            {
+                throw new NotSupportedException();
+            }
+
+            public Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 }

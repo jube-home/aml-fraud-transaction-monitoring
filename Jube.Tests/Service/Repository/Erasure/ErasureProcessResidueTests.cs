@@ -73,6 +73,7 @@ namespace Jube.Test.Service.Repository.Erasure
             await dbContext.ProcessEmission.Where(w => w.BusinessKey != null && businessKeys.Contains(w.BusinessKey))
                 .DeleteAsync();
             await dbContext.CaseDecisionRequest.Where(w => cases.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.ProcessDecisionLog.Where(w => w.CaseId != null && cases.Contains(w.CaseId.Value)).DeleteAsync();
             var runs = await dbContext.AskJoobyRun.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value))
                 .Select(s => s.Id).ToListAsync();
             await dbContext.AskJoobyToolCall.Where(w => runs.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
@@ -224,6 +225,23 @@ namespace Jube.Test.Service.Repository.Erasure
             });
         }
 
+        private static Task DecisionLogAsync(DbContext dbContext, int tenant, int caseId)
+        {
+            return dbContext.InsertAsync(new ProcessDecisionLog
+            {
+                TenantRegistryId = tenant,
+                CaseId = caseId,
+                CaseKeyValue = "Jane",
+                DecisionKey = "risk_band",
+                DefinitionVersion = 1,
+                InputsJson = "[{\"name\":\"customer\",\"value\":\"Jane Doe\"}]",
+                OutputsJson = "[{\"ruleId\":\"r1\",\"name\":\"band\",\"value\":\"HIGH\"}]",
+                MatchedRuleIdsJson = "[\"r1\"]",
+                EvaluatedDate = now,
+                CreatedDate = now
+            });
+        }
+
         private static async Task SidecarsAsync(DbContext dbContext, int tenant, int caseId, string engineId)
         {
             await dbContext.InsertAsync(new ProcessOutbox
@@ -237,6 +255,7 @@ namespace Jube.Test.Service.Repository.Erasure
                 StatusId = 1,
                 NextAttemptDate = now
             });
+            await DecisionLogAsync(dbContext, tenant, caseId);
             await dbContext.InsertAsync(new ProcessEmission
             {
                 TenantRegistryId = tenant,
@@ -295,6 +314,7 @@ namespace Jube.Test.Service.Repository.Erasure
 
             await InstanceAsync(dbContext, foreignTenant, subjectCase, "eng-foreign");
             await LedgerAsync(dbContext, foreignTenant, subjectCase, "eng-foreign", foreignConversation);
+            await DecisionLogAsync(dbContext, foreignTenant, subjectCase);
 
             await ApprovedAsync(dbContext, "pr-1");
             var run = await ErasureExecutor.RunAsync(dbContext, 0, now);
@@ -313,6 +333,12 @@ namespace Jube.Test.Service.Repository.Erasure
                 .Should().Match<ProcessOutbox>(m => m.VariablesJson == null && m.StatusId == 4 && m.ReasonCode == "Erased");
             (await dbContext.ProcessEmission.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key))
                 .EventJson.Should().NotContain("Jane");
+            (await dbContext.ProcessDecisionLog.AnyAsync(w => w.TenantRegistryId == tenant && w.CaseId == subjectCase))
+                .Should().BeFalse("the decision log of the subject's case is deleted");
+            (await dbContext.ProcessDecisionLog.CountAsync(w => w.TenantRegistryId == tenant && w.CaseId == otherCase))
+                .Should().Be(1, "another subject's decision log is untouched");
+            (await dbContext.ProcessDecisionLog.CountAsync(w => w.TenantRegistryId == foreignTenant && w.CaseId == subjectCase))
+                .Should().Be(1, "another tenant's decision log is untouched");
             (await dbContext.CaseDecisionRequest.FirstAsync(w => w.CaseId == subjectCase))
                 .Should().Match<CaseDecisionRequest>(m => !m.PayloadJson.Contains("Jane") && m.FingerprintJson == null
                     && m.DecisionReason == null);

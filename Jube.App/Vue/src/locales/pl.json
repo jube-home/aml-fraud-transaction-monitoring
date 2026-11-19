@@ -5852,5 +5852,24 @@
       "holidayName": "Każde święto wymaga nazwy.",
       "holidayRepeat": "Data może być świętem tylko raz."
     }
+  },
+  "decisionLog": {
+    "title": "Dziennik decyzji",
+    "outstanding": "Silnik nie usunął jeszcze własnej kopii co najmniej jednej z tych ocen. Usunięcie jest ponawiane automatycznie i widać je na stronie stanu procesów.",
+    "decision": "Decyzja",
+    "step": "Krok",
+    "all": "Wszystkie",
+    "none": "Żadna decyzja nie spełnia tych filtrów.",
+    "version": "Wersja {version}",
+    "pending": "Kopia w silniku czeka na usunięcie",
+    "when": "Oceniono {when}",
+    "instance": "Instancja procesu {id}",
+    "show": "Pokaż wartości",
+    "hide": "Ukryj wartości",
+    "matched": "Dopasowane reguły: {rules}",
+    "inputs": "Wejścia",
+    "outputs": "Wyjścia",
+    "statusTitle": "Historia decyzji w silniku",
+    "statusOutstanding": "{count} ocen decyzji nadal ma w silniku kopię, która nie została usunięta ({exhausted} wyczerpało wszystkie próby i wymaga operatora)."
   }
 }

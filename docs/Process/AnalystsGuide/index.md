@@ -242,6 +242,10 @@ process diagram with the steps already taken outlined in green and the step it i
 engine cannot be reached the diagram is shown without progress and says so. You see the decisions of any case you can
 see; you do not need any process permission.
 
+### Seeing what a decision was based on
+
+When a process decides something with a decision table, for example routing a case to a queue by its score, the **Decision log** card on the case page shows each evaluation: the decision, its version, when it was evaluated, the process instance it belonged to (select it to open the instance), and the rules that matched. Select **Show values** to see the inputs the decision was given and the outputs it produced. The two lists above the rows narrow the log to one decision or one step. If a warning says the engine's copy is pending deletion, nothing is wrong with what you see: the log is complete, and the engine is still to be told to forget its own copy. The same card appears on the page of a process instance. You see the log of a case only when your roles can see the case.
+
 ## Reading a process diagram
 
 Every process diagram in the product explains itself, on the case page, on the *Tasks without a case* page, on the instance page and in the definitions preview.

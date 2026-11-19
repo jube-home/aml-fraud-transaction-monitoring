@@ -5852,5 +5852,24 @@
       "holidayName": "Each holiday needs a name.",
       "holidayRepeat": "A date can be a holiday only once."
     }
+  },
+  "decisionLog": {
+    "title": "Decision log",
+    "outstanding": "The engine has not yet deleted its own copy of at least one of these evaluations. It is retried automatically and the Process status page shows it.",
+    "decision": "Decision",
+    "step": "Step",
+    "all": "All",
+    "none": "No decisions match these filters.",
+    "version": "Version {version}",
+    "pending": "Engine copy pending deletion",
+    "when": "Evaluated {when}",
+    "instance": "Process instance {id}",
+    "show": "Show values",
+    "hide": "Hide values",
+    "matched": "Rules that matched: {rules}",
+    "inputs": "Inputs",
+    "outputs": "Outputs",
+    "statusTitle": "Decision history in the engine",
+    "statusOutstanding": "{count} decision evaluations still have a copy in the engine that has not been deleted ({exhausted} have used every attempt and need an operator)."
   }
 }

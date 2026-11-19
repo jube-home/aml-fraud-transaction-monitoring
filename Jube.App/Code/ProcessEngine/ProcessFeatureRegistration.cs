@@ -90,6 +90,7 @@ namespace Jube.App.Code.ProcessEngine
             services.AddHostedService<ProcessCatalogueHostedService>();
             services.AddHostedService<ProcessTaskNotifierHostedService>();
             services.AddHostedService<CaseDecisionExpiryHostedService>();
+            services.AddHostedService<ProcessDecisionLogHostedService>();
             Jube.Data.Process.ProcessEventEmitter.Enable(true);
             Jube.Data.Process.ProcessErasureEngineRegistry.Register(
                 new Jube.Service.Process.ProcessErasureEngine(engine, tenants));

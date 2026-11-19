@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'DD504A593058D1CE'
+export const typesHash = '68A9EF63641A1CDE'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -9274,6 +9274,46 @@ function d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto(value: unknown):
   }
 }
 
+function d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    caseId: a[1] ?? null,
+    processInstanceId: a[2] ?? null,
+    stepKey: a[3] ?? null,
+    decisionKey: a[4] ?? null,
+    definitionVersion: a[5] ?? null,
+    inputs: ((v) => many(v, d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogInputDto))(a[6] ?? null),
+    outputs: ((v) => many(v, d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogOutputDto))(a[7] ?? null),
+    matchedRuleIds: a[8] ?? null,
+    evaluatedUser: a[9] ?? null,
+    evaluatedDate: a[10] ?? null,
+    engineHistoryOutstanding: a[11] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogInputDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    type: a[1] ?? null,
+    value: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogOutputDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    ruleId: a[0] ?? null,
+    name: a[1] ?? null,
+    type: a[2] ?? null,
+    value: a[3] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9710,6 +9750,15 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto(value: unknow
   }
 }
 
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    outstanding: a[0] ?? null,
+    exhausted: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9827,6 +9876,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto(value: unknown
     definitions: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto))(a[6] ?? null),
     metrics: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(a[7] ?? null),
     emissions: d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(a[100] ?? null),
+    decisionLog: d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto(a[101] ?? null),
   }
 }
 
@@ -11979,6 +12029,9 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestWeightDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWeightDto,
   'Jube.Dto.Repository.ProcessBacktest.ProcessBacktestWorkflowDto': d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestWorkflowDto,
   'Jube.Dto.Repository.ProcessBinding.ProcessBindingDto': d_Jube_Dto_Repository_ProcessBinding_ProcessBindingDto,
+  'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogDto,
+  'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogInputDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogInputDto,
+  'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogOutputDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogOutputDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessCaseFormDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto,
@@ -12013,6 +12066,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessMap.ProcessMapHostDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapHostDto,
   'Jube.Dto.Repository.ProcessMap.ProcessMapNodeDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessBacklogDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessDecisionLogSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessDefinitionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto,
   'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto,

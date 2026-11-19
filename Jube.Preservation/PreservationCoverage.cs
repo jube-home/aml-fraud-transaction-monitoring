@@ -46,6 +46,10 @@ namespace Jube.Preservation
                 "cases; carrying them would fire stale events in the target.",
             [typeof(ProcessEmission)] =
                 "Runtime data. The record of events a process emitted, referring to the environment's own cases.",
+            [typeof(ProcessDecisionLog)] =
+                "Runtime data. The inputs, outputs and matched rules of each decision evaluated for a case of the " +
+                "source environment, tied to its case ids and engine instance ids; meaningless in another environment and " +
+                "built again as processes run.",
             [typeof(ProcessTaskClaim)] =
                 "Runtime data. Who holds a person task right now, keyed by an engine task id that exists only in the " +
                 "source environment.",

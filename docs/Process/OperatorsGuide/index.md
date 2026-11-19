@@ -302,12 +302,24 @@ Erasure and subject access, described under [Data Retention and Legal Hold](../.
 | Event variables, which include the case key value | ProcessOutbox | Yes | Cleared; an undelivered row is made Dead | No |
 | Emitted events | ProcessEmission | Yes | Replaced with an empty object | No |
 | Decision request payload, fingerprint and reason | CaseDecisionRequest | Yes | Cleared | No |
+| The inputs and outputs of each decision table evaluation | ProcessDecisionLog; the engine keeps none | Yes: case values | Deleted for the subject's cases or key value | No |
 | Agent step conversations: title, messages, runs, tool calls, memories, cached data | The Ask Jooby tables | Yes | Cleared or deleted | No |
 | Who completed, claimed or was emailed about a task | ProcessTaskCompletion, ProcessTaskClaim, ProcessTaskEmail | Staff only | Kept | No |
 | Process definitions, versions, hooks, bindings, offers, working calendar | Their own tables | No | Not applicable | No |
 | Form entries filed by tasks and start forms | CaseWorkflowFormEntry and its values | Yes, as case records | Not erased, like all case forms | No |
 
 Two things need an operator's care. First, the process engine must be reachable when an erasure runs; if it is not, the request waits as Approved and the log says why. Second, the database role that performs erasures, `jube_purge` in a cluster, needs the grants in `Jube.Cluster/database.sh`; a database built before the process erasure existed needs the script run again, or the erasure fails with a permission error and is retried on the next pass.
+
+## The decision log
+
+A decision task in a process, or a decision table evaluated for a case on its own, passes case values into the engine and takes an answer out. The engine would keep that evaluation in its own history, with no business key, so a subject's erasure could not find it. Jube therefore keeps the record itself, in the ProcessDecisionLog table, and deletes the engine's copy straight after.
+
+- Every evaluation becomes one row: the tenant, the case id and key value, the process instance and the step, the decision key and its version, the inputs, the outputs, the rules that matched, the user the process ran as and when it was evaluated. A background pass reads the engine's decision history every five seconds, writes the rows, and then asks the engine, through its REST interface, to delete each evaluation it has recorded. An evaluation made outside a process goes through one path in Jube, which writes the row and deletes the engine's copy before it returns.
+- The engine deletes history as a batch that it runs a moment after it accepts the request, so an evaluation can still be listed for a few seconds after Jube has asked. Jube treats a request the engine accepted as done and asks again only if the evaluation is still there ten minutes later.
+- A deletion the engine refuses or cannot answer is retried with a growing delay, up to eight attempts. The row keeps the reason as a short code and never the engine's error text. While any engine copy is outstanding the **Process status** page shows a warning with the count and how many have used every attempt; those need an operator, because the engine copy still holds case values. The log carries an error line for each one that gives up.
+- An evaluation in the engine that no process of Jube owns, and that is more than two minutes old, is deleted without a row, because it cannot be tied to a case.
+- Rows are never physically deleted by the application, which holds no delete grant on the table; a row is logically deleted and every query leaves such rows out. Only an erasure, running as the purge role, removes rows, those of the subject's cases or carrying the subject's key value. The table is runtime data and Preservation does not carry it.
+- Analysts read the log on the case page, under the Processes card, and on the page of a process instance. It shows only the cases the reader's roles can see, and needs the same permission as the Cases page.
 
 ## The catalogue reconciler
 

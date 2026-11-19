@@ -349,6 +349,7 @@ namespace Jube.Service.Repository.ProcessSearch
                         var role = await (from u in dbContext.UserRegistry
                                           join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
                                           where u.Name == me && r.TenantRegistryId == tenantRegistryId
+                                                && (r.Deleted == 0 || r.Deleted == null)
                                           select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                         filtered = filtered.Where(w => w.StateId == RunningState

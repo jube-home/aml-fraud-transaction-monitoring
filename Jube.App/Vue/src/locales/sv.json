@@ -5852,5 +5852,24 @@
       "holidayName": "Varje helgdag behöver ett namn.",
       "holidayRepeat": "Ett datum kan bara vara helgdag en gång."
     }
+  },
+  "decisionLog": {
+    "title": "Beslutslogg",
+    "outstanding": "Motorn har ännu inte raderat sin egen kopia av minst en av de här bedömningarna. Raderingen görs om automatiskt och syns på processernas statussida.",
+    "decision": "Beslut",
+    "step": "Steg",
+    "all": "Alla",
+    "none": "Inga beslut matchar de här filtren.",
+    "version": "Version {version}",
+    "pending": "Motorns kopia väntar på radering",
+    "when": "Bedömt {when}",
+    "instance": "Processinstans {id}",
+    "show": "Visa värden",
+    "hide": "Dölj värden",
+    "matched": "Regler som matchade: {rules}",
+    "inputs": "Indata",
+    "outputs": "Utdata",
+    "statusTitle": "Beslutshistorik i motorn",
+    "statusOutstanding": "{count} beslutsbedömningar har fortfarande en kopia i motorn som inte raderats ({exhausted} har använt alla försök och behöver en operatör)."
   }
 }

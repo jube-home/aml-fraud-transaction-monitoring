@@ -27,6 +27,8 @@ namespace Jube.Data.Query.Models
             [typeof(ProcessStepLedger)] = "ResultJson and Message are cleared; they carry agent answers and step output.",
             [typeof(ProcessOutbox)] = "VariablesJson is cleared and a row not yet delivered is made Dead so it cannot fire.",
             [typeof(ProcessEmission)] = "EventJson is replaced with an empty object; it carried the case key value.",
+            [typeof(ProcessDecisionLog)] =
+                "Rows for the subject's cases, or carrying the subject's key value, are deleted; the inputs and outputs of a decision carried case values.",
             [typeof(CaseDecisionRequest)] = "PayloadJson, FingerprintJson and DecisionReason are cleared.",
             [typeof(AskJoobyConversation)] = "Title is cleared for conversations an agent step of the subject's process created.",
             [typeof(AskJoobyMessage)] = "Content and Detail are cleared for those conversations.",

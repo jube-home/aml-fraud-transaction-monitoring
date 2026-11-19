@@ -253,7 +253,51 @@ namespace Jube.Test.Process
             string tenantId, string decisionKey, IReadOnlyDictionary<string, ProcessVariable> variables,
             CancellationToken token = default)
         {
-            throw new NotSupportedException();
+            if (StandaloneHistoryId is not null)
+            {
+                DecisionHistory.Add(new DecisionEvaluation(StandaloneHistoryId, decisionKey, 1, tenantId, null, null,
+                    DateTimeOffset.UtcNow, null,
+                    [.. variables.Select(v => new DecisionInput(v.Key, v.Value.Type.ToString(), v.Value.Raw))],
+                    [new DecisionOutput("rule-a", "queue", "String", "senior")]));
+            }
+
+            return Task.FromResult<IReadOnlyList<IReadOnlyDictionary<string, ProcessVariable>>>(StandaloneResult);
+        }
+
+        public List<IReadOnlyDictionary<string, ProcessVariable>> StandaloneResult { get; set; } = [];
+
+        public string? StandaloneHistoryId { get; set; }
+
+        public List<DecisionEvaluation> DecisionHistory { get; } = [];
+
+        public List<string> DeletedDecisionHistory { get; } = [];
+
+        public int DeleteDecisionHistoryFailures { get; set; }
+
+        public Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
+            string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
+            CancellationToken token = default)
+        {
+            return Task.FromResult<IReadOnlyList<DecisionEvaluation>>([.. DecisionHistory
+                .Where(w => (tenantId is null || w.TenantId == tenantId)
+                            && (decisionKey is null || w.DecisionKey == decisionKey)
+                            && (evaluatedAfter is null || w.Evaluated > evaluatedAfter))
+                .OrderBy(o => o.Evaluated).Take(maxResults)]);
+        }
+
+        public Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)
+        {
+            if (DeleteDecisionHistoryFailures > 0)
+            {
+                DeleteDecisionHistoryFailures--;
+
+                throw new ProcessEngineUnavailableException("down");
+            }
+
+            DecisionHistory.RemoveAll(w => w.Id == decisionInstanceId);
+            DeletedDecisionHistory.Add(decisionInstanceId);
+
+            return Task.CompletedTask;
         }
     }
 }

@@ -115,6 +115,7 @@ namespace Jube.Service.Repository.ProcessMonitoring
                     Outbox = await OutboxSummaryAsync(token).ConfigureAwait(false),
                     Steps = await StepSummaryAsync(token).ConfigureAwait(false),
                     Emissions = await EmissionSummaryAsync(token).ConfigureAwait(false),
+                    DecisionLog = await DecisionLogSummaryAsync(token).ConfigureAwait(false),
                     EnabledHooks = await new ProcessHookRepository(dbContext, tenantRegistryId, userName)
                         .CountEnabledAsync(token).ConfigureAwait(false),
                     Definitions = await DefinitionSummariesAsync(token).ConfigureAwait(false),
@@ -326,6 +327,18 @@ namespace Jube.Service.Repository.ProcessMonitoring
                 Recorded = counts.GetValueOrDefault((short)ProcessEmissionStatus.Recorded),
                 Failed = counts.GetValueOrDefault((short)ProcessEmissionStatus.Failed),
                 Skipped = counts.GetValueOrDefault((short)ProcessEmissionStatus.Skipped)
+            };
+        }
+
+        private async Task<ProcessDecisionLogSummaryDto> DecisionLogSummaryAsync(CancellationToken token)
+        {
+            var repository = new ProcessDecisionLogRepository(dbContext, tenantRegistryId);
+
+            return new ProcessDecisionLogSummaryDto
+            {
+                Outstanding = await repository.CountOutstandingAsync(token).ConfigureAwait(false),
+                Exhausted = await repository.CountExhaustedAsync(ProcessDecisionRecorder.MaximumAttempts, token)
+                    .ConfigureAwait(false)
             };
         }
 

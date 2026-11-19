@@ -403,5 +403,99 @@ namespace Jube.Test.Process
 
             rows.Should().ContainSingle().Which["band"].Raw.Should().Be("HIGH");
         }
+
+        private static async Task AwaitNoDecisionHistoryAsync(
+            FluxnovaProcessEngine engine, string tenantId, DateTimeOffset? after)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(60);
+
+            while (DateTime.UtcNow < deadline
+                   && (await engine.ListDecisionHistoryAsync(tenantId, "risk_band", after, 10)).Count > 0)
+            {
+                await Task.Delay(1000);
+            }
+
+            (await engine.ListDecisionHistoryAsync(tenantId, "risk_band", after, 10)).Should().BeEmpty(
+                "the engine deletes decision history as a batch it runs a moment after it is asked");
+        }
+
+        [FactIfEngine]
+        public async Task AStandaloneDecisionEvaluationShowsItsInputsAndOutputsInTheHistoryAndLeavesNoneOnceDeletedAsync()
+        {
+            var (engine, _) = Connect();
+            var tenant = NewTenant();
+            var tenantId = mapper.ToEngineTenantId(tenant);
+            var result = guard.Inspect(ProcessDocuments.DmnSubmission(ProcessDocuments.Dmn, "Risk", tenant));
+
+            await engine.DeployAsync(result.Definition!);
+
+            var before = DateTimeOffset.UtcNow.AddSeconds(-5);
+
+            await engine.EvaluateDecisionAsync(tenantId, "risk_band",
+                new Dictionary<string, ProcessVariable> { ["score"] = ProcessVariable.Integer(91) });
+
+            var history = await engine.ListDecisionHistoryAsync(tenantId, "risk_band", before, 10);
+
+            var evaluation = history.Should().ContainSingle().Subject;
+
+            evaluation.ProcessInstanceId.Should().BeNull();
+            evaluation.DefinitionVersion.Should().BeGreaterThan(0);
+            evaluation.Inputs.Should().ContainSingle().Which.Value.Should().Be("91");
+            evaluation.Outputs.Should().ContainSingle().Which.Should().Match<DecisionOutput>(o =>
+                o.RuleId == "r1" && o.VariableName == "band" && o.Value == "HIGH");
+
+            (await engine.ListDecisionHistoryAsync(mapper.ToEngineTenantId(NewTenant()), "risk_band", before, 10))
+                .Should().BeEmpty("another tenant never sees it");
+
+            await engine.DeleteDecisionHistoryAsync(evaluation.Id);
+
+            await AwaitNoDecisionHistoryAsync(engine, tenantId, before);
+
+            await engine.DeleteDecisionHistoryAsync(evaluation.Id);
+        }
+
+        [FactIfEngine]
+        public async Task ADecisionTaskInsideAProcessCarriesTheInstanceAndLeavesNoHistoryOnceDeletedAsync()
+        {
+            var (engine, _) = Connect();
+            var tenant = NewTenant();
+            var tenantId = mapper.ToEngineTenantId(tenant);
+
+            await engine.DeployAsync(guard.Inspect(ProcessDocuments.DmnSubmission(ProcessDocuments.Dmn, "Risk", tenant))
+                .Definition!);
+
+            var bpmn = guard.Inspect(ProcessDocuments.Bpmn(ProcessDocuments.Process(
+                "<bpmn:startEvent id=\"s\"/>"
+                + "<bpmn:businessRuleTask id=\"route\" camunda:decisionRef=\"risk_band\" "
+                + "camunda:decisionRefBinding=\"latest\" camunda:mapDecisionResult=\"singleEntry\" "
+                + "camunda:resultVariable=\"band\"/>"
+                + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\"/>"
+                + "<bpmn:endEvent id=\"e\"/>"
+                + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"route\"/>"
+                + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"route\" targetRef=\"u\"/>"
+                + "<bpmn:sequenceFlow id=\"f3\" sourceRef=\"u\" targetRef=\"e\"/>", "decided"), "Decided", tenant));
+
+            bpmn.IsAccepted.Should().BeTrue();
+            await engine.DeployAsync(bpmn.Definition!);
+
+            var instance = await engine.StartAsync(new StartProcessRequest(tenantId, "decided", "case-77",
+                new Dictionary<string, ProcessVariable> { ["score"] = ProcessVariable.Integer(55) }));
+
+            var history = await engine.ListDecisionHistoryAsync(tenantId, "risk_band", null, 10);
+
+            var evaluation = history.Should().ContainSingle().Subject;
+
+            evaluation.ProcessInstanceId.Should().Be(instance.Id);
+            evaluation.ActivityId.Should().Be("route");
+            evaluation.Inputs.Single().Value.Should().Be("55");
+            evaluation.Outputs.Single().Value.Should().Be("LOW");
+
+            await engine.DeleteDecisionHistoryAsync(evaluation.Id);
+
+            await AwaitNoDecisionHistoryAsync(engine, tenantId, null);
+            (await engine.FindInstancesAsync(tenantId, "case-77", null, 10)).Should().ContainSingle(
+                "deleting the decision history leaves the running instance alone");
+            (await engine.GetVariablesAsync(instance.Id, 10)).Should().ContainKey("band");
+        }
     }
 }

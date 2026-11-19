@@ -51,6 +51,9 @@ namespace Jube.Data.Query.EraseSubjectProcessDataQuery
                   AND "EventJson" <> '{}'::jsonb RETURNING 1),
             decisions AS (UPDATE "CaseDecisionRequest" SET "PayloadJson" = '{}'::jsonb, "FingerprintJson" = NULL, "DecisionReason" = NULL
                 WHERE "TenantRegistryId" = @tenant AND "CaseId" IN (SELECT id FROM cases) RETURNING 1),
+            decision_log AS (DELETE FROM "ProcessDecisionLog"
+                WHERE "TenantRegistryId" = @tenant
+                  AND ("CaseId" IN (SELECT id FROM cases) OR "CaseKeyValue" = @value) RETURNING 1),
             convs AS (SELECT "Id" AS id FROM "AskJoobyConversation" WHERE "TenantRegistryId" = @tenant AND "Id" = ANY(
             """;
 
@@ -68,7 +71,8 @@ namespace Jube.Data.Query.EraseSubjectProcessDataQuery
             memories AS (DELETE FROM "AskJoobyMemory" WHERE "AskJoobyConversationId" IN (SELECT id FROM convs) RETURNING 1),
             caches AS (DELETE FROM "AskJoobyDataCache" WHERE "AskJoobyConversationId" IN (SELECT id FROM convs) RETURNING 1)
             SELECT (SELECT count(*) FROM ended) + (SELECT count(*) FROM ledger) + (SELECT count(*) FROM outbox)
-                   + (SELECT count(*) FROM emission) + (SELECT count(*) FROM decisions) AS "ProcessRowsScrubbed",
+                   + (SELECT count(*) FROM emission) + (SELECT count(*) FROM decisions)
+                   + (SELECT count(*) FROM decision_log) AS "ProcessRowsScrubbed",
                    (SELECT count(*) FROM messages) + (SELECT count(*) FROM calls) + (SELECT count(*) FROM run_rows)
                    + (SELECT count(*) FROM titles) + (SELECT count(*) FROM memories) + (SELECT count(*) FROM caches)
                    AS "ConversationRowsScrubbed"

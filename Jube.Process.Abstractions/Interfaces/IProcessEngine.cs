@@ -72,5 +72,12 @@ namespace Jube.Process.Abstractions.Interfaces
         Task<IReadOnlyList<IReadOnlyDictionary<string, ProcessVariable>>> EvaluateDecisionAsync(
             string tenantId, string decisionKey, IReadOnlyDictionary<string, ProcessVariable> variables,
             CancellationToken token = default);
+
+        Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
+            string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
+            CancellationToken token = default);
+
+        Task DeleteDecisionHistoryAsync(
+            string decisionInstanceId, CancellationToken token = default);
     }
 }

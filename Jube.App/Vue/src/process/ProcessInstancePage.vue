@@ -20,6 +20,7 @@ import {GitBranch} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
+import CaseDecisionLog from '../cases/detail/CaseDecisionLog.vue'
 import {definitionLabel} from './definitionName'
 import {useDiagramDetails} from './useDiagramDetails'
 import {searchApi, searchKey, type SearchRow} from './searchApi'
@@ -143,6 +144,10 @@ const retry = useMutation({
         <dt>{{ t('processInstances.started') }}</dt>
         <dd>{{ formatWhen(detail.data.value.instance.createdDate, locale) }}</dd>
       </dl>
+
+      <CaseDecisionLog v-if="/^\d+$/.test(detail.data.value.instance.businessKey)"
+                       :case-id="Number(detail.data.value.instance.businessKey)"
+                       :process-instance-id="detail.data.value.instance.instanceId"/>
 
       <p v-if="!detail.data.value.engineReachable" role="alert" class="text-sm" data-testid="instance-engine-down">
         {{ t('processInstances.engineDown') }}

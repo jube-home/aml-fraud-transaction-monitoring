@@ -47,6 +47,10 @@ namespace Jube.Dto.Repository.ProcessMonitoring
         [Key(100)]
         public ProcessEmissionSummaryDto Emissions { get; set; } = new();
 
+        [Description("Decision log rows whose engine history is still to be deleted. Read-only.")]
+        [Key(101)]
+        public ProcessDecisionLogSummaryDto DecisionLog { get; set; } = new();
+
         [Description("Enabled hooks. Read-only.")]
         [Key(5)]
         public int EnabledHooks { get; set; }

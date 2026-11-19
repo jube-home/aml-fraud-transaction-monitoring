@@ -258,7 +258,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 var role = await (from u in dbContext.UserRegistry
                                   join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                                  where u.Name == target
+                                  where u.Name == target && (r.Deleted == 0 || r.Deleted == null)
                                   select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                 var task = role is null

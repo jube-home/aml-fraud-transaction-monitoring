@@ -5852,5 +5852,24 @@
       "holidayName": "Setiap hari libur memerlukan nama.",
       "holidayRepeat": "Satu tanggal hanya bisa menjadi hari libur sekali."
     }
+  },
+  "decisionLog": {
+    "title": "Log keputusan",
+    "outstanding": "Mesin belum menghapus salinannya sendiri dari setidaknya satu evaluasi ini. Penghapusan diulang otomatis dan ditampilkan di halaman status proses.",
+    "decision": "Keputusan",
+    "step": "Langkah",
+    "all": "Semua",
+    "none": "Tidak ada keputusan yang cocok dengan filter ini.",
+    "version": "Versi {version}",
+    "pending": "Salinan mesin menunggu penghapusan",
+    "when": "Dievaluasi {when}",
+    "instance": "Instans proses {id}",
+    "show": "Tampilkan nilai",
+    "hide": "Sembunyikan nilai",
+    "matched": "Aturan yang cocok: {rules}",
+    "inputs": "Masukan",
+    "outputs": "Keluaran",
+    "statusTitle": "Riwayat keputusan di mesin",
+    "statusOutstanding": "{count} evaluasi keputusan masih memiliki salinan di mesin yang belum dihapus ({exhausted} telah memakai semua percobaan dan memerlukan operator)."
   }
 }

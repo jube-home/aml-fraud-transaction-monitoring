@@ -5852,5 +5852,24 @@
       "holidayName": "Chaque jour férié a besoin d'un nom.",
       "holidayRepeat": "Une date ne peut être un jour férié qu'une seule fois."
     }
+  },
+  "decisionLog": {
+    "title": "Journal des décisions",
+    "outstanding": "Le moteur n'a pas encore supprimé sa propre copie d'au moins une de ces évaluations. La suppression est retentée automatiquement et la page d'état des processus l'affiche.",
+    "decision": "Décision",
+    "step": "Étape",
+    "all": "Toutes",
+    "none": "Aucune décision ne correspond à ces filtres.",
+    "version": "Version {version}",
+    "pending": "Copie du moteur en attente de suppression",
+    "when": "Évaluée {when}",
+    "instance": "Instance de processus {id}",
+    "show": "Afficher les valeurs",
+    "hide": "Masquer les valeurs",
+    "matched": "Règles satisfaites : {rules}",
+    "inputs": "Entrées",
+    "outputs": "Sorties",
+    "statusTitle": "Historique des décisions dans le moteur",
+    "statusOutstanding": "{count} évaluations de décision ont encore dans le moteur une copie non supprimée ({exhausted} ont épuisé toutes les tentatives et nécessitent un opérateur)."
   }
 }
