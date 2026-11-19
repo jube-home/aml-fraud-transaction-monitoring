@@ -263,6 +263,25 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task AnInstanceEndedWithNoOutcomeVariableTakesTheNameOfItsEndEventAsItsOutcomeAsync()
+        {
+            var world = await SeedAsync();
+            var id = await InsertAsync(world);
+            var ended = DateTimeOffset.UtcNow.AddMinutes(-3);
+
+            engine.Activities.Add(new ActivityHistoryItem("start", "Start", "startEvent", false,
+                ended.AddMinutes(-10), ended.AddMinutes(-10), null, null));
+            engine.Activities.Add(new ActivityHistoryItem("end", "Reviewed", "noneEndEvent", false, ended, ended, null, null));
+            engine.Activities.Add(new ActivityHistoryItem("gateway", "Answered?", "exclusiveGateway", false, ended, ended, null, null));
+            await SweepAsync();
+
+            var row = await ReadAsync(id);
+
+            row.StateId.Should().Be(2);
+            row.Outcome.Should().Be("Reviewed");
+        }
+
+        [Fact]
         public async Task AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync()
         {
             var world = await SeedAsync();

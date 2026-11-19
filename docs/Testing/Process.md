@@ -15,6 +15,12 @@ The contract tests are in the ProcessContract category. They need a running engi
 `JubeProcessEngineUrl` and `JubeProcessEnginePassword` are set (and optionally `JubeProcessEngineUser`); the compose
 recipe in `docker-compose.process.yml` starts a suitable one.
 
+## The scenario pages as acceptance tests
+
+The pages under Process, Scenarios are the acceptance criteria of the process feature, and are checked three ways. `ProcessScenarioDocsTests` and `ProcessScenarioDocsSeedTests` (category ProcessDocs, in the end to end slice of CI) check each page against the code and a migrated database. The Playwright spec `Jube.App/Vue/e2e/processScenarios.spec.ts` walks the numbered Walkthrough of every page against a live stack with a real engine as the people the page names, and is left out of the default run: start a stack, wait for the demonstration seed to start its processes, then from `Jube.App/Vue` run `JUBE_WALK_BASE_URL=http://127.0.0.1:5001 JUBE_WALK_PASSWORD=<a new password for the four demonstration users> npm run walk` (`JUBE_WALK_ONLY=slug,slug` limits it, `JUBE_WALK_SHOTS=1` keeps a screenshot per step). The first sign in of each demonstration user is a forced password change, which the spec performs with the password it is given. Steps it cannot drive generically (the Models pages, the 30 minute wait of the alert backlog, repeats of an exercise on a second case) are listed as unautomated in `test-results/process-walk-steps/<slug>.json` together with every gap between a page and the product.
+
+The walk changes the seeded cases, so a second run needs the seeds back: remove the volumes of the stack and start it again, or use the second seeded case that most pages name. The scenarios run in an order that keeps the read only ones first.
+
 ### ProcessDefinitionGuardTests
 
 `Jube.Test.Process.ProcessDefinitionGuardTests` — 22 tests. Category: Unit.
@@ -436,7 +442,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 
 ### ProcessInstanceMirrorTests
 
-`Jube.Test.Process.ProcessInstanceMirrorTests` — 9 tests. Category: Service.
+`Jube.Test.Process.ProcessInstanceMirrorTests` — 10 tests. Category: Service.
 
 | Test                                                                                             | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------------|--------|----------|
@@ -445,6 +451,7 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `ASecondSweepWithNothingNewKeepsTheLastChangeAndMovesTheMirroredTimeAsync`                       | Fact   | A second sweep with nothing new keeps the last change and moves the mirrored time. |
 | `AnInstanceWithNoTaskIsMirroredFromItsOpenActivityAsATimerOrAMessageWaitAsync`                   | Fact   | An instance with no task is mirrored from its open activity as a timer or a message wait. |
 | `AnInstanceWhoseEveryActivityHasEndedIsMarkedEndedWithItsOutcomeAsync`                           | Fact   | An instance whose every activity has ended is marked ended with its outcome. |
+| `AnInstanceEndedWithNoOutcomeVariableTakesTheNameOfItsEndEventAsItsOutcomeAsync` | Fact | An instance ended with no outcome variable takes the name of its end event as its outcome. |
 | `AnInstanceWhoseLastActivityWasCancelledEndsTerminatedWithNoOutcomeWhenTheVariableIsAbsentAsync` | Fact   | An instance whose last activity was cancelled ends terminated with no outcome when the variable is absent. |
 | `AFailedStepInTheLedgerMarksTheInstanceAsHavingAnIncidentAsync`                                  | Fact   | A failed step in the ledger marks the instance as having an incident. |
 | `AnInstanceJustStartedIsSearchableAtOnceWaitingOnNothingAsync`                                   | Fact   | An instance just started is searchable at once waiting on nothing. |
@@ -840,3 +847,32 @@ recipe in `docker-compose.process.yml` starts a suitable one.
 | `ABacktestOnlyReadsCasesOfTheUsersTenantAndWorkflowRolesAsync` | Fact | A backtest only reads cases of the users tenant and workflow roles. |
 | `ABacktestNeedsThePermissionValidSettingsAndAGuardAcceptedDraftAsync` | Fact | A backtest needs the permission valid settings and a guard accepted draft. |
 | `TheScopesListOnlyTheWorkflowsAndStatusesTheUsersRoleMayOpenAsync` | Fact | The scopes list only the workflows and statuses the users role may open. |
+
+### ProcessScenarioDocsTests
+
+`Jube.Test.Process.ProcessScenarioDocsTests` — 7 tests. Category: ProcessDocs.
+
+These tests treat each scenario page under docs/Process/Scenarios as the acceptance criteria and check the page against the code: links and anchors, routes against the Vue router, shot markers, the numbered walkthrough and its signers, case keys and the steps tables. They need no database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRelativeLinkOnAScenarioPageResolvesToAnExistingPageAndHeading` | Theory | Every relative link on a scenario page resolves to an existing page and heading. |
+| `EveryRouteAScenarioPageNamesIsARouteOfTheApp` | Theory | Every route a scenario page names is a route of the app. |
+| `EveryShotMarkerOnAScenarioPageCarriesTheWholeVocabularyOfKeys` | Theory | Every shot marker on a scenario page carries the whole vocabulary of keys. |
+| `TheWalkthroughIsNumberedStartsWithASignInAndNamesOnlySignersTheCatalogueKnows` | Theory | The walkthrough is numbered starts with a sign in and names only signers the catalogue knows. |
+| `EveryCaseKeyAScenarioPageMentionsIsSeededByTheDemonstrationSeed` | Theory | Every case key a scenario page mentions is seeded by the demonstration seed. |
+| `EveryStepsTableMarkerNamesAProcessTheScenarioDeclaresAndTheLibraryHolds` | Theory | Every steps table marker names a process the scenario declares and the library holds. |
+| `EveryScenarioDirectoryHasACatalogueEntryAndEveryEntryADirectory` | Fact | Every scenario directory has a catalogue entry and every entry a directory. |
+
+### ProcessScenarioDocsSeedTests
+
+`Jube.Test.Process.ProcessScenarioDocsSeedTests` — 4 tests. Category: ProcessDocs. Collection: Database.
+
+The same pages checked against a migrated database after the process library and the demonstration seed have run: every case key a page names exists in the workflow in the state the page starts from, every signer is an active user of the tenant with a role that holds permissions, and every process the page names is installed and approved. The live engine and browser half of the same pages is the Playwright spec `e2e/processScenarios.spec.ts`.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryCaseAScenarioPageNamesIsSeededInTheWorkflowAndInTheStateThePageStartsFromAsync` | Theory | Every case a scenario page names is seeded in the workflow and in the state the page starts from. |
+| `EverySignerAScenarioNamesIsAnActiveUserOfTheDemonstrationTenantWithAPermittedRoleAsync` | Theory | Every signer a scenario names is an active user of the demonstration tenant with a permitted role. |
+| `EveryProcessAScenarioNamesIsInstalledForTheTenantAndWasApprovedOnInstallAsync` | Theory | Every process a scenario names is installed for the tenant and was approved on install. |
+| `EverySeededStartOfAScenarioCaseHasItsProcessInTheLibrary` | Theory | Every seeded start of a scenario case has its process in the library. |

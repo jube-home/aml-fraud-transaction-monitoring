@@ -53,7 +53,7 @@ This table is generated from the documentation inside the process diagram itself
 5. Sign out and sign in as `Reviewer`.
 6. Open **Cases**. **Needs your action** lists *Review the request* for `PRC-CLOSE-1`. Choose the case key.
 7. Under **Decide** choose **Next step**. The tile reads *Next step: Review the request*.
-8. Choose **Approve** and press **Done**.
+8. Choose **Approve**. A decision task has no **Done**: choosing **Approve** or **Reject** completes it.
 9. Open the case again. It is closed, and the history says who asked and who approved.
 10. Repeat the exercise for `PRC-CLOSE-2`, but as `Reviewer` choose **Reject** and write a **Reason**. The case stays open, and the requester is told in the bell why it was rejected.
 

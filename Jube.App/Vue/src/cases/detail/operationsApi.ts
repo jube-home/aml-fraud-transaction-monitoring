@@ -160,7 +160,9 @@ export const closedStatus = {open: 0, suspendedOpen: 1, suspendedClosed: 2, clos
 
 export const operationsApi = {
   change: async (caseId: number, patch: Partial<CaseRecord>) => {
-    const current = await useApi<CaseRecord>(`/api/Case/${caseId}`)
+    const {json, ...current} = await useApi<CaseRecord>(`/api/Case/${caseId}`)
+
+    void json
 
     return useApi<CaseRecord>('/api/Case', {method: 'PUT', body: {...current, ...patch}})
   },

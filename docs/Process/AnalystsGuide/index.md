@@ -269,6 +269,6 @@ The demonstration data is prepared so that you can see a review from start to fi
 
 ## Things that behave differently on purpose
 
-- Claiming or completing a task takes the case lock for you, and releasing the task gives it back. The exception is a case whose close is waiting for review: the person who asked keeps the lock, and the reviewers work from the task without taking it. Case locks otherwise work exactly as before.
+- Claiming a task takes the case lock for you, and releasing the task gives it back. Completing a task takes the lock only for the moment of the completion and gives it back at once, so the next person in the process is never blocked by the one before. The exception is a case whose close is waiting for review: the person who asked keeps the lock, and the reviewers work from the task without taking it. Case locks otherwise work exactly as before.
 - A process can change a case's status, assign it, close it, add a note or release a held payment, but only as the user its definition was approved to act as, and only what that user's permissions allow. Every such change shows in the case's own history like any other.
 - You cannot see a process, an instance or a task whose definition requires permissions your role does not hold.

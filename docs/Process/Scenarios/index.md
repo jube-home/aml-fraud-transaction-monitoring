@@ -10,7 +10,7 @@ parent: Processes
 
 The seeded scenarios are the training for processes. Each page takes one worked example from the demonstration data, says what is seeded and under which key, walks through it as the people who would do it, and says what to look at afterwards and how to start again. Every scenario works on a fresh Docker quickstart and arrives on an existing database by itself, because the demonstration seed runs from the process catalogue service every two minutes and only ever adds what is missing.
 
-The seeded cases are in the *Detailed Account Financial Transactions Cases* workflow of the demonstration model. Most sit in *Supervisor Review*; the `PRC-CLOSE` cases sit in *Restricted* and the `PRC-REOPEN` cases, which are closed, in *Reported*. Find a case on the **Cases** page by searching for its case key.
+The seeded cases are in the *Detailed Account Financial Transactions Cases* workflow of the demonstration model. Most sit in *Supervisor Review*; the `PRC-CLOSE` and `PRC-TWOREVIEW` cases sit in *Restricted* and the `PRC-REOPEN` cases, which are closed, in *Reported*. Find a case on the **Cases** page by searching for its case key.
 
 | Scenario | What it teaches | Seeded key | Who signs in |
 |----------|-----------------|------------|--------------|

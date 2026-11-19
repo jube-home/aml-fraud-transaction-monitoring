@@ -37,7 +37,7 @@ namespace Jube.Service.Process.Library
             new("PRC-INTAKE-1", "Supervisor Review"),
             new("PRC-SNAPSHOT-1", "Supervisor Review"),
             new("PRC-TRIAGE-1", "Supervisor Review"),
-            new("PRC-TWOREVIEW-1", "Supervisor Review"),
+            new("PRC-TWOREVIEW-1", "Restricted"),
             new("PRC-HOLD-1", "Supervisor Review", true),
             new("PRC-HOLD-2", "Supervisor Review", true)
         ];

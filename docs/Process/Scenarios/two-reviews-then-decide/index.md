@@ -14,7 +14,7 @@ A stronger check than four eyes: two different people other than the requester m
 
 ## What is seeded
 
-Seeded key: `PRC-TWOREVIEW-1`. `PRC-TWOREVIEW-1`, an open case in *Supervisor Review*. The scenario seed attaches *Two reviews then decide* to the *Fraudulent* status of the *Detailed Account Financial Transactions Cases* workflow as a status move, with two reviewers needed.
+Seeded key: `PRC-TWOREVIEW-1`. `PRC-TWOREVIEW-1`, an open case in *Restricted*, a status with no checklist, so nothing stops it being moved. The scenario seed attaches *Two reviews then decide* to the *Fraudulent* status of the *Detailed Account Financial Transactions Cases* workflow as a status move, with two reviewers needed.
 
 The demonstration seed adds all of this to every tenant that has the demonstration model, whether the database is new or already in use, and it adds it only once: editing or deleting a seeded item is never undone. Seeded processes are installed approved and run as the Administrator account, so their automatic steps work out of the box when the process engine is on, which it is in the Docker quickstart. The same first run gives the *Process Supervisor* and *Process Analyst* roles, which the `Supervisor` and `Analyst` users hold, the same access to the workflow, its statuses, actions, forms, macros, displays, filters and fields as the Administrator role has, so that every walkthrough can be followed by the person it names.
 
@@ -53,9 +53,9 @@ This table is generated from the documentation inside the process diagram itself
 1. Sign in as `Supervisor`.
 2. Open **Cases** and search by case key for `PRC-TWOREVIEW-1`, then open the case.
 3. Under **Decide** choose **Status**, choose *Fraudulent* under **Move to status** and press **Save changes**.
-4. The banner says that moving the case to another status is waiting for review. The case stays in *Supervisor Review*.
-5. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step**, choose **Approve** and press **Done**.
-6. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step**, **Approve** and **Done**.
+4. The banner says that moving the case to another status is waiting for review. The case stays in *Restricted*.
+5. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step** and choose **Approve**, which completes the task.
+6. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step** and **Approve**.
 7. Open the case again. It is in *Fraudulent*. Neither reviewer could have been the requester, and the second could not have been the first.
 
 {% comment %}SHOT id=scenario-two-reviews-then-decide-needs-action

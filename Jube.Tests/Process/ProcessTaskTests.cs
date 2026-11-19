@@ -508,7 +508,7 @@ namespace Jube.Test.Process
             await (await TaskServiceAsync(other.Worker, otherEngine)).CompleteAsync("t2", Entry(other),
                 e => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 6 }), otherLock);
 
-            otherCalls.Should().Equal((other.CaseId, other.Worker));
+            otherCalls.Should().Equal((other.CaseId, other.Worker), (other.CaseId, (string?)null));
             otherEngine.Claims.Should().Equal(("t2", other.Worker));
         }
 

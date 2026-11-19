@@ -49,7 +49,7 @@ This table is generated from the documentation inside the process diagram itself
 4. Under **Decide** choose **Next step**. The tile reads *Next step: Complete the intake form*.
 5. The form opens in a window. Answer *Was the customer reached?* and *How urgent is it?*, write a summary and press **Submit and complete**.
 6. If you chose Urgent, sign out and sign in as `Supervisor`: **Needs your action** lists *Urgent review*. If you chose Routine, *Routine review* is for the analyst role.
-7. Press **Done** on the review. The process ends as *Urgent review done* or *Routine review done*.
+7. Choose the case key, then under **Decide** choose **Next step** and press **Done** on the review. The process ends as *Urgent review done* or *Routine review done*.
 
 {% comment %}SHOT id=scenario-intake-form-routing-needs-action
      route=/cases

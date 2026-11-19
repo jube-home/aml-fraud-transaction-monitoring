@@ -56,8 +56,8 @@ This table is generated from the documentation inside the process diagram itself
 3. Under **Decide** choose **Held payment**. The held payment is listed with its state, **Due by** and **Release hook** (none).
 4. Choose **Refuse**, write a **Reason** and press **Refuse payment**.
 5. The case says that refusing the held payment is waiting for review. The payment is still held.
-6. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step**, choose **Approve** and press **Done**.
-7. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step**, **Approve** and **Done**.
+6. Sign out and sign in as `Administrator`. **Needs your action** lists *First review*. Open the case, choose **Next step** and choose **Approve**, which completes the task.
+7. Sign out and sign in as `Reviewer`. **Needs your action** lists *Second review*. Choose **Next step** and **Approve**.
 8. Open **Held payment** again. The payment is *Refused* by the requester's reason, with who and when.
 9. Repeat with `PRC-HOLD-2`, but reject at *First review* with a **Reason**. The payment stays held.
 

@@ -321,6 +321,7 @@ namespace Jube.Test.Process
             listed.DecisionRequestId.Should().Be(request.Id);
             listed.DecisionKind.Should().Be((int)CaseDecisionKind.Close);
             listed.CaseId.Should().Be(world.CaseId, "a decision task opens its case");
+            listed.CaseKeyValue.Should().NotBeNullOrEmpty("a decision task names its case by key, not by number");
 
             foreach (var bad in new[] { "Reject", "reject now", "9x", new string('a', 40) })
             {

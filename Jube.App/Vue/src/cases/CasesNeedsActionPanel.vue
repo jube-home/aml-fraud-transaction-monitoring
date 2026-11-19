@@ -52,7 +52,7 @@ function instruction(task: ProcessTask): string {
             :aria-label="t('cases.needsAction.count', {count: ordered.length})">{{ ordered.length }}</span>
     </template>
     <ul class="flex flex-col divide-y divide-base-300" data-testid="cases-needs-action">
-      <WaitingRow v-for="task in ordered" :key="task.taskId" :row-id="task.taskId" :text="instruction(task)"
+      <WaitingRow v-for="task in ordered" :key="task.taskId" :row-id="task.taskId" :text="instruction(task)" :title="task.description && task.description.trim() !== '' ? task.name : null"
                   :overdue="task.overdue" :due-date="task.dueDate"
                   :held-by="heldByOther(task) ? task.assignee : null">
         <RouterLink class="link link-primary font-mono text-sm"

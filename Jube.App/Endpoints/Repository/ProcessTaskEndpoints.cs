@@ -361,6 +361,8 @@ namespace Jube.App.Endpoints.Repository
                     return TypedResults.NotFound();
                 case TaskExceptions.ConflictException ex:
                     return TypedResults.Conflict(ex.Message);
+                case Jube.Service.Exceptions.Repository.Case.ConflictException ex:
+                    return TypedResults.Conflict(ex.Message);
                 case TaskExceptions.ValidationException ex:
                     return TypedResults.BadRequest(ex.Message);
                 case ProcessEngineException ex:

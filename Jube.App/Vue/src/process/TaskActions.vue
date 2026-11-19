@@ -185,7 +185,7 @@ function update(next: FieldValues): void {
   <div v-else class="flex gap-2">
     <button type="button" class="btn btn-sm btn-primary" :disabled="complete.isPending.value || heldByOther(task)"
             data-testid="task-complete" @click="complete.mutate(undefined)">
-      {{ t('processTasks.complete') }}
+      {{ t('processTasks.done') }}
     </button>
     <button v-if="cancellable" type="button" class="btn btn-sm" @click="emit('cancel')">
       {{ t('processTasks.cancel') }}

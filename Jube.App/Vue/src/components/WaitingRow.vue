@@ -18,6 +18,7 @@ import {formatWhen} from '../process/instanceApi'
 defineProps<{
   rowId: string
   text: string
+  title?: string | null
   overdue: boolean
   dueDate: string | null
   heldBy?: string | null
@@ -30,7 +31,10 @@ const {t, locale} = useI18n()
 <template>
   <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0"
       :data-testid="`${prefix ?? 'needs-action'}-${rowId}`">
-    <span class="min-w-0 flex-1 text-sm">{{ text }}</span>
+    <span class="min-w-0 flex-1 text-sm">
+      <strong v-if="title" class="block font-semibold" :data-testid="`${prefix ?? 'needs-action'}-title-${rowId}`">{{ title }}</strong>
+      {{ text }}
+    </span>
     <slot/>
     <span v-if="overdue" class="badge badge-error badge-sm"
           :data-testid="`${prefix ?? 'needs-action'}-overdue-${rowId}`">{{ t('cases.needsAction.overdue') }}</span>

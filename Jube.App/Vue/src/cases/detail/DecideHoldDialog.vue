@@ -79,6 +79,7 @@ const decide = useMutation({
     if (noteDecision(result, toasts, t, client, props.detail.id)) {
       deciding.value = null
       reason.value = ''
+      emit('close')
 
       return
     }

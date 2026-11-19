@@ -52,7 +52,7 @@ This table is generated from the documentation inside the process diagram itself
 4. The banner says that reopening the case is waiting for review. The case is still closed.
 5. Sign out and sign in as `Reviewer`. In **Needs your action** choose the case key of `PRC-REOPEN-1`.
 6. Under **Decide** choose **Next step**. The tile reads *Next step: Review the request*.
-7. Choose **Approve** and press **Done**. The case is back in the queue.
+7. Choose **Approve**, which completes the task. The case is back in the queue.
 8. Repeat with `PRC-REOPEN-2`, choosing **Reject** with a **Reason**. The case stays closed.
 
 {% comment %}SHOT id=scenario-reopen-review-needs-action

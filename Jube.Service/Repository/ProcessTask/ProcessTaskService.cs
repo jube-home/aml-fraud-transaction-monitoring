@@ -550,6 +550,19 @@ namespace Jube.Service.Repository.ProcessTask
                 await new ProcessTaskClaimRepository(dbContext, tenantRegistryId).ClearAsync(taskId, token)
                     .ConfigureAwait(false);
 
+                if (setCaseLock is not null && found.Dto.CaseId is { } lockedCaseId)
+                {
+                    try
+                    {
+                        await setCaseLock(lockedCaseId, null).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log.Warn($"ProcessTask: the case lock taken to complete task {taskId} could not be given back " +
+                                 $"({ex.GetType().Name}).");
+                    }
+                }
+
                 op.Entity((int)Math.Min(completion.Id, int.MaxValue));
                 op.Updated();
 
@@ -663,9 +676,11 @@ namespace Jube.Service.Repository.ProcessTask
                         .ConfigureAwait(false);
                 }
 
-                if (dto.CaseId is null && int.TryParse(row.BusinessKey, out var businessCaseId))
+                if (dto.CaseKeyValue is null
+                    && (dto.CaseId ?? (int.TryParse(row.BusinessKey, out var businessCaseId) ? businessCaseId : null))
+                    is { } caseToName)
                 {
-                    await FillCaseAsync(dto, businessCaseId, token).ConfigureAwait(false);
+                    await FillCaseAsync(dto, caseToName, token).ConfigureAwait(false);
                 }
 
                 visible.Add(new Visible(task, dto, policy?.FormVariables ?? []));

@@ -167,6 +167,16 @@ namespace Jube.Service.Process
                 log.Warn($"ProcessInstanceMirror: the outcome of instance {id} could not be read ({ex.GetType().Name}).");
             }
 
+            outcome ??= history
+                .Where(a => !a.Canceled && a.ActivityType.EndsWith("EndEvent", StringComparison.OrdinalIgnoreCase)
+                            && !string.IsNullOrWhiteSpace(a.ActivityName))
+                .OrderBy(a => a.EndTime).Select(a => a.ActivityName).LastOrDefault();
+
+            if (outcome is { Length: > MaximumOutcomeCharacters })
+            {
+                outcome = outcome[..MaximumOutcomeCharacters];
+            }
+
             var ended = history.Max(a => a.EndTime)!.Value.UtcDateTime;
             var last = history.OrderBy(a => a.EndTime).Last();
             var state = last.Canceled ? Jube.Service.Process.ProcessCompletionPolicy.Terminated
