@@ -981,6 +981,12 @@ namespace Jube.Test.Process
                 throw new NotSupportedException();
             }
 
+            public Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(string tenantId,
+                IReadOnlyCollection<string> assignees, int maxResults, CancellationToken token = default)
+            {
+                throw new NotSupportedException();
+            }
+
             public Task ClaimTaskAsync(string taskId, string userId, CancellationToken token = default)
             {
                 throw new NotSupportedException();

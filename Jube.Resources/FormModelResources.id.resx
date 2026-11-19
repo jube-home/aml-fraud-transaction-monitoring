@@ -686,4 +686,33 @@
         <value>Nomor versi konkurensi optimistis yang ditetapkan server. Hanya-baca.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Notifikasi</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>Email tugas proses</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Khusus landlord. Apakah orang di tenant ini diemail ketika tugas proses menunggu mereka atau sudah terlambat: 0 Gunakan pengaturan instalasi (variabel lingkungan ProcessTaskEmail), 1 Hidup, 2 Mati. Tugas yang dipegang satu orang diemail hanya kepada orang itu, dan tugas yang ditawarkan kepada sebuah peran diemail kepada semua orang dalam peran tersebut. Orang tanpa alamat email tidak diemail, dan setiap orang diemail satu kali untuk setiap tugas dan sekali lagi ketika terlambat.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Bahasa email tugas proses</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Khusus landlord. Bahasa email tugas proses yang dikirim kepada orang di tenant ini: 0 Gunakan pengaturan instalasi (variabel lingkungan ProcessTaskEmailLanguage), 1 Inggris, 2 Polandia, 3 Arab, 4 Georgia, 5 Indonesia, 6 Swedia, 7 Urdu, 8 Hindi, 9 Prancis. Bahasa ini adalah bahasa tenant, karena bahasa yang dipakai seseorang untuk membaca layar dipilih di browsernya dan tidak disimpan untuk orang tersebut.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Gunakan pengaturan instalasi</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Kirim email kepada orang tentang tugas mereka</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Jangan pernah mengirim email tentang tugas</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Gunakan pengaturan instalasi</value>
+    </data>
 </root>

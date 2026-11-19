@@ -686,4 +686,33 @@
         <value>سرور کا تفویض کردہ پرامید ہم وقتی ورژن نمبر۔ صرف پڑھنے کے لیے۔</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>نوٹیفکیشنز</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>پروسیس ٹاسک ای میل</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ آیا اس ٹیننٹ کے لوگوں کو ای میل کی جائے جب کوئی پروسیس ٹاسک ان کا منتظر ہو یا تاخیر کا شکار ہو جائے: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmail)، 1 آن، 2 آف۔ جو ٹاسک ایک شخص کے پاس ہو اسی کو ای میل کیا جاتا ہے، اور جو ٹاسک کسی رول کو پیش کیا گیا ہو وہ رول کے ہر فرد کو ای میل کیا جاتا ہے۔ جس کا ای میل پتہ نہ ہو اسے ای میل نہیں کی جاتی، اور ہر شخص کو ہر ٹاسک کے بارے میں ایک بار اور تاخیر ہونے پر ایک بار مزید ای میل کی جاتی ہے۔</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>پروسیس ٹاسک ای میل کی زبان</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>صرف landlord کے لیے۔ اس ٹیننٹ کے لوگوں کو بھیجی جانے والی پروسیس ٹاسک ای میلز کی زبان: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmailLanguage)، 1 انگریزی، 2 پولش، 3 عربی، 4 جارجین، 5 انڈونیشین، 6 سویڈش، 7 اردو، 8 ہندی، 9 فرانسیسی۔ یہ ٹیننٹ کی زبان ہے کیونکہ جس زبان میں کوئی شخص اسکرین پڑھتا ہے وہ اس کے براؤزر میں منتخب ہوتی ہے اور شخص کے ساتھ محفوظ نہیں ہوتی۔</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>انسٹالیشن کی ترتیب استعمال کریں</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>لوگوں کو ان کے ٹاسکس کے بارے میں ای میل کریں</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>ٹاسکس کے بارے میں کبھی ای میل نہ کریں</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>انسٹالیشن کی ترتیب استعمال کریں</value>
+    </data>
 </root>

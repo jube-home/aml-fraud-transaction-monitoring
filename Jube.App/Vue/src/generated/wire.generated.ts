@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '68A9EF63641A1CDE'
+export const typesHash = '81AB7EFDBC54A9E7'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -10289,6 +10289,8 @@ function d_Jube_Dto_Repository_TenantRegistry_TenantRegistryDto(value: unknown):
     httpAdaptationTimeoutMilliseconds: a[13] ?? null,
     httpAdaptationValidateSsl: a[14] ?? null,
     svirfdRemoteLookupsEnabled: a[15] ?? null,
+    processTaskEmailModeId: a[16] ?? null,
+    processTaskEmailLanguageId: a[17] ?? null,
   }
 }
 

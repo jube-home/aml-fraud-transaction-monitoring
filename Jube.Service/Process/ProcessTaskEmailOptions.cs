@@ -13,5 +13,6 @@
 
 namespace Jube.Service.Process
 {
-    public sealed record ProcessTaskEmailOptions(bool Enabled, string? BaseUrl, Func<string, string, string, bool> Send);
+    public sealed record ProcessTaskEmailOptions(
+        bool Enabled, string? BaseUrl, Func<string, string, string, bool> Send, string DefaultLanguage = "en");
 }

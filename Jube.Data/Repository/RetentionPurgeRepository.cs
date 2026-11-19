@@ -91,6 +91,29 @@ namespace Jube.Data.Repository
             return memory + cache;
         }
 
+        public async Task<long> CountDeletedCacheHashAsync(CancellationToken token = default)
+        {
+            var counts = await dbContext.QueryToListAsync<long>(
+                "SELECT count(*) FROM \"CacheSetHash\" WHERE \"Deleted\" = 1", token).ConfigureAwait(false);
+
+            return counts.FirstOrDefault();
+        }
+
+        public async Task<long> PurgeDeletedCacheHashChunkAsync(int chunkSize, CancellationToken token = default)
+        {
+            var sql = $"""
+                DELETE FROM "CacheSetHash" t
+                WHERE t."Deleted" = 1
+                  AND (t."Key", t."Field") IN (
+                      SELECT d."Key", d."Field" FROM "CacheSetHash" d WHERE d."Deleted" = 1 LIMIT {chunkSize})
+                RETURNING 1
+                """;
+
+            var deleted = await dbContext.QueryToListAsync<int>(sql, token).ConfigureAwait(false);
+
+            return deleted.Count;
+        }
+
         public async Task<long> CountOrphanedQueueAsync(CancellationToken token = default)
         {
             var counts = await dbContext.QueryToListAsync<long>("SELECT count(*) " + OrphanedQueue, token)

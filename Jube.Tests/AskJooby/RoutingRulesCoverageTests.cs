@@ -70,5 +70,25 @@ namespace Jube.Test.AskJooby
                 "routing a single sentence to one of the leaves misfires often and loses the sibling "
                 + "work its domain would have pulled in, so a domain is routed to and fans out itself");
         }
+
+        [Fact]
+        public void ProcessQuestionsRouteToTheDomainThatOwnsTheProcessAgentsAndNotToPlatformOps()
+        {
+            AgentDefinitions.HierarchyDomainOf["process-operations"].Should().Be("case-workflow-admin");
+            AgentDefinitions.HierarchyDomainOf["process-observer"].Should().Be("case-workflow-admin");
+
+            var workflow = RoutingRules.All.Single(rule => rule.AgentType == "case-workflow-admin");
+            var platform = RoutingRules.All.Single(rule => rule.AgentType == "platform-ops");
+
+            workflow.Exemplars.Should().Contain(e => e.Contains("process instance", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should().Contain(e => e.Contains("process task", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should().Contain(e => e.Contains("process engine", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Exemplars.Should().Contain(e => e.Contains("approved", System.StringComparison.OrdinalIgnoreCase)
+                                                     && e.Contains("process", System.StringComparison.OrdinalIgnoreCase));
+            workflow.Description.Should().Contain("BPMN").And.Contain("process instances").And.Contain("not to platform-ops");
+
+            platform.Exemplars.Should().NotContain(e => System.Text.RegularExpressions.Regex.IsMatch(e, @"\bprocess(es)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            platform.Description.Should().Contain("NOT the BPMN process engine").And.Contain("case-workflow-admin");
+        }
     }
 }

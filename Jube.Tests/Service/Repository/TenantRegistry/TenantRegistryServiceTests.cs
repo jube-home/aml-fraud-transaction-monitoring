@@ -887,6 +887,68 @@ namespace Jube.Test.Service.Repository.TenantRegistry
         }
 
         [Fact]
+        public async Task ANewTenantFollowsTheInstallationTaskEmailSettingAndLanguageByDefaultAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+
+            var saved = await service.InsertAsync(ValidDto());
+            createdTenantRegistryIds.Add(saved.Id);
+
+            var read = (await service.GetByIdAsync(saved.Id))!;
+
+            read.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.UseInstallationDefault);
+            read.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.UseInstallationDefault);
+        }
+
+        [Fact]
+        public async Task TaskEmailSettingsRoundTripAndAreSnapshottedToTheVersionTableOnUpdateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var dto = ValidDto();
+            dto.ProcessTaskEmailModeId = (int)ProcessTaskEmailMode.On;
+            dto.ProcessTaskEmailLanguageId = (int)ProcessTaskEmailLanguage.French;
+
+            var saved = await service.InsertAsync(dto);
+            createdTenantRegistryIds.Add(saved.Id);
+
+            var read = (await service.GetByIdAsync(saved.Id))!;
+            read.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.On);
+            read.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.French);
+
+            read.ProcessTaskEmailModeId = (int)ProcessTaskEmailMode.Off;
+            read.ProcessTaskEmailLanguageId = (int)ProcessTaskEmailLanguage.Urdu;
+            await service.UpdateAsync(read);
+
+            var after = (await service.GetByIdAsync(saved.Id))!;
+            after.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.Off);
+            after.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.Urdu);
+
+            var audit = await dbContext.GetTable<Data.Poco.TenantRegistryVersion>()
+                .FirstAsync(f => f.TenantRegistryId == saved.Id);
+
+            audit.ProcessTaskEmailModeId.Should().Be((byte)ProcessTaskEmailMode.On);
+            audit.ProcessTaskEmailLanguageId.Should().Be((byte)ProcessTaskEmailLanguage.French);
+        }
+
+        [Theory]
+        [InlineData(3, 0)]
+        [InlineData(-1, 0)]
+        [InlineData(0, 10)]
+        [InlineData(0, -1)]
+        public async Task InsertWithATaskEmailSettingOutsideTheChoicesThrowsValidationFailedAsync(int mode, int language)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
+            var dto = ValidDto();
+            dto.ProcessTaskEmailModeId = mode;
+            dto.ProcessTaskEmailLanguageId = language;
+
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+        }
+
+        [Fact]
         public async Task HttpAdaptationSettingsRoundTripAndAreSnapshottedToTheVersionTableOnUpdateAsync()
         {
             await using var dbContext = fx.GetDbContext();

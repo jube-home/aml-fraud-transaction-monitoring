@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="SubjectCreated" xml:space="preserve">
+        <value>Jube: musisz teraz to zrobić: {0}</value>
+    </data>
+    <data name="SubjectOverdue" xml:space="preserve">
+        <value>Jube: zaległe, musisz to zrobić teraz: {0}</value>
+    </data>
+    <data name="LeadCreated" xml:space="preserve">
+        <value>Musisz teraz to zrobić: {0}</value>
+    </data>
+    <data name="LeadOverdue" xml:space="preserve">
+        <value>To zadanie jest zaległe i musisz je wykonać teraz: {0}</value>
+    </data>
+    <data name="Process" xml:space="preserve">
+        <value>To krok procesu {0}.</value>
+    </data>
+    <data name="Case" xml:space="preserve">
+        <value>Dotyczy sprawy {0}.</value>
+    </data>
+    <data name="Due" xml:space="preserve">
+        <value>Termin: {0} UTC.</value>
+    </data>
+    <data name="SignIn" xml:space="preserve">
+        <value>Zaloguj się do Jube, aby to wykonać.</value>
+    </data>
+</root>

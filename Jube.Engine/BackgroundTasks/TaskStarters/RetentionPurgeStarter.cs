@@ -55,7 +55,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                             .ConfigureAwait(false);
 
                         log.Info(
-                            $"Retention Purge: {(result.DryRun ? "dry run would remove" : "removed")} {result.Archive} archived transactions and {result.AskJooby} expired AskJooby rows and {result.Queue} inbound queue rows left behind by deleted models.");
+                            $"Retention Purge: {(result.DryRun ? "dry run would remove" : "removed")} {result.Archive} archived transactions and {result.AskJooby} expired AskJooby rows and {result.Queue} inbound queue rows left behind by deleted models and {result.CacheHash} logically deleted cache hash fields.");
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {

@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>Limit czasu adaptacji HTTP musi wynosić zero (wartość domyślna instalacji) lub od 100 do 30000 milisekund.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>Ustawienie e-maili o zadaniach musi być jedną z oferowanych opcji.</value>
+    </data>
 </root>

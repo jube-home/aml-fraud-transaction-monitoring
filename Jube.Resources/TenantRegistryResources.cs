@@ -25,5 +25,6 @@ namespace Jube.Resources
         public const string LandlordMustStayActive = nameof(LandlordMustStayActive);
         public const string HttpAdaptationUrlInvalid = nameof(HttpAdaptationUrlInvalid);
         public const string HttpAdaptationTimeoutRange = nameof(HttpAdaptationTimeoutRange);
+        public const string ProcessTaskEmailSettingInvalid = nameof(ProcessTaskEmailSettingInvalid);
     }
 }

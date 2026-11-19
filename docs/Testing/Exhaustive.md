@@ -400,7 +400,7 @@ promotion and model recall in the engine.
 
 | Test                                                               | Kind | Verifies                                                                |
 |--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
-| `ATrainedAndPromotedModelIsSyncedAndRecalledThroughBothPathsAsync` | Fact | A trained and promoted model is synced and recalled through both paths. |
+| `ATrainedAndPromotedModelIsSyncedAndRecalledThroughBothPathsAsync` | Fact | A trained and promoted model is synced and recalled through both paths, with scores varying and not all zero (a saturated network rounds to exactly 0 or 1 at the extremes, so a zero among the scores is not a fault). |
 
 ### RecallExplainabilityTests
 

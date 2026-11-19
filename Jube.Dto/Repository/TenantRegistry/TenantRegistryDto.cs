@@ -29,6 +29,7 @@ namespace Jube.Dto.Repository.TenantRegistry
     [FormGroup("Identity", Order = 10)]
     [FormGroup("HttpAdaptation", Order = 40)]
     [FormGroup("DataProtection", Order = 50)]
+    [FormGroup("Notifications", Order = 60)]
     [FormGroup("Audit", Order = 90, Collapsed = true)]
     [MessagePackObject]
     public class TenantRegistryDto : IUpdated, IActivatable, ILockable
@@ -125,5 +126,27 @@ namespace Jube.Dto.Repository.TenantRegistry
         [NewDefault(true)]
         [Key(15)]
         public bool SvirfdRemoteLookupsEnabled { get; set; } = true;
+
+        [Description("Landlord-only. Whether people in this Tenant are emailed when a process task is waiting for " +
+                     "them or has become overdue: 0 Use the installation setting (the ProcessTaskEmail " +
+                     "Environment Variable), 1 On, 2 Off. A task held by one person is emailed to that person, and " +
+                     "a task offered to a role is emailed to everyone in the role. Nobody without an email address " +
+                     "is emailed, and each person is emailed once about each task and once more when it is overdue.")]
+        [FormField(Group = "Notifications", Order = 10, Widget = "select")]
+        [NewDefault(0)]
+        [Options(typeof(ProcessTaskEmailMode))]
+        [Key(16)]
+        public int ProcessTaskEmailModeId { get; set; }
+
+        [Description("Landlord-only. The language of the process task emails sent to people in this Tenant: 0 Use " +
+                     "the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, " +
+                     "2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French. " +
+                     "The language is that of the Tenant because the language a person reads the screen in is " +
+                     "chosen in their browser and is not stored against the person.")]
+        [FormField(Group = "Notifications", Order = 20, Widget = "select")]
+        [NewDefault(0)]
+        [Options(typeof(ProcessTaskEmailLanguage))]
+        [Key(17)]
+        public int ProcessTaskEmailLanguageId { get; set; }
     }
 }

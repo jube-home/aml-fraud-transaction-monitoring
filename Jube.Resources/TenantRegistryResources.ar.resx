@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>يجب أن تكون مهلة تكييف HTTP صفرًا (القيمة الافتراضية للتثبيت) أو بين 100 و30000 مللي ثانية.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>يجب أن يكون إعداد البريد الإلكتروني للمهام أحد الخيارات المعروضة.</value>
+    </data>
 </root>

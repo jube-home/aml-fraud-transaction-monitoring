@@ -27,22 +27,24 @@ namespace Jube.Data.Poco
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int TenantRegistryId { get; set; }
-        [Column] [Nullable] [Key(2)] public string Name { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(4)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(5)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(6)] public string UpdatedUser { get; set; }
-        [Column] [Nullable] [Key(7)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(8)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(9)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(10)] public byte? Locked { get; set; }
-        [Column] [Nullable] [Key(11)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(12)] public byte? Landlord { get; set; }
-        [Column] [Nullable] [Key(13)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(14)] public string HttpAdaptationUrl { get; set; }
-        [Column] [Nullable] [Key(15)] public int? HttpAdaptationTimeoutMilliseconds { get; set; }
-        [Column] [Nullable] [Key(16)] public byte? HttpAdaptationValidateSsl { get; set; }
-        [Column] [Nullable] [Key(17)] public byte? SvirfdRemoteLookupsEnabled { get; set; }
+        [Column][Nullable][Key(1)] public int TenantRegistryId { get; set; }
+        [Column][Nullable][Key(2)] public string Name { get; set; }
+        [Column][Nullable][Key(3)] public DateTime? CreatedDate { get; set; }
+        [Column][Nullable][Key(4)] public string CreatedUser { get; set; }
+        [Column][Nullable][Key(5)] public DateTime? UpdatedDate { get; set; }
+        [Column][Nullable][Key(6)] public string UpdatedUser { get; set; }
+        [Column][Nullable][Key(7)] public DateTime? DeletedDate { get; set; }
+        [Column][Nullable][Key(8)] public string DeletedUser { get; set; }
+        [Column][Nullable][Key(9)] public byte? Active { get; set; }
+        [Column][Nullable][Key(10)] public byte? Locked { get; set; }
+        [Column][Nullable][Key(11)] public byte? Deleted { get; set; }
+        [Column][Nullable][Key(12)] public byte? Landlord { get; set; }
+        [Column][Nullable][Key(13)] public int? Version { get; set; }
+        [Column][Nullable][Key(14)] public string HttpAdaptationUrl { get; set; }
+        [Column][Nullable][Key(15)] public int? HttpAdaptationTimeoutMilliseconds { get; set; }
+        [Column][Nullable][Key(16)] public byte? HttpAdaptationValidateSsl { get; set; }
+        [Column][Nullable][Key(17)] public byte? SvirfdRemoteLookupsEnabled { get; set; }
+        [Column][Nullable][Key(18)] public byte? ProcessTaskEmailModeId { get; set; }
+        [Column][Nullable][Key(19)] public byte? ProcessTaskEmailLanguageId { get; set; }
     }
 }

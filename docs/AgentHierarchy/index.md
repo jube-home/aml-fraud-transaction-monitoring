@@ -865,9 +865,11 @@ it holds no change at all.
 - **Hierarchy Placement:** Level 2, child of Jooby
 - **Semantic Persona:** Owns the definitions that shape how cases behave: statuses, routing filters, XPath extraction,
   forms, actions and macros, and the role grants over each. It designs the workflow an investigator later works inside,
-  and never touches a live case.
+  and never touches a live case. Questions about processes also route here: the process catalogue and its approval, the
+  hooks and bindings that start a process, started instances, the tasks they leave waiting for people and the process
+  engine's health, which reach `process-operations` and `process-observer` below.
 - **Semantic Routing Keywords:** case workflow, status, queue, routing, form, macro, action, display, XPath extraction,
-  workflow role
+  workflow role, process, process instance, process task, BPMN, DMN
 - **Toolbox (Max 15):** none — routes to 7 supervisors covering 164 tools
 - **Downstream Dependencies:** `case-workflow-admin.definition`, `case-workflow-admin.entitlement`,
   `case-workflow-admin.interaction.actions`, `case-workflow-admin.interaction.forms`,
@@ -5191,8 +5193,9 @@ it holds no change at all.
 
 - **Hierarchy Placement:** Level 2, child of Jooby
 - **Semantic Persona:** Reads the operational health of the platform: Postgres, Redis, etcd and Patroni, Docker and the
-  overlay network, OpenTelemetry, logs and engine throughput counters. Almost entirely landlord-only and almost entirely
-  read-only.
+  overlay network, OpenTelemetry, logs and engine throughput counters of the transaction detection engine. Almost
+  entirely landlord-only and almost entirely read-only. It does not answer about the BPMN process engine, whose
+  processes, instances and tasks route to `case-workflow-admin`.
 - **Semantic Routing Keywords:** postgres, redis, etcd, patroni, docker, haproxy, overlay network, telemetry, OTLP, log,
   queue balance, latency, throughput, replication lag, WAF
 - **Toolbox (Max 15):** none — routes to 2 supervisors and 5 leaf agents covering 59 tools

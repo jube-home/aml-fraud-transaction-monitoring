@@ -73,6 +73,8 @@ The VersionInfo table has a row for each Migration that has been applied, compri
 
 The list of required database changes, determined by cross-referencing the table VersionInfo with the available Migrations compiled to the Jube instance, are subsequently executed in the specified order.
 
+When the Migrations have run, Jube analyses every table that has never been analysed, using the same credential, so that the query planner knows the size of the small tables that Migration has just created and seeded. Postgres only analyses a table automatically after fifty rows have changed, so without this a table of a few rows, such as the case workflows, is planned as though it were large, and a dashboard query joining it to a large table can take a minute instead of milliseconds. A failure to analyse is logged as a warning and never stops Jube starting.
+
 Migration requires the following DDL permissions:
 
 * CREATE TABLE.

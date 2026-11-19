@@ -127,6 +127,7 @@ GRANT SELECT ON "CaseWorkflow" TO jube_purge;
 GRANT SELECT, DELETE ON "AskJoobyMemory" TO jube_purge;
 GRANT SELECT, DELETE ON "AskJoobyDataCache" TO jube_purge;
 GRANT SELECT, DELETE ON "TransactionInboundQueue" TO jube_purge;
+GRANT SELECT, DELETE ON "CacheSetHash" TO jube_purge;
 GRANT SELECT ON "Case" TO jube_purge;
 GRANT SELECT, UPDATE ("EndedNote") ON "ProcessInstance" TO jube_purge;
 GRANT SELECT, UPDATE ("ResultJson", "Message") ON "ProcessStepLedger" TO jube_purge;

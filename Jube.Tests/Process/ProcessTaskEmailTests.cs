@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
+using Jube.Dto.Repository.TenantRegistry;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
@@ -120,12 +121,21 @@ namespace Jube.Test.Process
                 await RoleOfAsync(world.Approver)));
         }
 
-        private async Task SweepAsync(bool enabled = true, string? baseUrl = null)
+        private async Task SweepAsync(bool enabled = true, string? baseUrl = null, string language = "en")
         {
             await using var dbContext = fx.GetDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp, null, null,
-                new ProcessTaskEmailOptions(enabled, baseUrl, Send)).SweepOnceAsync();
+                new ProcessTaskEmailOptions(enabled, baseUrl, Send, language)).SweepOnceAsync();
+        }
+
+        private async Task SetTenantAsync(World world, ProcessTaskEmailMode mode, ProcessTaskEmailLanguage language)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            await dbContext.TenantRegistry.Where(w => w.Id == world.Tenant)
+                .Set(s => s.ProcessTaskEmailModeId, (byte?)mode)
+                .Set(s => s.ProcessTaskEmailLanguageId, (byte?)language).UpdateAsync();
         }
 
         private async Task<List<ProcessTaskEmail>> RowsAsync(World world)
@@ -285,6 +295,148 @@ namespace Jube.Test.Process
             await SweepAsync();
 
             sent.Single().Body.Should().Contain("&lt;b&gt;Hi&lt;/b&gt;").And.NotContain("<b>Hi</b>");
+        }
+        [Fact]
+        public async Task ATaskGivenDirectlyToAPersonWithNoRoleOfferedItIsEmailedToThatPersonAloneAsync()
+        {
+            var world = await StartAsync();
+
+            engine.Tasks.Add((new ProcessTask("t-direct", "Call the customer", world.Approver, "review", "engine-1",
+                new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow.AddMinutes(-5)),
+                string.Empty));
+
+            await SweepAsync();
+            await SweepAsync();
+
+            var email = sent.Should().ContainSingle().Which;
+
+            email.To.Should().Be("approver@example.invalid");
+            email.Subject.Should().Contain("Call the customer");
+            (await RowsAsync(world)).Should().ContainSingle().Which.EngineTaskId.Should().Be("t-direct");
+        }
+
+        [Fact]
+        public async Task ATaskGivenDirectlyToSomeoneOutsideTheTenantsRolesIsNotEmailedAsync()
+        {
+            var world = await StartAsync();
+
+            engine.Tasks.Add((new ProcessTask("t-stranger", "Call the customer", "nobody-in-this-tenant", "review",
+                "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
+                DateTimeOffset.UtcNow.AddMinutes(-5)), string.Empty));
+
+            await SweepAsync();
+
+            sent.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ATaskBothOfferedToTheRoleAndHeldByAPersonIsStillEmailedOnlyOnceAsync()
+        {
+            var world = await StartAsync();
+
+            await AddTaskAsync(world, world.Approver, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync();
+
+            sent.Should().ContainSingle();
+            (await RowsAsync(world)).Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task ATenantThatSwitchesEmailOnIsEmailedWhateverTheInstallationSaysAsync()
+        {
+            var world = await StartAsync();
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.On, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync(false);
+
+            sent.Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task ATenantThatSwitchesEmailOffIsNeverEmailedWhateverTheInstallationSaysAsync()
+        {
+            var world = await StartAsync();
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.Off, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync();
+
+            sent.Should().BeEmpty();
+            (await RowsAsync(world)).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ATenantThatHasNotChosenFollowsTheInstallationSettingAsync()
+        {
+            var world = await StartAsync();
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync();
+
+            sent.Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task TheEmailIsWrittenInTheLanguageTheTenantChoseAsync()
+        {
+            var world = await StartAsync();
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.French);
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync(language: "pl");
+
+            var email = sent.Should().ContainSingle().Which;
+
+            email.Subject.Should().StartWith("Jube : vous devez maintenant faire ceci");
+            email.Body.Should().Contain("Vous devez maintenant faire ceci").And.Contain("Review the request");
+        }
+
+        [Fact]
+        public async Task ATenantWithNoLanguageUsesTheInstallationLanguageAndAnUnknownOneFallsBackToEnglishAsync()
+        {
+            var world = await StartAsync();
+
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync(language: "sv");
+
+            sent.Should().ContainSingle().Which.Subject.Should().StartWith("Jube: du måste göra detta nu");
+
+            sent.Clear();
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
+            }
+
+            await SweepAsync(language: "xx");
+
+            sent.Should().ContainSingle().Which.Subject.Should().StartWith("Jube: you must now do this");
+        }
+
+        [Fact]
+        public async Task ArabicAndUrduEmailsAreLaidOutRightToLeftAndOtherLanguagesAreNotAsync()
+        {
+            var world = await StartAsync();
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.Arabic);
+            await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
+            await SweepAsync();
+
+            sent.Single().Body.Should().StartWith("<div dir=\"rtl\">");
+
+            sent.Clear();
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
+            }
+
+            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.Polish);
+            await SweepAsync();
+
+            sent.Single().Body.Should().NotContain("dir=");
         }
     }
 }

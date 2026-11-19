@@ -1578,6 +1578,9 @@ namespace Jube.DynamicEnvironment
                     "ProcessTaskEmailBaseUrl", null
                 },
                 {
+                    "ProcessTaskEmailLanguage", "en"
+                },
+                {
                     "ProcessWorkerBatchSize", "10"
                 },
                 {

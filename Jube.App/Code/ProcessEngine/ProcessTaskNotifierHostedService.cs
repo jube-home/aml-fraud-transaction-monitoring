@@ -62,7 +62,8 @@ namespace Jube.App.Code.ProcessEngine
                         string.Equals(dynamicEnvironment.AppSettings("ProcessTaskEmail"), "True",
                             StringComparison.OrdinalIgnoreCase),
                         dynamicEnvironment.AppSettings("ProcessTaskEmailBaseUrl"),
-                        (to, subject, body) => mail.TrySend(to, subject, body, false).Ok);
+                        (to, subject, body) => mail.TrySend(to, subject, body, false).Ok,
+                        dynamicEnvironment.AppSettings("ProcessTaskEmailLanguage") ?? "en");
 
                     await new ProcessTaskNotifier(dbContext, engine, tenantMapper, log,
                             minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync, email)

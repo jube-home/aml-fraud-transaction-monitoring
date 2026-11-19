@@ -62,11 +62,17 @@ namespace Jube.Test.Retention
             });
             await dbContext.InsertAsync(new ArchiveKey
             {
-                EntityAnalysisModelInstanceEntryGuid = guid, Key = "AccountId", KeyValueString = "a", ProcessingTypeId = 1
+                EntityAnalysisModelInstanceEntryGuid = guid,
+                Key = "AccountId",
+                KeyValueString = "a",
+                ProcessingTypeId = 1
             });
             await dbContext.InsertAsync(new ArchiveTag
             {
-                EntityAnalysisModelInstanceEntryGuid = guid, Name = "Fraud", Version = 1, CreatedDate = now
+                EntityAnalysisModelInstanceEntryGuid = guid,
+                Name = "Fraud",
+                Version = 1,
+                CreatedDate = now
             });
 
             return guid;
@@ -233,12 +239,20 @@ namespace Jube.Test.Retention
 
             var liveId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
             {
-                Name = $"ZzOrphanLive{Guid.NewGuid():N}"[..30], Guid = live, Active = 1, Locked = 0, Deleted = 0,
+                Name = $"ZzOrphanLive{Guid.NewGuid():N}"[..30],
+                Guid = live,
+                Active = 1,
+                Locked = 0,
+                Deleted = 0,
                 TenantRegistryId = tenant
             });
             var deletedId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
             {
-                Name = $"ZzOrphanGone{Guid.NewGuid():N}"[..30], Guid = deleted, Active = 1, Locked = 0, Deleted = 1,
+                Name = $"ZzOrphanGone{Guid.NewGuid():N}"[..30],
+                Guid = deleted,
+                Active = 1,
+                Locked = 0,
+                Deleted = 1,
                 TenantRegistryId = tenant
             });
 
@@ -248,7 +262,9 @@ namespace Jube.Test.Retention
             {
                 ids.Add(await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
                 {
-                    EntityAnalysisModelGuid = guid, Payload = [123, 125], EnqueuedBy = "orphan-test"
+                    EntityAnalysisModelGuid = guid,
+                    Payload = [123, 125],
+                    EnqueuedBy = "orphan-test"
                 }));
             }
 
@@ -256,7 +272,10 @@ namespace Jube.Test.Retention
             {
                 ids.Add(await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
                 {
-                    EntityAnalysisModelGuid = live, Payload = [], StatusId = status, EnqueuedBy = "orphan-test"
+                    EntityAnalysisModelGuid = live,
+                    Payload = [],
+                    StatusId = status,
+                    EnqueuedBy = "orphan-test"
                 }));
             }
 
@@ -277,6 +296,44 @@ namespace Jube.Test.Retention
                 await dbContext.TransactionInboundQueue.Where(w => ids.Contains(w.Id)).DeleteAsync();
                 await dbContext.EntityAnalysisModel.Where(w => w.Id == liveId || w.Id == deletedId).DeleteAsync();
             }
+        }
+
+        [Fact]
+        public async Task LogicallyDeletedCacheHashFieldsAreRemovedInChunksAndLiveOnesKeptAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var key = $"{DatabaseFixture.Prefix}Retention:{Guid.NewGuid():N}";
+
+            await dbContext.ExecuteAsync(
+                "INSERT INTO \"CacheSetHash\" (\"Key\", \"Field\", \"IntValue\", \"Deleted\") " +
+                "SELECT @k, 'gone' || g, NULL, 1 FROM generate_series(1, 5) g " +
+                "UNION ALL SELECT @k, 'live' || g, g, 0 FROM generate_series(1, 2) g",
+                new DataParameter("k", key));
+
+            try
+            {
+                var dry = await RetentionPurge.RunAsync(dbContext, 0, true, 1000, now);
+
+                dry.CacheHash.Should().BeGreaterThanOrEqualTo(5);
+                (await CacheHashFieldsAsync(dbContext, key)).Should().HaveCount(7);
+
+                var result = await RetentionPurge.RunAsync(dbContext, 0, false, 2, now);
+
+                result.CacheHash.Should().BeGreaterThanOrEqualTo(5);
+                (await CacheHashFieldsAsync(dbContext, key)).Should().BeEquivalentTo(["live1", "live2"]);
+            }
+            finally
+            {
+                await dbContext.ExecuteAsync("DELETE FROM \"CacheSetHash\" WHERE \"Key\" = @k",
+                    new DataParameter("k", key));
+            }
+        }
+
+        private static Task<List<string>> CacheHashFieldsAsync(DbContext dbContext, string key)
+        {
+            return dbContext.QueryToListAsync<string>(
+                "SELECT \"Field\" FROM \"CacheSetHash\" WHERE \"Key\" = @k ORDER BY \"Field\"",
+                new DataParameter("k", key));
         }
     }
 }

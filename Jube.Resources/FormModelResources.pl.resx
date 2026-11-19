@@ -686,4 +686,33 @@
         <value>Numer wersji optymistycznej kontroli współbieżności nadawany przez serwer. Tylko do odczytu.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Powiadomienia</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>E-mail o zadaniach procesu</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Tylko dla landlorda. Określa, czy osoby z tego tenanta otrzymują e-mail, gdy zadanie procesu na nie czeka lub jest zaległe: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmail), 1 Włączone, 2 Wyłączone. Zadanie przypisane jednej osobie jest wysyłane tylko do niej, a zadanie zaoferowane roli — do wszystkich osób w roli. Osoby bez adresu e-mail nie otrzymują wiadomości, a każda osoba otrzymuje jedną wiadomość o każdym zadaniu i jeszcze jedną, gdy zadanie jest zaległe.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Język e-maili o zadaniach procesu</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Tylko dla landlorda. Język e-maili o zadaniach procesu wysyłanych do osób z tego tenanta: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmailLanguage), 1 angielski, 2 polski, 3 arabski, 4 gruziński, 5 indonezyjski, 6 szwedzki, 7 urdu, 8 hindi, 9 francuski. Jest to język tenanta, ponieważ język, w którym osoba czyta ekran, jest wybierany w jej przeglądarce i nie jest zapisany przy osobie.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Użyj ustawienia instalacji</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Wysyłaj ludziom e-maile o ich zadaniach</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Nigdy nie wysyłaj e-maili o zadaniach</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Użyj ustawienia instalacji</value>
+    </data>
 </root>

@@ -795,7 +795,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessTaskEmailTests
 
-`Jube.Test.Process.ProcessTaskEmailTests` — 10 tests. Category: Service.
+`Jube.Test.Process.ProcessTaskEmailTests` — 19 tests. Category: Service.
 
 | Test                                                                                       | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------|--------|----------|
@@ -809,16 +809,35 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ATaskHeldByOnePersonIsEmailedToThatPersonAloneAsync`                                      | Fact   | A task held by one person is emailed to that person alone. |
 | `AMailServerThatRefusesIsRecordedAsFailedAndIsNotRetriedOnEverySweepAsync`                 | Fact   | A mail server that refuses is recorded as failed and is not retried on every sweep. |
 | `TheEmailTextIsEscapedSoATaskNameCannotInjectMarkupAsync`                                  | Fact   | The email text is escaped so a task name cannot inject markup. |
+| `ATaskGivenDirectlyToAPersonWithNoRoleOfferedItIsEmailedToThatPersonAloneAsync` | Fact | A task given directly to one person, with no candidate group offered it, is emailed to that person alone and once only. |
+| `ATaskGivenDirectlyToSomeoneOutsideTheTenantsRolesIsNotEmailedAsync` | Fact | A task given directly to someone who is not a person of the tenant's roles is not emailed. |
+| `ATaskBothOfferedToTheRoleAndHeldByAPersonIsStillEmailedOnlyOnceAsync` | Fact | A task both offered to a role and held by a person is emailed only once. |
+| `ATenantThatSwitchesEmailOnIsEmailedWhateverTheInstallationSaysAsync` | Fact | A tenant that switches email on is emailed whatever the installation setting says. |
+| `ATenantThatSwitchesEmailOffIsNeverEmailedWhateverTheInstallationSaysAsync` | Fact | A tenant that switches email off is never emailed and nothing is recorded, whatever the installation setting says. |
+| `ATenantThatHasNotChosenFollowsTheInstallationSettingAsync` | Fact | A tenant that has not chosen follows the installation setting. |
+| `TheEmailIsWrittenInTheLanguageTheTenantChoseAsync` | Fact | The email is written in the language the tenant chose, in preference to the installation language. |
+| `ATenantWithNoLanguageUsesTheInstallationLanguageAndAnUnknownOneFallsBackToEnglishAsync` | Fact | A tenant with no language uses the installation language, and an unknown installation language falls back to English. |
+| `ArabicAndUrduEmailsAreLaidOutRightToLeftAndOtherLanguagesAreNotAsync` | Fact | An Arabic email is laid out right to left and a Polish one is not. |
 
 ### ProcessTaskEmailHostileTextTests
 
-`Jube.Test.Process.ProcessTaskEmailHostileTextTests` — 3 tests. Category: Unit.
+`Jube.Test.Process.ProcessTaskEmailHostileTextTests` — 4 tests. Category: Unit.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `ATaskNameCannotBreakTheSubjectIntoAnotherHeader` | Theory | A task name carrying line breaks or control characters is flattened to one line in the subject. |
+| `TheSubjectAndBodyInEveryLanguageStayFlatAndEncoded` | Theory | In each of the nine languages the subject stays on one line and the author supplied text in the body is HTML encoded. |
 | `ALongTaskNameIsCutInTheSubject` | Fact | A very long task name is cut in the subject. |
 | `EveryAuthorSuppliedTextInTheBodyIsHtmlEncoded` | Fact | The task name, process name and instruction are HTML encoded in the body. |
+
+### ProcessTaskEmailResourcesTests
+
+`Jube.Test.Process.ProcessTaskEmailResourcesTests` — 2 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryTaskEmailTextIsTranslatedWithTheSamePlaceholdersAsTheEnglish` | Theory | In each of the eight other languages every task email text exists, is not the English text, keeps the English placeholders and carries no key the English lacks. |
+| `TheEnglishTextCarriesEveryKey` | Fact | The English text carries every key of the resource class. |
 
 ### ProcessExpressionEvaluatorTests
 

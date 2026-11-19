@@ -28,16 +28,18 @@ namespace Jube.Data.Repository
     public class TransactionInboundQueueRepository(DbContext dbContext)
     {
         private const string ClaimSql = """
-            UPDATE "TransactionInboundQueue" q
-            SET "StatusId" = 2, "Attempts" = q."Attempts" + 1, "LockedBy" = @node,
-                "LockedUntil" = (now() at time zone 'utc') + make_interval(secs => @visibility)
-            WHERE q."Id" IN (
+            WITH picked AS MATERIALIZED (
                 SELECT c."Id" FROM "TransactionInboundQueue" c
                 WHERE c."AvailableDate" <= (now() at time zone 'utc')
                   AND (c."StatusId" = 1 OR (c."StatusId" = 2 AND c."LockedUntil" < (now() at time zone 'utc')))
                 ORDER BY c."Id"
                 LIMIT @batch
                 FOR UPDATE SKIP LOCKED)
+            UPDATE "TransactionInboundQueue" q
+            SET "StatusId" = 2, "Attempts" = q."Attempts" + 1, "LockedBy" = @node,
+                "LockedUntil" = (now() at time zone 'utc') + make_interval(secs => @visibility)
+            FROM picked
+            WHERE q."Id" = picked."Id"
             RETURNING q."Id", q."EntityAnalysisModelGuid", q."Payload", q."Attempts"
             """;
 
@@ -66,8 +68,11 @@ namespace Jube.Data.Repository
                     .UpdateAsync(token).ConfigureAwait(false);
             }
 
-            return await dbContext.QueryToListAsync<ClaimedInboundRow>(ClaimSql, token, new DataParameter("node", node),
-                new DataParameter("visibility", visibilitySeconds), new DataParameter("batch", batch)).ConfigureAwait(false);
+            var claimed = await dbContext.QueryToListAsync<ClaimedInboundRow>(ClaimSql, token,
+                new DataParameter("node", node), new DataParameter("visibility", visibilitySeconds),
+                new DataParameter("batch", batch)).ConfigureAwait(false);
+
+            return [.. claimed.OrderBy(o => o.Id)];
         }
 
         public Task<int> CompleteAsync(long id, CancellationToken token = default)
@@ -116,11 +121,11 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             var rows = await (from q in dbContext.TransactionInboundQueue
-                    join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                    where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
-                    group q by q.StatusId
+                              join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
+                              where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
+                              group q by q.StatusId
                     into g
-                    select new { Status = g.Key, Count = g.Count() }).ToListAsync(token).ConfigureAwait(false);
+                              select new { Status = g.Key, Count = g.Count() }).ToListAsync(token).ConfigureAwait(false);
 
             int Count(TransactionInboundQueueStatus status) =>
                 rows.FirstOrDefault(r => r.Status == (short)status)?.Count ?? 0;
@@ -141,9 +146,14 @@ namespace Jube.Data.Repository
                     orderby q.Id
                     select new TransactionInboundQueue
                     {
-                        Id = q.Id, EntityAnalysisModelGuid = q.EntityAnalysisModelGuid, StatusId = q.StatusId,
-                        Attempts = q.Attempts, LastError = q.LastError, EnqueuedBy = q.EnqueuedBy,
-                        CreatedDate = q.CreatedDate, AvailableDate = q.AvailableDate
+                        Id = q.Id,
+                        EntityAnalysisModelGuid = q.EntityAnalysisModelGuid,
+                        StatusId = q.StatusId,
+                        Attempts = q.Attempts,
+                        LastError = q.LastError,
+                        EnqueuedBy = q.EnqueuedBy,
+                        CreatedDate = q.CreatedDate,
+                        AvailableDate = q.AvailableDate
                     }).Take(take).ToListAsync(token);
         }
 
@@ -153,10 +163,10 @@ namespace Jube.Data.Repository
             var dead = (short)TransactionInboundQueueStatus.Dead;
 
             return await (from q in dbContext.TransactionInboundQueue
-                    join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                    where q.Id == id && q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
-                          && (m.Deleted == 0 || m.Deleted == null)
-                    select q.Id).AnyAsync(token).ConfigureAwait(false);
+                          join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
+                          where q.Id == id && q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
+                                && (m.Deleted == 0 || m.Deleted == null)
+                          select q.Id).AnyAsync(token).ConfigureAwait(false);
         }
 
         public async Task<int> PendingBoundedAsync(int limit, CancellationToken token = default)
@@ -174,9 +184,14 @@ namespace Jube.Data.Repository
             return dbContext.TransactionInboundQueue.Where(w => w.StatusId == dead).OrderBy(o => o.Id).Take(take)
                 .Select(s => new TransactionInboundQueue
                 {
-                    Id = s.Id, EntityAnalysisModelGuid = s.EntityAnalysisModelGuid, StatusId = s.StatusId,
-                    Attempts = s.Attempts, LastError = s.LastError, EnqueuedBy = s.EnqueuedBy,
-                    CreatedDate = s.CreatedDate, AvailableDate = s.AvailableDate
+                    Id = s.Id,
+                    EntityAnalysisModelGuid = s.EntityAnalysisModelGuid,
+                    StatusId = s.StatusId,
+                    Attempts = s.Attempts,
+                    LastError = s.LastError,
+                    EnqueuedBy = s.EnqueuedBy,
+                    CreatedDate = s.CreatedDate,
+                    AvailableDate = s.AvailableDate
                 }).ToListAsync(token);
         }
 

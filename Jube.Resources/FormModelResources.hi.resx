@@ -686,4 +686,33 @@
         <value>सर्वर द्वारा निर्धारित आशावादी समवर्तिता संस्करण संख्या। केवल पढ़ने के लिए।</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>सूचनाएँ</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>प्रक्रिया कार्य ईमेल</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>केवल landlord के लिए। क्या इस टेनेंट के लोगों को ईमेल किया जाए जब कोई प्रक्रिया कार्य उनकी प्रतीक्षा कर रहा हो या विलंबित हो गया हो: 0 इंस्टॉलेशन की सेटिंग उपयोग करें (पर्यावरण चर ProcessTaskEmail), 1 चालू, 2 बंद। जो कार्य एक व्यक्ति के पास है उसका ईमेल केवल उसी व्यक्ति को जाता है, और जो कार्य किसी भूमिका को दिया गया है उसका ईमेल भूमिका के सभी लोगों को जाता है। जिसके पास ईमेल पता नहीं है उसे ईमेल नहीं भेजा जाता, और हर व्यक्ति को हर कार्य के बारे में एक बार और विलंब होने पर एक बार और ईमेल भेजा जाता है।</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>प्रक्रिया कार्य ईमेल की भाषा</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>केवल landlord के लिए। इस टेनेंट के लोगों को भेजे जाने वाले प्रक्रिया कार्य ईमेल की भाषा: 0 इंस्टॉलेशन की सेटिंग उपयोग करें (पर्यावरण चर ProcessTaskEmailLanguage), 1 अंग्रेज़ी, 2 पोलिश, 3 अरबी, 4 जॉर्जियाई, 5 इंडोनेशियाई, 6 स्वीडिश, 7 उर्दू, 8 हिन्दी, 9 फ़्रेंच। यह टेनेंट की भाषा है, क्योंकि व्यक्ति जिस भाषा में स्क्रीन पढ़ता है वह उसके ब्राउज़र में चुनी जाती है और व्यक्ति के साथ संग्रहीत नहीं होती।</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>इंस्टॉलेशन की सेटिंग उपयोग करें</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>लोगों को उनके कार्यों के बारे में ईमेल करें</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>कार्यों के बारे में कभी ईमेल न करें</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>इंस्टॉलेशन की सेटिंग उपयोग करें</value>
+    </data>
 </root>

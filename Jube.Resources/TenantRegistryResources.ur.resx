@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>HTTP اڈاپٹیشن کا ٹائم آؤٹ صفر (انسٹالیشن کی ڈیفالٹ) یا 100 اور 30000 ملی سیکنڈ کے درمیان ہونا چاہیے۔</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>ٹاسک ای میل کی ترتیب پیش کیے گئے انتخابات میں سے ایک ہونی چاہیے۔</value>
+    </data>
 </root>

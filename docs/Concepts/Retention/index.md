@@ -75,6 +75,7 @@ When the `EnableRetentionPurge` Environment Variable is True the engine runs the
 1. Removes archived transactions whose reference date is more than `RetentionArchiveDays` old, together with their archive keys, tags and versions. Zero days, which is the default, removes nothing.
 2. Removes expired Ask Jooby memory and data cache rows, which were previously only hidden once expired.
 3. Removes inbound queue rows that are logically closed (Completed or Deleted, which the application sets because it cannot delete) and those whose model has been deleted or no longer exists. Nothing can ever process them, so they would otherwise sit in the queue for ever. The dry run counts them without removing them, and a model that is still live is never touched.
+4. Removes the fields of the Postgres backed cache hash (CacheSetHash) that the application marked deleted, in chunks of `RetentionPurgeDeleteLimit`. The application cannot delete, so removing a hash field only marks the row and empties its values, and the purge is the only thing that ever removes it. A field that is set again before the purge reaches it is revived and is not removed. The dry run counts the deleted fields without removing them.
 
 A transaction is never removed while a case that was raised from it is any of these:
 
@@ -90,7 +91,7 @@ The purge is off by default and, when first turned on, only counts: `RetentionPu
 
 Nothing else removes a row. The application deletes logically everywhere else, with the `Deleted`, `DeletedDate` and `DeletedUser` columns, and a logically deleted row stays in its table until an erasure or the retention purge reaches it: this applies to the approval history, the case links and saved case search filters, the archive keys that a reprocessing no longer produces, the case similarity components and graph node tags that a rebuild supersedes, the engine snapshots and node status entries of instances that stopped, the series of a visualisation datasource that was redefined, and the rows of an exhaustive instance dataset that was deleted. An Advanced Analytics cache entry that has expired or been deleted is marked deleted and its stored table is emptied, so the row remains but the space is returned.
 
-The purge connects with `PurgeConnectionString` when it is set, falling back to `ConnectionString`. In the cluster the `jube_app` role has no delete rights by design, and `jube_purge` is the role that does; `Jube.Cluster/database.sh` grants it delete on exactly the tables the purge touches (the archive tables, the graph tables, the two Ask Jooby tables and the inbound queue) and read on `Case`.
+The purge connects with `PurgeConnectionString` when it is set, falling back to `ConnectionString`. In the cluster the `jube_app` role has no delete rights by design, and `jube_purge` is the role that does; `Jube.Cluster/database.sh` grants it delete on exactly the tables the purge touches (the archive tables, the graph tables, the two Ask Jooby tables, the inbound queue and the cache hash) and read on `Case`.
 
 | Environment Variable        | Default  | Description                                                                              |
 |-----------------------------|----------|------------------------------------------------------------------------------------------|

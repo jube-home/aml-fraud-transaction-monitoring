@@ -1611,7 +1611,7 @@ Category: Service. Collection: Database.
 
 ### TenantRegistryServiceTests
 
-`Jube.Test.Service.Repository.TenantRegistry.TenantRegistryServiceTests` — 62 tests. Category: Service. Collection:
+`Jube.Test.Service.Repository.TenantRegistry.TenantRegistryServiceTests` — 65 tests. Category: Service. Collection:
 Database.
 
 | Test                                                                             | Kind   | Verifies                                                                                    |
@@ -1680,6 +1680,9 @@ Database.
 | `OnlyALandlordCanChangeTheSvirfdRemoteLookupsSwitchAsync`                        | Fact   | A tenant administrator who is not a landlord is refused and the stored switch is unchanged. |
 
 ## User in tenant
+| `ANewTenantFollowsTheInstallationTaskEmailSettingAndLanguageByDefaultAsync` | Fact | A new tenant follows the installation task email setting and language by default. |
+| `TaskEmailSettingsRoundTripAndAreSnapshottedToTheVersionTableOnUpdateAsync` | Fact | The task email setting and language round trip and the previous values are snapshotted to the version table on update. |
+| `InsertWithATaskEmailSettingOutsideTheChoicesThrowsValidationFailedAsync` | Theory | A task email setting or language outside the choices is refused with a validation error. |
 
 ### UserInTenantServiceTests
 

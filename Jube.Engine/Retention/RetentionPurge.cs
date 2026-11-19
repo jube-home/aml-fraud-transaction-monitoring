@@ -19,7 +19,7 @@ namespace Jube.Engine.Retention
     using Data.Context;
     using Data.Repository;
 
-    public sealed record RetentionPurgeResult(long Archive, long AskJooby, long Queue, bool DryRun);
+    public sealed record RetentionPurgeResult(long Archive, long AskJooby, long Queue, long CacheHash, bool DryRun);
 
     public static class RetentionPurge
     {
@@ -59,7 +59,25 @@ namespace Jube.Engine.Retention
                 ? await repository.CountOrphanedQueueAsync(token).ConfigureAwait(false)
                 : await repository.PurgeOrphanedQueueAsync(token).ConfigureAwait(false);
 
-            return new RetentionPurgeResult(archive, askJooby, queue, dryRun);
+            var cacheHash = 0L;
+
+            if (dryRun)
+            {
+                cacheHash = await repository.CountDeletedCacheHashAsync(token).ConfigureAwait(false);
+            }
+            else
+            {
+                long chunk;
+
+                do
+                {
+                    token.ThrowIfCancellationRequested();
+                    chunk = await repository.PurgeDeletedCacheHashChunkAsync(chunkSize, token).ConfigureAwait(false);
+                    cacheHash += chunk;
+                } while (chunk == chunkSize);
+            }
+
+            return new RetentionPurgeResult(archive, askJooby, queue, cacheHash, dryRun);
         }
     }
 }

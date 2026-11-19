@@ -80,6 +80,16 @@ namespace Jube.Validations.Repository.TenantRegistry
                 .Must(m => m == 0 || m is >= MinHttpAdaptationTimeout and <= MaxHttpAdaptationTimeout)
                 .WithMessage(_ => localiser[TenantRegistryResources.HttpAdaptationTimeoutRange])
                 .WithErrorCode("HttpAdaptationTimeoutRange");
+
+            RuleFor(p => p.ProcessTaskEmailModeId)
+                .InclusiveBetween((int)ProcessTaskEmailMode.UseInstallationDefault, (int)ProcessTaskEmailMode.Off)
+                .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
+                .WithErrorCode("ProcessTaskEmailModeInvalid");
+
+            RuleFor(p => p.ProcessTaskEmailLanguageId)
+                .InclusiveBetween((int)ProcessTaskEmailLanguage.UseInstallationDefault, (int)ProcessTaskEmailLanguage.French)
+                .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
+                .WithErrorCode("ProcessTaskEmailLanguageInvalid");
         }
 
         private static bool HasNoControlOrBidirectionalCharactersAndIsTrimmed(string? name)

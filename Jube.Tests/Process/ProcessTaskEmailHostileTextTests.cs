@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using FluentAssertions;
 using Jube.Data.Repository.Models;
 using Jube.Service.Process;
@@ -22,9 +23,9 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class ProcessTaskEmailHostileTextTests
     {
-        private static ProcessTaskEmailer Emailer() =>
+        private static ProcessTaskEmailer Emailer(string culture = "en") =>
             new(null!, 1, new ProcessTaskEmailOptions(true, "https://jube.example.invalid/", (_, _, _) => true),
-                TestLog.NoOp);
+                TestLog.NoOp, CultureInfo.GetCultureInfo(culture));
 
         [Theory]
         [InlineData("Review\r\nBcc: attacker@example.invalid")]
@@ -32,15 +33,39 @@ namespace Jube.Test.Process
         [InlineData("Review\u0000\u001b[31m")]
         public void ATaskNameCannotBreakTheSubjectIntoAnotherHeader(string taskName)
         {
-            var subject = ProcessTaskEmailer.Subject(ProcessTaskEmailKind.Created, taskName);
+            var subject = Emailer().Subject(ProcessTaskEmailKind.Created, taskName);
 
             subject.Should().NotContainAny("\r", "\n", "\u0000", "\u001b");
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("pl")]
+        [InlineData("ar")]
+        [InlineData("ka")]
+        [InlineData("id")]
+        [InlineData("sv")]
+        [InlineData("ur")]
+        [InlineData("hi")]
+        [InlineData("fr")]
+        public void TheSubjectAndBodyInEveryLanguageStayFlatAndEncoded(string culture)
+        {
+            var emailer = Emailer(culture);
+
+            emailer.Subject(ProcessTaskEmailKind.Overdue, "Review\r\nBcc: attacker@example.invalid")
+                .Should().NotContainAny("\r", "\n");
+
+            var body = emailer.Body(ProcessTaskEmailKind.Overdue, "<script>alert(1)</script>", "<img src=x onerror=1>",
+                "\"><svg onload=1>", 7, null);
+
+            body.Should().NotContain("<script").And.NotContain("<img").And.NotContain("<svg");
+            body.Should().Contain("&lt;script&gt;").And.Contain("&lt;img").And.Contain("&lt;svg");
         }
 
         [Fact]
         public void ALongTaskNameIsCutInTheSubject()
         {
-            ProcessTaskEmailer.Subject(ProcessTaskEmailKind.Overdue, new string('x', 5000)).Length.Should()
+            Emailer().Subject(ProcessTaskEmailKind.Overdue, new string('x', 5000)).Length.Should()
                 .BeLessThan(200);
         }
 

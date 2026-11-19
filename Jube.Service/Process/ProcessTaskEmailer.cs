@@ -13,15 +13,22 @@
 
 using System.Globalization;
 using System.Net;
+using System.Resources;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
+using Jube.Resources;
 using log4net;
 
 namespace Jube.Service.Process
 {
-    public sealed class ProcessTaskEmailer(DbContext dbContext, int tenantRegistryId, ProcessTaskEmailOptions options, ILog log)
+    public sealed class ProcessTaskEmailer(
+        DbContext dbContext, int tenantRegistryId, ProcessTaskEmailOptions options, ILog log, CultureInfo? culture = null)
     {
+        private static readonly ResourceManager strings = new(typeof(ProcessTaskEmailResources));
+
+        private readonly CultureInfo language = culture ?? CultureInfo.GetCultureInfo("en");
+
         private const int MaximumSubjectNameCharacters = 120;
 
         public const int MaximumCreatedAgeHours = 24;
@@ -30,11 +37,6 @@ namespace Jube.Service.Process
             ProcessTaskEmailKind kind, string engineTaskId, string taskName, string processName, string? instruction,
             int? caseId, DateTime? dueUtc, IEnumerable<string> recipients, CancellationToken token)
         {
-            if (!options.Enabled)
-            {
-                return 0;
-            }
-
             var users = recipients.Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.Ordinal).ToList();
 
             if (users.Count == 0)
@@ -89,13 +91,18 @@ namespace Jube.Service.Process
             return sent;
         }
 
-        public static string Subject(ProcessTaskEmailKind kind, string taskName)
+        public string Subject(ProcessTaskEmailKind kind, string taskName)
         {
             var name = SingleLine(taskName);
 
-            return kind == ProcessTaskEmailKind.Overdue
-                ? $"Jube: overdue, you must do this now: {name}"
-                : $"Jube: you must now do this: {name}";
+            return string.Format(language, Text(kind == ProcessTaskEmailKind.Overdue
+                ? ProcessTaskEmailResources.SubjectOverdue
+                : ProcessTaskEmailResources.SubjectCreated), name);
+        }
+
+        private string Text(string key)
+        {
+            return strings.GetString(key, language) ?? strings.GetString(key, CultureInfo.InvariantCulture) ?? key;
         }
 
         private static string SingleLine(string text)
@@ -114,39 +121,44 @@ namespace Jube.Service.Process
             ProcessTaskEmailKind kind, string taskName, string processName, string? instruction, int? caseId,
             DateTime? dueUtc)
         {
-            var lead = kind == ProcessTaskEmailKind.Overdue
-                ? "This is overdue and you must do it now"
-                : "You must now do this";
+            var lead = Text(kind == ProcessTaskEmailKind.Overdue
+                ? ProcessTaskEmailResources.LeadOverdue
+                : ProcessTaskEmailResources.LeadCreated);
 
-            var parts = new List<string> { $"<p>{lead}: <strong>{WebUtility.HtmlEncode(taskName)}</strong></p>" };
+            var parts = new List<string>
+            {
+                $"<p>{string.Format(language, lead, $"<strong>{WebUtility.HtmlEncode(taskName)}</strong>")}</p>"
+            };
 
             if (!string.IsNullOrWhiteSpace(instruction))
             {
                 parts.Add($"<p>{WebUtility.HtmlEncode(instruction)}</p>");
             }
 
-            parts.Add($"<p>It is a step of the process {WebUtility.HtmlEncode(processName)}.</p>");
+            parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Process), WebUtility.HtmlEncode(processName))}</p>");
 
             if (caseId is { } id)
             {
-                parts.Add($"<p>It is about case {id}.</p>");
+                parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Case), id.ToString(CultureInfo.InvariantCulture))}</p>");
             }
 
             if (dueUtc is { } due)
             {
-                parts.Add($"<p>Due: {due.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC.</p>");
+                parts.Add($"<p>{string.Format(language, Text(ProcessTaskEmailResources.Due), due.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))}</p>");
             }
 
             parts.Add(Link(caseId));
 
-            return string.Concat(parts);
+            var body = string.Concat(parts);
+
+            return language.TextInfo.IsRightToLeft ? $"<div dir=\"rtl\">{body}</div>" : body;
         }
 
         private string Link(int? caseId)
         {
             if (string.IsNullOrWhiteSpace(options.BaseUrl))
             {
-                return "<p>Sign in to Jube to do it.</p>";
+                return $"<p>{WebUtility.HtmlEncode(Text(ProcessTaskEmailResources.SignIn))}</p>";
             }
 
             var root = options.BaseUrl.Trim().TrimEnd('/');

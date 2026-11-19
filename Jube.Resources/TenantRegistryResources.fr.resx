@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>Le délai d'expiration de l'HTTP Adaptation doit être zéro (utiliser la valeur par défaut de l'installation) ou compris entre 100 et 30000 millisecondes.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>Le réglage des e-mails de tâches doit être l'un des choix proposés.</value>
+    </data>
 </root>

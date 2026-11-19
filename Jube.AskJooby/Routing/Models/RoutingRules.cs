@@ -115,11 +115,24 @@ namespace Jube.AskJooby.Routing.Models
                     "Which report keys can a graph edge use",
                     "Set up a form on the case workflow",
                     "Define a macro for investigators",
-                    "How is case routing configured"
+                    "How is case routing configured",
+                    "Which processes are in the catalogue",
+                    "Show me the running process instances for this case",
+                    "Which process tasks are waiting for someone",
+                    "Why is this process instance stuck",
+                    "Is the process engine healthy",
+                    "Which versions of the payment hold process are approved",
+                    "What starts a process when a case is closed",
+                    "Is the process definition waiting for approval"
                 ],
                 "The definitions that SHAPE how cases behave, rather than the cases themselves: case " +
                 "workflows, statuses, routing filters, XPath extraction, forms, actions, macros and the role " +
-                "grants over each."),
+                "grants over each. Also the BPMN processes and DMN decision tables that run beside cases: the " +
+                "process catalogue, its versions and their approval, the hooks and bindings that start a " +
+                "process, started process instances, the tasks they leave waiting for people, and the process " +
+                "engine's own health, backlog and stuck instances. Anything about a PROCESS, a process " +
+                "INSTANCE or a process TASK belongs here, not to platform-ops, even when it mentions the " +
+                "engine or something stuck."),
 
             new(
                 "data-analyst",
@@ -160,8 +173,9 @@ namespace Jube.AskJooby.Routing.Models
                     "How many transactions is the engine processing"
                 ],
                 "The operational health of the platform itself: Postgres, RESP, etcd and Patroni, Docker and " +
-                "the overlay network, OpenTelemetry, logs, and engine throughput counters. Infrastructure, " +
-                "not configuration."),
+                "the overlay network, OpenTelemetry, logs, and engine throughput counters of the transaction " +
+                "detection engine. Infrastructure, not configuration. NOT the BPMN process engine's " +
+                "processes, instances, tasks or definitions, which belong to case-workflow-admin."),
 
             new(
                 "assistant-admin",

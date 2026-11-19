@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>Tidsgränsen för HTTP-anpassning måste vara noll (installationens standard) eller mellan 100 och 30000 millisekunder.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>Inställningen för e-post om uppgifter måste vara ett av de erbjudna alternativen.</value>
+    </data>
 </root>

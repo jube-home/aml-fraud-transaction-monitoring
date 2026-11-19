@@ -686,4 +686,33 @@
         <value>Versionsnummer för optimistisk samtidighetskontroll, tilldelat av servern. Skrivskyddat.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Aviseringar</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>E-post om processuppgifter</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Endast landlord. Om personer hos den här hyresgästen får e-post när en processuppgift väntar på dem eller har blivit försenad: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmail), 1 På, 2 Av. En uppgift som en person innehar skickas bara till den personen, och en uppgift som erbjuds en roll skickas till alla i rollen. Ingen utan e-postadress får e-post, och varje person får e-post en gång om varje uppgift och en gång till när den är försenad.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Språk för e-post om processuppgifter</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Endast landlord. Språket för de e-postmeddelanden om processuppgifter som skickas till personer hos den här hyresgästen: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmailLanguage), 1 engelska, 2 polska, 3 arabiska, 4 georgiska, 5 indonesiska, 6 svenska, 7 urdu, 8 hindi, 9 franska. Det är hyresgästens språk, eftersom det språk en person läser skärmen på väljs i webbläsaren och inte sparas för personen.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Använd installationens inställning</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Skicka e-post till personer om deras uppgifter</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Skicka aldrig e-post om uppgifter</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Använd installationens inställning</value>
+    </data>
 </root>

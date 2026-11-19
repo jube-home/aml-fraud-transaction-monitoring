@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>The HTTP Adaptation timeout must be zero (use the installation default) or between 100 and 30000 milliseconds.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>The task email setting must be one of the choices offered.</value>
+    </data>
 </root>

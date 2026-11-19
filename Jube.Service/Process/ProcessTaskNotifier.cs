@@ -38,6 +38,8 @@ namespace Jube.Service.Process
         public const string DedupePrefix = "ptask:";
         public const string OverduePrefix = "ptaskdue:";
 
+        private const int DirectAssigneeChunk = 50;
+
         public async Task<ProcessNotifySweepResult> SweepOnceAsync(CancellationToken token = default)
         {
             var tenants = await dbContext.ProcessDefinition.Where(w => w.Deleted == 0).Select(s => s.TenantRegistryId).Distinct()
@@ -182,6 +184,46 @@ namespace Jube.Service.Process
             }
         }
 
+        private async Task<ProcessTaskEmailer?> CreateEmailerAsync(int tenant, CancellationToken token)
+        {
+            if (email is null)
+            {
+                return null;
+            }
+
+            var settings = await dbContext.TenantRegistry.Where(w => w.Id == tenant)
+                .Select(s => new { s.ProcessTaskEmailModeId, s.ProcessTaskEmailLanguageId })
+                .FirstOrDefaultAsync(token).ConfigureAwait(false);
+
+            return ProcessTaskEmailSettings.IsEnabled(settings?.ProcessTaskEmailModeId, email.Enabled)
+                ? new ProcessTaskEmailer(dbContext, tenant, email, log,
+                    ProcessTaskEmailSettings.Culture(settings?.ProcessTaskEmailLanguageId, email.DefaultLanguage))
+                : null;
+        }
+
+        private async Task NoticeTaskAsync(
+            int tenant, ProcessTask task, Jube.Data.Poco.ProcessInstance row,
+            Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
+            UserNotificationRepository notifications, IReadOnlyDictionary<string, string> processNames,
+            ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer, CancellationToken token)
+        {
+            var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
+                .GetValueOrDefault(task.TaskDefinitionKey);
+
+            await NoticeOverdueAsync(tenant, task, row, version, caseId, recipients, notifications,
+                processNames, dueCalculator, emailer, policy, token).ConfigureAwait(false);
+
+            if (emailer is not null && task.Created is { } taskCreated
+                                    && taskCreated.UtcDateTime > DateTime.UtcNow.AddHours(-ProcessTaskEmailer.MaximumCreatedAgeHours))
+            {
+                await emailer.SendAsync(ProcessTaskEmailKind.Created, task.Id, task.Name,
+                    processNames.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
+                    policy?.Documentation, caseId,
+                    await dueCalculator.DueAsync(policy, taskCreated.UtcDateTime).ConfigureAwait(false),
+                    recipients, token).ConfigureAwait(false);
+            }
+        }
+
         private async Task<(int Notified, int Resolved)> SweepTenantAsync(int tenant, CancellationToken token)
         {
             var roles = await (from role in dbContext.RoleRegistry
@@ -199,9 +241,10 @@ namespace Jube.Service.Process
             var open = new Dictionary<string, ProcessTask>(StringComparer.Ordinal);
             var groups = new Dictionary<string, string>(StringComparer.Ordinal);
             var notified = 0;
+            var grantedByUser = new Dictionary<string, HashSet<int?>>(StringComparer.Ordinal);
             var dueCalculator = ProcessDueCalculator.For(dbContext, tenant, token);
 
-            var emailer = email is { Enabled: true } ? new ProcessTaskEmailer(dbContext, tenant, email, log) : null;
+            var emailer = await CreateEmailerAsync(tenant, token).ConfigureAwait(false);
 
             var names = await dbContext.ProcessDefinition
                 .Where(w => w.TenantRegistryId == tenant && w.Deleted == 0 && w.KindId == (byte)ProcessDefinitionKind.Bpmn)
@@ -224,6 +267,11 @@ namespace Jube.Service.Process
                 var users = await dbContext.UserRegistry
                     .Where(w => w.RoleRegistryGuid == role.Guid && (w.Deleted == 0 || w.Deleted == null) && w.Active == 1)
                     .Select(s => s.Name).ToListAsync(token).ConfigureAwait(false);
+
+                foreach (var user in users.Where(u => !string.IsNullOrWhiteSpace(u)))
+                {
+                    grantedByUser[user] = granted;
+                }
 
                 var tasks = await engine.ListTasksAsync(engineTenant, [role.Name], null,
                     ProcessTaskService.MaximumTasks, token).ConfigureAwait(false);
@@ -249,23 +297,10 @@ namespace Jube.Service.Process
 
                     int? caseId = int.TryParse(row.BusinessKey, out var parsed) ? parsed : null;
 
-                    var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
-                        .GetValueOrDefault(task.TaskDefinitionKey);
-
                     IReadOnlyCollection<string> recipients = task.Assignee is null ? users : [task.Assignee];
 
-                    await NoticeOverdueAsync(tenant, task, row, version, caseId, recipients, notifications,
-                        processNames, dueCalculator, emailer, policy, token).ConfigureAwait(false);
-
-                    if (emailer is not null && task.Created is { } taskCreated
-                                            && taskCreated.UtcDateTime > DateTime.UtcNow.AddHours(-ProcessTaskEmailer.MaximumCreatedAgeHours))
-                    {
-                        await emailer.SendAsync(ProcessTaskEmailKind.Created, task.Id, task.Name,
-                            processNames.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
-                            policy?.Documentation, caseId,
-                            await dueCalculator.DueAsync(policy, taskCreated.UtcDateTime).ConfigureAwait(false),
-                            recipients, token).ConfigureAwait(false);
-                    }
+                    await NoticeTaskAsync(tenant, task, row, version, caseId, recipients, notifications, processNames,
+                        dueCalculator, emailer, token).ConfigureAwait(false);
 
                     if (task.Assignee is not null)
                     {
@@ -299,6 +334,42 @@ namespace Jube.Service.Process
                             notified++;
                         }
                     }
+                }
+            }
+
+            foreach (var chunk in grantedByUser.Keys.Order(StringComparer.Ordinal).Chunk(DirectAssigneeChunk))
+            {
+                var assigned = await engine.ListAssignedTasksAsync(engineTenant, chunk,
+                    ProcessTaskService.MaximumTasks, token).ConfigureAwait(false);
+
+                foreach (var task in assigned)
+                {
+                    if (open.ContainsKey(task.Id) || task.Assignee is null
+                                                  || !grantedByUser.TryGetValue(task.Assignee, out var held))
+                    {
+                        continue;
+                    }
+
+                    open[task.Id] = task;
+
+                    var row = await instances.GetByEngineInstanceIdAsync(task.ProcessInstanceId, token)
+                        .ConfigureAwait(false);
+
+                    var version = row is null
+                        ? null
+                        : await versions.GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
+
+                    if (row is null || version is null
+                                    || !ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)
+                                        .All(p => held.Contains(p)))
+                    {
+                        continue;
+                    }
+
+                    int? caseId = int.TryParse(row.BusinessKey, out var parsed) ? parsed : null;
+
+                    await NoticeTaskAsync(tenant, task, row, version, caseId, [task.Assignee], notifications,
+                        processNames, dueCalculator, emailer, token).ConfigureAwait(false);
                 }
             }
 

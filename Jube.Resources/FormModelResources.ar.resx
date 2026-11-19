@@ -686,4 +686,33 @@
         <value>رقم إصدار التزامن المتفائل الذي يعيّنه الخادم. للقراءة فقط.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>الإشعارات</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>البريد الإلكتروني لمهام العملية</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>للـ landlord فقط. ما إذا كان الأشخاص في هذا المستأجر يتلقون بريدًا إلكترونيًا عندما تنتظرهم مهمة عملية أو تتأخر: 0 استخدام إعداد التثبيت (متغير البيئة ProcessTaskEmail)، 1 تشغيل، 2 إيقاف. تُرسل المهمة التي يحتفظ بها شخص واحد إلى ذلك الشخص وحده، وتُرسل المهمة المعروضة على دور إلى كل من في الدور. لا يُرسل بريد إلى من لا عنوان بريد إلكتروني له، ويتلقى كل شخص بريدًا مرة واحدة عن كل مهمة ومرة أخرى عند تأخرها.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>لغة البريد الإلكتروني لمهام العملية</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>للـ landlord فقط. لغة رسائل البريد الإلكتروني لمهام العملية المرسلة إلى الأشخاص في هذا المستأجر: 0 استخدام إعداد التثبيت (متغير البيئة ProcessTaskEmailLanguage)، 1 الإنجليزية، 2 البولندية، 3 العربية، 4 الجورجية، 5 الإندونيسية، 6 السويدية، 7 الأردية، 8 الهندية، 9 الفرنسية. وهي لغة المستأجر لأن اللغة التي يقرأ بها الشخص الشاشة تُختار في متصفحه ولا تُحفظ للشخص.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>استخدام إعداد التثبيت</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>إرسال بريد إلكتروني للأشخاص بشأن مهامهم</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>عدم إرسال بريد إلكتروني بشأن المهام أبدًا</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>استخدام إعداد التثبيت</value>
+    </data>
 </root>

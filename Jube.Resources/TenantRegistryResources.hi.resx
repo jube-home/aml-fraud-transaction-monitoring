@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>HTTP अनुकूलन का टाइमआउट शून्य (इंस्टॉलेशन डिफ़ॉल्ट) या 100 से 30000 मिलीसेकंड के बीच होना चाहिए।</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>कार्य ईमेल सेटिंग प्रस्तुत विकल्पों में से एक होनी चाहिए।</value>
+    </data>
 </root>

@@ -686,4 +686,33 @@
         <value>სერვერის მიერ მინიჭებული ოპტიმისტური კონკურენტულობის ვერსიის ნომერი. მხოლოდ წასაკითხი.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>შეტყობინებები</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>პროცესის ამოცანების ელფოსტა</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. გაეგზავნება თუ არა ამ ტენანტის ადამიანებს ელფოსტა, როცა პროცესის ამოცანა მათ ელოდება ან ვადაგადაცილებულია: 0 გამოიყენეთ ინსტალაციის პარამეტრი (გარემოს ცვლადი ProcessTaskEmail), 1 ჩართული, 2 გამორთული. ერთი ადამიანის მიერ დაკავებული ამოცანა იგზავნება მხოლოდ ამ ადამიანისთვის, ხოლო როლისთვის შეთავაზებული ამოცანა — როლის ყველა წევრისთვის. ელფოსტის მისამართის არმქონე ადამიანს ელფოსტა არ ეგზავნება, ხოლო თითოეულ ადამიანს თითოეული ამოცანის შესახებ ერთხელ და ვადის გადაცილებისას კიდევ ერთხელ ეგზავნება.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>პროცესის ამოცანების ელფოსტის ენა</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>მხოლოდ landlord-ისთვის. ამ ტენანტის ადამიანებისთვის გაგზავნილი პროცესის ამოცანების ელფოსტის ენა: 0 გამოიყენეთ ინსტალაციის პარამეტრი (გარემოს ცვლადი ProcessTaskEmailLanguage), 1 ინგლისური, 2 პოლონური, 3 არაბული, 4 ქართული, 5 ინდონეზიური, 6 შვედური, 7 ურდუ, 8 ჰინდი, 9 ფრანგული. ეს არის ტენანტის ენა, რადგან ენა, რომლითაც ადამიანი ეკრანს კითხულობს, არჩეულია მის ბრაუზერში და ადამიანისთვის არ ინახება.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>გამოიყენეთ ინსტალაციის პარამეტრი</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>ადამიანებს გაეგზავნოთ ელფოსტა მათი ამოცანების შესახებ</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>ამოცანების შესახებ ელფოსტა არასოდეს გაიგზავნოს</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>გამოიყენეთ ინსტალაციის პარამეტრი</value>
+    </data>
 </root>

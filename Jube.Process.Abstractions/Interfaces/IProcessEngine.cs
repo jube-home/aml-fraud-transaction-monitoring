@@ -56,6 +56,9 @@ namespace Jube.Process.Abstractions.Interfaces
             string tenantId, IReadOnlyCollection<string> candidateGroups, string? businessKey, int maxResults,
             CancellationToken token = default);
 
+        Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(
+            string tenantId, IReadOnlyCollection<string> assignees, int maxResults, CancellationToken token = default);
+
         Task ClaimTaskAsync(string taskId, string userId, CancellationToken token = default);
 
         Task UnclaimTaskAsync(string taskId, CancellationToken token = default);

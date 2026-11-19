@@ -686,4 +686,33 @@
         <value>Numéro de version de concurrence optimiste attribué par le serveur. Lecture seule.</value>
         <comment>755d4fe7</comment>
     </data>
+    <data name="TenantRegistry.group.Notifications" xml:space="preserve">
+        <value>Notifications</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId" xml:space="preserve">
+        <value>E-mail des tâches de processus</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailModeId.description" xml:space="preserve">
+        <value>Réservé au landlord. Indique si les personnes de ce locataire reçoivent un e-mail lorsqu'une tâche de processus les attend ou est en retard : 0 Utiliser le réglage de l'installation (la variable d'environnement ProcessTaskEmail), 1 Activé, 2 Désactivé. Une tâche détenue par une personne lui est envoyée à elle seule, et une tâche proposée à un rôle est envoyée à tous les membres du rôle. Personne sans adresse e-mail n'en reçoit, et chaque personne reçoit un e-mail une fois par tâche, puis une fois de plus lorsqu'elle est en retard.</value>
+        <comment>32705b7c</comment>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId" xml:space="preserve">
+        <value>Langue des e-mails des tâches de processus</value>
+    </data>
+    <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
+        <value>Réservé au landlord. La langue des e-mails de tâches de processus envoyés aux personnes de ce locataire : 0 Utiliser le réglage de l'installation (la variable d'environnement ProcessTaskEmailLanguage), 1 Anglais, 2 Polonais, 3 Arabe, 4 Géorgien, 5 Indonésien, 6 Suédois, 7 Ourdou, 8 Hindi, 9 Français. C'est la langue du locataire, car la langue dans laquelle une personne lit l'écran est choisie dans son navigateur et n'est pas enregistrée pour la personne.</value>
+        <comment>4e79b956</comment>
+    </data>
+    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+        <value>Utiliser le réglage de l'installation</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+        <value>Envoyer aux personnes un e-mail au sujet de leurs tâches</value>
+    </data>
+    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+        <value>Ne jamais envoyer d'e-mail au sujet des tâches</value>
+    </data>
+    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+        <value>Utiliser le réglage de l'installation</value>
+    </data>
 </root>

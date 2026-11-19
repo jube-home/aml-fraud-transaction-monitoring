@@ -2462,7 +2462,7 @@ Collection: Database.
 
 ### RetentionPurgeTests
 
-`Jube.Test.Retention.RetentionPurgeTests` — 10 tests. Category: Service.
+`Jube.Test.Retention.RetentionPurgeTests` — 11 tests. Category: Service.
 
 | Test                                                                             | Kind   | Verifies                                                                                                                                           |
 |----------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2476,6 +2476,7 @@ Collection: Database.
 | `ZeroDaysKeepsEverythingAsync`                                                   | Fact   | Zero days keeps everything.                                                                                                                        |
 | `ABacklogLargerThanTheChunkIsRemovedInSeveralChunksAsync`                        | Fact   | A backlog larger than the chunk is removed in several chunks.                                                                                      |
 | `ExpiredAskJoobyMemoryAndCacheAreRemovedAndLiveOnesKeptAsync`                    | Fact   | Expired AskJooby memory and cache are removed and live ones kept.                                                                                  |
+| `LogicallyDeletedCacheHashFieldsAreRemovedInChunksAndLiveOnesKeptAsync`          | Fact   | The purge removes the cache hash fields the application marked deleted, in chunks, counts them in a dry run without removing, and keeps live fields. |
 
 ### SanctionExemptionSetTests
 
@@ -2570,11 +2571,13 @@ Collection: Database.
 
 ### InboundQueueConsumerTests
 
-`Jube.Test.InboundQueue.InboundQueueConsumerTests` — 9 tests. Category: Service.
+`Jube.Test.InboundQueue.InboundQueueConsumerTests` — 11 tests. Category: Service.
 
 | Test                                                                          | Kind    | Verifies                                                                         |
 |-------------------------------------------------------------------------------|---------|----------------------------------------------------------------------------------|
 | `ProcessedRowsAreLogicallyCompletedAndEachPayloadReachesTheModelAsync`        | Service | Processed rows are marked Completed with an emptied payload and every payload reaches the model. |
+| `AClaimedBatchIsHandedBackInIdOrderWhateverTheDatabaseReturnsFirstAsync` | Service | A claimed batch is handed back in id order, because the claiming statement returns its updated rows in whatever order the plan produces. |
+| `AClaimNeverTakesMoreRowsThanTheBatchAndTakesThemOldestFirstAsync` | Service | A claim never takes more rows than the batch, because the rows to take are chosen once and not again for each row updated, and two claims in turn take the oldest rows in order. |
 | `TwoNodesRunningTogetherProcessEveryRowExactlyOnceAsync`                      | Service | Two nodes claiming concurrently process every row exactly once.                  |
 | `AFailureIsRetriedLaterWithAGrowingDelayThenKilledAtTheMaximumAsync`          | Service | A failure is retried later with a delay and marked dead at the maximum attempts. |
 | `AnExceptionRecordsOnlyItsTypeNeverItsMessageAsync`                           | Service | A failure records only the exception type, never its message.                    |

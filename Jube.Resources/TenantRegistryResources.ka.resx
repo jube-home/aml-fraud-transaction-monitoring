@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>HTTP ადაპტაციის ვადა უნდა იყოს ნული (ინსტალაციის ნაგულისხმევი) ან 100-დან 30000 მილიწამამდე.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>ამოცანების ელფოსტის პარამეტრი უნდა იყოს შემოთავაზებული ვარიანტებიდან ერთ-ერთი.</value>
+    </data>
 </root>

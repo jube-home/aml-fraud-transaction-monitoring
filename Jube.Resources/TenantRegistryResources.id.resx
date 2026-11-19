@@ -66,4 +66,7 @@
     <data name="HttpAdaptationTimeoutRange" xml:space="preserve">
     <value>Batas waktu Adaptasi HTTP harus nol (gunakan default instalasi) atau antara 100 dan 30000 milidetik.</value>
   </data>
+    <data name="ProcessTaskEmailSettingInvalid" xml:space="preserve">
+        <value>Pengaturan email tugas harus salah satu pilihan yang tersedia.</value>
+    </data>
 </root>

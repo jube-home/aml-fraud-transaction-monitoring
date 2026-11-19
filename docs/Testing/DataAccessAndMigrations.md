@@ -77,6 +77,15 @@ Database.
 |------|------|----------|
 | `TheScriptReplacesTheCoveringIndexesWithPartialOnesAndStopsWhenThereIsNothingToDoAsync` | Fact | Starting from full covering indexes, the standalone script builds the six ArchiveKey covering indexes as valid partial indexes (WHERE "Deleted" = 0) under their original names, leaves no temporary index behind and the unique request index untouched, and a second run stops at the first step saying there is nothing to do. |
 
+### UnanalysedTableAnalyserTests
+
+`Jube.Test.Migrations.UnanalysedTableAnalyserTests` — 2 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATableThatHasNeverBeenAnalysedIsAnalysedAndOneThatHasIsLeftAloneAsync` | Fact | After the migrations the analyser gives statistics to a table that has never been analysed, so the planner does not guess its size. |
+| `AnUnreachableDatabaseIsReportedAsNothingAnalysedRatherThanThrowing` | Fact | An unreachable database is reported as nothing analysed rather than throwing, so a failed analysis never stops the application starting. |
+
 ### SmokeTestSeedTests
 
 `Jube.Test.Migrations.SmokeTestSeedTests` — 6 tests. Category: Service. Collection: Database.

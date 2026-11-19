@@ -56,7 +56,8 @@ namespace Jube.Test.InboundQueue
             {
                 var row = new TransactionInboundQueue
                 {
-                    EntityAnalysisModelGuid = model, Payload = Encoding.UTF8.GetBytes($"{{\"n\":\"{prefix}{i}\"}}"),
+                    EntityAnalysisModelGuid = model,
+                    Payload = Encoding.UTF8.GetBytes($"{{\"n\":\"{prefix}{i}\"}}"),
                     EnqueuedBy = "test"
                 };
                 await repository.InsertAsync(row);
@@ -249,6 +250,37 @@ namespace Jube.Test.InboundQueue
             (await consumer.RunOnceAsync(CancellationToken.None)).Should().Be(3);
             order.Should().Equal("{\"n\":\"m0\"}", "{\"n\":\"m1\"}", "{\"n\":\"m2\"}");
             (await RowsAsync()).Should().HaveCount(3);
+        }
+
+        [Fact]
+        public async Task AClaimedBatchIsHandedBackInIdOrderWhateverTheDatabaseReturnsFirstAsync()
+        {
+            var ids = await EnqueueAsync(40);
+
+            await using var dbContext = fx.GetDbContext();
+
+            var claimed = await new TransactionInboundQueueRepository(dbContext)
+                .ClaimAsync("node-a", 40, 120);
+
+            claimed.Select(c => c.Id).Where(ids.Contains).Should().Equal(ids);
+        }
+
+        [Fact]
+        public async Task AClaimNeverTakesMoreRowsThanTheBatchAndTakesThemOldestFirstAsync()
+        {
+            var ids = await EnqueueAsync(30);
+
+            await using var dbContext = fx.GetDbContext();
+            var repository = new TransactionInboundQueueRepository(dbContext);
+
+            var first = await repository.ClaimAsync("node-a", 7, 120);
+            var second = await repository.ClaimAsync("node-b", 7, 120);
+
+            first.Should().HaveCountLessThanOrEqualTo(7);
+            second.Should().HaveCountLessThanOrEqualTo(7);
+            var taken = first.Concat(second).Select(c => c.Id).Where(ids.Contains).ToList();
+
+            taken.Should().Equal(ids.Take(taken.Count));
         }
 
         [Fact]

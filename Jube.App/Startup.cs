@@ -69,6 +69,7 @@ using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
 using Jube.HttpHeaders;
 using Jube.Migrations.Baseline;
+using Jube.Migrations.Maintenance;
 using Jube.ResilientNpgsqlConnection;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Interfaces;
@@ -2256,6 +2257,8 @@ namespace Jube.App
             using var scope = serviceCollection.CreateScope();
             var runner = serviceCollection.GetRequiredService<IMigrationRunner>();
             runner.MigrateUp();
+
+            UnanalysedTableAnalyser.Run(connectionString, log);
         }
 
         private void ConfigureThreadPool(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
