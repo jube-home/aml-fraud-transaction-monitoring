@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '932A0906022FB9BD'
+export const typesHash = 'DD504A593058D1CE'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -9053,6 +9053,15 @@ function d_Jube_Dto_Repository_Preservation_PreservationImportRequestDto(value: 
     password: a[0] ?? null,
     fileName: a[1] ?? null,
     package: a[2] ?? null,
+    skipInvalidProcessDefinitions: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_Preservation_PreservationImportResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    skippedProcessDefinitions: ((v) => many(v, d_Jube_Dto_Repository_Preservation_PreservationSkippedProcessDefinitionDto))(a[0] ?? null),
   }
 }
 
@@ -9072,6 +9081,26 @@ function d_Jube_Dto_Repository_Preservation_PreservationOrphanedUsersDto(value: 
     count: a[0] ?? null,
     names: a[1] ?? null,
     importerStaysActive: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_Preservation_PreservationRefusalDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    message: a[0] ?? null,
+    definitionKey: a[1] ?? null,
+    codes: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_Preservation_PreservationSkippedProcessDefinitionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    definitionKey: a[0] ?? null,
+    versionNumber: a[1] ?? null,
+    codes: a[2] ?? null,
   }
 }
 
@@ -11932,8 +11961,11 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.Preservation.PreservationDiffSideDto': d_Jube_Dto_Repository_Preservation_PreservationDiffSideDto,
   'Jube.Dto.Repository.Preservation.PreservationImportPreviewDto': d_Jube_Dto_Repository_Preservation_PreservationImportPreviewDto,
   'Jube.Dto.Repository.Preservation.PreservationImportRequestDto': d_Jube_Dto_Repository_Preservation_PreservationImportRequestDto,
+  'Jube.Dto.Repository.Preservation.PreservationImportResultDto': d_Jube_Dto_Repository_Preservation_PreservationImportResultDto,
   'Jube.Dto.Repository.Preservation.PreservationImportWarningDto': d_Jube_Dto_Repository_Preservation_PreservationImportWarningDto,
   'Jube.Dto.Repository.Preservation.PreservationOrphanedUsersDto': d_Jube_Dto_Repository_Preservation_PreservationOrphanedUsersDto,
+  'Jube.Dto.Repository.Preservation.PreservationRefusalDto': d_Jube_Dto_Repository_Preservation_PreservationRefusalDto,
+  'Jube.Dto.Repository.Preservation.PreservationSkippedProcessDefinitionDto': d_Jube_Dto_Repository_Preservation_PreservationSkippedProcessDefinitionDto,
   'Jube.Dto.Repository.Preservation.PreservationSummaryDto': d_Jube_Dto_Repository_Preservation_PreservationSummaryDto,
   'Jube.Dto.Repository.Preservation.PreservationSummarySectionDto': d_Jube_Dto_Repository_Preservation_PreservationSummarySectionDto,
   'Jube.Dto.Repository.PreservationSnapshot.PreservationSnapshotDto': d_Jube_Dto_Repository_PreservationSnapshot_PreservationSnapshotDto,

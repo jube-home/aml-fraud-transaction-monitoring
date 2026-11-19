@@ -21,6 +21,7 @@ import {
   type ImportPreview,
   type MoveOptions,
   type OptionKey,
+  type Refusal,
   type Snapshot,
   type Summary,
   type SummarySection,
@@ -41,7 +42,29 @@ export function passwordAcceptable(password: string, summary: Summary | undefine
   return password.length >= (summary?.minimumPasswordLength ?? defaultMinimumPasswordLength)
 }
 
-export const alwaysIncluded = ['models', 'approvals', 'processes']
+export function refusalOf(error: unknown): Refusal | null {
+  const body = (error as { body?: unknown } | null)?.body
+
+  const [message, definitionKey, codes] = Array.isArray(body)
+    ? body
+    : typeof body === 'object' && body !== null
+      ? [
+          (body as Record<string, unknown>).message,
+          (body as Record<string, unknown>).definitionKey,
+          (body as Record<string, unknown>).codes,
+        ]
+      : []
+
+  if (typeof definitionKey !== 'string' || definitionKey === '') return null
+
+  return {
+    message: typeof message === 'string' ? message : '',
+    definitionKey,
+    codes: Array.isArray(codes) ? codes.map(String) : [],
+  }
+}
+
+export const alwaysIncluded = ['models', 'approvals', 'processes', 'graphs']
 
 export function defaultOptions(): MoveOptions {
   return {

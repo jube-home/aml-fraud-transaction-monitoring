@@ -51,6 +51,21 @@ describe('preservationApi package transport', () => {
   )
 })
 
+describe('preservationApi skipping definitions that fail validation', () => {
+  it.each(['previewPackage', 'importPackage'] as const)(
+    '%s leaves the option off unless it is asked for and sends it in the body when it is',
+    async (method) => {
+      const file = new File([new Uint8Array([1])], 'abc.jemp')
+
+      await preservationApi[method](file, 'hunter2-hunter2')
+      await preservationApi[method](file, 'hunter2-hunter2', true)
+
+      expect(useApi.mock.calls[0]![1].body.skipInvalidProcessDefinitions).toBe(false)
+      expect(useApi.mock.calls[1]![1].body.skipInvalidProcessDefinitions).toBe(true)
+    },
+  )
+})
+
 describe('a bytes member on the wire', () => {
   it('encodes as a MessagePack binary value that decodes to the same bytes', () => {
     setWireSchema({

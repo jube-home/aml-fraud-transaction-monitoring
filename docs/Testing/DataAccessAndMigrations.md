@@ -321,13 +321,51 @@ Database.
 |--------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------|
 | `ProcessConfigurationRoundTripsIntoAnotherTenantWithItsReferencesRemappedAsync`            | Fact   | Definitions, versions with their approval history, offers, bindings, hooks and the calendar round trip, with deployment cleared and every case reference remapped. |
 | `AnImportReplacesTheTargetsExistingProcessConfigurationAsync`                              | Fact   | An import removes the target's own definitions, hooks and calendar that the package does not carry.                                      |
-| `AVersionAnInstanceRunsIsNeverDeletedAndTheNewApprovedVersionSupersedesItAsync`            | Fact   | A version a process instance refers to is kept and superseded, and a definition the package omits is retired rather than deleted.        |
+| `AVersionAnInstanceRunsIsNeverDeletedAndTheNewApprovedVersionSupersedesItAsync`            | Fact   | A version a process instance refers to is kept and retired by the clearing step, never deleted, and a definition the package omits is retired rather than deleted. |
 | `RestoringASnapshotPutsTheApprovedVersionBackAndRemovesWhatWasAddedAfterItAsync`           | Fact   | A snapshot restore puts the approved version and the hooks back and removes a version added after it.                                    |
 | `AnImportedApprovedVersionIsDeployedByTheCatalogueReconcilerAsync`                         | Fact   | The catalogue reconciler deploys an imported approved version to the engine and records the new deployment.                              |
 | `APackageFromBeforeProcessesWereCarriedLeavesTheTargetsProcessConfigurationAloneAsync`     | Fact   | A package with no process section leaves the target's process configuration untouched.                                                   |
-| `APackageWithContentTheGuardWouldRefuseIsRefusedBeforeAnythingChangesAsync`                | Theory | A package with a forbidden element, a wrong hash or key, bad content, two approved versions, an unknown status or time zone is refused before any change or snapshot. |
+| `APackageWithContentTheGuardWouldRefuseIsRefusedBeforeAnythingChangesAsync`                | Theory | A package with a forbidden element, a wrong hash or key or bad content is refused naming the definition, and one with two approved versions, an unknown status or time zone is refused as unreadable, before any change or snapshot. |
 | `AFailureWhileImportingProcessConfigurationRollsTheWholeImportBackAsync`                   | Fact   | A failure while inserting process rows rolls back the model changes and every process row of the same import.                            |
 | `TheExportCarriesNoRuntimeProcessDataAsync`                                                | Fact   | A snapshot body holds none of the runtime process data of an instance.                                                                   |
+
+### GraphPreservationTests
+
+`Jube.Test.Preservation.GraphPreservationTests` — 6 tests. Category: Service. Collection: Database.
+
+| Test                                                                                                         | Kind | Verifies                                                                                                                                                              |
+|--------------------------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheExportCarriesTheRegistryItsEdgesAndItsRoleGrantsAsync`                                                   | Fact | The package carries the graph registry with its edges nested, and the role grant on it.                                                                               |
+| `ARegistryRoundTripsIntoAnotherTenantRekeyedAndEveryReferenceResolvesAsync`                                  | Fact | A registry imported into another tenant is re-keyed with its edges, the case workflow and the model graph recall follow the new guid, grants are dropped when no roles travel, and the source is untouched. |
+| `ReimportingIntoTheSameTenantKeepsGuidsSoftDeletesTheOldRowsAndResetsTheBuildOfEventEdgesOnlyAsync`          | Fact | A same tenant import keeps guids, soft deletes the old and the omitted rows under the import id, re-grants the role, and resets the build state of event edges but not of the case edge. |
+| `APackageWithoutAGraphSectionLeavesTheTargetsGraphConfigurationAloneAsync`                                   | Fact | A package from before graphs were carried leaves the target's registries, edges and grants alone.                                                                     |
+| `AGrantOnARegistryOrRoleThePackageDoesNotCarryIsDroppedAsync`                                                | Fact | A grant naming a registry or a role that is not in the package is discarded.                                                                                          |
+| `AFailureAfterTheGraphIsImportedRollsTheGraphAndTheWholeImportBackAsync`                                                 | Fact | A failure after the graph rows are imported rolls back their soft delete and insert and the model changes together.                                                    |
+
+### ProcessPreservationRefusalTests
+
+`Jube.Test.Preservation.ProcessPreservationRefusalTests` — 9 tests. Category: Service. Collection: Database.
+
+| Test                                                                                                   | Kind | Verifies                                                                                                                                         |
+|--------------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| `SkippingInvalidDefinitionsIsOffUnlessTheCallerAsksForIt`                                              | Fact | The request and the library option both default to refusing rather than skipping.                                                                |
+| `ARefusedPackageNamesTheDefinitionAndTheFindingCodeAndLeavesAnAuditRecordAsync`                        | Fact | A refused package names the definition key and the finding code and nothing else, writes an audit record, marks the import as failed with the reason, and changes nothing. |
+| `SkippingInvalidDefinitionsImportsEverythingElseAndListsWhatWasLeftOutAsync`                           | Fact | A failing definition is not imported at all, the offers, bindings and hooks naming it are dropped, everything else imports, and the result and the audit record list it. |
+| `SkippingInvalidDefinitionsReportsNothingWhenNothingFailsAsync`                                        | Fact | The skip option on a clean package reports nothing skipped and imports every definition.                                                         |
+| `TheTargetsProcessConfigurationIsClearedBeforeThePackageIsInsertedAndRestoredIfAnythingFailsAsync`     | Fact | The clearing step is inside the transaction, so a failure after it restores the target's definitions, versions and offers.                       |
+| `TheClearRetiresAVersionAnInstanceRunsAndNeverDeletesItAsync`                                          | Fact | A version a process instance refers to is retired and kept with its content, and its definition stays.                                           |
+| `ThePreviewWarnsWhenAnApprovedVersionRunsAsAUserTheTargetDoesNotHaveAsync`                             | Fact | The preview warns, naming the user, when the run-as user of an approved version is not in the tenant, and does not when the user exists.         |
+| `ThePreviewBlocksOnAFailingDefinitionAndOnlyWarnsWhenTheCallerWillSkipItAsync`                         | Fact | The preview blocks, naming the definition, on a failing definition, and only warns when the caller will skip it.                                 |
+| `ARestoreThatFailsTheGuardSurfacesTheNamedReasonNotAnUnexpectedErrorAsync`                             | Fact | A snapshot restore refused by the guard raises the named reason and an audit record instead of an unexpected error.                              |
+
+### PreservationResourceLocalisationTests
+
+`Jube.Test.Preservation.PreservationResourceLocalisationTests` — 8 test cases (two theories of 4 messages each). Category: Unit.
+
+| Test                                                                 | Kind   | Verifies                                                                                                  |
+|----------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
+| `EachNewMessageExistsInAllNineLanguagesWithTheSamePlaceholders`      | Theory | The run-as warning, the skipped definition warning, the refusal blocker and the refusal message exist in all nine languages, translated, with the same placeholders. |
+| `EachNewMessageFormatsWithItsArgumentsInEveryLanguage`               | Theory | Each of those messages formats with its arguments and shows the definition key in every language.         |
 
 ### PreservationSchemaCoverageTests
 
@@ -787,7 +825,7 @@ never asserted.
 
 | Test                                            | Kind | Verifies                                             |
 |-------------------------------------------------|------|------------------------------------------------------|
-| `EverySectionIsAlwaysPresent`                   | Fact | Every section is always present.                     |
+| `EverySectionIsAlwaysPresent`                   | Fact | Every section, including the graph section, is always present. |
 | `ListsCountTheListsAndTheirValues`              | Fact | Lists count the lists and their values.              |
 | `DictionariesCountTheDictionariesAndTheirPairs` | Fact | Dictionaries count the dictionaries and their pairs. |
 | `ModelsDoNotCountWhatTheOtherSwitchesCarry`     | Fact | Models do not count what the other switches carry.   |

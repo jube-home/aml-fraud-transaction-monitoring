@@ -35,6 +35,9 @@ namespace Jube.Preservation
         private const int MaximumHolidays = 500;
         private const int MaximumHolidayNameLength = 200;
         private const int MinutesInDay = 1440;
+        private const string UnspecifiedFindingCode = "Refused";
+        private const string KeyMismatchCode = "DefinitionKeyMismatch";
+        private const string HashMismatchCode = "ContentHashMismatch";
 
         private static readonly byte[] inspectedStatuses =
         [
@@ -113,11 +116,13 @@ namespace Jube.Preservation
         }
 
         public static ProcessImportPlan Prepare(ProcessPayload payload, int importTenantRegistryId,
-            IProcessDefinitionGuard? processGuard)
+            IProcessDefinitionGuard? processGuard, bool skipInvalidDefinitions = false)
         {
             var definitions = payload.ProcessDefinition?.ToList() ?? [];
             var versions = payload.ProcessDefinitionVersion?.ToList() ?? [];
             var guarded = new Dictionary<int, GuardedDefinition>();
+            var skipped = new List<SkippedProcessDefinition>();
+            var skippedKeys = new HashSet<string>(StringComparer.Ordinal);
 
             var duplicateDefinitions = definitions.GroupBy(g => (g.KindId, g.DefinitionKey)).Any(a => a.Count() > 1);
 
@@ -160,12 +165,13 @@ namespace Jube.Preservation
                             $"Version {version.VersionNumber} of process definition {definition.DefinitionKey} " +
                             "in the package is not valid.");
                     }
+                }
 
-                    if (!inspectedStatuses.Contains(version.StatusId))
-                    {
-                        continue;
-                    }
+                var accepted = new Dictionary<int, GuardedDefinition>();
+                SkippedProcessDefinition? refusal = null;
 
+                foreach (var version in own.Where(w => inspectedStatuses.Contains(w.StatusId)))
+                {
                     if (processGuard is null)
                     {
                         throw Invalid("The process definition guard is not available, so the package cannot be " +
@@ -178,25 +184,52 @@ namespace Jube.Preservation
 
                     if (!result.IsAccepted || result.Definition is null)
                     {
-                        throw Invalid(
-                            $"Version {version.VersionNumber} of process definition {definition.DefinitionKey} " +
-                            "is refused by the process definition guard (" +
-                            string.Join(", ", result.Findings.Where(w => !w.IsWarning).Select(s => s.Code).Distinct()) +
-                            ").");
+                        var codes = result.Findings.Where(w => !w.IsWarning).Select(s => s.Code).Distinct().ToList();
+
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                            codes.Count == 0 ? [UnspecifiedFindingCode] : codes);
+
+                        break;
                     }
 
                     if (!string.Equals(result.Definition.DefinitionKey, definition.DefinitionKey,
-                            StringComparison.Ordinal)
-                        || !string.Equals(result.Definition.ContentHash, version.ContentHash,
                             StringComparison.Ordinal))
                     {
-                        throw Invalid(
-                            $"Version {version.VersionNumber} of process definition {definition.DefinitionKey} " +
-                            "does not match its recorded key and hash.");
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                            [KeyMismatchCode]);
+
+                        break;
                     }
 
-                    guarded[version.Id] = result.Definition;
+                    if (!string.Equals(result.Definition.ContentHash, version.ContentHash, StringComparison.Ordinal))
+                    {
+                        refusal = new SkippedProcessDefinition(Printable(definition.DefinitionKey), version.VersionNumber,
+                            [HashMismatchCode]);
+
+                        break;
+                    }
+
+                    accepted[version.Id] = result.Definition;
                 }
+
+                if (refusal is null)
+                {
+                    foreach (var (id, inspected) in accepted)
+                    {
+                        guarded[id] = inspected;
+                    }
+
+                    continue;
+                }
+
+                if (!skipInvalidDefinitions)
+                {
+                    throw new ProcessDefinitionRefusedException(refusal.DefinitionKey, refusal.VersionNumber,
+                        refusal.Codes);
+                }
+
+                skipped.Add(refusal);
+                skippedKeys.Add(definition.DefinitionKey);
             }
 
             if (versions.Any(a => definitions.All(d => d.Id != a.ProcessDefinitionId)))
@@ -206,19 +239,33 @@ namespace Jube.Preservation
 
             ValidateCalendar(payload);
 
-            return new ProcessImportPlan(guarded, processGuard?.Version ?? 0);
+            return new ProcessImportPlan(guarded, processGuard?.Version ?? 0, skipped, skippedKeys);
+        }
+
+        public async Task ClearAsync(CancellationToken token)
+        {
+            await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+                .ConfigureAwait(false);
+
+            await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+                .ConfigureAwait(false);
+
+            await dbContext.ProcessOffer.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
+                .ConfigureAwait(false);
+
+            await ClearCalendarAsync(token).ConfigureAwait(false);
+            await ClearDefinitionsAsync(token).ConfigureAwait(false);
         }
 
         public async Task ImportAsync(ProcessPayload payload, ProcessImportPlan plan,
             ProcessImportReferences references, CancellationToken token)
         {
-            await ImportDefinitionsAsync(payload, plan, token).ConfigureAwait(false);
-            await ReplaceBindingsOffersAndHooksAsync(payload, references, token).ConfigureAwait(false);
-            await ReplaceCalendarAsync(payload, token).ConfigureAwait(false);
+            await ImportDefinitionsAsync(payload, plan, plan.SkippedKeys, token).ConfigureAwait(false);
+            await InsertBindingsOffersAndHooksAsync(payload, references, plan.SkippedKeys, token).ConfigureAwait(false);
+            await InsertCalendarAsync(payload, token).ConfigureAwait(false);
         }
 
-        private async Task ImportDefinitionsAsync(ProcessPayload payload, ProcessImportPlan plan,
-            CancellationToken token)
+        private async Task ClearDefinitionsAsync(CancellationToken token)
         {
             var definitionRepository = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
             var versionRepository = new ProcessDefinitionVersionRepository(dbContext, userName);
@@ -236,15 +283,45 @@ namespace Jube.Preservation
                     .ToListAsync(token).ConfigureAwait(false))
                 .ToHashSet();
 
+            foreach (var local in localDefinitions)
+            {
+                var versions = localVersions.Where(w => w.ProcessDefinitionId == local.Id).ToList();
+
+                foreach (var gone in versions.Where(w => !versionsInUse.Contains(w.Id)))
+                {
+                    await dbContext.ProcessDefinitionVersion.Where(w => w.Id == gone.Id)
+                        .DeleteAsync(token).ConfigureAwait(false);
+                }
+
+                if (versions.All(a => !versionsInUse.Contains(a.Id)))
+                {
+                    await dbContext.ProcessDefinition.Where(w => w.Id == local.Id).DeleteAsync(token)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    await versionRepository.MarkApprovedVersionsAsync(local.Id, 0,
+                        ProcessDefinitionVersionStatus.Retired, token).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private async Task ImportDefinitionsAsync(ProcessPayload payload, ProcessImportPlan plan,
+            IReadOnlySet<string> skippedKeys, CancellationToken token)
+        {
+            var definitionRepository = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
+            var versionRepository = new ProcessDefinitionVersionRepository(dbContext, userName);
+
+            var localDefinitions = await definitionRepository.ListAsync(token).ConfigureAwait(false);
+            var localVersions = await versionRepository
+                .ListByDefinitionIdsAsync([.. localDefinitions.Select(s => s.Id)], token).ConfigureAwait(false);
+
             var incomingDefinitions = payload.ProcessDefinition?.ToList() ?? [];
             var incomingVersions = payload.ProcessDefinitionVersion?.ToList() ?? [];
-            var carriedKeys = new HashSet<(byte, string)>();
 
-            foreach (var incoming in incomingDefinitions.OrderBy(o => o.KindId).ThenBy(o => o.DefinitionKey,
-                         StringComparer.Ordinal))
+            foreach (var incoming in incomingDefinitions.Where(w => !skippedKeys.Contains(w.DefinitionKey))
+                         .OrderBy(o => o.KindId).ThenBy(o => o.DefinitionKey, StringComparer.Ordinal))
             {
-                carriedKeys.Add((incoming.KindId, incoming.DefinitionKey));
-
                 var local = localDefinitions.FirstOrDefault(f =>
                     f.KindId == incoming.KindId && f.DefinitionKey == incoming.DefinitionKey);
 
@@ -288,15 +365,7 @@ namespace Jube.Preservation
                     }
                 }
 
-                var kept = existing.Where(w => matches.ContainsValue(w) || versionsInUse.Contains(w.Id)).ToList();
-
-                foreach (var gone in existing.Where(w => !kept.Contains(w)))
-                {
-                    await dbContext.ProcessDefinitionVersion.Where(w => w.Id == gone.Id)
-                        .DeleteAsync(token).ConfigureAwait(false);
-                }
-
-                var usedNumbers = kept.Select(s => s.VersionNumber).ToHashSet();
+                var usedNumbers = existing.Select(s => s.VersionNumber).ToHashSet();
                 var approvedId = 0;
 
                 foreach (var version in own)
@@ -365,28 +434,6 @@ namespace Jube.Preservation
                         ProcessDefinitionVersionStatus.Retired, token).ConfigureAwait(false);
                 }
             }
-
-            foreach (var local in localDefinitions.Where(w => !carriedKeys.Contains((w.KindId, w.DefinitionKey))))
-            {
-                var versions = localVersions.Where(w => w.ProcessDefinitionId == local.Id).ToList();
-
-                foreach (var gone in versions.Where(w => !versionsInUse.Contains(w.Id)))
-                {
-                    await dbContext.ProcessDefinitionVersion.Where(w => w.Id == gone.Id)
-                        .DeleteAsync(token).ConfigureAwait(false);
-                }
-
-                if (versions.All(a => !versionsInUse.Contains(a.Id)))
-                {
-                    await dbContext.ProcessDefinition.Where(w => w.Id == local.Id).DeleteAsync(token)
-                        .ConfigureAwait(false);
-                }
-                else
-                {
-                    await versionRepository.MarkApprovedVersionsAsync(local.Id, 0,
-                        ProcessDefinitionVersionStatus.Retired, token).ConfigureAwait(false);
-                }
-            }
         }
 
         private static void CopyLifecycle(ProcessDefinitionVersion from, ProcessDefinitionVersion to,
@@ -421,23 +468,14 @@ namespace Jube.Preservation
             version.DeployedDate = null;
         }
 
-        private async Task ReplaceBindingsOffersAndHooksAsync(ProcessPayload payload,
-            ProcessImportReferences references, CancellationToken token)
+        private async Task InsertBindingsOffersAndHooksAsync(ProcessPayload payload,
+            ProcessImportReferences references, IReadOnlySet<string> skippedKeys, CancellationToken token)
         {
-            await dbContext.ProcessHook.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
-                .ConfigureAwait(false);
-
-            await dbContext.ProcessBinding.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
-                .ConfigureAwait(false);
-
-            await dbContext.ProcessOffer.Where(w => w.TenantRegistryId == tenantRegistryId).DeleteAsync(token)
-                .ConfigureAwait(false);
-
             var bindingRepository = new ProcessBindingRepository(dbContext, tenantRegistryId, userName);
             var hookRepository = new ProcessHookRepository(dbContext, tenantRegistryId, userName);
             var bindingIdMap = new Dictionary<int, int>();
 
-            foreach (var offer in payload.ProcessOffer ?? [])
+            foreach (var offer in (payload.ProcessOffer ?? []).Where(w => !skippedKeys.Contains(w.DefinitionKey)))
             {
                 if (offer.EntityKindId is not (ProcessOfferRepository.StatusKind or ProcessOfferRepository.WorkflowKind)
                     || references.Resolve(offer.EntityKindId, offer.EntityGuid) is not { } entityGuid)
@@ -458,7 +496,7 @@ namespace Jube.Preservation
                 }, token: token).ConfigureAwait(false);
             }
 
-            foreach (var binding in payload.ProcessBinding ?? [])
+            foreach (var binding in (payload.ProcessBinding ?? []).Where(w => !skippedKeys.Contains(w.DefinitionKey)))
             {
                 if (!Enum.IsDefined((ProcessBindingEntityKind)binding.EntityKindId)
                     || references.Resolve(binding.EntityKindId, binding.EntityGuid) is not { } entityGuid)
@@ -474,7 +512,7 @@ namespace Jube.Preservation
                 bindingIdMap[oldId] = (await bindingRepository.InsertAsync(binding, token).ConfigureAwait(false)).Id;
             }
 
-            foreach (var hook in payload.ProcessHook ?? [])
+            foreach (var hook in (payload.ProcessHook ?? []).Where(w => !skippedKeys.Contains(w.DefinitionKey)))
             {
                 if (hook.BindingId is { } oldBindingId)
                 {
@@ -503,7 +541,7 @@ namespace Jube.Preservation
             }
         }
 
-        private async Task ReplaceCalendarAsync(ProcessPayload payload, CancellationToken token)
+        private async Task ClearCalendarAsync(CancellationToken token)
         {
             var existing = await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .Select(s => s.Id).ToListAsync(token).ConfigureAwait(false);
@@ -516,7 +554,10 @@ namespace Jube.Preservation
 
             await dbContext.WorkingCalendar.Where(w => w.TenantRegistryId == tenantRegistryId)
                 .DeleteAsync(token).ConfigureAwait(false);
+        }
 
+        private async Task InsertCalendarAsync(ProcessPayload payload, CancellationToken token)
+        {
             var calendar = payload.WorkingCalendar?.FirstOrDefault();
 
             if (calendar is null)
@@ -593,9 +634,14 @@ namespace Jube.Preservation
             }
         }
 
+        private static string Printable(string value)
+        {
+            return new string([.. value.Select(c => char.IsControl(c) ? ' ' : c)]);
+        }
+
         private static InvalidProcessPreservationException Invalid(string message)
         {
-            var printable = new string([.. message.Select(c => char.IsControl(c) ? ' ' : c)]);
+            var printable = Printable(message);
 
             return new InvalidProcessPreservationException(printable.Length > MaximumMessageLength
                 ? printable[..MaximumMessageLength]

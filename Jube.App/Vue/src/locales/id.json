@@ -2092,6 +2092,7 @@
       "models": "Model dan konfigurasinya",
       "approvals": "Riwayat persetujuan",
       "processes": "Proses, penawaran, dan jam kerja",
+      "graphs": "Graf, tepinya, dan pemberian perannya",
       "always": "Selalu disertakan"
     },
     "summary": {
@@ -2111,6 +2112,11 @@
       "replaces": "Impor mengganti seluruh konfigurasi tenant ini dengan isi paket.",
       "confirm": "Saya memahami bahwa ini mengganti konfigurasi tenant",
       "run": "Impor paket",
+      "skipInvalid": "Lewati definisi yang gagal validasi",
+      "skipInvalidHint": "Definisi proses yang gagal validasi dikecualikan seluruhnya, bahkan sebagai draf, dan semua yang lain diimpor. Nonaktif secara bawaan.",
+      "refused": "Paket ditolak karena definisi proses {key} gagal validasi ({codes}). Tidak ada yang diubah.",
+      "skippedTitle": "Definisi proses yang dilewati karena gagal validasi: {count}.",
+      "skippedItem": "{key} (versi {version}): {codes}",
       "tooLarge": "Paket lebih besar daripada yang diterima server ini. Minta administrator menaikkan PreservationImportMaxBytes atau ekspor lebih sedikit."
     },
     "preview": {

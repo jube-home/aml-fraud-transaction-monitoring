@@ -52,6 +52,15 @@ namespace Jube.Data.Repository
             return dbContext.GraphBuildState.Where(s => s.TenantRegistryId == tenantRegistryId).ToListAsync(token);
         }
 
+        public Task ResetAsync(int tenantRegistryId, IReadOnlyCollection<Guid> graphRegistryEdgeGuids,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphBuildState
+                .Where(s => s.TenantRegistryId == tenantRegistryId
+                            && graphRegistryEdgeGuids.Contains(s.GraphRegistryEdgeGuid))
+                .DeleteAsync(token);
+        }
+
         public Task UpdateAsync(GraphBuildState state, CancellationToken token = default)
         {
             return dbContext.UpdateAsync(state, token: token);

@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>حجم الحزمة أكبر مما يقبله هذا الخادم.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} من إصدارات العمليات المعتمدة تعمل بصفة مستخدم غير موجود في هذا المستأجر ({1}). ستُستورد وتُنشر مع ذلك، لكن مثيلاتها تفشل عند أول مهمة خدمة إلى أن يوجد هذا المستخدم.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>فشل تعريف العملية {0} في التحقق ({1}) وسيتم تخطيه. لن يُستورد أي جزء منه.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>يفشل تعريف العملية {0} في التحقق ({1})، لذلك سيُرفض الاستيراد. صحّحه في المصدر، أو اختر تخطي التعريفات التي تفشل في التحقق.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>رُفضت الحزمة لأن تعريف العملية {0} فشل في التحقق ({1}). لم يتغير أي شيء. صحّح هذا التعريف أو أزله، أو اختر تخطي التعريفات التي تفشل في التحقق، ثم أعد الاستيراد.</value>
+  </data>
 </root>

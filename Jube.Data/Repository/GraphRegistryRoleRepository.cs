@@ -124,5 +124,25 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
         }
+
+        public async Task<IEnumerable<GraphRegistryRole>> GetAllDescAsync(CancellationToken token = default)
+        {
+            return await dbContext.GraphRegistryRole
+                .Where(w => w.GraphRegistry.TenantRegistryId == tenantRegistryId
+                            && (w.Deleted == 0 || w.Deleted == null))
+                .OrderBy(o => o.Id).ToListAsync(token);
+        }
+
+        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance, int importId,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphRegistryRole
+                .Where(d => d.GraphRegistry.TenantRegistryId == tenantRegistryIdOutsideOfInstance
+                            && (d.Deleted == 0 || d.Deleted == null))
+                .Set(s => s.ImportId, importId)
+                .Set(s => s.Deleted, Convert.ToByte(1))
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
+        }
     }
 }

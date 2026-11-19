@@ -2092,6 +2092,7 @@
       "models": "Models and their configuration",
       "approvals": "Approval history",
       "processes": "Processes, offers and working hours",
+      "graphs": "Graphs, their edges and role grants",
       "always": "Always included"
     },
     "summary": {
@@ -2111,6 +2112,11 @@
       "replaces": "Importing replaces the whole of this tenant's configuration with the package.",
       "confirm": "I understand this replaces the tenant's configuration",
       "run": "Import package",
+      "skipInvalid": "Skip definitions that fail validation",
+      "skipInvalidHint": "Process definitions that fail validation are left out entirely, not even as drafts, and everything else is imported. Off by default.",
+      "refused": "The package was refused because process definition {key} failed validation ({codes}). Nothing was changed.",
+      "skippedTitle": "Process definitions skipped because they failed validation: {count}.",
+      "skippedItem": "{key} (version {version}): {codes}",
       "tooLarge": "The package is larger than this server accepts. Ask an administrator to raise PreservationImportMaxBytes or export less."
     },
     "preview": {

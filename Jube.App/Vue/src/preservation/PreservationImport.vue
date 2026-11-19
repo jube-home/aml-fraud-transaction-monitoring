@@ -19,8 +19,8 @@ import {ApiError} from '../api/useApi'
 import {useToasts} from '../stores/toasts'
 import PreservationPreview from './PreservationPreview.vue'
 import {preservationApi} from './api'
-import {canImport} from './state'
-import type {ImportPreview} from './types'
+import {canImport, refusalOf} from './state'
+import type {ImportPreview, Refusal, SkippedDefinition} from './types'
 
 const props = defineProps<{ password: string; acceptable: boolean }>()
 
@@ -35,7 +35,13 @@ const file = ref<File | null>(null)
 const preview = ref<ImportPreview>()
 const confirmed = ref(false)
 const phase = ref<'idle' | 'previewing' | 'importing' | 'done'>('idle')
-const problem = ref<'invalid' | 'forbidden' | 'failed' | 'none-chosen' | 'too-large' | null>(null)
+const problem = ref<
+  'invalid' | 'forbidden' | 'failed' | 'none-chosen' | 'too-large' | 'refused' | null
+>(null)
+const skipInvalid = ref(false)
+const skipId = useId()
+const refusal = ref<Refusal | null>(null)
+const skipped = ref<SkippedDefinition[]>([])
 const input = ref<HTMLInputElement | null>(null)
 
 const ready = computed(() => canImport(preview.value, confirmed.value))
@@ -44,6 +50,8 @@ function reset(): void {
   preview.value = undefined
   confirmed.value = false
   problem.value = null
+  refusal.value = null
+  skipped.value = []
 
   if (phase.value !== 'previewing' && phase.value !== 'importing') phase.value = 'idle'
 }
@@ -58,10 +66,17 @@ watch(
   () => reset(),
 )
 
-function classify(error: unknown): 'invalid' | 'forbidden' | 'failed' | 'too-large' {
+watch(skipInvalid, () => reset())
+
+function classify(error: unknown): 'invalid' | 'forbidden' | 'failed' | 'too-large' | 'refused' {
   if (error instanceof ApiError && error.kind === 'forbidden') return 'forbidden'
   if (error instanceof ApiError && error.status === 413) return 'too-large'
-  if (error instanceof ApiError && error.status === 400) return 'invalid'
+
+  if (error instanceof ApiError && error.status === 400) {
+    refusal.value = refusalOf(error)
+
+    return refusal.value ? 'refused' : 'invalid'
+  }
 
   return 'failed'
 }
@@ -75,10 +90,16 @@ async function runPreview(): Promise<void> {
 
   phase.value = 'previewing'
   problem.value = null
+  refusal.value = null
+  skipped.value = []
   confirmed.value = false
 
   try {
-    preview.value = await preservationApi.previewPackage(file.value, props.password)
+    preview.value = await preservationApi.previewPackage(
+      file.value,
+      props.password,
+      skipInvalid.value,
+    )
     phase.value = 'idle'
   } catch (error) {
     preview.value = undefined
@@ -92,9 +113,11 @@ async function runImport(): Promise<void> {
 
   phase.value = 'importing'
   problem.value = null
+  refusal.value = null
 
   try {
-    await preservationApi.importPackage(file.value, props.password)
+    const result = await preservationApi.importPackage(file.value, props.password, skipInvalid.value)
+    skipped.value = result?.skippedProcessDefinitions ?? []
     phase.value = 'done'
     preview.value = undefined
     confirmed.value = false
@@ -147,6 +170,21 @@ async function runImport(): Promise<void> {
       </button>
     </div>
 
+    <label class="flex items-start gap-3 text-sm" :for="skipId">
+      <input
+        :id="skipId"
+        v-model="skipInvalid"
+        type="checkbox"
+        class="checkbox checkbox-sm mt-0.5"
+        :disabled="phase === 'previewing' || phase === 'importing'"
+        data-testid="import-skip-invalid"
+      />
+      <span class="flex flex-col">
+        <span>{{ t('preservation.import.skipInvalid') }}</span>
+        <span class="text-xs text-secondary">{{ t('preservation.import.skipInvalidHint') }}</span>
+      </span>
+    </label>
+
     <p
       v-if="problem"
       key="problem"
@@ -154,7 +192,13 @@ async function runImport(): Promise<void> {
       class="alert alert-error text-sm"
       data-testid="import-problem"
     >
-      <template v-if="problem === 'invalid'">{{ t('preservation.import.invalid') }}</template>
+      <template v-if="problem === 'refused' && refusal">
+        <span data-testid="import-refused">{{
+            refusal.message ||
+            t('preservation.import.refused', {key: refusal.definitionKey, codes: refusal.codes.join(', ')})
+          }}</span>
+      </template>
+      <template v-else-if="problem === 'invalid'">{{ t('preservation.import.invalid') }}</template>
       <template v-else-if="problem === 'forbidden'">{{
           t('preservation.import.forbidden')
         }}
@@ -179,6 +223,27 @@ async function runImport(): Promise<void> {
     >
       {{ t('preservation.import.doneDetail') }}
     </p>
+
+    <div
+      v-if="phase === 'done' && skipped.length > 0"
+      key="skipped"
+      role="status"
+      class="alert alert-warning flex flex-col items-start gap-1 text-sm"
+      data-testid="import-skipped"
+    >
+      <p class="font-medium">{{ t('preservation.import.skippedTitle', {count: skipped.length}) }}</p>
+      <ul class="list-disc ps-5">
+        <li v-for="item in skipped" :key="item.definitionKey" data-testid="import-skipped-item">
+          {{
+            t('preservation.import.skippedItem', {
+              key: item.definitionKey,
+              version: item.versionNumber,
+              codes: item.codes.join(', '),
+            })
+          }}
+        </li>
+      </ul>
+    </div>
 
     <template v-if="preview">
       <PreservationPreview :preview="preview"/>

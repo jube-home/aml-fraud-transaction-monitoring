@@ -110,6 +110,22 @@ export interface ImportPreview {
   orphanedUsers: OrphanedUsers
 }
 
+export interface SkippedDefinition {
+  definitionKey: string
+  versionNumber: number
+  codes: string[]
+}
+
+export interface ImportResult {
+  skippedProcessDefinitions: SkippedDefinition[]
+}
+
+export interface Refusal {
+  message: string
+  definitionKey: string
+  codes: string[]
+}
+
 export const snapshotSource = {
   preservationPage: 1,
   modelSync: 2,

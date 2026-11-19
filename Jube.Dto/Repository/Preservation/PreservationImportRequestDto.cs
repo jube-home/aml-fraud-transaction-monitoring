@@ -36,5 +36,10 @@ namespace Jube.Dto.Repository.Preservation
         [Description("The raw bytes of the .jemp package: base64 text in a JSON body, a binary value in MessagePack.")]
         [Key(2)]
         public byte[]? Package { get; set; }
+
+        [Description("Skip, rather than refuse the package for, process definitions that fail validation. A skipped " +
+                     "definition is left out entirely, not even as a draft, and everything else is imported. Off by default.")]
+        [Key(3)]
+        public bool SkipInvalidProcessDefinitions { get; set; }
     }
 }

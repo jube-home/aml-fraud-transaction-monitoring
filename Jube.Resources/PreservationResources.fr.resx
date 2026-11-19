@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>Le paquet dépasse la taille acceptée par ce serveur.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} version(s) approuvée(s) de processus s'exécutent sous un utilisateur qui n'existe pas dans ce tenant ({1}). Elles seront tout de même importées et déployées, mais leurs instances échoueront à la première tâche de service tant que cet utilisateur n'existe pas.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>La définition de processus {0} a échoué à la validation ({1}) et sera ignorée. Rien n'en est importé.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>La définition de processus {0} échoue à la validation ({1}), donc l'import serait refusé. Corrigez-la à la source, ou choisissez d'ignorer les définitions qui échouent à la validation.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>Le paquet a été refusé car la définition de processus {0} a échoué à la validation ({1}). Rien n'a été modifié. Corrigez ou retirez cette définition, ou choisissez d'ignorer les définitions qui échouent à la validation, puis relancez l'import.</value>
+  </data>
 </root>

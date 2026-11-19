@@ -53,8 +53,8 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("Import", ImportAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(packageLimit))
-                .Produces((int)HttpStatusCode.OK)
-                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces<PreservationImportResultDto>()
+                .Produces<PreservationRefusalDto>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.RequestEntityTooLarge)
                 .WithName("PreservationImport");
@@ -109,9 +109,8 @@ namespace Jube.App.Endpoints.Repository
                     dtos.Add(new PreservationImportFileDto { FileName = model.FileName ?? string.Empty, Content = stream });
                 }
 
-                await service.ImportAsync(dtos, model.Password, token);
-
-                return TypedResults.Ok();
+                return TypedResults.Ok(await service.ImportAsync(dtos, model.Password,
+                    model.SkipInvalidProcessDefinitions, token));
             }
             catch (NotAuthenticatedException)
             {
@@ -134,6 +133,15 @@ namespace Jube.App.Endpoints.Repository
             catch (NoFileException)
             {
                 return TypedResults.BadRequest();
+            }
+            catch (ProcessDefinitionRefusedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = ex.DefinitionKey,
+                    Codes = [.. ex.FindingCodes]
+                });
             }
             catch (InvalidPreservationFileException)
             {
@@ -198,7 +206,8 @@ namespace Jube.App.Endpoints.Repository
                     dtos.Add(new PreservationImportFileDto { FileName = model.FileName ?? string.Empty, Content = stream });
                 }
 
-                return TypedResults.Ok(await service.ImportPreviewAsync(dtos, model.Password, token));
+                return TypedResults.Ok(await service.ImportPreviewAsync(dtos, model.Password,
+                    model.SkipInvalidProcessDefinitions, token));
             }
             catch (NotAuthenticatedException)
             {

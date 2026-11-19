@@ -70,23 +70,17 @@ namespace Jube.Test.Preservation
 
         public static readonly IReadOnlyDictionary<string, string> OpenGaps = new Dictionary<string, string>
         {
-            ["GraphRegistry"] =
-                "Tenant configuration not carried: a graph configuration. CaseWorkflow.GraphRegistryGuid and " +
-                "EntityAnalysisModelGraphRecall.GraphRegistryGuid ARE carried and so dangle after an import into " +
-                "another environment.",
-            ["GraphRegistryEdge"] =
-                "Tenant configuration not carried: the edge definitions of a graph configuration, which the edge " +
-                "build reads and which runtime edges are keyed to by guid.",
-            ["GraphRegistryRole"] =
-                "Tenant configuration not carried: the role grants on a graph configuration.",
             ["SanctionExemption"] =
-                "Tenant configuration not carried: approved good-guy entries that suppress a sanction match.",
+                "Per environment pending a uniform environment policy (owner, 2026-11-19): approved good-guy entries " +
+                "that suppress a sanction match stay with the analysts of each environment.",
             ["ModelGovernanceRecord"] =
-                "Tenant configuration not carried: the append only governance statement of each model, which feeds " +
-                "the model inventory and model card.",
+                "Per environment pending a uniform environment policy (owner, 2026-11-19): the append only " +
+                "governance statement of each model, which feeds the model inventory and model card, stays with " +
+                "each environment.",
             ["CaseReportProfile"] =
-                "Tenant configuration not carried: how a regulatory report is built for one FIU (template, schemas " +
-                "and code lists), append only and versioned."
+                "Per environment pending a uniform environment policy (owner, 2026-11-19): how a regulatory report " +
+                "is built for one FIU (template, schemas and code lists), append only and versioned, stays with " +
+                "each environment."
         };
 
         private static (Regex, PreservationSchemaDisposition, string) Rule(string pattern,

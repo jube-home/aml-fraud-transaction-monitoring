@@ -112,11 +112,13 @@ namespace Jube.Service.Repository.Preservation
         [Description("Imports an encrypted Jube export package (.jemp) into the caller's own tenant, REPLACING the " +
                      "tenant's existing configuration. The first file supplied is used. Runs in a single " +
                      "transaction; on any failure nothing is changed.")]
-        public async Task ImportAsync(
+        public async Task<PreservationImportResultDto> ImportAsync(
             [Description("The uploaded package file(s); only the first is read.")]
             IReadOnlyList<PreservationImportFileDto> files,
             [Description("The password the package was exported with.")]
             string? password,
+            [Description("Skip, rather than refuse the package for, process definitions that fail validation.")]
+            bool skipInvalidProcessDefinitions = false,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("Preservation", "Import", userName, tenantRegistryId,
@@ -141,9 +143,10 @@ namespace Jube.Service.Repository.Preservation
 
                 var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
 
-                await library.ImportAsync(bytes, new ImportOptions
+                var result = await library.ImportAsync(bytes, new ImportOptions
                 {
                     Password = password,
+                    SkipInvalidProcessDefinitions = skipInvalidProcessDefinitions,
                     MaximumDecompressedBytes = limits.MaximumDecompressedBytes
                 }, token).ConfigureAwait(false);
 
@@ -153,6 +156,28 @@ namespace Jube.Service.Repository.Preservation
 
                 await PreservationSnapshotRetention.RunAsync(dbContext, userName, tenantRegistryId, limits, log,
                     auditLog, serviceChangeBus, token).ConfigureAwait(false);
+
+                if (result.SkippedProcessDefinitions.Count > 0 && auditLog.IsInfoEnabled)
+                {
+                    auditLog.Info(
+                        $"area=Preservation op=Import actor={userName} tenant={tenantRegistryId} " +
+                        "outcome=process-definitions-skipped definitions=" + string.Join("; ",
+                            result.SkippedProcessDefinitions.Select(s =>
+                                $"{s.DefinitionKey} version={s.VersionNumber} codes={string.Join(",", s.Codes)}")));
+                }
+
+                return new PreservationImportResultDto
+                {
+                    SkippedProcessDefinitions =
+                    [
+                        .. result.SkippedProcessDefinitions.Select(s => new PreservationSkippedProcessDefinitionDto
+                        {
+                            DefinitionKey = s.DefinitionKey,
+                            VersionNumber = s.VersionNumber,
+                            Codes = [.. s.Codes]
+                        })
+                    ]
+                };
             }
             catch (ForbiddenException)
             {
@@ -167,6 +192,28 @@ namespace Jube.Service.Repository.Preservation
                 }
 
                 throw;
+            }
+            catch (ProcessDefinitionRefusedException ex)
+            {
+                op.Outcome("process-refused");
+
+                if (auditLog.IsWarnEnabled)
+                {
+                    auditLog.Warn(
+                        $"area=Preservation op=Import actor={userName} tenant={tenantRegistryId} " +
+                        $"outcome=process-refused definition={ex.DefinitionKey} version={ex.VersionNumber} " +
+                        $"codes={string.Join(",", ex.FindingCodes)}");
+                }
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Preservation.Import: process content refused user={userName} reason={ex.Message}");
+                }
+
+                throw new ProcessDefinitionRefusedPreservationException(
+                    string.Format(System.Globalization.CultureInfo.CurrentUICulture,
+                        strings[PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
+                        string.Join(", ", ex.FindingCodes)), ex.DefinitionKey, ex.FindingCodes, ex);
             }
             catch (PackageTooLargeImportException)
             {
@@ -227,6 +274,9 @@ namespace Jube.Service.Repository.Preservation
             IReadOnlyList<PreservationImportFileDto> files,
             [Description("The password the package was exported with.")]
             string? password,
+            [Description("Report, rather than block on, process definitions that fail validation, as the import " +
+                         "would skip them.")]
+            bool skipInvalidProcessDefinitions = false,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("Preservation", "ImportPreview", userName, tenantRegistryId,
@@ -244,7 +294,8 @@ namespace Jube.Service.Repository.Preservation
 
                 var bytes = await ReadBoundedAsync(files[0].Content, token).ConfigureAwait(false);
 
-                var preview = await Comparer().PreviewPackageAsync(bytes, password, token).ConfigureAwait(false);
+                var preview = await Comparer()
+                    .PreviewPackageAsync(bytes, password, skipInvalidProcessDefinitions, token).ConfigureAwait(false);
 
                 op.Rows(preview.Diff.Entries.Count);
 
@@ -270,7 +321,8 @@ namespace Jube.Service.Repository.Preservation
                 op.Outcome("too-large");
                 throw;
             }
-            catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException)
+            catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException
+                                           or InvalidProcessPreservationException)
             {
                 op.Outcome("invalid-file");
 

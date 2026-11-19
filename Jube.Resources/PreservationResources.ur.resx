@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>پیکیج اس سرور کی قبول کردہ حد سے بڑا ہے۔</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} منظور شدہ پروسیس ورژن ایسے صارف کے طور پر چلتے ہیں جو اس ٹیننٹ میں موجود نہیں ({1})۔ وہ پھر بھی درآمد اور تعینات ہوں گے، لیکن جب تک وہ صارف موجود نہ ہو ان کے انسٹینس پہلے سروس ٹاسک پر ناکام ہوں گے۔</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>پروسیس تعریف {0} توثیق میں ناکام رہی ({1}) اور چھوڑ دی جائے گی۔ اس کا کچھ بھی درآمد نہیں ہوگا۔</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>پروسیس تعریف {0} توثیق میں ناکام ہے ({1})، اس لیے درآمد مسترد ہو جائے گی۔ اسے ماخذ میں درست کریں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں۔</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>پیکیج مسترد کر دیا گیا کیونکہ پروسیس تعریف {0} توثیق میں ناکام رہی ({1})۔ کچھ تبدیل نہیں ہوا۔ اس تعریف کو درست کریں یا ہٹائیں، یا توثیق میں ناکام تعریفوں کو چھوڑنے کا انتخاب کریں، اور دوبارہ درآمد کریں۔</value>
+  </data>
 </root>

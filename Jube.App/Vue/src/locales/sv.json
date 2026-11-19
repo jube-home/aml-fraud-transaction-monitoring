@@ -2092,6 +2092,7 @@
       "models": "Modeller och deras konfiguration",
       "approvals": "Godkännandehistorik",
       "processes": "Processer, erbjudanden och arbetstider",
+      "graphs": "Grafer, deras kanter och rolltilldelningar",
       "always": "Ingår alltid"
     },
     "summary": {
@@ -2111,6 +2112,11 @@
       "replaces": "Importen ersätter hela den här tenantens konfiguration med paketet.",
       "confirm": "Jag förstår att detta ersätter tenantens konfiguration",
       "run": "Importera paket",
+      "skipInvalid": "Hoppa över definitioner som inte klarar valideringen",
+      "skipInvalidHint": "Processdefinitioner som inte klarar valideringen utelämnas helt, inte ens som utkast, och allt annat importeras. Av som standard.",
+      "refused": "Paketet avvisades eftersom processdefinitionen {key} inte klarade valideringen ({codes}). Ingenting ändrades.",
+      "skippedTitle": "Processdefinitioner som hoppades över eftersom de inte klarade valideringen: {count}.",
+      "skippedItem": "{key} (version {version}): {codes}",
       "tooLarge": "Paketet är större än vad den här servern accepterar. Be en administratör höja PreservationImportMaxBytes eller exportera mindre."
     },
     "preview": {

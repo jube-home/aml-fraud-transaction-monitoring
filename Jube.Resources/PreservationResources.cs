@@ -26,6 +26,10 @@ namespace Jube.Resources
         public const string WarningOlderFormat = nameof(WarningOlderFormat);
         public const string BlockerRoleRekey = nameof(BlockerRoleRekey);
         public const string BlockerPrivilege = nameof(BlockerPrivilege);
+        public const string WarningRunAsUserMissing = nameof(WarningRunAsUserMissing);
+        public const string WarningProcessDefinitionSkipped = nameof(WarningProcessDefinitionSkipped);
+        public const string BlockerProcessDefinitionRefused = nameof(BlockerProcessDefinitionRefused);
+        public const string ProcessDefinitionRefused = nameof(ProcessDefinitionRefused);
         public const string PackageTooLarge = nameof(PackageTooLarge);
         public const string DiffNeedsSnapshot = nameof(DiffNeedsSnapshot);
         public const string DiffSameSnapshot = nameof(DiffSameSnapshot);

@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>Pakiet jest większy, niż akceptuje ten serwer.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>Zatwierdzone wersje procesów ({0}) działają jako użytkownik, który nie istnieje w tym tenancie ({1}). Zostaną mimo to zaimportowane i wdrożone, ale ich instancje zakończą się błędem przy pierwszym zadaniu usługi, dopóki ten użytkownik nie powstanie.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Definicja procesu {0} nie przeszła walidacji ({1}) i zostanie pominięta. Nic z niej nie zostanie zaimportowane.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Definicja procesu {0} nie przechodzi walidacji ({1}), więc import zostałby odrzucony. Popraw ją w źródle lub wybierz pomijanie definicji, które nie przechodzą walidacji.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>Pakiet został odrzucony, ponieważ definicja procesu {0} nie przeszła walidacji ({1}). Nic nie zostało zmienione. Popraw lub usuń tę definicję albo wybierz pomijanie definicji, które nie przechodzą walidacji, i zaimportuj ponownie.</value>
+  </data>
 </root>

@@ -28,6 +28,7 @@ import {
   formatBytes,
   kindBadge,
   passwordAcceptable,
+  refusalOf,
   sectionOf,
   selectedBytes,
 } from '../state'
@@ -97,6 +98,15 @@ describe('selectedBytes', () => {
     }
 
     expect(selectedBytes(withProcesses, {...defaultOptions(), lists: false, roles: false})).toBe(190)
+  })
+
+  it('always counts the graph configuration', () => {
+    const withGraphs: Summary = {
+      ...summary,
+      sections: [...summary.sections, {key: 'graphs', count: 1, rows: 3, bytes: 40}],
+    }
+
+    expect(selectedBytes(withGraphs, {...defaultOptions(), lists: false, roles: false})).toBe(160)
   })
 
   it('is zero before the summary arrives', () => {
@@ -319,5 +329,28 @@ describe('passwordAcceptable', () => {
   it('assumes twelve until the server has answered', () => {
     expect(passwordAcceptable('elevenchars', undefined)).toBe(false)
     expect(passwordAcceptable('twelve-chars', undefined)).toBe(true)
+  })
+})
+
+describe('refusalOf', () => {
+  it('reads the named reason from an object body', () => {
+    expect(
+      refusalOf({body: {message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed']}}),
+    ).toEqual({message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed']})
+  })
+
+  it('reads the named reason from a positional body', () => {
+    expect(refusalOf({body: ['Refused.', 'pres-review', ['Malformed', 'Empty']]})).toEqual({
+      message: 'Refused.',
+      definitionKey: 'pres-review',
+      codes: ['Malformed', 'Empty'],
+    })
+  })
+
+  it('is null for a bare 400 with no definition named', () => {
+    expect(refusalOf({body: undefined})).toBeNull()
+    expect(refusalOf({body: {message: 'x'}})).toBeNull()
+    expect(refusalOf({body: ['x', '', []]})).toBeNull()
+    expect(refusalOf(null)).toBeNull()
   })
 })

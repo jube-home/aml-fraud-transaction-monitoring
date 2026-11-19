@@ -12,13 +12,22 @@
  */
 
 import {useApi, useApiDownload} from '../api/useApi'
-import type {Diff, ImportPreview, MoveOptions, Snapshot, SnapshotRequest, Summary} from './types'
+import type {
+  Diff,
+  ImportPreview,
+  ImportResult,
+  MoveOptions,
+  Snapshot,
+  SnapshotRequest,
+  Summary,
+} from './types'
 
-async function packageBody(file: File, password: string) {
+async function packageBody(file: File, password: string, skipInvalidProcessDefinitions: boolean) {
   return {
     password,
     fileName: file.name,
     package: new Uint8Array(await file.arrayBuffer()),
+    skipInvalidProcessDefinitions,
   }
 }
 
@@ -51,12 +60,15 @@ export const preservationApi = {
   exportPackage: (options: MoveOptions) =>
     useApiDownload('/api/Preservation/Export', {method: 'POST', body: options}),
 
-  previewPackage: async (file: File, password: string) =>
+  previewPackage: async (file: File, password: string, skipInvalidProcessDefinitions = false) =>
     useApi<ImportPreview>('/api/Preservation/ImportPreview', {
       method: 'POST',
-      body: await packageBody(file, password),
+      body: await packageBody(file, password, skipInvalidProcessDefinitions),
     }),
 
-  importPackage: async (file: File, password: string) =>
-    useApi('/api/Preservation/Import', {method: 'POST', body: await packageBody(file, password)}),
+  importPackage: async (file: File, password: string, skipInvalidProcessDefinitions = false) =>
+    useApi<ImportResult>('/api/Preservation/Import', {
+      method: 'POST',
+      body: await packageBody(file, password, skipInvalidProcessDefinitions),
+    }),
 }

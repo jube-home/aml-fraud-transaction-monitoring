@@ -61,6 +61,7 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("{id:int}/Import", ImportAsync)
                 .Produces<PreservationSnapshotDto>()
                 .Produces((int)HttpStatusCode.NoContent)
+                .Produces<PreservationRefusalDto>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationSnapshotImport");
 
@@ -376,6 +377,15 @@ namespace Jube.App.Endpoints.Repository
             catch (NotFoundException)
             {
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (ProcessDefinitionRefusedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = ex.DefinitionKey,
+                    Codes = [.. ex.FindingCodes]
+                });
             }
             catch (OperationCanceledException)
             {

@@ -2092,6 +2092,7 @@
       "models": "Modèles et leur configuration",
       "approvals": "Historique des approbations",
       "processes": "Processus, offres et horaires de travail",
+      "graphs": "Graphes, leurs arêtes et leurs rôles",
       "always": "Toujours inclus"
     },
     "summary": {
@@ -2111,6 +2112,11 @@
       "replaces": "L'importation remplace l'intégralité de la configuration de ce locataire par celle du package.",
       "confirm": "Je comprends que cela remplace la configuration du locataire",
       "run": "Importer le package",
+      "skipInvalid": "Ignorer les définitions qui échouent à la validation",
+      "skipInvalidHint": "Les définitions de processus qui échouent à la validation sont entièrement exclues, même sous forme de brouillons, et tout le reste est importé. Désactivé par défaut.",
+      "refused": "Le package a été refusé car la définition de processus {key} a échoué à la validation ({codes}). Rien n'a été modifié.",
+      "skippedTitle": "Définitions de processus ignorées car elles ont échoué à la validation : {count}.",
+      "skippedItem": "{key} (version {version}) : {codes}",
       "tooLarge": "Le package dépasse la taille acceptée par ce serveur. Demandez à un administrateur d'augmenter PreservationImportMaxBytes ou exportez moins de données."
     },
     "preview": {

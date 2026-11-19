@@ -57,7 +57,10 @@ namespace Jube.Preservation.Diff
                     Bytes(Array(payload, "EntityApproval"))),
                 new SummarySection("processes", process is null ? 0 : Array(process, "ProcessDefinition").Count,
                     process is null ? 0 : Objects([process]) - 1 - Array(process, "ProcessDefinition").Count,
-                    process is null ? 0 : Bytes([process]))
+                    process is null ? 0 : Bytes([process])),
+                new SummarySection("graphs", Array(payload, "GraphRegistry").Count,
+                    Objects(Array(payload, "GraphRegistry")) - Array(payload, "GraphRegistry").Count,
+                    Bytes(Array(payload, "GraphRegistry")))
             ];
         }
 

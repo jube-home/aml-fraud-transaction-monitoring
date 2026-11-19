@@ -19,8 +19,8 @@ import {meQueryOptions, hasPermission} from '../auth/me'
 import {useToasts} from '../stores/toasts'
 import PreservationPreview from './PreservationPreview.vue'
 import {snapshotApi} from './api'
-import {canImport} from './state'
-import type {ImportPreview} from './types'
+import {canImport, refusalOf} from './state'
+import type {ImportPreview, Refusal} from './types'
 
 const props = defineProps<{ id: number; name: string }>()
 
@@ -38,6 +38,7 @@ const confirmed = ref(false)
 const loading = ref(true)
 const busy = ref(false)
 const problem = ref<'preview' | 'restore' | null>(null)
+const refusal = ref<Refusal | null>(null)
 
 const permitted = computed(() => hasPermission(me.data.value, 63))
 const ready = computed(() => permitted.value && canImport(preview.value, confirmed.value))
@@ -62,13 +63,15 @@ async function restore(): Promise<void> {
 
   busy.value = true
   problem.value = null
+  refusal.value = null
 
   try {
     await snapshotApi.restore(props.id)
     await queryClient.invalidateQueries({queryKey: ['preservation']})
     toasts.success(t('preservation.restore.done'))
     emit('restored')
-  } catch {
+  } catch (error) {
+    refusal.value = refusalOf(error)
     problem.value = 'restore'
   } finally {
     busy.value = false
@@ -111,11 +114,16 @@ watch(() => props.id, load, {immediate: true})
       class="alert alert-error text-sm"
       data-testid="restore-problem"
     >
-      {{
-        problem === 'preview'
-          ? t('preservation.restore.previewFailed')
-          : t('preservation.restore.failed')
-      }}
+      <span v-if="problem === 'restore' && refusal" data-testid="restore-refused">{{
+          refusal.message ||
+          t('preservation.import.refused', {key: refusal.definitionKey, codes: refusal.codes.join(', ')})
+        }}</span>
+      <template v-else>{{
+          problem === 'preview'
+            ? t('preservation.restore.previewFailed')
+            : t('preservation.restore.failed')
+        }}
+      </template>
     </p>
 
     <template v-if="preview">

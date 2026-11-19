@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
+using Jube.Dto.Repository.Preservation;
 using Jube.Dto.Repository.PreservationSnapshot;
 using Jube.Preservation.Models;
 using Jube.Process;
@@ -302,7 +303,8 @@ namespace Jube.Test.Preservation
             var review2 = definitionsAfter.Single(s => s.Definition.DefinitionKey == ProcessPreservationSeed.ReviewKey);
 
             review2.Versions.Single(s => s.Id == inUseId).StatusId.Should()
-                .Be((byte)ProcessDefinitionVersionStatus.Superseded, "an instance still points at it");
+                .Be((byte)ProcessDefinitionVersionStatus.Retired,
+                    "an instance still points at it, so the clear retires it and never deletes it");
 
             review2.Versions.Count(c => c.StatusId == (byte)ProcessDefinitionVersionStatus.Approved).Should()
                 .Be(1);
@@ -423,6 +425,7 @@ namespace Jube.Test.Preservation
             yield return
             [
                 "a script task the guard forbids",
+                ProcessPreservationSeed.ReviewKey,
                 (Action<ProcessPayload>)(p => Tamper(p, v => v.Content = ProcessDocuments.Process(
                     "<bpmn:scriptTask id=\"t\" scriptFormat=\"groovy\"><bpmn:script>1</bpmn:script></bpmn:scriptTask>",
                     ProcessPreservationSeed.ReviewKey)))
@@ -431,18 +434,21 @@ namespace Jube.Test.Preservation
             yield return
             [
                 "a hash that does not match the content",
+                ProcessPreservationSeed.ReviewKey,
                 (Action<ProcessPayload>)(p => Tamper(p, v => v.ContentHash = new string('a', 64)))
             ];
 
             yield return
             [
                 "content that is not xml",
+                ProcessPreservationSeed.ReviewKey,
                 (Action<ProcessPayload>)(p => Tamper(p, v => v.Content = "not a process"))
             ];
 
             yield return
             [
                 "a definition key that is not the process id",
+                "something-else",
                 (Action<ProcessPayload>)(p => p.ProcessDefinition!.Single(s => s.DefinitionKey ==
                                                                               ProcessPreservationSeed.ReviewKey)
                     .DefinitionKey = "something-else")
@@ -451,6 +457,7 @@ namespace Jube.Test.Preservation
             yield return
             [
                 "two approved versions of one definition",
+                null,
                 (Action<ProcessPayload>)(p => p.ProcessDefinitionVersion!.Single(s =>
                     s.StatusId == (byte)ProcessDefinitionVersionStatus.Draft).StatusId =
                     (byte)ProcessDefinitionVersionStatus.Approved)
@@ -459,12 +466,14 @@ namespace Jube.Test.Preservation
             yield return
             [
                 "a status that does not exist",
+                null,
                 (Action<ProcessPayload>)(p => p.ProcessDefinitionVersion!.First().StatusId = 99)
             ];
 
             yield return
             [
                 "a working calendar with an unknown time zone",
+                null,
                 (Action<ProcessPayload>)(p => p.WorkingCalendar!.Single().TimeZoneId = "Mars/Olympus")
             ];
         }
@@ -480,7 +489,7 @@ namespace Jube.Test.Preservation
         [Theory]
         [MemberData(nameof(HostileTampering))]
         public async Task APackageWithContentTheGuardWouldRefuseIsRefusedBeforeAnythingChangesAsync(
-            string description, Action<ProcessPayload> tamper)
+            string description, string? namedKey, Action<ProcessPayload> tamper)
         {
             var source = await SourceAsync("HoS");
             var target = await TargetAsync("HoT");
@@ -494,7 +503,15 @@ namespace Jube.Test.Preservation
 
             var act = () => harness.ImportAsync(target, PreservationHarness.Encrypt(wrapper));
 
-            await act.Should().ThrowAsync<InvalidPreservationFileException>(description);
+            if (namedKey != null)
+            {
+                (await act.Should().ThrowAsync<ProcessDefinitionRefusedPreservationException>(description))
+                    .Which.DefinitionKey.Should().Be(namedKey);
+            }
+            else
+            {
+                await act.Should().ThrowAsync<InvalidPreservationFileException>(description);
+            }
 
             await using var check = fx.GetDbContext();
 

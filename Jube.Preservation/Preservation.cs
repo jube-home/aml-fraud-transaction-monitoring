@@ -125,14 +125,15 @@ namespace Jube.Preservation
             await ApplyWrapperAsync(null,
                 () => JsonConvert.DeserializeObject<Wrapper>(snapshot.Json, BodyJsonSettings)
                       ?? throw new InvalidOperationException("The snapshot body could not be read."),
-                token).ConfigureAwait(false);
+                false, token).ConfigureAwait(false);
 
             return snapshot;
         }
 
-        public Task ImportAsync(byte[] bytes, ImportOptions options, CancellationToken token = default)
+        public Task<ImportResult> ImportAsync(byte[] bytes, ImportOptions options, CancellationToken token = default)
         {
-            return ApplyWrapperAsync(bytes, () => ReadPackage(bytes, options), token);
+            return ApplyWrapperAsync(bytes, () => ReadPackage(bytes, options), options.SkipInvalidProcessDefinitions,
+                token);
         }
 
         private async Task EnsureImportWithinCallersPrivilegeAsync(Wrapper wrapper, int? tenantRegistryId,
@@ -164,8 +165,8 @@ namespace Jube.Preservation
             }
         }
 
-        private async Task ApplyWrapperAsync(byte[]? bytes, Func<Wrapper> read,
-            CancellationToken token = default)
+        private async Task<ImportResult> ApplyWrapperAsync(byte[]? bytes, Func<Wrapper> read,
+            bool skipInvalidProcessDefinitions, CancellationToken token = default)
         {
             var importRepository = new ImportRepository(dbContext, userName);
 
@@ -191,7 +192,8 @@ namespace Jube.Preservation
 
                 var processImportPlan = wrapper.Payload?.Process == null
                     ? null
-                    : ProcessPreservation.Prepare(wrapper.Payload.Process, import.TenantRegistryId, processGuard);
+                    : ProcessPreservation.Prepare(wrapper.Payload.Process, import.TenantRegistryId, processGuard,
+                        skipInvalidProcessDefinitions);
 
                 await SnapshotAsync(BeforeImportOptions, BeforeImportSource, "Before import of " + wrapper.Guid,
                     token).ConfigureAwait(false);
@@ -200,6 +202,12 @@ namespace Jube.Preservation
 
                 await dbContext.ExecuteAsync("select pg_advisory_xact_lock(hashtext(@key))", token,
                     new DataParameter("key", $"PreservationImport|{import.TenantRegistryId}")).ConfigureAwait(false);
+
+                if (wrapper.Payload?.Process != null)
+                {
+                    await new ProcessPreservation(dbContext, import.TenantRegistryId, userName)
+                        .ClearAsync(token).ConfigureAwait(false);
+                }
 
                 var roleRegistryRepository = new RoleRegistryRepository(dbContext, import.TenantRegistryId);
                 var roleRegistryAcrossAllTenants = await roleRegistryRepository.GetAllTenantsAsync(token);
@@ -602,6 +610,15 @@ namespace Jube.Preservation
                 await visualisationRegistryParameterRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(
                     import.TenantRegistryId, import.Id, token);
 
+                var graphPreservation = wrapper.Payload?.GraphRegistry == null
+                    ? null
+                    : new GraphPreservation(dbContext, import.TenantRegistryId);
+
+                if (graphPreservation != null)
+                {
+                    await graphPreservation.ClearAsync(import.Id, token).ConfigureAwait(false);
+                }
+
                 var caseWorkflowRoleRepository = new CaseWorkflowRoleRepository(dbContext, import.TenantRegistryId);
 
                 await caseWorkflowRoleRepository.DeleteByTenantRegistryIdOutsideOfInstanceAsync(import.TenantRegistryId,
@@ -802,6 +819,12 @@ namespace Jube.Preservation
                                 token);
                         }
                     }
+                }
+
+                if (graphPreservation != null)
+                {
+                    await graphPreservation.ImportAsync(wrapper.Payload!.GraphRegistry!, import.Id, token)
+                        .ConfigureAwait(false);
                 }
 
                 var importedEntityAnalysisModelIds = new List<int>();
@@ -1153,6 +1176,12 @@ namespace Jube.Preservation
 
                             entityAnalysisModelGraphRecall.EntityAnalysisModelId = newEntityAnalysisModel.Id;
                             entityAnalysisModelGraphRecall.ImportId = import.Id;
+
+                            if (graphPreservation != null && entityAnalysisModelGraphRecall.GraphRegistryGuid.HasValue)
+                            {
+                                entityAnalysisModelGraphRecall.GraphRegistryGuid =
+                                    graphPreservation.Remap(entityAnalysisModelGraphRecall.GraphRegistryGuid.Value);
+                            }
 
                             if (rekey)
                             {
@@ -1697,6 +1726,12 @@ namespace Jube.Preservation
                                     ? rekeyedVisualisationRegistryGuid
                                     : oldEntityAnalysisModelCaseWorkflow.VisualisationRegistryGuid;
 
+                            if (graphPreservation != null)
+                            {
+                                oldEntityAnalysisModelCaseWorkflow.GraphRegistryGuid =
+                                    graphPreservation.Remap(oldEntityAnalysisModelCaseWorkflow.GraphRegistryGuid);
+                            }
+
                             if (rekey)
                             {
                                 caseWorkflowRekey.TryAdd(oldEntityAnalysisModelCaseWorkflow.Guid, Guid.NewGuid());
@@ -2131,7 +2166,12 @@ namespace Jube.Preservation
 
                     var knownGuids = PackageReferenceGuard.Collect(wrapper.Payload.EntityAnalysisModel,
                         wrapper.Payload.VisualisationRegistry, wrapper.Payload.RoleRegistry,
-                        permissionTable.CaseWorkflowChecklist);
+                        wrapper.Payload.GraphRegistry, permissionTable.CaseWorkflowChecklist);
+
+                    if (graphPreservation != null)
+                    {
+                        knownGuids.UnionWith(graphPreservation.Rekey.Keys);
+                    }
 
                     foreach (var rekeyed in new[]
                              {
@@ -2187,6 +2227,16 @@ namespace Jube.Preservation
                     permissionTable.VisualisationRegistryParameterRole = PackageReferenceGuard.Within(
                         permissionTable.VisualisationRegistryParameterRole, knownGuids,
                         r => r.VisualisationRegistryParameterGuid, r => r.RoleRegistryGuid);
+
+                    permissionTable.GraphRegistryRole = PackageReferenceGuard.Within(
+                        permissionTable.GraphRegistryRole, knownGuids, r => r.GraphRegistryGuid,
+                        r => r.RoleRegistryGuid);
+
+                    if (graphPreservation != null && permissionTable.GraphRegistryRole != null)
+                    {
+                        await graphPreservation.ImportRolesAsync(permissionTable.GraphRegistryRole, roleRegistryRekey,
+                            import.Id, token).ConfigureAwait(false);
+                    }
 
                     permissionTable.EntityAnalysisModelRole = PackageReferenceGuard.Within(
                         permissionTable.EntityAnalysisModelRole, knownGuids, r => r.EntityAnalysisModelGuid,
@@ -2582,6 +2632,10 @@ namespace Jube.Preservation
                 import.ExportVersion = wrapper.Version;
 
                 await importRepository.UpdateAsync(import, token);
+
+                return processImportPlan is null
+                    ? ImportResult.Empty
+                    : new ImportResult { SkippedProcessDefinitions = processImportPlan.Skipped };
             }
             catch (Exception ex)
             {
@@ -2658,6 +2712,15 @@ namespace Jube.Preservation
         public static string PayloadJson(Payload payload)
         {
             return JsonConvert.SerializeObject(payload, Formatting.None, BodyJsonSettings);
+        }
+
+        public IReadOnlyList<SkippedProcessDefinition> InspectProcess(Payload payload, int tenantRegistryId,
+            bool skipInvalidProcessDefinitions)
+        {
+            return payload.Process == null
+                ? []
+                : ProcessPreservation.Prepare(payload.Process, tenantRegistryId, processGuard,
+                    skipInvalidProcessDefinitions).Skipped;
         }
 
         public Wrapper ReadPackage(byte[] bytes, ImportOptions options)
@@ -3402,6 +3465,12 @@ namespace Jube.Preservation
                 payload.EntityPermission.VisualisationRegistryDatasourceRole =
                     await visualisationRegistryDatasourceRole.GetAllDescAsync(token);
             }
+
+            payload.GraphRegistry = await GraphPreservation.ExportAsync(dbContext, tenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            payload.EntityPermission.GraphRegistryRole = await GraphPreservation
+                .ExportRolesAsync(dbContext, tenantRegistryId, token).ConfigureAwait(false);
 
             payload.Process = await new ProcessPreservation(dbContext, tenantRegistryId, userName)
                 .ExportAsync(token).ConfigureAwait(false);

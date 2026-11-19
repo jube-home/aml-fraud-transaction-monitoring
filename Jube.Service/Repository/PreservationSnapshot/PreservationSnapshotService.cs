@@ -462,6 +462,11 @@ namespace Jube.Service.Repository.PreservationSnapshot
             {
                 throw;
             }
+            catch (ProcessDefinitionRefusedPreservationException)
+            {
+                op.Outcome("process-refused");
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -601,6 +606,11 @@ namespace Jube.Service.Repository.PreservationSnapshot
                 op.Outcome("notfound");
                 throw;
             }
+            catch (ProcessDefinitionRefusedPreservationException)
+            {
+                op.Outcome("process-refused");
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -695,6 +705,26 @@ namespace Jube.Service.Repository.PreservationSnapshot
             catch (KeyNotFoundException ex)
             {
                 throw new NotFoundException("The snapshot was not found.", ex);
+            }
+            catch (Jube.Preservation.Exceptions.ProcessDefinitionRefusedException ex)
+            {
+                if (auditLog.IsWarnEnabled)
+                {
+                    auditLog.Warn(
+                        $"area=PreservationSnapshot op=Restore actor={userName} tenant={tenantRegistryId} " +
+                        $"outcome=process-refused definition={ex.DefinitionKey} version={ex.VersionNumber} " +
+                        $"codes={string.Join(",", ex.FindingCodes)}");
+                }
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Snapshot restore: process content refused user={userName} reason={ex.Message}");
+                }
+
+                throw new ProcessDefinitionRefusedPreservationException(
+                    string.Format(System.Globalization.CultureInfo.CurrentUICulture,
+                        strings[PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
+                        string.Join(", ", ex.FindingCodes)), ex.DefinitionKey, ex.FindingCodes, ex);
             }
             catch (Jube.Preservation.Exceptions.PrivilegeEscalationImportException)
             {

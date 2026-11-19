@@ -45,6 +45,11 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
+        public Task<List<GraphRegistry>> GetAllTenantsAsync(CancellationToken token = default)
+        {
+            return dbContext.GraphRegistry.Where(w => w.Deleted == null || w.Deleted == 0).ToListAsync(token);
+        }
+
         public Task<GraphRegistry> GetByNameAsync(string name, CancellationToken token = default)
         {
             return dbContext.GraphRegistry.FirstOrDefaultAsync(f =>
@@ -224,6 +229,18 @@ namespace Jube.Data.Repository
             record.DeletedDate = DateTime.UtcNow;
             record.Deleted = 1;
             await dbContext.UpdateAsync(record, token: token);
+        }
+
+        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance, int importId,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphRegistry
+                .Where(d => d.TenantRegistryId == tenantRegistryIdOutsideOfInstance
+                            && (d.Deleted == 0 || d.Deleted == null))
+                .Set(s => s.ImportId, importId)
+                .Set(s => s.Deleted, Convert.ToByte(1))
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
         }
     }
 }

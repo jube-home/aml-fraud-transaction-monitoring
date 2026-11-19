@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>पैकेज इस सर्वर द्वारा स्वीकार किए जाने से बड़ा है।</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} स्वीकृत प्रोसेस संस्करण ऐसे उपयोगकर्ता के रूप में चलते हैं जो इस टेनेंट में मौजूद नहीं है ({1})। वे फिर भी आयात और तैनात होंगे, लेकिन जब तक वह उपयोगकर्ता मौजूद नहीं होता, उनके इंस्टेंस पहले सर्विस टास्क पर विफल होंगे।</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>प्रोसेस परिभाषा {0} सत्यापन में विफल रही ({1}) और छोड़ दी जाएगी। उसका कुछ भी आयात नहीं होगा।</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>प्रोसेस परिभाषा {0} सत्यापन में विफल है ({1}), इसलिए आयात अस्वीकृत हो जाएगा। इसे स्रोत में ठीक करें, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें।</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>पैकेज अस्वीकृत किया गया क्योंकि प्रोसेस परिभाषा {0} सत्यापन में विफल रही ({1})। कुछ भी नहीं बदला गया। उस परिभाषा को ठीक करें या हटाएँ, या सत्यापन में विफल परिभाषाओं को छोड़ने का विकल्प चुनें, और फिर से आयात करें।</value>
+  </data>
 </root>

@@ -45,5 +45,6 @@ namespace Jube.Preservation.Models
         [Key(13)] public IEnumerable<CaseWorkflowReleaseHook>? CaseWorkflowReleaseHook { get; set; }
         [Key(14)] public IEnumerable<CaseWorkflowChecklist>? CaseWorkflowChecklist { get; set; }
         [Key(15)] public IEnumerable<CaseWorkflowChecklistItem>? CaseWorkflowChecklistItem { get; set; }
+        [Key(16)] public IEnumerable<GraphRegistryRole>? GraphRegistryRole { get; set; }
     }
 }

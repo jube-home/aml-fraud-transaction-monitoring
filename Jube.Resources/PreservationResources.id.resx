@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>Paket lebih besar daripada yang diterima server ini.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} versi proses yang disetujui berjalan sebagai pengguna yang tidak ada di tenant ini ({1}). Versi tersebut tetap diimpor dan diterapkan, tetapi instansnya gagal pada tugas layanan pertama sampai pengguna itu ada.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Definisi proses {0} gagal validasi ({1}) dan akan dilewati. Tidak ada bagian darinya yang diimpor.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Definisi proses {0} gagal validasi ({1}), sehingga impor akan ditolak. Perbaiki di sumbernya, atau pilih untuk melewati definisi yang gagal validasi.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>Paket ditolak karena definisi proses {0} gagal validasi ({1}). Tidak ada yang diubah. Perbaiki atau hapus definisi itu, atau pilih untuk melewati definisi yang gagal validasi, lalu impor lagi.</value>
+  </data>
 </root>

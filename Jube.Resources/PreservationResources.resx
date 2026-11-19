@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>The package is larger than this server accepts.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} approved process version(s) run as a user who does not exist in this tenant ({1}). They will still import and deploy, but their instances fail at the first service task until that user exists.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Process definition {0} failed validation ({1}) and will be skipped. Nothing of it is imported.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Process definition {0} fails validation ({1}), so the import would be refused. Correct it in the source, or choose to skip definitions that fail validation.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>The package was refused because process definition {0} failed validation ({1}). Nothing was changed. Correct or remove that definition, or choose to skip definitions that fail validation, and import again.</value>
+  </data>
 </root>

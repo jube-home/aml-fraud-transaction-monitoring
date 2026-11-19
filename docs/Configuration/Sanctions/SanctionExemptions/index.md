@@ -31,7 +31,7 @@ An exemption weakens a control, henceforth it needs two people. Someone holding 
 
 To carry the example through: an analyst holding permission 29 requests an exemption for the screened name Ivan Petrov against reference 12345 of source 1, and the exemption is created as Pending approval, during which Ivan Petrov continues to match as before. A second person holding permission 44 approves it, whereupon it is Approved, and within a minute a transaction in the name of Ivan Petrov no longer counts entry 12345 among its matches; where that was the only match, the sanction check has no value for the transaction at all. Should the same analyst attempt the approval, it is refused. Upon the ExpiryDate passing, or the exemption being retracted, the match returns.
 
-An exemption is a single row with its decision, and has no version history beyond that. Exemptions are not carried by Preservation between environments, and are not available to the AI agent tools.
+An exemption is a single row with its decision, and has no version history beyond that. Exemptions are not carried by Preservation between environments, and stay per environment pending a uniform environment policy (owner, 2026-11-19). They are not available to the AI agent tools.
 
 ## How it takes effect
 

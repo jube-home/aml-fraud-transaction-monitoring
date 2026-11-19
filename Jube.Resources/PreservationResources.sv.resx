@@ -78,4 +78,16 @@
     <data name="PackageTooLarge" xml:space="preserve">
     <value>Paketet är större än vad den här servern accepterar.</value>
   </data>
+  <data name="WarningRunAsUserMissing" xml:space="preserve">
+    <value>{0} godkända processversioner körs som en användare som inte finns i den här tenanten ({1}). De importeras och distribueras ändå, men deras instanser misslyckas vid den första tjänsteuppgiften tills användaren finns.</value>
+  </data>
+  <data name="WarningProcessDefinitionSkipped" xml:space="preserve">
+    <value>Processdefinitionen {0} klarade inte valideringen ({1}) och hoppas över. Ingenting av den importeras.</value>
+  </data>
+  <data name="BlockerProcessDefinitionRefused" xml:space="preserve">
+    <value>Processdefinitionen {0} klarar inte valideringen ({1}), så importen skulle avvisas. Rätta den i källan eller välj att hoppa över definitioner som inte klarar valideringen.</value>
+  </data>
+  <data name="ProcessDefinitionRefused" xml:space="preserve">
+    <value>Paketet avvisades eftersom processdefinitionen {0} inte klarade valideringen ({1}). Ingenting ändrades. Rätta eller ta bort definitionen, eller välj att hoppa över definitioner som inte klarar valideringen, och importera igen.</value>
+  </data>
 </root>

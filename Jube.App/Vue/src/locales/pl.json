@@ -2092,6 +2092,7 @@
       "models": "Modele i ich konfiguracja",
       "approvals": "Historia zatwierdzeń",
       "processes": "Procesy, oferty i godziny pracy",
+      "graphs": "Grafy, ich krawędzie i przypisane role",
       "always": "Zawsze dołączane"
     },
     "summary": {
@@ -2111,6 +2112,11 @@
       "replaces": "Import zastępuje całą konfigurację tego najemcy konfiguracją z pakietu.",
       "confirm": "Rozumiem, że to zastępuje konfigurację najemcy",
       "run": "Importuj pakiet",
+      "skipInvalid": "Pomiń definicje, które nie przechodzą walidacji",
+      "skipInvalidHint": "Definicje procesów, które nie przechodzą walidacji, są całkowicie pomijane, nawet jako wersje robocze, a cała reszta jest importowana. Domyślnie wyłączone.",
+      "refused": "Pakiet został odrzucony, ponieważ definicja procesu {key} nie przeszła walidacji ({codes}). Nic nie zostało zmienione.",
+      "skippedTitle": "Definicje procesów pominięte, ponieważ nie przeszły walidacji: {count}.",
+      "skippedItem": "{key} (wersja {version}): {codes}",
       "tooLarge": "Pakiet jest większy, niż akceptuje ten serwer. Poproś administratora o zwiększenie PreservationImportMaxBytes lub wyeksportuj mniej danych."
     },
     "preview": {

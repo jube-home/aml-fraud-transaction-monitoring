@@ -28,6 +28,7 @@ using Jube.Service.Repository.PreservationSnapshot;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using log4net;
 using MessagePack;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -159,15 +160,28 @@ namespace Jube.Test.Preservation
             return (await service.ExportAsync(options)).EncryptedBytes;
         }
 
-        public async Task ImportAsync(PreservationTenant tenant, byte[] bytes, CancellationToken token = default,
-            IServiceChangeBus? bus = null)
+        public async Task<PreservationImportResultDto> ImportAsync(PreservationTenant tenant, byte[] bytes,
+            CancellationToken token = default, IServiceChangeBus? bus = null,
+            bool skipInvalidProcessDefinitions = false, ILog? auditLog = null)
         {
             await using var dbContext = Fixture.GetDbContext();
-            var service = await BuildServiceAsync(dbContext, tenant.UserName, bus);
+            var service = await BuildServiceAsync(dbContext, tenant.UserName, bus, auditLog);
             await using var stream = new MemoryStream(bytes);
 
-            await service.ImportAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
-                Password, token);
+            return await service.ImportAsync([new PreservationImportFileDto { FileName = "x.jemp", Content = stream }],
+                Password, skipInvalidProcessDefinitions, token);
+        }
+
+        public async Task<PreservationImportPreviewDto> PreviewAsync(PreservationTenant tenant, byte[] bytes,
+            bool skipInvalidProcessDefinitions = false)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, tenant.UserName);
+            await using var stream = new MemoryStream(bytes);
+
+            return await service.ImportPreviewAsync(
+                [new PreservationImportFileDto { FileName = "x.jemp", Content = stream }], Password,
+                skipInvalidProcessDefinitions);
         }
 
         public async Task<string> SnapshotBodyAsync(PreservationTenant tenant, PreservationSnapshotRequestDto request)
@@ -183,17 +197,17 @@ namespace Jube.Test.Preservation
         }
 
         public static Task<PreservationSnapshotService> BuildSnapshotServiceAsync(DbContext dbContext,
-            string userName)
+            string userName, ILog? auditLog = null)
         {
             return PreservationSnapshotService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
-                new NullServiceChangeBus());
+                new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         public static Task<PreservationService> BuildServiceAsync(DbContext dbContext, string userName,
-            IServiceChangeBus? bus = null)
+            IServiceChangeBus? bus = null, ILog? auditLog = null)
         {
             return PreservationService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
-                bus ?? new NullServiceChangeBus(), TestLog.NoOp);
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         public static async Task<string> LiveJsonAsync(DbContext dbContext, string userName,

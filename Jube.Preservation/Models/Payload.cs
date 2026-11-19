@@ -33,5 +33,6 @@ namespace Jube.Preservation.Models
         [Key(6)] public IEnumerable<ExhaustiveInstanceJsonExport>? ExhaustiveInstanceJson { get; set; }
         [Key(7)] public IEnumerable<EntityApproval>? EntityApproval { get; set; }
         [Key(8)] public ProcessPayload? Process { get; set; }
+        [Key(9)] public IEnumerable<GraphRegistry>? GraphRegistry { get; set; }
     }
 }

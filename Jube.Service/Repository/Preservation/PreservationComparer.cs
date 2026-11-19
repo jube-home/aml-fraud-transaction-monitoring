@@ -15,10 +15,13 @@
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.Preservation;
 using Jube.Preservation.Diff;
+using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
 using Jube.Resources;
+using Jube.Service.Process;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
@@ -111,19 +114,43 @@ namespace Jube.Service.Repository.Preservation
                 .ConfigureAwait(false);
         }
 
-        internal Task<PreservationImportPreviewDto> PreviewPackageAsync(byte[] bytes, string? password,
-            CancellationToken token)
+        internal async Task<PreservationImportPreviewDto> PreviewPackageAsync(byte[] bytes, string? password,
+            bool skipInvalidProcessDefinitions, CancellationToken token)
         {
-            var library = new Library(dbContext, userName);
+            var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
             var package = library.ReadPackage(bytes,
                 new ImportOptions { Password = password, MaximumDecompressedBytes = maximumDecompressedBytes });
             var payload = package.Payload is null
                 ? []
                 : JObject.Parse(Library.PayloadJson(package.Payload));
 
-            return PreviewAsync(PreservationDiffKind.PackageImportPreview,
+            var preview = await PreviewAsync(PreservationDiffKind.PackageImportPreview,
                 new PreservationDiffSideDto { Label = package.Guid.ToString() }, payload, package.Version,
-                package.Guid, null, token);
+                package.Guid, null, token).ConfigureAwait(false);
+
+            if (package.Payload is null)
+            {
+                return preview;
+            }
+
+            try
+            {
+                foreach (var skipped in library.InspectProcess(package.Payload, tenantRegistryId,
+                             skipInvalidProcessDefinitions))
+                {
+                    preview.Warnings.Add(Warning("ProcessDefinitionSkipped",
+                        PreservationResources.WarningProcessDefinitionSkipped, skipped.DefinitionKey,
+                        string.Join(", ", skipped.Codes)));
+                }
+            }
+            catch (ProcessDefinitionRefusedException ex)
+            {
+                preview.Blockers.Add(Warning("ProcessDefinitionRefused",
+                    PreservationResources.BlockerProcessDefinitionRefused, ex.DefinitionKey,
+                    string.Join(", ", ex.FindingCodes)));
+            }
+
+            return preview;
         }
 
         private async Task<PreservationImportPreviewDto> PreviewAsync(PreservationDiffKind kind,
@@ -187,6 +214,15 @@ namespace Jube.Service.Repository.Preservation
             }
 
             var users = await TenantUsersAsync(token).ConfigureAwait(false);
+
+            var missingRunAs = RunAsUsersMissing(payload, users);
+
+            if (missingRunAs.Versions > 0)
+            {
+                preview.Warnings.Add(Warning("RunAsUserMissing", PreservationResources.WarningRunAsUserMissing,
+                    missingRunAs.Versions, string.Join(", ", missingRunAs.Names)));
+            }
+
             var orphaned = users.Where(u => !incomingRoles.Contains(u.RoleRegistryGuid)).ToList();
 
             preview.OrphanedUsers = new PreservationOrphanedUsersDto
@@ -206,6 +242,21 @@ namespace Jube.Service.Repository.Preservation
             {
                 preview.Blockers.Add(Warning("Privilege", PreservationResources.BlockerPrivilege));
             }
+        }
+
+        private static (int Versions, List<string> Names) RunAsUsersMissing(JObject payload, List<UserRow> users)
+        {
+            var known = users.Select(s => s.Name).ToHashSet(StringComparer.Ordinal);
+
+            var missing = (payload["Process"]?["ProcessDefinitionVersion"] as JArray ?? [])
+                .Where(w => (int?)w["StatusId"] == (int)ProcessDefinitionVersionStatus.Approved)
+                .Select(s => (string?)s["RunAsUser"])
+                .Where(w => !string.IsNullOrEmpty(w) && !known.Contains(w))
+                .Select(s => s!)
+                .ToList();
+
+            return (missing.Count, [.. missing.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+                .Take(OrphanNamesShown)]);
         }
 
         private async Task<bool> ImportWouldExceedCallerPrivilegeAsync(JObject payload, CancellationToken token)
