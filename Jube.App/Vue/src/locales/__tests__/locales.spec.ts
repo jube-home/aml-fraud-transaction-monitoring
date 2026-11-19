@@ -148,6 +148,11 @@ describe('locale files', () => {
       'editor.variableIssue.',
       'editor.tools.sources.',
       'editor.tools.types.',
+      'askJoobySettings.categories.',
+      'askJoobySettings.sources.',
+      'askJoobySettings.notes.',
+      'askJoobySettings.issues.',
+      'askJoobySettings.actions.',
     ]
 
     const unused = english.keys.filter(

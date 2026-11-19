@@ -352,7 +352,8 @@ namespace Jube.App.Endpoints
             {
                 var service = await AskJoobyChatAuditService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token, analysisChatClient, embeddingGenerator,
-                    ragReranker, dynamicEnvironment);
+                    ragReranker, dynamicEnvironment,
+                    httpContext.RequestServices.GetService<Jube.AskJooby.Settings.Interfaces.IAskJoobySettings>());
 
                 var (zip, fileName) = await service.GenerateAsync(id, token);
 

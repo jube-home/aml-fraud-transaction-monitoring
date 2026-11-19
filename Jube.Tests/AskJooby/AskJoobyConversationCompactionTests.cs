@@ -69,6 +69,7 @@ namespace Jube.Test.AskJooby
                     .Select(w => w.Id).ToListAsync();
 
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
+                await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
 
                 await dbContext.AskJoobyRun

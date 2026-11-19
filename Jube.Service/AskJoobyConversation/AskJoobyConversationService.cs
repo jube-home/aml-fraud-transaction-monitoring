@@ -40,6 +40,7 @@ using Jube.AskJooby.Rag;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Routing;
 using Jube.AskJooby.Routing.Interfaces;
+using Jube.AskJooby.Settings;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Interfaces;
 using Jube.AskJooby.Security.Models;
@@ -241,6 +242,7 @@ namespace Jube.Service.AskJoobyConversation
         private readonly AskJoobyToolCallRepository toolCallRepository;
         private readonly ITurnActivityLedger turnActivity;
         private readonly string userName;
+        private readonly AskJoobySettingsSnapshot settings;
         private readonly IChatClient validationChatClient;
         private readonly double validationRagMinScore;
         private readonly float? validationTemperature;
@@ -265,6 +267,7 @@ namespace Jube.Service.AskJoobyConversation
             double validationRagMinScore, float? temperature, float? validationTemperature,
             int maxFanOut, string? connectionString, IStringLocalizerFactory stringLocalizerFactory,
             bool serviceToolsReadOnly, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment,
+            AskJoobySettingsSnapshot settings,
             int maxConcurrentToolCalls, IRagReranker? ragReranker, double memoryDecayHalfLifeDays = 30,
             IAgentGuidanceExchange? guidanceExchange = null,
             IAskJoobyTurnTracker? turnTracker = null,
@@ -289,52 +292,20 @@ namespace Jube.Service.AskJoobyConversation
             this.serviceToolsReadOnly = serviceToolsReadOnly;
             this.dynamicEnvironment = dynamicEnvironment;
 
-            var budget = long.TryParse(dynamicEnvironment?.AppSettings("AskJoobyTurnTokenBudget"),
-                out var parsedBudget)
-                ? parsedBudget
-                : 0;
+            this.settings = settings;
 
-            var cachedWeight = double.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyCachedTokenBudgetWeight"),
-                NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedWeight)
-                ? parsedWeight
-                : 1.0;
+            var budget = settings.Whole("AskJoobyTurnTokenBudget");
+            var cachedWeight = settings.Real("AskJoobyCachedTokenBudgetWeight");
 
             tokenBudget = budget > 0 ? new TokenBudget(budget, cachedInputWeight: cachedWeight) : null;
 
             this.ragReranker = ragReranker;
 
-            ragCandidateCount = int.TryParse(
-                                    dynamicEnvironment?.AppSettings("AskJoobyRagCandidateCount"),
-                                    out var parsedCandidates)
-                                && parsedCandidates > 0
-                ? parsedCandidates
-                : 0;
-
-            ragMaxCandidateCharacters = int.TryParse(
-                                            dynamicEnvironment?.AppSettings("AskJoobyRagMaxCandidateCharacters"),
-                                            out var parsedMaxCandidateCharacters)
-                                        && parsedMaxCandidateCharacters > 0
-                ? parsedMaxCandidateCharacters
-                : 9000;
-
-            promotionBudgetCharacters = int.TryParse(
-                                            dynamicEnvironment?.AppSettings("AskJoobyRagPromotionBudgetCharacters"),
-                                            out var parsedBudgetChars)
-                                        && parsedBudgetChars > 0
-                ? parsedBudgetChars
-                : 0;
-
-            rerankMinScore = double.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyRerankerMinScore"),
-                NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedRerankMinScore)
-                ? parsedRerankMinScore
-                : 0;
-
-            agentTokenBudget = long.TryParse(dynamicEnvironment?.AppSettings("AskJoobyAgentTokenBudget"),
-                out var parsedAgentBudget) && parsedAgentBudget > 0
-                ? parsedAgentBudget
-                : 0;
+            ragCandidateCount = settings.Int32("AskJoobyRagCandidateCount");
+            ragMaxCandidateCharacters = settings.Int32("AskJoobyRagMaxCandidateCharacters");
+            promotionBudgetCharacters = settings.Int32("AskJoobyRagPromotionBudgetCharacters");
+            rerankMinScore = settings.Real("AskJoobyRerankerMinScore");
+            agentTokenBudget = settings.Whole("AskJoobyAgentTokenBudget");
 
             turnActivity = new TurnActivityLedger(tokenBudget);
             this.maxConcurrentToolCalls = maxConcurrentToolCalls;
@@ -391,107 +362,42 @@ namespace Jube.Service.AskJoobyConversation
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
-        private bool WorkerEnableThinking =>
-            "True".Equals(dynamicEnvironment?.AppSettings("AskJoobyEnableThinking"),
-                StringComparison.OrdinalIgnoreCase);
+        private bool WorkerEnableThinking => settings.Flag("AskJoobyEnableThinking");
 
-        private int WorkerThinkingEffort =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyThinkingEffort"), out var effort)
-            && effort is >= 0 and <= 3
-                ? effort
-                : 1;
+        private int WorkerThinkingEffort => settings.Int32("AskJoobyThinkingEffort");
 
-        private bool ValidationEnableThinking =>
-            "True".Equals(dynamicEnvironment?.AppSettings("AskJoobyValidationEnableThinking"),
-                StringComparison.OrdinalIgnoreCase);
+        private bool ValidationEnableThinking => settings.Flag("AskJoobyValidationEnableThinking");
 
-        private bool DisableThinkingExplicitly =>
-            !"False".Equals(dynamicEnvironment?.AppSettings("AskJoobyThinkingDisableExplicitly"),
-                StringComparison.OrdinalIgnoreCase);
+        private bool DisableThinkingExplicitly => settings.Flag("AskJoobyThinkingDisableExplicitly");
 
-        private int? MaxOutputTokens
-        {
-            get
-            {
-                var configured = int.TryParse(
-                    dynamicEnvironment?.AppSettings("AskJoobyMaxOutputTokens"), out var parsed)
-                    ? parsed
-                    : 0;
+        private int? MaxOutputTokens => settings.Int32("AskJoobyMaxOutputTokens");
 
-                return configured > 0 ? configured : null;
-            }
-        }
+        private bool ShowPromptCacheShare => settings.Flag("AskJoobyShowPromptCacheShare");
 
-        private bool ShowPromptCacheShare =>
-            "True".Equals(dynamicEnvironment?.AppSettings("AskJoobyShowPromptCacheShare"),
-                StringComparison.OrdinalIgnoreCase);
+        private bool EnableAskJoobyCostBanner => settings.Flag("EnableAskJoobyCostBanner");
 
-        private bool EnableAskJoobyCostBanner =>
-            "True".Equals(dynamicEnvironment?.AppSettings("EnableAskJoobyCostBanner"),
-                StringComparison.OrdinalIgnoreCase);
+        private bool RecordPromptPrefixHash => settings.Flag("AskJoobyRecordPromptPrefixHash");
 
-        private bool RecordPromptPrefixHash =>
-            "True".Equals(dynamicEnvironment?.AppSettings("AskJoobyRecordPromptPrefixHash"),
-                StringComparison.OrdinalIgnoreCase);
+        private int AgentIdleTimeoutSeconds => settings.Int32("AskJoobyAgentIdleTimeoutSeconds");
 
-        private int AgentIdleTimeoutSeconds =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyAgentIdleTimeoutSeconds"), out var seconds)
-                ? seconds
-                : 120;
+        private int MaxIterationsPerRequest => settings.Int32("AskJoobyMaxIterationsPerRequest");
 
-        private int MaxIterationsPerRequest =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxIterationsPerRequest"), out var iterations)
-            && iterations > 0
-                ? iterations
-                : 40;
+        private int MaxIterationsPerChildRequest => settings.Int32("AskJoobyMaxIterationsPerChildRequest");
 
-        private int MaxIterationsPerChildRequest =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxIterationsPerChildRequest"),
-                out var childIterations)
-            && childIterations > 0
-                ? childIterations
-                : 25;
+        private int MaxSpawnDepth => settings.Int32("AskJoobyMaxSpawnDepth");
 
-        private int MaxSpawnDepth =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyMaxSpawnDepth"), out var maxSpawnDepth)
-            && maxSpawnDepth > 0
-                ? maxSpawnDepth
-                : 4;
+        private TurnGovernorOptions GovernorOptions =>
+            new(settings.Int32("AskJoobyRootWallClockSeconds"),
+                settings.Int32("AskJoobyRootIdleSeconds"),
+                settings.Int32("AskJoobyMaxModelCallsPerTurn"),
+                settings.Int32("AskJoobyMaxToolCallsPerTurn"),
+                settings.Int32("AskJoobyMaxAgentsPerTurn"),
+                settings.Int32("AskJoobyMaxHandBacksPerTurn"),
+                settings.Int32("AskJoobyTurnSoftLimitPercent") / 100.0,
+                settings.Int32("AskJoobyLoopRepeatThreshold"),
+                settings.Flag("AskJoobySteerBeforeFirstSpawn"));
 
-        private TurnGovernorOptions GovernorOptions
-        {
-            get
-            {
-                var defaults = TurnGovernorOptions.Default;
-
-                var softPercent = NonNegativeSetting("AskJoobyTurnSoftLimitPercent", 70);
-
-                return new TurnGovernorOptions(
-                    NonNegativeSetting("AskJoobyRootWallClockSeconds", defaults.RootWallClockSeconds),
-                    NonNegativeSetting("AskJoobyRootIdleSeconds", defaults.RootIdleSeconds),
-                    NonNegativeSetting("AskJoobyMaxModelCallsPerTurn", defaults.MaxModelCalls),
-                    NonNegativeSetting("AskJoobyMaxToolCallsPerTurn", defaults.MaxToolCalls),
-                    NonNegativeSetting("AskJoobyMaxAgentsPerTurn", defaults.MaxAgentsSpawned),
-                    NonNegativeSetting("AskJoobyMaxHandBacksPerTurn", defaults.MaxHandBacks),
-                    softPercent is >= 1 and <= 99 ? softPercent / 100.0 : defaults.SoftFraction,
-                    NonNegativeSetting("AskJoobyLoopRepeatThreshold", defaults.LoopRepeatThreshold),
-                    !"False".Equals(dynamicEnvironment?.AppSettings("AskJoobySteerBeforeFirstSpawn"),
-                        StringComparison.OrdinalIgnoreCase));
-            }
-        }
-
-        private int NonNegativeSetting(string key, int fallback)
-        {
-            return int.TryParse(dynamicEnvironment?.AppSettings(key), out var value) && value >= 0
-                ? value
-                : fallback;
-        }
-
-        private int ValidationThinkingEffort =>
-            int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyValidationThinkingEffort"), out var effort)
-            && effort is >= 0 and <= 3
-                ? effort
-                : 0;
+        private int ValidationThinkingEffort => settings.Int32("AskJoobyValidationThinkingEffort");
 
         public static Task<AskJoobyConversationService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -513,7 +419,8 @@ namespace Jube.Service.AskJoobyConversation
             WebSearchAnswerMode webSearchAnswerMode = WebSearchAnswerMode.Advanced,
             WebSearchRawContentMode webSearchRawContentMode = WebSearchRawContentMode.Markdown,
             IOpenCorporatesClient? openCorporatesClient = null, int openCorporatesMaxResults = 5,
-            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default)
+            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default,
+            AskJoobySettingsSnapshot? settings = null)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, chatClient,
                 embeddingGenerator, LogManager.GetLogger("Jube.Audit"), enableValidation,
@@ -524,7 +431,8 @@ namespace Jube.Service.AskJoobyConversation
                 connectionString, serviceToolsReadOnly, dynamicEnvironment, maxConcurrentToolCalls,
                 ragReranker, memoryDecayHalfLifeDays, guidanceExchange, turnTracker, routingLedger,
                 webSearchClient, webSearchMaxResults, webSearchDepth, webSearchAnswerMode,
-                webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup, token);
+                webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup, token,
+                settings);
         }
 
         internal static async Task<AskJoobyConversationService> CreateAsync(DbContext dbContext, string? userName,
@@ -547,7 +455,8 @@ namespace Jube.Service.AskJoobyConversation
             WebSearchAnswerMode webSearchAnswerMode = WebSearchAnswerMode.Advanced,
             WebSearchRawContentMode webSearchRawContentMode = WebSearchRawContentMode.Markdown,
             IOpenCorporatesClient? openCorporatesClient = null, int openCorporatesMaxResults = 5,
-            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default)
+            Svirfd.Interfaces.ISvirfdLookup? svirfdLookup = null, CancellationToken token = default,
+            AskJoobySettingsSnapshot? settings = null)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationResources));
 
@@ -584,6 +493,8 @@ namespace Jube.Service.AskJoobyConversation
                 embedAllMessages, ragTopK,
                 ragMinScore, validationRagMinScore, temperature, validationTemperature, maxFanOut,
                 connectionString, stringLocalizerFactory, serviceToolsReadOnly, dynamicEnvironment,
+                settings ?? AskJoobySettingsSnapshot.FromEnvironment(
+                    dynamicEnvironment is null ? null : key => dynamicEnvironment.TryGetExplicit(key)),
                 maxConcurrentToolCalls, ragReranker, memoryDecayHalfLifeDays, guidanceExchange, turnTracker,
                 routingLedger, webSearchClient, webSearchMaxResults, webSearchDepth, webSearchAnswerMode,
                 webSearchRawContentMode, openCorporatesClient, openCorporatesMaxResults, svirfdLookup);
@@ -1093,7 +1004,7 @@ namespace Jube.Service.AskJoobyConversation
             [EnumeratorCancellation] CancellationToken token = default)
         {
             if (!AskJoobyRateLimiter.TryBegin(tenantRegistryId, userName ?? string.Empty,
-                    AskJoobyRateLimits.From(dynamicEnvironment), DateTime.UtcNow, out var slot))
+                    AskJoobyRateLimits.From(settings), DateTime.UtcNow, out var slot))
             {
                 throw new RateLimitedException(strings[AskJoobyConversationResources.RateLimited]);
             }
@@ -1240,7 +1151,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName);
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp);
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -2111,7 +2022,7 @@ namespace Jube.Service.AskJoobyConversation
             IDisposable? slot = null;
 
             if (hasInferenceBackend && !AskJoobyRateLimiter.TryBegin(tenantRegistryId, userName ?? string.Empty,
-                    AskJoobyRateLimits.From(dynamicEnvironment), DateTime.UtcNow, out slot))
+                    AskJoobyRateLimits.From(settings), DateTime.UtcNow, out slot))
             {
                 throw new RateLimitedException(strings[AskJoobyConversationResources.RateLimited]);
             }
@@ -2213,7 +2124,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 var recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName);
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp);
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -2792,18 +2703,14 @@ namespace Jube.Service.AskJoobyConversation
 
         private ChatOptions? UtilityChatOptions()
         {
-            if (!"True".Equals(dynamicEnvironment?.AppSettings("AskJoobyUtilityEnableThinking"),
-                    StringComparison.OrdinalIgnoreCase))
+            if (!settings.Flag("AskJoobyUtilityEnableThinking"))
             {
                 return DisableThinkingExplicitly
                     ? new ChatOptions { RawRepresentationFactory = _ => ThinkingOptions.DisabledOptions() }
                     : null;
             }
 
-            var effort = int.TryParse(dynamicEnvironment?.AppSettings("AskJoobyUtilityThinkingEffort"),
-                out var parsed)
-                ? parsed
-                : 0;
+            var effort = settings.Int32("AskJoobyUtilityThinkingEffort");
 
             return new ChatOptions { RawRepresentationFactory = _ => ThinkingOptions.RawOptions(effort) };
         }
@@ -3518,8 +3425,7 @@ namespace Jube.Service.AskJoobyConversation
 
         private IToolApprovalGate? BuildApprovalGate(int conversationId)
         {
-            if ("False".Equals(dynamicEnvironment?.AppSettings("AskJoobyRequireWriteApproval"),
-                    StringComparison.OrdinalIgnoreCase))
+            if (!settings.Flag("AskJoobyRequireWriteApproval"))
             {
                 return null;
             }
@@ -3541,9 +3447,7 @@ namespace Jube.Service.AskJoobyConversation
 
         private RServerClient? BuildRServerClient()
         {
-            if (dynamicEnvironment is null
-                || "False".Equals(dynamicEnvironment.AppSettings("EnableAskJoobyR"),
-                    StringComparison.OrdinalIgnoreCase))
+            if (dynamicEnvironment is null || !settings.Flag("EnableAskJoobyR"))
             {
                 return null;
             }
@@ -3559,7 +3463,7 @@ namespace Jube.Service.AskJoobyConversation
                     userName, embeddingGenerator, permissionValidation.Validate,
                     memoryDecayHalfLifeDays, ragReranker, ragCandidateCount, rerankMinScore,
                     promotionBudgetCharacters, ragMaxCandidateCharacters, stringLocalizerFactory, serviceChangeBus,
-                    BuildRServerClient(), dynamicEnvironment?.AppSettings("ReportConnectionString"));
+                    BuildRServerClient(), dynamicEnvironment?.AppSettings("ReportConnectionString"), settings.Stamp);
         }
 
         private static async IAsyncEnumerable<AgentStreamItem> MergeDelegatedStreamAsync(
@@ -3967,7 +3871,8 @@ namespace Jube.Service.AskJoobyConversation
             IStringLocalizerFactory? stringLocalizerFactory = null,
             IServiceChangeBus? serviceChangeBus = null,
             RServerClient? rServer = null,
-            string? reportConnectionString = null) : IIsolatedRunScopeFactory
+            string? reportConnectionString = null,
+            string? settingsStamp = null) : IIsolatedRunScopeFactory
         {
             public async Task<IIsolatedRunScope> CreateAsync(CancellationToken token = default)
             {
@@ -4012,7 +3917,7 @@ namespace Jube.Service.AskJoobyConversation
                     new AskJoobyRerankCallRepository(scopedDbContext),
                     new AskJoobyWebSearchCallRepository(scopedDbContext),
                     new AskJoobyOpenCorporatesCallRepository(scopedDbContext), conversationId, tenantRegistryId,
-                    userName);
+                    userName, settingsStamp);
 
                 var sqlQueryClient = new AskJoobySqlQueryClient(
                     connectionString, scopedDbContext, log, userName, hasPermission, conversationId,

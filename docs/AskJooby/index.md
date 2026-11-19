@@ -46,6 +46,8 @@ capped per user and per tenant. A refusal is HTTP 429 with a localised message a
 deployment multiplies the figure. Tool calls and tokens per turn are bounded by the
 `AskJoobyMaxSearchesPerTurn`, `AskJoobyMaxConcurrentToolCalls` and token budget settings.
 
+Every one of these limits, and the rest of the turn limits, retrieval, validation and model settings, can be seen with the value in force and its source, changed, versioned and reverted under Administration, then Platform, then Ask Jooby settings, without a restart. A limit has a smallest value of 1, so zero never means unlimited, and a tenant may tighten but never loosen what the platform owner has set. The page, the override rules and guidance on tuning the limits to keep a turn on trail are in [Settings and Turn Limits](Settings.html).
+
 ## Sandboxed R
 
 `RunScript` is a separate permission and runs on the `jube-r` container: read-only filesystem, all capabilities dropped,

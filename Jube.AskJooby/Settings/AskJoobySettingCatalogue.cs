@@ -1,0 +1,359 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using Jube.AskJooby.Settings.Models;
+
+namespace Jube.AskJooby.Settings
+{
+    public static class AskJoobySettingCatalogue
+    {
+        private const string Introduced = "Turn management A2";
+
+        private static readonly IReadOnlyList<AskJoobySettingDefinition> all =
+        [
+            Limit("AskJoobyRootWallClockSeconds", "600", 10, 3600, "seconds",
+                "Time allowed for one turn",
+                "The longest a single message may take, from the moment it is accepted until its answer is complete, counting the whole tree of specialists it sends out. At 70 percent of this the turn is steered to wrap up; at the limit it stops and answers from the evidence gathered so far. Raise it only for analytics turns that legitimately train or query for minutes; lower it to make a wandering turn give up sooner."),
+            Limit("AskJoobyRootIdleSeconds", "180", 5, 1800, "seconds",
+                "Silence allowed from the main agent",
+                "How long the main agent may go without producing any output (text, a tool call or a result) before the turn is stopped as hung. A healthy model call returns in seconds, so this catches a stalled provider rather than slow work. Keep it above the slowest single tool call you expect."),
+            Limit("AskJoobyMaxModelCallsPerTurn", "150", 1, 1000, "calls",
+                "Model calls allowed per turn",
+                "The total number of calls to the language model, across the main agent and every specialist, that one turn may make. Each tool result is followed by another model call, so this is the cleanest measure of how long a turn has been going round in circles. Ordinary turns use 5 to 30."),
+            Limit("AskJoobyMaxToolCallsPerTurn", "120", 1, 1000, "calls",
+                "Tool calls allowed per turn",
+                "The total number of tool calls across the whole turn. A turn that approaches this is almost always searching without converging. Lowering it makes Jooby commit to an answer earlier; raising it lets large investigations run further."),
+            Limit("AskJoobyMaxAgentsPerTurn", "24", 1, 200, "specialists",
+                "Specialists that may be sent out per turn",
+                "How many specialist agents the turn may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3."),
+            Limit("AskJoobyMaxHandBacksPerTurn", "6", 1, 50, "hand backs",
+                "Hand backs allowed per turn",
+                "How many times specialists may hand the question back because it is not theirs. Repeated hand backs mean the routing and the question disagree, and bouncing between agents never converges."),
+            Limit("AskJoobyTurnSoftLimitPercent", "70", 1, 99, "percent",
+                "Point at which a turn is steered to finish",
+                "The share of any turn limit at which Jooby is told, once, to stop gathering and answer. It gives the model a chance to finish gracefully before the hard stop. Lower values steer earlier and keep turns tighter."),
+            Limit("AskJoobyLoopRepeatThreshold", "3", 2, 20, "repeats",
+                "Identical calls tolerated",
+                "How many times the same tool may be called with the same arguments before the turn is treated as looping and steered to answer. Two is aggressive; above 5 a stuck model repeats itself for a long time."),
+            Limit("AskJoobyMaxSpawnDepth", "4", 1, 8, "levels",
+                "Depth of specialists calling specialists",
+                "How many levels deep a specialist may delegate to another specialist. Each level multiplies the cost of a wrong turn. Four allows main agent, specialist, sub specialist and leaf."),
+            Limit("AskJoobyMaxIterationsPerRequest", "40", 1, 200, "iterations",
+                "Reasoning iterations for the main agent",
+                "The most model and tool iterations the main agent may run inside one request before it is cut off. It is a second line of defence behind the per turn call limits."),
+            Limit("AskJoobyMaxIterationsPerChildRequest", "25", 1, 200, "iterations",
+                "Reasoning iterations for a specialist",
+                "The most iterations a specialist may run for a single task. Specialists have a narrower job than the main agent, so the allowance is smaller."),
+            Limit("AskJoobyMaxFanOut", "8", 1, 32, "specialists",
+                "Specialists started in one step",
+                "The most specialists that may be started together in a single parallel step. Above 8 the results are hard to merge and cost rises quickly."),
+            Limit("AskJoobyAgentIdleTimeoutSeconds", "360", 10, 3600, "seconds",
+                "Silence allowed from a specialist",
+                "How long a specialist may go without producing output before it is stopped and the main agent is told it went silent. Specialists run long analytics, so this is much larger than the main agent's silence limit."),
+            Limit("AskJoobyTurnTokenBudget", "10000000", 10000, 1000000000, "tokens",
+                "Tokens allowed per turn",
+                "The weighted token total, input and output across every model call in the turn, after which it is stopped. Cached input counts at the weight below, so a turn that reuses a large prompt prefix is cheap to run. This is a cost ceiling, not a quality control."),
+            Limit("AskJoobyAgentTokenBudget", "2000000", 10000, 1000000000, "tokens",
+                "Tokens allowed per specialist",
+                "The same token ceiling applied to a single specialist, so one specialist cannot spend the whole turn's budget."),
+            Limit("AskJoobyMaxOutputTokens", "12288", 256, 200000, "tokens",
+                "Longest single model reply",
+                "The most tokens the model may write in one reply. A reply that reaches it is cut off mid sentence and the turn notes a length stop, so keep it comfortably above the longest report you expect."),
+            Fixed("AskJoobyCachedTokenBudgetWeight", AskJoobySettingCategory.TurnLimits, "0.1", 0, 1, "ratio",
+                "Weight of cached input in the token budget",
+                "How much a cached input token counts against the token budgets compared with a fresh one. At 0.1 a cached token costs a tenth. Setting 1 makes the budget count raw tokens, which is the conservative choice if your provider does not discount cached input."),
+            Flag("AskJoobySteerBeforeFirstSpawn", AskJoobySettingCategory.TurnLimits, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Steer toward the retrieved answer before sending out specialists",
+                "When True, if the main agent has already retrieved documentation that appears to answer the question and tries to send a specialist out anyway, it is told once to answer from what it has. It guards against delegating a question that retrieval has already settled."),
+
+            Tenant("AskJoobyRagTopK", AskJoobySettingCategory.Retrieval, "3", 1, 20, "documents",
+                "Documents returned by a documentation search",
+                "How many documentation passages come back from one search. More passages give the model more to ground on but also more to be distracted by, and each is resent on every later model call. Three to five suits most agents."),
+            TenantReal("AskJoobyRagMinScore", AskJoobySettingCategory.Retrieval, "0.013", 0, 1, "score",
+                "Smallest fused search score kept",
+                "Passages scoring below this after keyword and vector results are fused are dropped. Fused scores are small, so values in the hundredths are normal. Raise it if irrelevant passages keep appearing; lower it if searches return nothing useful."),
+            Tenant("AskJoobyRagCandidateCount", AskJoobySettingCategory.Retrieval, "40", 1, 200, "candidates",
+                "Candidates considered before ranking",
+                "How many passages the search gathers before the reranker picks the best few. A wider pool finds more but costs more reranking."),
+            Tenant("AskJoobyRagMaxCandidateCharacters", AskJoobySettingCategory.Retrieval, "3500", 200, 20000, "characters",
+                "Longest candidate passage passed to the reranker",
+                "Candidates longer than this are truncated before reranking. It bounds the reranking cost; very long passages are rarely the most relevant."),
+            Tenant("AskJoobyRagPromotionBudgetCharacters", AskJoobySettingCategory.Retrieval, "6000", 500, 50000, "characters",
+                "Text promoted in full from a search",
+                "The total characters of the best passages that are returned in full rather than as a pointer. It bounds how much each search adds to the context."),
+            TenantReal("AskJoobyRerankerMinScore", AskJoobySettingCategory.Retrieval, "-100", -1000, 1000, "score",
+                "Smallest reranker score kept",
+                "Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it."),
+            Limit("AskJoobyMaxSearchesPerTurn", "64", 1, 500, "searches",
+                "Documentation searches allowed per turn",
+                "How many documentation searches one turn may make. A turn that exhausts it has been searching rather than answering."),
+            Limit("AskJoobyMaxToolResultCharacters", "6000", 500, 100000, "characters",
+                "Longest tool result shown to the model",
+                "Tool results longer than this are truncated before the model sees them, with a note. Each result is resent on every later call, so this is the main lever on how large the context grows during a turn."),
+            Flag("AskJoobyEnableReranking", AskJoobySettingCategory.Retrieval, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Rerank documentation results",
+                "When True a reranking model reorders the fused search results. Turning it off is cheaper but noticeably less precise."),
+            Flag("AskJoobyEmbedAllMessages", AskJoobySettingCategory.Retrieval, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Embed every message for later search",
+                "When True each message is embedded so past conversations can be searched by meaning. Turning it off saves embedding calls but removes semantic history search."),
+            TenantReal("AskJoobyMemoryDecayHalfLifeDays", AskJoobySettingCategory.Retrieval, "30", 1, 3650, "days",
+                "Half life of remembered facts",
+                "How quickly a remembered fact loses weight in recall. After this many days a memory counts for half as much. Shorten it for fast moving facts, lengthen it for stable ones."),
+
+            Flag("AskJoobyEnableValidation", AskJoobySettingCategory.Validation, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Check answers against the evidence",
+                "When True a second model pass checks each draft answer against the documentation and tool results it was based on, and a failed check triggers one revision. It is the main defence against invented detail and adds a model call."),
+            Fixed("AskJoobyValidationRagMinScore", AskJoobySettingCategory.Validation, "0.02", 0, 1, "score",
+                "Smallest search score used when checking an answer",
+                "The retrieval floor applied while validating. Higher than the working floor so that only solid evidence can support or contradict a claim."),
+            Flag("AskJoobyValidationEnableThinking", AskJoobySettingCategory.Validation, "False", AskJoobyOverrideMode.LandlordOnly,
+                "Let the validator think before judging",
+                "When True the validation call uses the model's reasoning mode. It is slower and dearer and rarely changes the verdict."),
+            Fixed("AskJoobyValidationThinkingEffort", AskJoobySettingCategory.Validation, "0", 0, 3, "level",
+                "Reasoning effort of the validator",
+                "0 to 3, used only when validator thinking is on. Higher is slower and more thorough."),
+            Fixed("AskJoobyValidationTemperature", AskJoobySettingCategory.Validation, "0.0", 0, 2, "temperature",
+                "Sampling temperature of the validator",
+                "Keep at 0 so the validator gives the same verdict on the same evidence."),
+            Flag("AskJoobyEnableSuggestions", AskJoobySettingCategory.Validation, "True", AskJoobyOverrideMode.TenantFree,
+                "Offer follow up suggestions",
+                "When True a final model call proposes follow up questions under each answer. Turn it off to save that call."),
+
+            Flag("AskJoobyEnableThinking", AskJoobySettingCategory.ModelBehaviour, "False", AskJoobyOverrideMode.LandlordOnly,
+                "Use the model's reasoning mode for agents",
+                "When True the main agent and specialists use the model's reasoning mode. It can improve planning and costs substantially more time and tokens. Change it as an experiment, one variable at a time."),
+            Fixed("AskJoobyThinkingEffort", AskJoobySettingCategory.ModelBehaviour, "1", 0, 3, "level",
+                "Reasoning effort of agents",
+                "0 to 3, used only when reasoning mode is on."),
+            OptionalReal("AskJoobyTemperature", AskJoobySettingCategory.ModelBehaviour, 0, 2, "temperature",
+                "Sampling temperature of agents",
+                "Left unset the provider's default applies. Lower values make the agents more repeatable; higher values make them more varied and more likely to wander."),
+            Flag("AskJoobyThinkingDisableExplicitly", AskJoobySettingCategory.ModelBehaviour, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Tell the provider explicitly that reasoning is off",
+                "When True and reasoning mode is off, the request carries an explicit instruction to disable it, which some providers need because they think by default."),
+            Flag("AskJoobyUtilityEnableThinking", AskJoobySettingCategory.ModelBehaviour, "False", AskJoobyOverrideMode.LandlordOnly,
+                "Reasoning mode for routing and summaries",
+                "When True the small utility calls, routing, titles and summaries, use reasoning mode. Almost never worth the cost."),
+            Fixed("AskJoobyUtilityThinkingEffort", AskJoobySettingCategory.ModelBehaviour, "0", 0, 3, "level",
+                "Reasoning effort of routing and summaries",
+                "0 to 3, used only when utility reasoning is on."),
+            Flag("AskJoobyRecordPromptPrefixHash", AskJoobySettingCategory.ModelBehaviour, "False", AskJoobyOverrideMode.LandlordOnly,
+                "Record a fingerprint of each prompt prefix",
+                "When True each model call stores a hash of the start of its prompt so prompt cache misses can be investigated. It is diagnostic and can be left off."),
+            Flag("AskJoobyShowPromptCacheShare", AskJoobySettingCategory.ModelBehaviour, "True", AskJoobyOverrideMode.TenantFree,
+                "Show the cached share of the prompt in the cost banner",
+                "When True the cost banner states how much of the input was served from the prompt cache."),
+            Flag("EnableAskJoobyCostBanner", AskJoobySettingCategory.ModelBehaviour, "True", AskJoobyOverrideMode.TenantFree,
+                "Show a cost banner under each answer",
+                "When True each answer shows its token use and cost."),
+
+            Limit("AskJoobyRateWindowSeconds", "60", 1, 3600, "seconds",
+                "Length of the message rate window",
+                "The window in which the message limits below are counted."),
+            Limit("AskJoobyMaxMessagesPerUserPerWindow", "20", 1, 1000, "messages",
+                "Messages a user may send per window",
+                "How many messages one user may send within the rate window before being told to slow down."),
+            Limit("AskJoobyMaxMessagesPerTenantPerWindow", "120", 1, 10000, "messages",
+                "Messages a tenant may send per window",
+                "How many messages all users of one tenant together may send within the rate window."),
+            Limit("AskJoobyMaxConcurrentTurnsPerUser", "3", 1, 50, "turns",
+                "Turns a user may run at once",
+                "How many of one user's turns may be running at the same moment."),
+            Limit("AskJoobyMaxConcurrentTurnsPerTenant", "20", 1, 500, "turns",
+                "Turns a tenant may run at once",
+                "How many turns across one tenant may be running at the same moment. It protects the shared model endpoint from a single tenant."),
+            Limit("AskJoobyMaxConcurrentToolCalls", "4", 1, 32, "calls",
+                "Tool calls running in parallel",
+                "How many tool calls one turn may run at the same moment."),
+
+            Limit("AskJoobyWebSearchMaxResults", "5", 1, 20, "results",
+                "Results returned by a web search",
+                "How many web pages a web search returns to the model."),
+            Fixed("AskJoobyWebSearchDepth", AskJoobySettingCategory.Tools, "2", 1, 2, "mode",
+                "Depth of a web search",
+                "1 for a basic search, 2 for an advanced one that reads pages more thoroughly and costs more."),
+            Fixed("AskJoobyWebSearchAnswerMode", AskJoobySettingCategory.Tools, "2", 0, 2, "mode",
+                "Whether the search provider writes a summary",
+                "0 none, 1 a basic summary, 2 an advanced summary."),
+            Fixed("AskJoobyWebSearchRawContentMode", AskJoobySettingCategory.Tools, "2", 0, 2, "mode",
+                "Whether page text is returned",
+                "0 none, 1 plain text, 2 markdown."),
+            Limit("AskJoobyOpenCorporatesMaxResults", "5", 1, 50, "results",
+                "Results returned by a company search",
+                "How many companies a company registry search returns to the model."),
+            Flag("EnableAskJoobyR", AskJoobySettingCategory.Tools, "True", AskJoobyOverrideMode.LandlordOnly,
+                "Allow agents to run R",
+                "When True agents may write and run R analysis scripts, where an R server is configured."),
+
+            Flag("AskJoobyEnableAiAnalysis", AskJoobySettingCategory.ChatAudit, "True", AskJoobyOverrideMode.EnvironmentOnly,
+                "Analyse audited chats with a model",
+                "When True the chat audit export includes a model written analysis of the conversation. Read when the service starts.", true),
+            Fixed("AskJoobyAiAnalysisTimeoutSeconds", AskJoobySettingCategory.ChatAudit, "60", 5, 600, "seconds",
+                "Time allowed for the audit analysis",
+                "How long the model written analysis of an audited chat may take."),
+            Flag("AskJoobyAiAnalysisEnableThinking", AskJoobySettingCategory.ChatAudit, "False", AskJoobyOverrideMode.LandlordOnly,
+                "Reasoning mode for the audit analysis",
+                "When True the audit analysis uses reasoning mode."),
+            Fixed("AskJoobyAiAnalysisThinkingEffort", AskJoobySettingCategory.ChatAudit, "0", 0, 3, "level",
+                "Reasoning effort of the audit analysis",
+                "0 to 3, used only when audit analysis reasoning is on."),
+            Fixed("AskJoobyAiAnalysisCodeBudgetCharacters", AskJoobySettingCategory.ChatAudit, "16000", 1000, 200000, "characters",
+                "Code and data shown to the audit analysis",
+                "How many characters of code and tool output the audit analysis may read."),
+
+            Env("EnableAskJooby", AskJoobySettingType.Bool, "False", false,
+                "Ask Jooby is switched on",
+                "Whether Ask Jooby is available at all. Read when the service starts."),
+            Env("AskJoobyReadOnly", AskJoobySettingType.Bool, "False", false,
+                "Ask Jooby may only read",
+                "When True agents are given no tools that change anything."),
+            Env("AskJoobyRequireWriteApproval", AskJoobySettingType.Bool, "True", false,
+                "Writes need the user's approval",
+                "When True every change an agent proposes waits for the user to approve it in the chat. Leave on."),
+            Env("AskJoobyApiEndpoint", AskJoobySettingType.String, "https://inference.do-ai.run/v1", false,
+                "Chat model endpoint", "The base address of the chat completion service."),
+            Env("AskJoobyApiKey", AskJoobySettingType.String, null, true,
+                "Chat model key", "The key for the chat completion service. Never shown."),
+            Env("AskJoobyModel", AskJoobySettingType.String, "deepseek-v4.1-flash", false,
+                "Chat model", "The model that powers the main agent and specialists. Change one variable at a time while measuring."),
+            Env("AskJoobyEmbeddingModel", AskJoobySettingType.String, "bge-m3", false,
+                "Embedding model", "The model that embeds text for search and routing."),
+            Env("AskJoobyEmbeddingApiEndpoint", AskJoobySettingType.String, "https://inference.do-ai.run/v1", false,
+                "Embedding endpoint", "The base address of the embedding service."),
+            Env("AskJoobyEmbeddingApiKey", AskJoobySettingType.String, null, true,
+                "Embedding key", "The key for the embedding service. Never shown."),
+            Env("AskJoobyRerankerModel", AskJoobySettingType.String, "bge-reranker-v2-m3", false,
+                "Reranker model", "The model that reorders search results."),
+            Env("AskJoobyRerankerApiEndpoint", AskJoobySettingType.String, "https://inference.do-ai.run/v1", false,
+                "Reranker endpoint", "The base address of the reranking service."),
+            Env("AskJoobyRerankerApiKey", AskJoobySettingType.String, null, true,
+                "Reranker key", "The key for the reranking service. Never shown."),
+            Env("AskJoobyValidationModel", AskJoobySettingType.String, "deepseek-v4.1-flash", false,
+                "Validation model", "The model that checks answers against the evidence."),
+            Env("AskJoobyValidationApiEndpoint", AskJoobySettingType.String, null, false,
+                "Validation endpoint", "The base address of the validation service. Unset means the chat endpoint."),
+            Env("AskJoobyValidationApiKey", AskJoobySettingType.String, null, true,
+                "Validation key", "The key for the validation service. Never shown."),
+            Env("AskJoobyAiAnalysisModel", AskJoobySettingType.String, "deepseek-v4.1-flash", false,
+                "Audit analysis model", "The model that writes the audit analysis."),
+            Env("AskJoobyAiAnalysisApiEndpoint", AskJoobySettingType.String, null, false,
+                "Audit analysis endpoint", "The base address of the audit analysis service. Unset means the chat endpoint."),
+            Env("AskJoobyAiAnalysisApiKey", AskJoobySettingType.String, null, true,
+                "Audit analysis key", "The key for the audit analysis service. Never shown."),
+            Env("AskJoobyChatInputPromptInjectionMainThreshold", AskJoobySettingType.Decimal, "0.97", false,
+                "Prompt injection threshold", "The score at or above which a chat message is refused as a prompt injection."),
+            Env("AskJoobyEnableChatInputTopicBoundary", AskJoobySettingType.Bool, "True", false,
+                "Topic boundary check", "When True chat messages outside Jube's subject matter are refused."),
+            Env("AskJoobyWebSearchProvider", AskJoobySettingType.Int, "1", false,
+                "Web search provider", "1 is Tavily."),
+            Env("AskJoobyWebSearchApiKey", AskJoobySettingType.String, null, true,
+                "Web search key", "The key for the web search provider. Never shown."),
+            Env("AskJoobyWebSearchApiEndpoint", AskJoobySettingType.String, "https://api.tavily.com/search", false,
+                "Web search endpoint", "The address of the web search provider."),
+            Env("AskJoobyOpenCorporatesApiKey", AskJoobySettingType.String, null, true,
+                "Company registry key", "The key for the company registry service. Never shown."),
+            Env("AskJoobyOpenCorporatesApiEndpoint", AskJoobySettingType.String, "https://api.opencorporates.com/v0.4", false,
+                "Company registry endpoint", "The address of the company registry service.")
+        ];
+
+        private static readonly Dictionary<string, AskJoobySettingDefinition> byKey =
+            all.ToDictionary(d => d.Key, StringComparer.Ordinal);
+
+        public static IReadOnlyList<AskJoobySettingDefinition> All => all;
+
+        public static bool TryGet(string? key, out AskJoobySettingDefinition definition)
+        {
+            if (key is not null && byKey.TryGetValue(key, out var found))
+            {
+                definition = found;
+
+                return true;
+            }
+
+            definition = null!;
+
+            return false;
+        }
+
+        public static AskJoobySettingDefinition Get(string key)
+        {
+            return byKey.TryGetValue(key, out var found)
+                ? found
+                : throw new ArgumentException($"{key} is not an Ask Jooby setting.", nameof(key));
+        }
+
+        private static AskJoobySettingDefinition Limit(string key, string defaultValue, int min, int max, string unit,
+            string label, string description)
+        {
+            var category = key switch
+            {
+                "AskJoobyMaxSearchesPerTurn" or "AskJoobyMaxToolResultCharacters" => AskJoobySettingCategory.Retrieval,
+                "AskJoobyRateWindowSeconds" or "AskJoobyMaxMessagesPerUserPerWindow"
+                    or "AskJoobyMaxMessagesPerTenantPerWindow" or "AskJoobyMaxConcurrentTurnsPerUser"
+                    or "AskJoobyMaxConcurrentTurnsPerTenant" or "AskJoobyMaxConcurrentToolCalls" =>
+                    AskJoobySettingCategory.RateLimits,
+                "AskJoobyWebSearchMaxResults" or "AskJoobyOpenCorporatesMaxResults" => AskJoobySettingCategory.Tools,
+                _ => AskJoobySettingCategory.TurnLimits
+            };
+
+            return new AskJoobySettingDefinition(key, category, AskJoobySettingType.Int, defaultValue, min, max, unit,
+                AskJoobyOverrideMode.TenantTighten, false, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition Fixed(string key, AskJoobySettingCategory category,
+            string defaultValue, decimal min, decimal max, string unit, string label, string description)
+        {
+            var type = defaultValue.Contains('.') ? AskJoobySettingType.Decimal : AskJoobySettingType.Int;
+
+            return new AskJoobySettingDefinition(key, category, type, defaultValue, min, max, unit,
+                AskJoobyOverrideMode.LandlordOnly, false, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition Tenant(string key, AskJoobySettingCategory category,
+            string defaultValue, int min, int max, string unit, string label, string description)
+        {
+            return new AskJoobySettingDefinition(key, category, AskJoobySettingType.Int, defaultValue, min, max, unit,
+                AskJoobyOverrideMode.TenantFree, false, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition TenantReal(string key, AskJoobySettingCategory category,
+            string defaultValue, decimal min, decimal max, string unit, string label, string description)
+        {
+            return new AskJoobySettingDefinition(key, category, AskJoobySettingType.Decimal, defaultValue, min, max,
+                unit, AskJoobyOverrideMode.TenantFree, false, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition OptionalReal(string key, AskJoobySettingCategory category,
+            decimal min, decimal max, string unit, string label, string description)
+        {
+            return new AskJoobySettingDefinition(key, category, AskJoobySettingType.Decimal, null, min, max, unit,
+                AskJoobyOverrideMode.LandlordOnly, false, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition Flag(string key, AskJoobySettingCategory category,
+            string defaultValue, AskJoobyOverrideMode mode, string label, string description,
+            bool restartRequired = false)
+        {
+            return new AskJoobySettingDefinition(key, category, AskJoobySettingType.Bool, defaultValue, null, null,
+                string.Empty, mode, restartRequired, false, label, description, Introduced);
+        }
+
+        private static AskJoobySettingDefinition Env(string key, AskJoobySettingType type, string? defaultValue,
+            bool secret, string label, string description)
+        {
+            return new AskJoobySettingDefinition(key, AskJoobySettingCategory.Infrastructure, type, defaultValue,
+                null, null, string.Empty, AskJoobyOverrideMode.EnvironmentOnly, true, secret, label, description,
+                Introduced);
+        }
+    }
+}

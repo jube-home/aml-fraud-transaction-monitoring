@@ -40,5 +40,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(11)] public string CreatedUser { get; set; }
         [Column] [Nullable] [Key(12)] public int? AskJoobyRoutingId { get; set; }
         [Column] [Nullable] [Key(13)] public byte? StopReasonId { get; set; }
+        [Column] [Nullable] [Key(14)] public string SettingsStamp { get; set; }
     }
 }

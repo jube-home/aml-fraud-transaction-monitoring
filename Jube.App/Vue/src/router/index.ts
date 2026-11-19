@@ -264,6 +264,12 @@ export function createAppRouter(
             meta: {titleKey: 'nav.adminWorkingHours', ...hubMeta('adminWorkingHours')},
           },
           {
+            path: '/administration/ask-jooby-settings',
+            name: 'adminAskJoobySettings',
+            component: () => import('../askjooby/AskJoobySettingsPage.vue'),
+            meta: {titleKey: 'nav.adminAskJoobySettings', ...hubMeta('adminAskJoobySettings')},
+          },
+          {
             path: '/administration/sanctions-loader',
             name: 'adminSanctionsLoader',
             component: () => import('../pages/AdminSanctionsLoaderPage.vue'),

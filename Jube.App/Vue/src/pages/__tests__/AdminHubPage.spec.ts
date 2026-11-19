@@ -99,7 +99,7 @@ describe('AdminHubPage', () => {
     me.mockResolvedValue({landlord: true, permissions: []})
     harness = await mountWith(AdminHubPage, {})
 
-    expect(cardIds().sort()).toEqual(['performance', 'security', 'telemetry', 'tenants'])
+    expect(cardIds().sort()).toEqual(['askJoobySettings', 'performance', 'security', 'telemetry', 'tenants'])
   })
 
   it('opens the page of a card by its route name', async () => {

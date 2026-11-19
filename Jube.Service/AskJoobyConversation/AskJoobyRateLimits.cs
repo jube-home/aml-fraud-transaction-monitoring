@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Settings;
+
 namespace Jube.Service.AskJoobyConversation
 {
     public sealed record AskJoobyRateLimits(
@@ -20,21 +22,16 @@ namespace Jube.Service.AskJoobyConversation
         int MaxConcurrentTurnsPerUser,
         int MaxConcurrentTurnsPerTenant)
     {
-        public static AskJoobyRateLimits From(DynamicEnvironment.DynamicEnvironment? dynamicEnvironment)
+        public static AskJoobyRateLimits From(AskJoobySettingsSnapshot? snapshot)
         {
-            return new AskJoobyRateLimits(
-                Read(dynamicEnvironment, "AskJoobyRateWindowSeconds", 60),
-                Read(dynamicEnvironment, "AskJoobyMaxMessagesPerUserPerWindow", 20),
-                Read(dynamicEnvironment, "AskJoobyMaxMessagesPerTenantPerWindow", 120),
-                Read(dynamicEnvironment, "AskJoobyMaxConcurrentTurnsPerUser", 3),
-                Read(dynamicEnvironment, "AskJoobyMaxConcurrentTurnsPerTenant", 20));
-        }
+            var settings = snapshot ?? AskJoobySettingsSnapshot.FromEnvironment(null);
 
-        private static int Read(DynamicEnvironment.DynamicEnvironment? dynamicEnvironment, string key, int fallback)
-        {
-            return int.TryParse(dynamicEnvironment?.AppSettings(key), out var parsed) && parsed > 0
-                ? parsed
-                : fallback;
+            return new AskJoobyRateLimits(
+                settings.Int32("AskJoobyRateWindowSeconds"),
+                settings.Int32("AskJoobyMaxMessagesPerUserPerWindow"),
+                settings.Int32("AskJoobyMaxMessagesPerTenantPerWindow"),
+                settings.Int32("AskJoobyMaxConcurrentTurnsPerUser"),
+                settings.Int32("AskJoobyMaxConcurrentTurnsPerTenant"));
         }
     }
 }

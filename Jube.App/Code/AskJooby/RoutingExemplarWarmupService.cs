@@ -16,6 +16,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.AskJooby.Routing;
+using Jube.Service.AskJoobySetting;
 using log4net;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Hosting;
@@ -29,7 +30,7 @@ namespace Jube.App.Code.AskJooby
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableAskJooby"),
+            if (!"True".Equals(AskJoobyStartupSettings.Read(dynamicEnvironment, "EnableAskJooby"),
                     StringComparison.OrdinalIgnoreCase))
             {
                 return;

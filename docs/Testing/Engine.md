@@ -2379,6 +2379,15 @@ Collection: Database.
 | `EveryDocumentedExemptionIsARealFileThatStillDeletesAndStatesItsReason` | Fact | Each exemption names a file that exists, still deletes and states why, so a stale exemption is removed. |
 | `NeitherTheRestrictedRoleHarnessNorTheClusterScriptGrantsDeleteToTheApplicationRole` | Fact | The restricted role script used by the tests, `Jube.Cluster/database.sh` and `CreateUsers.sql` grant DELETE to the application role on no table at all. |
 
+### AskJoobySettingDirectReadConventionTests
+
+`Jube.Test.Convention.AskJoobySettingDirectReadConventionTests` — 2 tests. Category: Convention.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NoCodeReadsAnAskJoobySettingDirectlyFromTheEnvironmentOutsideTheResolver` | Fact | No code reads an ask jooby setting directly from the environment outside the resolver. |
+| `TheScanIsLookingAtRealSources` | Fact | The scan is looking at real sources. |
+
 ### DataLayerSchemaConventionTests
 
 `Jube.Test.Convention.DataLayerSchemaConventionTests` — 2 tests. Category: Service. Collection: Database.

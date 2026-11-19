@@ -86,6 +86,7 @@ namespace Jube.Data.Reporting
             "ExhaustiveInstanceCsv", "ExhaustiveInstanceCsvRow", "ExhaustiveInstanceJson",
             "ExhaustiveInstanceJsonRow",
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
+            "AskJoobySetting", "AskJoobySettingVersion",
             "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
             "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission", "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
             "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday",

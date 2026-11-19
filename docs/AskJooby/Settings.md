@@ -1,0 +1,332 @@
+---
+layout: default
+title: Settings and Turn Limits
+nav_order: 13
+parent: Ask Jooby
+---
+
+# Ask Jooby settings: seeing, changing and versioning every limit
+
+Every knob that governs how long Ask Jooby may think, how far it may go, how much it may spend, what it retrieves and how it is checked is a catalogued setting. An administrator can see the value that is in force for each, where that value came from, the range it is allowed to take and the history of every change, and can change or revert it without restarting anything and without touching the environment of the container. This page explains what each setting does and why it exists, which ones a tenant may tighten, how a change reaches a running system, and, in the section on keeping a turn on trail, how to use the limits to deal with the behaviour that prompted most of them: Ask Jooby doing something plausible, at length, that was not what was asked.
+
+## Where it is and who may use it
+
+Navigate to Administration, then Platform, then the card named Ask Jooby settings. The page is at `/administration/ask-jooby-settings`.
+
+Two permissions govern it, both granted to the Administrator role by the migration that created them. Permission 87, Read Ask Jooby Settings, shows the page and every value, its source and its history, and changes nothing. Permission 88, Write Ask Jooby Settings, additionally allows a value to be saved, reset to its default or reverted. A person who holds either is shown the card; a person who holds neither is not shown it and, if they are sent the address, is told they do not have permission. A landlord holds every permission, as elsewhere.
+
+{% comment %}SHOT id=ask-jooby-settings-page
+     route=/administration/ask-jooby-settings
+     steps=none
+     frame=page
+     state=the Ask Jooby settings page showing the heading, the tenant box and the filter, the count of settings that differ from the default, and the first groups of settings with their source chips and the dot on overridden ones
+     conveys=one page shows every Ask Jooby setting with the value in force and where it came from
+     alt=The Ask Jooby settings page listing settings by group with the effective value and a source chip on each{% endcomment %}
+
+![The Ask Jooby settings page listing settings by group with the effective value and a source chip on each](ask-jooby-settings-page.png)
+
+## How the value in force is chosen
+
+For every setting the service takes the first of the following that applies, and the page names which one it used with a chip beside the value, as follows.
+
+| Order | Source chip | Where it lives | When it applies |
+|---|---|---|---|
+| 1 | This tenant | A row in the application, for one tenant | The setting allows a tenant to override it, and the stored value is acceptable. |
+| 2 | Every tenant | A row in the application, for every tenant | A landlord has overridden the setting, and the stored value is acceptable. |
+| 3 | Environment | An environment variable that was actually set | The variable is set and its value is acceptable. A variable that merely repeats the built in default is not distinguishable from no variable and is shown as Default. |
+| 4 | Default | The built in default in the catalogue | Nothing above applies. |
+
+Keeping in mind that the catalogue, which is in the code, is the single source of truth for what each setting means, what its default is and what range it may take, it follows that nothing stored in the database can ever widen a range or invent a setting. A stored row whose key the catalogue does not know, or whose value is outside the range, is ignored, and the page shows an amber note on the setting saying that a stored value is outside the allowed range and is ignored. That can only arise from a change made directly in the database, because the service refuses such a value when it is saved.
+
+The built in default of every setting is also what the environment dictionary of the service holds, and a test fails the build if the two ever disagree. The practical consequence is that the figures on this page are the figures a freshly installed service runs with.
+
+### When a change takes effect
+
+A saved change takes effect in the process that saved it at once, and in every other node within 30 seconds, because each node keeps the resolved settings of a tenant for 30 seconds before reading them again. The page says so beneath the scope line. A turn that is already running is not affected: the settings are resolved once, when the message is accepted, and the turn keeps that snapshot to its end, so a turn is always internally consistent and an edit in the middle of a long investigation does not change its rules half way through.
+
+Each top level run records a short fingerprint of the settings it started with, the settings stamp, in the `SettingsStamp` column of `AskJoobyRun`. Two turns with the same stamp ran under identical settings, and a change to any setting, or a new override version, changes it. That is what makes it possible to compare how turns behaved before and after an edit, as described in the section on keeping a turn on trail below.
+
+## Who may change what
+
+Every setting carries one of four override modes, shown in the table in the reference below and enforced by the service when the change is saved, not by the page.
+
+| Mode | Meaning |
+|---|---|
+| Tenant may tighten | Applies to every limit. A landlord may set the value for every tenant, and a tenant administrator may set it for their own tenant, but a tenant value may never exceed what would apply without it: the every tenant override if there is one, otherwise the environment value, otherwise the default. A tenant can therefore make Ask Jooby stricter for itself and can never loosen what the platform owner has fixed. |
+| Tenant may change within the range | A harmless preference, such as how many documents a search returns. A tenant may set any value inside the allowed range. |
+| Landlord only | Changes the behaviour of every agent or something with a cost to the platform, such as the reasoning mode of the model. Only a landlord may set it, and only for every tenant. |
+| Environment only | The models, endpoints, keys, the guard thresholds and the read only and write approval switches. They are read once when the service starts. They are shown with their source and a lock, and are changed in the environment of the container. |
+
+The ceiling is absolute. The largest value in the allowed range is the largest value that anyone, a landlord included, can save, so a typing mistake cannot disable a limit. When a tenant value above the ceiling is refused, the message names the ceiling and says where it comes from, for example that the value cannot be above 200 and that 200 comes from the global override.
+
+### Zero is not unlimited
+
+Before this page existed a limit written as 0 was read as no limit at all, which is the way a runaway turn is released by a typo. Every limit now has a smallest value of 1, and a 0 is refused with a message saying so. A setting that genuinely means off is a separate True or False setting, never a number.
+
+## Using the page
+
+Each setting is one row, and each row shows, from left to right: a dot when the value is overridden in the application; the label and the name of the setting; a chip for the source; the value in force; a lock when you may not change it here; and a Restart required badge when only a restart makes it take effect. Beneath that are the description of the setting, the default, the allowed range and, for a tenant, the ceiling.
+
+{% comment %}SHOT id=ask-jooby-settings-turn-limits
+     route=/administration/ask-jooby-settings
+     steps=scroll-to:Turn limits
+     frame=section:Turn limits
+     state=the Turn limits group with each limit, its description, the default and the allowed range, and the Save, Reset to default and History buttons
+     conveys=each limit is edited in place with its range beside it
+     alt=The Turn limits group of settings, each with a description, the default, the allowed range and buttons to save, reset and see the history{% endcomment %}
+
+![The Turn limits group of settings, each with a description, the default, the allowed range and buttons to save, reset and see the history](ask-jooby-settings-turn-limits.png)
+
+- **Filter.** The box at the top finds a setting by any part of its name, label or description.
+- **The count.** A line reads Settings that differ from the default, followed by a number. It counts the settings overridden in the application at the scope being viewed.
+- **Changing a value.** Type the new value into the box on the row, optionally say why in the note box, and choose Save. A number must be a whole number, or a decimal with a full stop, inside the allowed range. The page checks this before it asks the server, and the server checks it again. A True or False setting is a drop down. If the server refuses the change, the reason is shown under the row and nothing is saved.
+- **Reset to default.** Shown only on a setting that is overridden at the scope being viewed. It does not delete anything: it closes the override, so the value falls back to the next source down, and it records a Reset version in the history.
+- **History.** Opens the list of every change made to that setting at that scope, newest first, with the version number, whether it was a Set, a Reset or a Revert, the value, who made it, when, and the note. A revert shows the version it restored.
+- **Revert to this.** On any version that carried a value, writes a new version with that value and points it at the version restored. Nothing is rewritten: the history shows both the change and the decision to undo it. A Reset version carries no value and offers no revert, because Reset to default is the way to go back to it.
+- **Two people editing at once.** Every save quotes the latest version the editor saw. If someone else has saved since, the save is refused with a message saying the setting was changed by someone else, and the row is shown again so the new value can be seen before trying again. Version numbers are unique per setting and scope, so two saves that race can never both win.
+
+{% comment %}SHOT id=ask-jooby-settings-history
+     route=/administration/ask-jooby-settings
+     steps=click:History
+     frame=section:Turn limits
+     state=the Turn limits group with the History panel open under the time allowed for one turn setting, listing its versions with the action, value, who made it, when and the note, and a Revert to this button on a version that carried a value
+     conveys=every change is a version with who made it and why, and any earlier value can be restored
+     alt=The history panel of a setting listing its versions with the action, value, user, time and note and a revert button{% endcomment %}
+
+![The history panel of a setting listing its versions with the action, value, user, time and note and a revert button](ask-jooby-settings-history.png)
+
+### Landlords and tenants
+
+A landlord sees a Tenant number box. Left empty, the page shows and edits the overrides that apply to every tenant. Given a tenant number, it shows the settings in force for that tenant and edits that tenant's overrides, subject to the same rules as the tenant's own administrator would be. A tenant administrator never sees the box, sees the settings in force for their own tenant, and can never read or change another tenant's: a request that names another tenant is answered as not found, not as forbidden.
+
+### Locked and secret rows
+
+The models, endpoints, switches and keys show a lock and no editing controls. A key or a password is only ever shown as set or not set. Its value is never read into the answer the browser receives, which a test asserts by serialising the whole response and looking for it.
+
+## The settings
+
+The following tables are the catalogue as it stands. The order inside a group is the order on the page. The range is the range the service will accept; a value outside it is refused when saved and ignored when read.
+
+### Turn limits
+
+How long, how far and how much a single message is allowed to cost. These are the settings that decide when a turn is stopped and answers from the evidence it has, and so they are the first place to look when Jooby wanders. Every one of them is a limit, so the smallest value is 1 and zero never means unlimited.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyRootWallClockSeconds` | 600 | 10 to 3600 seconds | Tenant may tighten | **Time allowed for one turn.** The longest a single message may take, from the moment it is accepted until its answer is complete, counting the whole tree of specialists it sends out. At 70 percent of this the turn is steered to wrap up; at the limit it stops and answers from the evidence gathered so far. Raise it only for analytics turns that legitimately train or query for minutes; lower it to make a wandering turn give up sooner. |
+| `AskJoobyRootIdleSeconds` | 180 | 5 to 1800 seconds | Tenant may tighten | **Silence allowed from the main agent.** How long the main agent may go without producing any output (text, a tool call or a result) before the turn is stopped as hung. A healthy model call returns in seconds, so this catches a stalled provider rather than slow work. Keep it above the slowest single tool call you expect. |
+| `AskJoobyMaxModelCallsPerTurn` | 150 | 1 to 1000 calls | Tenant may tighten | **Model calls allowed per turn.** The total number of calls to the language model, across the main agent and every specialist, that one turn may make. Each tool result is followed by another model call, so this is the cleanest measure of how long a turn has been going round in circles. Ordinary turns use 5 to 30. |
+| `AskJoobyMaxToolCallsPerTurn` | 120 | 1 to 1000 calls | Tenant may tighten | **Tool calls allowed per turn.** The total number of tool calls across the whole turn. A turn that approaches this is almost always searching without converging. Lowering it makes Jooby commit to an answer earlier; raising it lets large investigations run further. |
+| `AskJoobyMaxAgentsPerTurn` | 24 | 1 to 200 specialists | Tenant may tighten | **Specialists that may be sent out per turn.** How many specialist agents the turn may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3. |
+| `AskJoobyMaxHandBacksPerTurn` | 6 | 1 to 50 hand backs | Tenant may tighten | **Hand backs allowed per turn.** How many times specialists may hand the question back because it is not theirs. Repeated hand backs mean the routing and the question disagree, and bouncing between agents never converges. |
+| `AskJoobyTurnSoftLimitPercent` | 70 | 1 to 99 percent | Tenant may tighten | **Point at which a turn is steered to finish.** The share of any turn limit at which Jooby is told, once, to stop gathering and answer. It gives the model a chance to finish gracefully before the hard stop. Lower values steer earlier and keep turns tighter. |
+| `AskJoobyLoopRepeatThreshold` | 3 | 2 to 20 repeats | Tenant may tighten | **Identical calls tolerated.** How many times the same tool may be called with the same arguments before the turn is treated as looping and steered to answer. Two is aggressive; above 5 a stuck model repeats itself for a long time. |
+| `AskJoobyMaxSpawnDepth` | 4 | 1 to 8 levels | Tenant may tighten | **Depth of specialists calling specialists.** How many levels deep a specialist may delegate to another specialist. Each level multiplies the cost of a wrong turn. Four allows main agent, specialist, sub specialist and leaf. |
+| `AskJoobyMaxIterationsPerRequest` | 40 | 1 to 200 iterations | Tenant may tighten | **Reasoning iterations for the main agent.** The most model and tool iterations the main agent may run inside one request before it is cut off. It is a second line of defence behind the per turn call limits. |
+| `AskJoobyMaxIterationsPerChildRequest` | 25 | 1 to 200 iterations | Tenant may tighten | **Reasoning iterations for a specialist.** The most iterations a specialist may run for a single task. Specialists have a narrower job than the main agent, so the allowance is smaller. |
+| `AskJoobyMaxFanOut` | 8 | 1 to 32 specialists | Tenant may tighten | **Specialists started in one step.** The most specialists that may be started together in a single parallel step. Above 8 the results are hard to merge and cost rises quickly. |
+| `AskJoobyAgentIdleTimeoutSeconds` | 360 | 10 to 3600 seconds | Tenant may tighten | **Silence allowed from a specialist.** How long a specialist may go without producing output before it is stopped and the main agent is told it went silent. Specialists run long analytics, so this is much larger than the main agent's silence limit. |
+| `AskJoobyTurnTokenBudget` | 10000000 | 10000 to 1000000000 tokens | Tenant may tighten | **Tokens allowed per turn.** The weighted token total, input and output across every model call in the turn, after which it is stopped. Cached input counts at the weight below, so a turn that reuses a large prompt prefix is cheap to run. This is a cost ceiling, not a quality control. |
+| `AskJoobyAgentTokenBudget` | 2000000 | 10000 to 1000000000 tokens | Tenant may tighten | **Tokens allowed per specialist.** The same token ceiling applied to a single specialist, so one specialist cannot spend the whole turn's budget. |
+| `AskJoobyMaxOutputTokens` | 12288 | 256 to 200000 tokens | Tenant may tighten | **Longest single model reply.** The most tokens the model may write in one reply. A reply that reaches it is cut off mid sentence and the turn notes a length stop, so keep it comfortably above the longest report you expect. |
+| `AskJoobyCachedTokenBudgetWeight` | 0.1 | 0 to 1 ratio | Landlord only | **Weight of cached input in the token budget.** How much a cached input token counts against the token budgets compared with a fresh one. At 0.1 a cached token costs a tenth. Setting 1 makes the budget count raw tokens, which is the conservative choice if your provider does not discount cached input. |
+| `AskJoobySteerBeforeFirstSpawn` | True | True or False | Landlord only | **Steer toward the retrieved answer before sending out specialists.** When True, if the main agent has already retrieved documentation that appears to answer the question and tries to send a specialist out anyway, it is told once to answer from what it has. It guards against delegating a question that retrieval has already settled. |
+
+### Retrieval
+
+What a documentation search returns and how much of it the model is shown. These settings decide how much the agent has to go on, and how much noise is resent on every later model call of the turn.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyRagTopK` | 3 | 1 to 20 documents | Tenant may change within the range | **Documents returned by a documentation search.** How many documentation passages come back from one search. More passages give the model more to ground on but also more to be distracted by, and each is resent on every later model call. Three to five suits most agents. |
+| `AskJoobyRagMinScore` | 0.013 | 0 to 1 score | Tenant may change within the range | **Smallest fused search score kept.** Passages scoring below this after keyword and vector results are fused are dropped. Fused scores are small, so values in the hundredths are normal. Raise it if irrelevant passages keep appearing; lower it if searches return nothing useful. |
+| `AskJoobyRagCandidateCount` | 40 | 1 to 200 candidates | Tenant may change within the range | **Candidates considered before ranking.** How many passages the search gathers before the reranker picks the best few. A wider pool finds more but costs more reranking. |
+| `AskJoobyRagMaxCandidateCharacters` | 3500 | 200 to 20000 characters | Tenant may change within the range | **Longest candidate passage passed to the reranker.** Candidates longer than this are truncated before reranking. It bounds the reranking cost; very long passages are rarely the most relevant. |
+| `AskJoobyRagPromotionBudgetCharacters` | 6000 | 500 to 50000 characters | Tenant may change within the range | **Text promoted in full from a search.** The total characters of the best passages that are returned in full rather than as a pointer. It bounds how much each search adds to the context. |
+| `AskJoobyRerankerMinScore` | -100 | -1000 to 1000 score | Tenant may change within the range | **Smallest reranker score kept.** Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it. |
+| `AskJoobyMaxSearchesPerTurn` | 64 | 1 to 500 searches | Tenant may tighten | **Documentation searches allowed per turn.** How many documentation searches one turn may make. A turn that exhausts it has been searching rather than answering. |
+| `AskJoobyMaxToolResultCharacters` | 6000 | 500 to 100000 characters | Tenant may tighten | **Longest tool result shown to the model.** Tool results longer than this are truncated before the model sees them, with a note. Each result is resent on every later call, so this is the main lever on how large the context grows during a turn. |
+| `AskJoobyEnableReranking` | True | True or False | Landlord only | **Rerank documentation results.** When True a reranking model reorders the fused search results. Turning it off is cheaper but noticeably less precise. |
+| `AskJoobyEmbedAllMessages` | True | True or False | Landlord only | **Embed every message for later search.** When True each message is embedded so past conversations can be searched by meaning. Turning it off saves embedding calls but removes semantic history search. |
+| `AskJoobyMemoryDecayHalfLifeDays` | 30 | 1 to 3650 days | Tenant may change within the range | **Half life of remembered facts.** How quickly a remembered fact loses weight in recall. After this many days a memory counts for half as much. Shorten it for fast moving facts, lengthen it for stable ones. |
+
+### Validation and suggestions
+
+The second model pass that checks an answer against its evidence, and the follow up suggestions offered beneath it.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyEnableValidation` | True | True or False | Landlord only | **Check answers against the evidence.** When True a second model pass checks each draft answer against the documentation and tool results it was based on, and a failed check triggers one revision. It is the main defence against invented detail and adds a model call. |
+| `AskJoobyValidationRagMinScore` | 0.02 | 0 to 1 score | Landlord only | **Smallest search score used when checking an answer.** The retrieval floor applied while validating. Higher than the working floor so that only solid evidence can support or contradict a claim. |
+| `AskJoobyValidationEnableThinking` | False | True or False | Landlord only | **Let the validator think before judging.** When True the validation call uses the model's reasoning mode. It is slower and dearer and rarely changes the verdict. |
+| `AskJoobyValidationThinkingEffort` | 0 | 0 to 3 level | Landlord only | **Reasoning effort of the validator.** 0 to 3, used only when validator thinking is on. Higher is slower and more thorough. |
+| `AskJoobyValidationTemperature` | 0.0 | 0 to 2 temperature | Landlord only | **Sampling temperature of the validator.** Keep at 0 so the validator gives the same verdict on the same evidence. |
+| `AskJoobyEnableSuggestions` | True | True or False | Tenant may change within the range | **Offer follow up suggestions.** When True a final model call proposes follow up questions under each answer. Turn it off to save that call. |
+
+### Model behaviour
+
+How the model is asked to think and what the answer is allowed to show. Changing these changes the behaviour of every agent, which is why only a landlord may.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyEnableThinking` | False | True or False | Landlord only | **Use the model's reasoning mode for agents.** When True the main agent and specialists use the model's reasoning mode. It can improve planning and costs substantially more time and tokens. Change it as an experiment, one variable at a time. |
+| `AskJoobyThinkingEffort` | 1 | 0 to 3 level | Landlord only | **Reasoning effort of agents.** 0 to 3, used only when reasoning mode is on. |
+| `AskJoobyTemperature` | not set | 0 to 2 temperature | Landlord only | **Sampling temperature of agents.** Left unset the provider's default applies. Lower values make the agents more repeatable; higher values make them more varied and more likely to wander. |
+| `AskJoobyThinkingDisableExplicitly` | True | True or False | Landlord only | **Tell the provider explicitly that reasoning is off.** When True and reasoning mode is off, the request carries an explicit instruction to disable it, which some providers need because they think by default. |
+| `AskJoobyUtilityEnableThinking` | False | True or False | Landlord only | **Reasoning mode for routing and summaries.** When True the small utility calls, routing, titles and summaries, use reasoning mode. Almost never worth the cost. |
+| `AskJoobyUtilityThinkingEffort` | 0 | 0 to 3 level | Landlord only | **Reasoning effort of routing and summaries.** 0 to 3, used only when utility reasoning is on. |
+| `AskJoobyRecordPromptPrefixHash` | False | True or False | Landlord only | **Record a fingerprint of each prompt prefix.** When True each model call stores a hash of the start of its prompt so prompt cache misses can be investigated. It is diagnostic and can be left off. |
+| `AskJoobyShowPromptCacheShare` | True | True or False | Tenant may change within the range | **Show the cached share of the prompt in the cost banner.** When True the cost banner states how much of the input was served from the prompt cache. |
+| `EnableAskJoobyCostBanner` | True | True or False | Tenant may change within the range | **Show a cost banner under each answer.** When True each answer shows its token use and cost. |
+
+### Rate limits
+
+How often and how many turns at once a user and a tenant may start.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyRateWindowSeconds` | 60 | 1 to 3600 seconds | Tenant may tighten | **Length of the message rate window.** The window in which the message limits below are counted. |
+| `AskJoobyMaxMessagesPerUserPerWindow` | 20 | 1 to 1000 messages | Tenant may tighten | **Messages a user may send per window.** How many messages one user may send within the rate window before being told to slow down. |
+| `AskJoobyMaxMessagesPerTenantPerWindow` | 120 | 1 to 10000 messages | Tenant may tighten | **Messages a tenant may send per window.** How many messages all users of one tenant together may send within the rate window. |
+| `AskJoobyMaxConcurrentTurnsPerUser` | 3 | 1 to 50 turns | Tenant may tighten | **Turns a user may run at once.** How many of one user's turns may be running at the same moment. |
+| `AskJoobyMaxConcurrentTurnsPerTenant` | 20 | 1 to 500 turns | Tenant may tighten | **Turns a tenant may run at once.** How many turns across one tenant may be running at the same moment. It protects the shared model endpoint from a single tenant. |
+| `AskJoobyMaxConcurrentToolCalls` | 4 | 1 to 32 calls | Tenant may tighten | **Tool calls running in parallel.** How many tool calls one turn may run at the same moment. |
+
+### Tools
+
+The size of what the web search, company search and R tools may bring back.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyWebSearchMaxResults` | 5 | 1 to 20 results | Tenant may tighten | **Results returned by a web search.** How many web pages a web search returns to the model. |
+| `AskJoobyWebSearchDepth` | 2 | 1 to 2 mode | Landlord only | **Depth of a web search.** 1 for a basic search, 2 for an advanced one that reads pages more thoroughly and costs more. |
+| `AskJoobyWebSearchAnswerMode` | 2 | 0 to 2 mode | Landlord only | **Whether the search provider writes a summary.** 0 none, 1 a basic summary, 2 an advanced summary. |
+| `AskJoobyWebSearchRawContentMode` | 2 | 0 to 2 mode | Landlord only | **Whether page text is returned.** 0 none, 1 plain text, 2 markdown. |
+| `AskJoobyOpenCorporatesMaxResults` | 5 | 1 to 50 results | Tenant may tighten | **Results returned by a company search.** How many companies a company registry search returns to the model. |
+| `EnableAskJoobyR` | True | True or False | Landlord only | **Allow agents to run R.** When True agents may write and run R analysis scripts, where an R server is configured. |
+
+### Chat audit
+
+The model written analysis that accompanies a downloaded chat audit.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `AskJoobyEnableAiAnalysis` | True | Set in the environment | Environment only | **Analyse audited chats with a model.** When True the chat audit export includes a model written analysis of the conversation. Read when the service starts. |
+| `AskJoobyAiAnalysisTimeoutSeconds` | 60 | 5 to 600 seconds | Landlord only | **Time allowed for the audit analysis.** How long the model written analysis of an audited chat may take. |
+| `AskJoobyAiAnalysisEnableThinking` | False | True or False | Landlord only | **Reasoning mode for the audit analysis.** When True the audit analysis uses reasoning mode. |
+| `AskJoobyAiAnalysisThinkingEffort` | 0 | 0 to 3 level | Landlord only | **Reasoning effort of the audit analysis.** 0 to 3, used only when audit analysis reasoning is on. |
+| `AskJoobyAiAnalysisCodeBudgetCharacters` | 16000 | 1000 to 200000 characters | Landlord only | **Code and data shown to the audit analysis.** How many characters of code and tool output the audit analysis may read. |
+
+### Models and endpoints
+
+Shown with their source so an administrator can see what the service is running, but changed only in the environment and effective only when the service restarts. A key or password is shown only as set or not set, and its value is never sent to the browser.
+
+| Setting | Default | Allowed range | Who may change it | What it does |
+|---|---|---|---|---|
+| `EnableAskJooby` | False | Set in the environment | Environment only | **Ask Jooby is switched on.** Whether Ask Jooby is available at all. Read when the service starts. |
+| `AskJoobyReadOnly` | False | Set in the environment | Environment only | **Ask Jooby may only read.** When True agents are given no tools that change anything. |
+| `AskJoobyRequireWriteApproval` | True | Set in the environment | Environment only | **Writes need the user's approval.** When True every change an agent proposes waits for the user to approve it in the chat. Leave on. |
+| `AskJoobyApiEndpoint` | https://inference.do-ai.run/v1 | Set in the environment | Environment only | **Chat model endpoint.** The base address of the chat completion service. |
+| `AskJoobyApiKey` | not set | Set in the environment | Environment only | **Chat model key.** The key for the chat completion service. Never shown. |
+| `AskJoobyModel` | deepseek-v4.1-flash | Set in the environment | Environment only | **Chat model.** The model that powers the main agent and specialists. Change one variable at a time while measuring. |
+| `AskJoobyEmbeddingModel` | bge-m3 | Set in the environment | Environment only | **Embedding model.** The model that embeds text for search and routing. |
+| `AskJoobyEmbeddingApiEndpoint` | https://inference.do-ai.run/v1 | Set in the environment | Environment only | **Embedding endpoint.** The base address of the embedding service. |
+| `AskJoobyEmbeddingApiKey` | not set | Set in the environment | Environment only | **Embedding key.** The key for the embedding service. Never shown. |
+| `AskJoobyRerankerModel` | bge-reranker-v2-m3 | Set in the environment | Environment only | **Reranker model.** The model that reorders search results. |
+| `AskJoobyRerankerApiEndpoint` | https://inference.do-ai.run/v1 | Set in the environment | Environment only | **Reranker endpoint.** The base address of the reranking service. |
+| `AskJoobyRerankerApiKey` | not set | Set in the environment | Environment only | **Reranker key.** The key for the reranking service. Never shown. |
+| `AskJoobyValidationModel` | deepseek-v4.1-flash | Set in the environment | Environment only | **Validation model.** The model that checks answers against the evidence. |
+| `AskJoobyValidationApiEndpoint` | not set | Set in the environment | Environment only | **Validation endpoint.** The base address of the validation service. Unset means the chat endpoint. |
+| `AskJoobyValidationApiKey` | not set | Set in the environment | Environment only | **Validation key.** The key for the validation service. Never shown. |
+| `AskJoobyAiAnalysisModel` | deepseek-v4.1-flash | Set in the environment | Environment only | **Audit analysis model.** The model that writes the audit analysis. |
+| `AskJoobyAiAnalysisApiEndpoint` | not set | Set in the environment | Environment only | **Audit analysis endpoint.** The base address of the audit analysis service. Unset means the chat endpoint. |
+| `AskJoobyAiAnalysisApiKey` | not set | Set in the environment | Environment only | **Audit analysis key.** The key for the audit analysis service. Never shown. |
+| `AskJoobyChatInputPromptInjectionMainThreshold` | 0.97 | Set in the environment | Environment only | **Prompt injection threshold.** The score at or above which a chat message is refused as a prompt injection. |
+| `AskJoobyEnableChatInputTopicBoundary` | True | Set in the environment | Environment only | **Topic boundary check.** When True chat messages outside Jube's subject matter are refused. |
+| `AskJoobyWebSearchProvider` | 1 | Set in the environment | Environment only | **Web search provider.** 1 is Tavily. |
+| `AskJoobyWebSearchApiKey` | not set | Set in the environment | Environment only | **Web search key.** The key for the web search provider. Never shown. |
+| `AskJoobyWebSearchApiEndpoint` | https://api.tavily.com/search | Set in the environment | Environment only | **Web search endpoint.** The address of the web search provider. |
+| `AskJoobyOpenCorporatesApiKey` | not set | Set in the environment | Environment only | **Company registry key.** The key for the company registry service. Never shown. |
+| `AskJoobyOpenCorporatesApiEndpoint` | https://api.opencorporates.com/v0.4 | Set in the environment | Environment only | **Company registry endpoint.** The address of the company registry service. |
+## Keeping a turn on trail
+
+Ask Jooby is built to work through a question with tools, and where it needs to it hands part of the question to a specialist, which is a separate conversation with the model with its own tools. A turn that goes well is a handful of model calls. A turn that goes badly looks plausible for a long time: it searches again for what it has already found, sends out a specialist whose answer the question did not need, hands the question back and forth, or keeps gathering when it could answer. The limits above are the trail markers, and the following is how to read the symptom and choose the setting.
+
+The practice that matters more than any individual value is to change one setting at a time, write a note saying why, give it long enough to see a difference in real use, and compare. The History panel is the record of what was tried; Revert is how a bad idea is undone in a click.
+
+| What is seen | What is probably happening | What to change, and which way |
+|---|---|---|
+| Answers arrive eventually but take minutes, and the closing note says a time limit was reached | Jooby is gathering without converging | Lower `AskJoobyRootWallClockSeconds` and `AskJoobyMaxModelCallsPerTurn` so the turn commits to an answer earlier. Keep the model call limit above 30, since ordinary turns use 5 to 30. |
+| The same search or query appears again and again | Jooby cannot tell it has the answer, or the tool returned nothing new | Lower `AskJoobyLoopRepeatThreshold` to 2 or 3 so the repeat is steered at once. Lower `AskJoobyMaxSearchesPerTurn`. |
+| Many specialists are started for a question one lookup would settle | Over delegation | Lower `AskJoobyMaxAgentsPerTurn` and `AskJoobyMaxFanOut`, and lower `AskJoobyMaxSpawnDepth` to 2 or 3 so a wrong turn costs less. |
+| The question is passed between specialists | The routing and the question disagree | Lower `AskJoobyMaxHandBacksPerTurn`. A persistent bounce is a routing defect, not a setting. |
+| An answer ignores or contradicts something said earlier in the same turn | The context has grown so large that the early evidence is diluted | Lower `AskJoobyMaxToolResultCharacters`, since every result is resent on every later call, and lower `AskJoobyRagTopK`. |
+| Retrieval brings back plausible but irrelevant passages | Nothing is dropped below the relevance floor | Raise `AskJoobyRagMinScore` in small steps. The reranker floor `AskJoobyRerankerMinScore` is deliberately -100, which drops nothing, until it has been calibrated against real questions. |
+| Confident detail that is not in any document or result | The answer was not checked | Confirm `AskJoobyEnableValidation` is True, which only a landlord can change. |
+| A turn is stopped early and the user wants more | The limits are tighter than the work needs | Raise the limit that the closing note names, one step, and note why. The ceiling in the range is the most anyone can set. |
+| A tenant is using too much | One tenant is the heavy user | Tighten that tenant's limits from the landlord view of that tenant, or lower the rate limits. A tenant may tighten its own. |
+
+### Comparing before and after
+
+Because every top level run records the settings stamp, the effect of a change can be measured rather than argued about. The SQL below, run against the reporting connection or through the Ask Jooby SQL tools, groups turns by stamp and shows how each stopped and how long it took. A turn ended by a limit has a stop reason on its top level run; 1 is a normal finish and 3, 4, 5, 6, 7, 8, 9, 10, 11 and 13 are the early stops described in the column comment on `AskJoobyRun.StopReasonId`.
+
+```sql
+SELECT "SettingsStamp",
+       COUNT(*)                                             AS "Turns",
+       AVG("DurationMs") / 1000.0                           AS "AverageSeconds",
+       COUNT(*) FILTER (WHERE "StopReasonId" = 1)           AS "FinishedNormally",
+       COUNT(*) FILTER (WHERE "StopReasonId" NOT IN (1, 14)) AS "StoppedEarly"
+FROM "AskJoobyRun"
+WHERE "ParentAskJoobyRunId" IS NULL
+  AND "CreatedDate" > NOW() - INTERVAL '14 days'
+GROUP BY "SettingsStamp"
+ORDER BY MIN("CreatedDate");
+```
+
+Each row is a stretch during which the settings were the same. Read the History panel alongside it to see which edit began each stretch. A change that lowers the average without raising the share stopped early is a good one; one that raises the share stopped early has tightened beyond what the work needs, and Revert is one click.
+
+{% comment %}TODO(verify): the stop reason codes quoted come from the column comment on AskJoobyRun.StopReasonId at the time of writing and should be re-read if reasons are added by the later turn management slices.{% endcomment %}
+
+## A worked example
+
+A landlord wants every tenant limited to five minutes for a turn, and one tenant, whose analysts run long investigations, to keep the default.
+
+1. Navigate to Administration, then Platform, then Ask Jooby settings. Leave the Tenant number box empty. In the Turn limits group, on Time allowed for one turn, type 300, write in the note box that the platform is capping turns at five minutes while the turn behaviour is measured, and choose Save. The chip changes to Every tenant, the dot appears, and the line at the top counts one more setting that differs from the default.
+2. Navigate to the same page as the tenant administrator of the other tenant. The setting shows 300 with the chip Every tenant, and beneath it, in the tenant view, the line that a tenant may not exceed 300. Typing 600 and choosing Save is refused with a message that the value cannot be above 300 and that 300 comes from the global override. A tenant that wanted to be stricter could type 120 and save.
+3. To let the long running tenant keep a larger allowance, the landlord does not edit the tenant's row, because a tenant row can only tighten. The landlord instead leaves the global value at the larger figure and tightens the other tenants individually, using the Tenant number box. That is the cost of making limits tighten only.
+
+The same change through the interface of the service is a single request. The tenant number is passed as a query parameter only by a landlord, and is omitted otherwise.
+
+```
+PUT /api/AskJoobySetting/AskJoobyRootWallClockSeconds
+Content-Type: application/json
+
+{ "value": "300", "changeNote": "cap turns at five minutes while behaviour is measured", "expectedVersion": 0 }
+```
+
+The response is the setting as it now stands.
+
+```json
+{
+  "key": "AskJoobyRootWallClockSeconds",
+  "category": "TurnLimits",
+  "effectiveValue": "300",
+  "source": "Global",
+  "default": "600",
+  "min": "10",
+  "max": "3600",
+  "version": 1,
+  "latestVersion": 1,
+  "editable": true
+}
+```
+
+A value that is not acceptable is answered with status 400 and a sentence in plain words, and a save over someone else's change with status 409. No message from the database is ever returned. The other routes are `GET /api/AskJoobySetting` for the list, `GET /api/AskJoobySetting/{key}/Versions` for the history, `POST /api/AskJoobySetting/{key}/Reset` and `POST /api/AskJoobySetting/{key}/Revert` with a body naming the version to restore.
+
+## Behind the page
+
+The settings are stored in two tables. `AskJoobySetting` holds one row per override per scope, with a null tenant meaning every tenant, and a partial unique index guarantees there is at most one live row per scope and key. `AskJoobySettingVersion` is the append only history, one row for every set, reset and revert. The application database role has no DELETE grant, so a reset closes the row logically by setting Deleted, DeletedDate and DeletedUser, which is also what keeps a later override of the same key from reusing a version number. Both tables carry comments on every column that the retrieval pipeline reads, so Ask Jooby can explain them to a person who asks.
+
+The code reads every Ask Jooby setting through one resolver rather than from the environment directly, and a convention test fails the build if a direct read of an Ask Jooby setting reappears. The values read once when the service starts, such as the endpoints, go through a single startup reader that refuses a name the catalogue does not know, so a setting cannot exist without being seen, versioned and documented here.
+
+{% comment %}TODO(verify): the later turn management slices add settings for the plan, the anchor, the drift detector and the stop and steer controls to the same catalogue. They will appear on this page without any change to it, and the tables above should be regenerated from the catalogue when they do.{% endcomment %}

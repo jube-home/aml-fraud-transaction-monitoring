@@ -74,6 +74,9 @@ using Jube.ResilientNpgsqlConnection;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Models;
+using Jube.Service.AskJoobySetting;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Service.AskJoobyOpenCorporates;
 using Jube.Service.AskJoobyRagChunk;
 using Jube.Service.AskJoobyRagChunk.Interfaces;
@@ -220,6 +223,7 @@ namespace Jube.App
             AddSingletonForServiceChangeBus(services, dynamicEnvironment, cacheService, serviceChangeStreamRegistry);
             AddSingletonForAskJoobyAgentGuidanceExchange(services);
             AddSingletonForAskJoobyTurnTracker(services);
+            AddSingletonForAskJoobySettings(services, dynamicEnvironment, log);
             AddSingletonForAskJooby(services, dynamicEnvironment, log);
             AddSingletonForAskJoobyWebSearch(services, dynamicEnvironment, log);
             AddSingletonForAskJoobyOpenCorporates(services, dynamicEnvironment, log);
@@ -577,6 +581,7 @@ namespace Jube.App
                     wire.MapProcessBacktestEndpoints();
                     wire.MapProcessOfferEndpoints();
                     wire.MapWorkingCalendarEndpoints();
+                    wire.MapAskJoobySettingEndpoints();
                     wire.MapProcessSearchEndpoints();
                     wire.MapCaseDecisionRequestEndpoints();
                     wire.MapProcessMonitoringEndpoints();
@@ -827,10 +832,10 @@ namespace Jube.App
         private static void AddSingletonForAskJooby(IServiceCollection services,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
         {
-            var endpoint = dynamicEnvironment.AppSettings("AskJoobyApiEndpoint");
-            var apiKey = dynamicEnvironment.AppSettings("AskJoobyApiKey");
-            var model = dynamicEnvironment.AppSettings("AskJoobyModel");
-            var embeddingModel = dynamicEnvironment.AppSettings("AskJoobyEmbeddingModel");
+            var endpoint = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyApiEndpoint");
+            var apiKey = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyApiKey");
+            var model = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyModel");
+            var embeddingModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEmbeddingModel");
 
             if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(model)
                                                     && string.IsNullOrWhiteSpace(embeddingModel))
@@ -866,7 +871,7 @@ namespace Jube.App
             var mainChatClient = new UserQueryGuardChatClient(openAiClient.GetChatClient(model).AsIChatClient());
             services.AddSingleton<IChatClient>(mainChatClient);
 
-            var validationModel = dynamicEnvironment.AppSettings("AskJoobyValidationModel");
+            var validationModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyValidationModel");
 
             var (validationEndpoint, validationApiKey) = EmbeddingApiBackendVariables(dynamicEnvironment,
                 "AskJoobyValidationApiEndpoint", "AskJoobyValidationApiKey", endpoint, apiKey);
@@ -899,7 +904,7 @@ namespace Jube.App
                 services.AddKeyedSingleton("validation", validationChatClient);
             }
 
-            var analysisEnabled = !"False".Equals(dynamicEnvironment.AppSettings("AskJoobyEnableAiAnalysis"),
+            var analysisEnabled = !"False".Equals(AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEnableAiAnalysis"),
                 StringComparison.OrdinalIgnoreCase);
 
             if (!analysisEnabled)
@@ -909,7 +914,7 @@ namespace Jube.App
             }
             else
             {
-                var analysisModel = dynamicEnvironment.AppSettings("AskJoobyAiAnalysisModel");
+                var analysisModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyAiAnalysisModel");
 
                 var (analysisEndpoint, analysisApiKey) = EmbeddingApiBackendVariables(dynamicEnvironment,
                     "AskJoobyAiAnalysisApiEndpoint", "AskJoobyAiAnalysisApiKey", endpoint, apiKey);
@@ -942,13 +947,13 @@ namespace Jube.App
             }
 
             var chatInputPromptInjectionMainThreshold = float.TryParse(
-                dynamicEnvironment.AppSettings("AskJoobyChatInputPromptInjectionMainThreshold"),
+                AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyChatInputPromptInjectionMainThreshold"),
                 NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedThreshold)
                 ? parsedThreshold
                 : 0.97f;
 
             var chatInputTopicBoundaryEnabled = "True".Equals(
-                dynamicEnvironment.AppSettings("AskJoobyEnableChatInputTopicBoundary"),
+                AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEnableChatInputTopicBoundary"),
                 StringComparison.OrdinalIgnoreCase);
 
             AskJoobyInjectionGuard.Configure(new AskJoobyInjectionGuardSettings(
@@ -971,12 +976,12 @@ namespace Jube.App
             services.AddSingleton(
                 embeddingClient.GetEmbeddingClient(embeddingModel).AsIEmbeddingGenerator());
 
-            var rerankerEndpoint = dynamicEnvironment.AppSettings("AskJoobyRerankerApiEndpoint");
-            var rerankerModel = dynamicEnvironment.AppSettings("AskJoobyRerankerModel");
+            var rerankerEndpoint = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyRerankerApiEndpoint");
+            var rerankerModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyRerankerModel");
 
             if (!string.IsNullOrWhiteSpace(rerankerEndpoint) && !string.IsNullOrWhiteSpace(rerankerModel))
             {
-                var rerankerApiKey = dynamicEnvironment.AppSettings("AskJoobyRerankerApiKey");
+                var rerankerApiKey = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyRerankerApiKey");
 
                 WarnOnInheritedKey(log, "AskJoobyRerankerApiKey", "AskJoobyRerankerApiEndpoint",
                     rerankerEndpoint, string.IsNullOrWhiteSpace(rerankerApiKey) ? apiKey : rerankerApiKey,
@@ -1009,7 +1014,7 @@ namespace Jube.App
                 return;
             }
 
-            var apiKey = dynamicEnvironment.AppSettings("AskJoobyWebSearchApiKey");
+            var apiKey = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyWebSearchApiKey");
 
             if (string.IsNullOrWhiteSpace(apiKey))
             {
@@ -1022,7 +1027,7 @@ namespace Jube.App
                 return;
             }
 
-            var providerSetting = dynamicEnvironment.AppSettings("AskJoobyWebSearchProvider");
+            var providerSetting = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyWebSearchProvider");
 
             var provider = Enum.TryParse<WebSearchProviderType>(providerSetting, true, out var parsedProvider)
                 ? parsedProvider
@@ -1031,7 +1036,7 @@ namespace Jube.App
             switch (provider)
             {
                 case WebSearchProviderType.Tavily:
-                    var endpoint = dynamicEnvironment.AppSettings("AskJoobyWebSearchApiEndpoint");
+                    var endpoint = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyWebSearchApiEndpoint");
 
                     services.AddSingleton<IWebSearchClient>(
                         new TavilyWebSearchClient(Service.AskJoobyOutbound.AskJoobyOutboundHttpClient.Create(),
@@ -1072,7 +1077,7 @@ namespace Jube.App
                 return;
             }
 
-            var apiKey = dynamicEnvironment.AppSettings("AskJoobyOpenCorporatesApiKey");
+            var apiKey = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyOpenCorporatesApiKey");
 
             if (string.IsNullOrWhiteSpace(apiKey))
             {
@@ -1085,7 +1090,7 @@ namespace Jube.App
                 return;
             }
 
-            var endpoint = dynamicEnvironment.AppSettings("AskJoobyOpenCorporatesApiEndpoint");
+            var endpoint = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyOpenCorporatesApiEndpoint");
 
             services.AddSingleton<IOpenCorporatesClient>(
                 new OpenCorporatesClient(Service.AskJoobyOutbound.AskJoobyOutboundHttpClient.Create(), endpoint,
@@ -1096,8 +1101,8 @@ namespace Jube.App
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string endpointKey, string apiKeyKey,
             string defaultEndpoint, string defaultApiKey)
         {
-            var roleEndpoint = dynamicEnvironment.AppSettings(endpointKey);
-            var roleApiKey = dynamicEnvironment.AppSettings(apiKeyKey);
+            var roleEndpoint = AskJoobyStartupSettings.Read(dynamicEnvironment, endpointKey);
+            var roleApiKey = AskJoobyStartupSettings.Read(dynamicEnvironment, apiKeyKey);
 
             return (string.IsNullOrWhiteSpace(roleEndpoint) ? defaultEndpoint : roleEndpoint,
                 string.IsNullOrWhiteSpace(roleApiKey) ? defaultApiKey : roleApiKey);
@@ -1969,6 +1974,17 @@ namespace Jube.App
         private static void AddSingletonForAskJoobyAgentGuidanceExchange(IServiceCollection services)
         {
             services.AddSingleton<IAgentGuidanceExchange>(new AgentGuidanceExchange());
+        }
+
+        private static void AddSingletonForAskJoobySettings(IServiceCollection services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            var environment = new AskJoobySettingEnvironment(dynamicEnvironment);
+
+            services.AddSingleton<IAskJoobySettingEnvironment>(environment);
+            services.AddSingleton<IAskJoobySettings>(new AskJoobySettings(
+                new AskJoobySettingOverrideStore(dynamicEnvironment.AppSettings("ConnectionString"), log),
+                environment, TimeProvider.System, AskJoobySettingService.CacheSeconds));
         }
 
         private static void AddSingletonForAskJoobyTurnTracker(IServiceCollection services)

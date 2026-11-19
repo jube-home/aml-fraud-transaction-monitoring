@@ -15,6 +15,8 @@ using System.ComponentModel;
 using System.IO.Compression;
 using System.Text;
 using Jube.AskJooby.Reasoning;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyRagChunkByQualifiedNameQuery;
 using Jube.Data.Query.GetAskJoobyWorkflowProgressQuery;
@@ -71,7 +73,7 @@ namespace Jube.Service.AskJoobyConversation
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings, IChatClient? analysisChatClient,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator, IRagReranker? ragReranker,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment)
+            AskJoobySettingsSnapshot settings)
         {
             this.dbContext = dbContext;
             this.log = log;
@@ -85,30 +87,11 @@ namespace Jube.Service.AskJoobyConversation
             this.embeddingGenerator = embeddingGenerator;
             this.ragReranker = ragReranker;
 
-            analysisEnabled = !"False".Equals(dynamicEnvironment?.AppSettings("AskJoobyEnableAiAnalysis"),
-                StringComparison.OrdinalIgnoreCase);
-
-            analysisTimeoutSeconds = int.TryParse(
-                                         dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisTimeoutSeconds"),
-                                         out var parsedTimeoutSeconds)
-                                     && parsedTimeoutSeconds > 0
-                ? parsedTimeoutSeconds
-                : 60;
-
-            analysisThinkingEnabled = "True".Equals(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisEnableThinking"),
-                StringComparison.OrdinalIgnoreCase);
-
-            analysisThinkingEffort = int.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisThinkingEffort"), out var parsedThinkingEffort)
-                ? parsedThinkingEffort
-                : 0;
-
-            analysisCodeBudgetCharacters = int.TryParse(
-                dynamicEnvironment?.AppSettings("AskJoobyAiAnalysisCodeBudgetCharacters"),
-                out var parsedCodeBudgetCharacters) && parsedCodeBudgetCharacters > 0
-                ? parsedCodeBudgetCharacters
-                : 16000;
+            analysisEnabled = settings.Flag("AskJoobyEnableAiAnalysis");
+            analysisTimeoutSeconds = settings.Int32("AskJoobyAiAnalysisTimeoutSeconds");
+            analysisThinkingEnabled = settings.Flag("AskJoobyAiAnalysisEnableThinking");
+            analysisThinkingEffort = settings.Int32("AskJoobyAiAnalysisThinkingEffort");
+            analysisCodeBudgetCharacters = settings.Int32("AskJoobyAiAnalysisCodeBudgetCharacters");
 
             conversationRepository = new AskJoobyConversationRepository(dbContext, tenantRegistryId, userName);
             messageRepository = new AskJoobyMessageRepository(dbContext);
@@ -230,18 +213,20 @@ namespace Jube.Service.AskJoobyConversation
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default, IChatClient? analysisChatClient = null,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
-            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            IAskJoobySettings? settingsResolver = null)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
                 LogManager.GetLogger("Jube.Audit"), token, analysisChatClient, embeddingGenerator, ragReranker,
-                dynamicEnvironment);
+                dynamicEnvironment, settingsResolver);
         }
 
         internal static async Task<AskJoobyChatAuditService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             ILog auditLog, CancellationToken token = default, IChatClient? analysisChatClient = null,
             IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
-            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IRagReranker? ragReranker = null, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            IAskJoobySettings? settingsResolver = null)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationResources));
 
@@ -271,9 +256,14 @@ namespace Jube.Service.AskJoobyConversation
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
+            var settings = settingsResolver is null
+                ? AskJoobySettingsSnapshot.FromEnvironment(
+                    dynamicEnvironment is null ? null : key => dynamicEnvironment.TryGetExplicit(key))
+                : await settingsResolver.SnapshotAsync(resolvedTenantRegistryId.Value, token).ConfigureAwait(false);
+
             return new AskJoobyChatAuditService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, analysisChatClient,
-                embeddingGenerator, ragReranker, dynamicEnvironment);
+                embeddingGenerator, ragReranker, settings);
         }
 
         [Description("Renders one AskJooby conversation's complete background-table footprint (transcript, " +

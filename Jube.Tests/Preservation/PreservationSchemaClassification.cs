@@ -45,10 +45,11 @@ namespace Jube.Test.Preservation
                     "never carried by a configuration export."),
                 Rule("^AskJooby(Conversation|Message|Run|ToolCall|ModelCall|Compaction|File|DataCache|Routing|TurnCost|" +
                      "WebSearchCall|OpenCorporatesCall|EmbeddingCall|RerankCall|WorkflowStep|AgentGuardRejection|Memory|" +
-                     "RagChunk)",
+                     "RagChunk|Setting)",
                     PreservationSchemaDisposition.NotConfiguration,
-                    "Conversation, run, cost and memory data of Ask Jooby, or its generated retrieval corpus; not " +
-                    "configuration."),
+                    "Conversation, run, cost and memory data of Ask Jooby, its generated retrieval corpus, or the " +
+                    "overrides of its operational limits and their history, which tune one running environment and " +
+                    "are not carried to another; not configuration."),
                 Rule("^(Country|Currency|Language|PermissionSpecification|RuleScriptToken|DictionaryEvalExpression|" +
                      "DynamicSqlTokens|VersionInfo)",
                     PreservationSchemaDisposition.NotConfiguration,

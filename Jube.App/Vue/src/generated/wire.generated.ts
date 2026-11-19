@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '81AB7EFDBC54A9E7'
+export const typesHash = '0BEC211F58CAB5C6'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -942,6 +942,83 @@ function d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto(value: unknown): unknow
     qualifiedName: a[8] ?? null,
     content: a[9] ?? null,
     score: a[10] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobySetting_AskJoobySettingChangeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    value: a[0] ?? null,
+    changeNote: a[1] ?? null,
+    expectedVersion: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobySetting_AskJoobySettingListDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    scope: a[0] ?? null,
+    tenantRegistryId: a[1] ?? null,
+    canWrite: a[2] ?? null,
+    landlord: a[3] ?? null,
+    cacheSeconds: a[4] ?? null,
+    settings: ((v) => many(v, d_Jube_Dto_AskJoobySetting_AskJoobySettingViewDto))(a[5] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobySetting_AskJoobySettingRevertDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    version: a[0] ?? null,
+    changeNote: a[1] ?? null,
+    expectedVersion: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobySetting_AskJoobySettingVersionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    version: a[0] ?? null,
+    action: a[1] ?? null,
+    value: a[2] ?? null,
+    revertedFromVersion: a[3] ?? null,
+    changeNote: a[4] ?? null,
+    createdUser: a[5] ?? null,
+    createdDate: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobySetting_AskJoobySettingViewDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    category: a[1] ?? null,
+    label: a[2] ?? null,
+    description: a[3] ?? null,
+    type: a[4] ?? null,
+    unit: a[5] ?? null,
+    min: a[6] ?? null,
+    max: a[7] ?? null,
+    default: a[8] ?? null,
+    effectiveValue: a[9] ?? null,
+    source: a[10] ?? null,
+    tenantValue: a[11] ?? null,
+    globalValue: a[12] ?? null,
+    environmentValue: a[13] ?? null,
+    overrideMode: a[14] ?? null,
+    restartRequired: a[15] ?? null,
+    secret: a[16] ?? null,
+    isSet: a[17] ?? null,
+    version: a[18] ?? null,
+    latestVersion: a[19] ?? null,
+    note: a[20] ?? null,
+    editable: a[21] ?? null,
+    ceiling: a[22] ?? null,
   }
 }
 
@@ -11456,6 +11533,11 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.AskJoobyConversation.AskJoobyStreamItemDto': d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto,
   'Jube.Dto.AskJoobyMemory.AskJoobyMemoryDto': d_Jube_Dto_AskJoobyMemory_AskJoobyMemoryDto,
   'Jube.Dto.AskJoobyRagChunk.AskJoobyRagChunkDto': d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto,
+  'Jube.Dto.AskJoobySetting.AskJoobySettingChangeDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingChangeDto,
+  'Jube.Dto.AskJoobySetting.AskJoobySettingListDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingListDto,
+  'Jube.Dto.AskJoobySetting.AskJoobySettingRevertDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingRevertDto,
+  'Jube.Dto.AskJoobySetting.AskJoobySettingVersionDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingVersionDto,
+  'Jube.Dto.AskJoobySetting.AskJoobySettingViewDto': d_Jube_Dto_AskJoobySetting_AskJoobySettingViewDto,
   'Jube.Dto.Authentication.AuthenticationMethodsDto': d_Jube_Dto_Authentication_AuthenticationMethodsDto,
   'Jube.Dto.Authentication.AuthenticationRequestDto': d_Jube_Dto_Authentication_AuthenticationRequestDto,
   'Jube.Dto.Authentication.AuthenticationResponseDto': d_Jube_Dto_Authentication_AuthenticationResponseDto,

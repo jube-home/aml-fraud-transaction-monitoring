@@ -29,7 +29,8 @@ namespace Jube.Service.AskJoobyConversation
         AskJoobyOpenCorporatesCallRepository openCorporatesCallRepository,
         int? askJoobyConversationId,
         int tenantRegistryId,
-        string userName) : IRunRecorder
+        string userName,
+        string? settingsStamp = null) : IRunRecorder
     {
         private int? askJoobyRoutingId;
 
@@ -50,6 +51,7 @@ namespace Jube.Service.AskJoobyConversation
                 Depth = depth,
                 Task = task,
                 AskJoobyRoutingId = depth == 0 ? askJoobyRoutingId : null,
+                SettingsStamp = depth == 0 ? settingsStamp : null,
                 CreatedUser = userName
             }, token).ConfigureAwait(false);
 

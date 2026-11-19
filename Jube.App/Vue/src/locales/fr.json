@@ -41,7 +41,8 @@
     "adminHubGovernance": "Gouvernance",
     "adminHubProcesses": "Processus",
     "adminProcessNew": "Nouveau processus",
-    "adminWorkingHours": "Heures ouvrées"
+    "adminWorkingHours": "Heures ouvrées",
+    "adminAskJoobySettings": "Paramètres d'Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Fil d'Ariane",
@@ -78,7 +79,8 @@
       "processMap": "Où les processus sont utilisés dans la plateforme.",
       "processDefinitions": "Téléverser, versionner et approuver les définitions de processus.",
       "processEditor": "Dessiner un nouveau processus dans l'éditeur.",
-      "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées."
+      "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées.",
+      "askJoobySettings": "Les limites de tour, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir."
     }
   },
   "prefs": {
@@ -623,7 +625,9 @@
       "83": "Terminer les tâches de processus",
       "84": "Administrer les incidents de processus",
       "85": "Administrer les crochets de processus",
-      "86": "Consulter la supervision des processus"
+      "86": "Consulter la supervision des processus",
+      "87": "Consulter les paramètres d'Ask Jooby",
+      "88": "Modifier les paramètres d'Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5851,6 +5855,71 @@
       "holidayDate": "Chaque jour férié a besoin d'une date au format aaaa-MM-jj.",
       "holidayName": "Chaque jour férié a besoin d'un nom.",
       "holidayRepeat": "Une date ne peut être un jour férié qu'une seule fois."
+    }
+  },
+  "askJoobySettings": {
+    "title": "Paramètres d'Ask Jooby",
+    "hint": "Chaque paramètre d'Ask Jooby avec la valeur en vigueur, son origine (la valeur par défaut intégrée, l'environnement, une surcharge pour tous les locataires ou une surcharge pour ce locataire), la plage autorisée et l'historique de chaque modification que vous pouvez rétablir. Une modification enregistrée atteint chaque nœud dans le délai indiqué. Un tour déjà en cours conserve les paramètres avec lesquels il a démarré.",
+    "denied": "Vous n'avez pas l'autorisation de consulter les paramètres d'Ask Jooby.",
+    "failed": "Les paramètres n'ont pas pu être chargés. Actualisez la page pour réessayer.",
+    "tenant": "Numéro du locataire (propriétaire de la plateforme uniquement)",
+    "everyTenant": "Tous les locataires",
+    "filter": "Rechercher un paramètre",
+    "scopeGlobal": "Affichage des surcharges qui s'appliquent à tous les locataires.",
+    "scopeTenant": "Affichage des paramètres effectifs du locataire {tenant}.",
+    "takesEffect": "Une modification enregistrée prend effet sous {seconds} secondes.",
+    "differ": "Paramètres différents de la valeur par défaut : {count}",
+    "overridden": "Surchargé dans l'application",
+    "restart": "Redémarrage nécessaire",
+    "defaultIs": "Par défaut : {value}",
+    "range": "Autorisé : {range}",
+    "ceiling": "Un locataire ne peut pas dépasser {value}",
+    "notePlaceholder": "Pourquoi (facultatif)",
+    "note": "Motif de la modification",
+    "save": "Enregistrer",
+    "reset": "Rétablir la valeur par défaut",
+    "history": "Historique",
+    "saved": "Le paramètre a été enregistré.",
+    "resetDone": "Le paramètre a été rétabli à sa valeur par défaut.",
+    "revertDone": "La valeur précédente a été restaurée.",
+    "revert": "Revenir à cette version",
+    "revertedFrom": "restaure la version {version}",
+    "noHistory": "Aucune modification n'a été faite.",
+    "defaultValue": "la valeur par défaut",
+    "notSet": "non défini",
+    "secretSet": "défini (jamais affiché)",
+    "secretNotSet": "non défini",
+    "categories": {
+      "TurnLimits": "Limites de tour",
+      "Retrieval": "Recherche documentaire",
+      "Validation": "Validation et suggestions",
+      "ModelBehaviour": "Comportement du modèle",
+      "RateLimits": "Limites de débit",
+      "Tools": "Outils",
+      "ChatAudit": "Audit des conversations",
+      "Infrastructure": "Modèles et points d'accès (définis dans l'environnement)"
+    },
+    "sources": {
+      "Default": "Par défaut",
+      "Environment": "Environnement",
+      "Global": "Tous les locataires",
+      "Tenant": "Ce locataire"
+    },
+    "notes": {
+      "InvalidIgnored": "Une valeur enregistrée est hors de la plage autorisée et est ignorée.",
+      "AboveCeilingIgnored": "La valeur du locataire dépasse la limite globale et est ignorée."
+    },
+    "issues": {
+      "empty": "Saisissez une valeur.",
+      "notNumber": "Saisissez un nombre.",
+      "low": "La valeur doit être au moins {min}. Zéro ne signifie pas illimité.",
+      "high": "La valeur doit être au plus {max}.",
+      "ceiling": "Un locataire ne peut que resserrer cette limite : la valeur ne peut pas dépasser {ceiling}."
+    },
+    "actions": {
+      "Set": "Définition",
+      "Reset": "Rétablissement",
+      "Revert": "Retour arrière"
     }
   },
   "decisionLog": {

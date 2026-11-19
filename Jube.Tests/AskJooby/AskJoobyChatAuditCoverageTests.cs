@@ -55,6 +55,13 @@ namespace Jube.Test.AskJooby
                 "errata are backend-written standing guidance rendered into each agent's prompt header, not " +
                 "something said in a conversation -- nobody typed them and no turn created them, so they are " +
                 "configuration rather than audit record",
+            ["AskJoobySetting"] =
+                "an administrator's override of an Ask Jooby limit or setting -- operational tuning of the " +
+                "platform, not something said in a conversation; the settings stamp on each turn's root run " +
+                "already says which settings a turn ran under",
+            ["AskJoobySettingVersion"] =
+                "the history of changes made to those settings by administrators -- platform configuration " +
+                "history, not something said in any conversation",
             ["AskJoobyEmbeddingCall"] =
                 "per-call embedding usage feeding the EnableAskJoobyCostBanner total -- a billing record, not " +
                 "something said in the conversation",

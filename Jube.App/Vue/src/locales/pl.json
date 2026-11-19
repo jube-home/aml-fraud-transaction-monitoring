@@ -41,7 +41,8 @@
     "adminHubGovernance": "Nadzór",
     "adminHubProcesses": "Procesy",
     "adminProcessNew": "Nowy proces",
-    "adminWorkingHours": "Godziny pracy"
+    "adminWorkingHours": "Godziny pracy",
+    "adminAskJoobySettings": "Ustawienia Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Ścieżka nawigacji",
@@ -78,7 +79,8 @@
       "processMap": "Gdzie procesy są używane w platformie.",
       "processDefinitions": "Wczytywanie, wersjonowanie i zatwierdzanie definicji procesów.",
       "processEditor": "Rysowanie nowego procesu w edytorze.",
-      "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy."
+      "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy.",
+      "askJoobySettings": "Limity tury, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić."
     }
   },
   "prefs": {
@@ -623,7 +625,9 @@
       "83": "Kończenie zadań procesów",
       "84": "Administrowanie incydentami procesów",
       "85": "Administrowanie hakami procesów",
-      "86": "Wyświetlanie monitoringu procesów"
+      "86": "Wyświetlanie monitoringu procesów",
+      "87": "Odczyt ustawień Ask Jooby",
+      "88": "Zapis ustawień Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5851,6 +5855,71 @@
       "holidayDate": "Każde święto wymaga daty w formacie rrrr-MM-dd.",
       "holidayName": "Każde święto wymaga nazwy.",
       "holidayRepeat": "Data może być świętem tylko raz."
+    }
+  },
+  "askJoobySettings": {
+    "title": "Ustawienia Ask Jooby",
+    "hint": "Każde ustawienie Ask Jooby wraz z obowiązującą wartością, jej źródłem (wbudowana wartość domyślna, środowisko, nadpisanie dla wszystkich najemców albo nadpisanie dla tego najemcy), dozwolonym zakresem i historią każdej zmiany, do której można wrócić. Zapisana zmiana dociera do każdego węzła w podanym czasie. Tura, która już trwa, zachowuje ustawienia, z którymi się zaczęła.",
+    "denied": "Nie masz uprawnień do przeglądania ustawień Ask Jooby.",
+    "failed": "Nie udało się wczytać ustawień. Odśwież stronę, aby spróbować ponownie.",
+    "tenant": "Numer najemcy (tylko właściciel platformy)",
+    "everyTenant": "Wszyscy najemcy",
+    "filter": "Znajdź ustawienie",
+    "scopeGlobal": "Wyświetlane są nadpisania obowiązujące wszystkich najemców.",
+    "scopeTenant": "Wyświetlane są obowiązujące ustawienia najemcy {tenant}.",
+    "takesEffect": "Zapisana zmiana zaczyna obowiązywać w ciągu {seconds} s.",
+    "differ": "Ustawienia różniące się od domyślnych: {count}",
+    "overridden": "Nadpisane w aplikacji",
+    "restart": "Wymagany restart",
+    "defaultIs": "Domyślnie: {value}",
+    "range": "Dozwolone: {range}",
+    "ceiling": "Najemca nie może przekroczyć {value}",
+    "notePlaceholder": "Dlaczego (opcjonalnie)",
+    "note": "Powód zmiany",
+    "save": "Zapisz",
+    "reset": "Przywróć domyślne",
+    "history": "Historia",
+    "saved": "Ustawienie zapisano.",
+    "resetDone": "Ustawienie przywrócono do wartości domyślnej.",
+    "revertDone": "Przywrócono wcześniejszą wartość.",
+    "revert": "Wróć do tej wersji",
+    "revertedFrom": "przywraca wersję {version}",
+    "noHistory": "Nie wprowadzono żadnych zmian.",
+    "defaultValue": "wartość domyślna",
+    "notSet": "nie ustawiono",
+    "secretSet": "ustawione (nigdy nie jest pokazywane)",
+    "secretNotSet": "nie ustawiono",
+    "categories": {
+      "TurnLimits": "Limity tury",
+      "Retrieval": "Wyszukiwanie",
+      "Validation": "Walidacja i podpowiedzi",
+      "ModelBehaviour": "Zachowanie modelu",
+      "RateLimits": "Limity częstotliwości",
+      "Tools": "Narzędzia",
+      "ChatAudit": "Audyt czatu",
+      "Infrastructure": "Modele i punkty końcowe (ustawiane w środowisku)"
+    },
+    "sources": {
+      "Default": "Domyślne",
+      "Environment": "Środowisko",
+      "Global": "Wszyscy najemcy",
+      "Tenant": "Ten najemca"
+    },
+    "notes": {
+      "InvalidIgnored": "Zapisana wartość jest poza dozwolonym zakresem i jest ignorowana.",
+      "AboveCeilingIgnored": "Wartość najemcy przekracza limit globalny i jest ignorowana."
+    },
+    "issues": {
+      "empty": "Wpisz wartość.",
+      "notNumber": "Wpisz liczbę.",
+      "low": "Wartość musi wynosić co najmniej {min}. Zero nie oznacza braku limitu.",
+      "high": "Wartość może wynosić najwyżej {max}.",
+      "ceiling": "Najemca może tylko zaostrzyć ten limit: wartość nie może przekraczać {ceiling}."
+    },
+    "actions": {
+      "Set": "Ustawienie",
+      "Reset": "Reset",
+      "Revert": "Przywrócenie"
     }
   },
   "decisionLog": {

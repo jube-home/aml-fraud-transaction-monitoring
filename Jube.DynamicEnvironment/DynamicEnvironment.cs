@@ -31,6 +31,7 @@ namespace Jube.DynamicEnvironment
     public class DynamicEnvironment
     {
         private readonly Dictionary<string, string> appSettings;
+        private readonly HashSet<string> explicitKeys = new(StringComparer.Ordinal);
 
         public DynamicEnvironment()
         {
@@ -1669,6 +1670,7 @@ namespace Jube.DynamicEnvironment
                 }
 
                 appSettings[environmentVariable.Key.ToString() ?? string.Empty] = replaced;
+                explicitKeys.Add(environmentVariable.Key.ToString() ?? string.Empty);
             }
 
             InstantiateLog4Net();
@@ -1972,6 +1974,11 @@ namespace Jube.DynamicEnvironment
                     "fresh RSA keypair for this environment and set both - do not reuse a keypair from " +
                     "documentation or another environment.");
             }
+        }
+
+        public string TryGetExplicit(string key)
+        {
+            return explicitKeys.Contains(key) && appSettings.TryGetValue(key, out var value) ? value : null;
         }
 
         public string AppSettings(string[] keys)

@@ -41,7 +41,8 @@
     "adminHubGovernance": "Governance",
     "adminHubProcesses": "Processes",
     "adminProcessNew": "New process",
-    "adminWorkingHours": "Working hours"
+    "adminWorkingHours": "Working hours",
+    "adminAskJoobySettings": "Ask Jooby settings"
   },
   "adminHub": {
     "breadcrumb": "Breadcrumb",
@@ -78,7 +79,8 @@
       "processMap": "Where processes are used across the platform.",
       "processDefinitions": "Upload, version and approve process definitions.",
       "processEditor": "Draw a new process in the editor.",
-      "workingHours": "The working days, hours and holidays that due times in working hours are counted in."
+      "workingHours": "The working days, hours and holidays that due times in working hours are counted in.",
+      "askJoobySettings": "The turn limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert."
     }
   },
   "prefs": {
@@ -623,7 +625,9 @@
       "83": "Complete Process Tasks",
       "84": "Administer Process Incidents",
       "85": "Administer Process Hooks",
-      "86": "View Process Monitoring"
+      "86": "View Process Monitoring",
+      "87": "Read Ask Jooby Settings",
+      "88": "Write Ask Jooby Settings"
     }
   },
   "roleAllocation": {
@@ -5851,6 +5855,71 @@
       "holidayDate": "Each holiday needs a date as yyyy-MM-dd.",
       "holidayName": "Each holiday needs a name.",
       "holidayRepeat": "A date can be a holiday only once."
+    }
+  },
+  "askJoobySettings": {
+    "title": "Ask Jooby settings",
+    "hint": "Every Ask Jooby setting with the value in force, where that value comes from (the built in default, the environment, an override for every tenant, or an override for this tenant), the range it may take, and a history of every change that you can revert. A saved change reaches every node within the time shown. A turn that is already running keeps the settings it started with.",
+    "denied": "You do not have permission to see Ask Jooby settings.",
+    "failed": "The settings could not be loaded. Refresh the page to try again.",
+    "tenant": "Tenant number (landlord only)",
+    "everyTenant": "Every tenant",
+    "filter": "Find a setting",
+    "scopeGlobal": "Showing the overrides that apply to every tenant.",
+    "scopeTenant": "Showing the effective settings for tenant {tenant}.",
+    "takesEffect": "A saved change takes effect within {seconds} seconds.",
+    "differ": "Settings that differ from the default: {count}",
+    "overridden": "Overridden in the application",
+    "restart": "Restart required",
+    "defaultIs": "Default: {value}",
+    "range": "Allowed: {range}",
+    "ceiling": "A tenant may not exceed {value}",
+    "notePlaceholder": "Why (optional)",
+    "note": "Reason for the change",
+    "save": "Save",
+    "reset": "Reset to default",
+    "history": "History",
+    "saved": "The setting was saved.",
+    "resetDone": "The setting was reset to its default.",
+    "revertDone": "The earlier value was restored.",
+    "revert": "Revert to this",
+    "revertedFrom": "restores version {version}",
+    "noHistory": "No changes have been made.",
+    "defaultValue": "the default",
+    "notSet": "not set",
+    "secretSet": "set (never shown)",
+    "secretNotSet": "not set",
+    "categories": {
+      "TurnLimits": "Turn limits",
+      "Retrieval": "Retrieval",
+      "Validation": "Validation and suggestions",
+      "ModelBehaviour": "Model behaviour",
+      "RateLimits": "Rate limits",
+      "Tools": "Tools",
+      "ChatAudit": "Chat audit",
+      "Infrastructure": "Models and endpoints (set in the environment)"
+    },
+    "sources": {
+      "Default": "Default",
+      "Environment": "Environment",
+      "Global": "Every tenant",
+      "Tenant": "This tenant"
+    },
+    "notes": {
+      "InvalidIgnored": "A stored value is outside the allowed range and is ignored.",
+      "AboveCeilingIgnored": "The tenant value is above the global limit and is ignored."
+    },
+    "issues": {
+      "empty": "Enter a value.",
+      "notNumber": "Enter a number.",
+      "low": "The value must be at least {min}. Zero does not mean unlimited.",
+      "high": "The value must be at most {max}.",
+      "ceiling": "A tenant may only tighten this limit: the value cannot be above {ceiling}."
+    },
+    "actions": {
+      "Set": "Set",
+      "Reset": "Reset",
+      "Revert": "Revert"
     }
   },
   "decisionLog": {

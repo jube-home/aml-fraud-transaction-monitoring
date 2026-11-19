@@ -164,6 +164,8 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 78     | Request Erasure and Export Subject Data                          | Security       |
 | 79     | Approve Erasure                                                  | Security       |
 | 80     | Approve Entity Risk Ratings                                      | Cases          |
+| 87     | Read Ask Jooby Settings                                          | Analytics      |
+| 88     | Write Ask Jooby Settings                                         | Analytics      |
 
 {% comment %}TODO(verify): the names above are those of the English locale file and the areas those of the user interface grouping; confirm on a running system that the names served by the catalogue endpoint for the Permissions step agree, in particular for 42 and 43.{% endcomment %}
 

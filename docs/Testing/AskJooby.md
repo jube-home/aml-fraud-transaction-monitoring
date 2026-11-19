@@ -10,6 +10,8 @@ parent: Testing
 Tests of the Ask Jooby conversational agent layer: agent routing, tool registration and permissions, conversation and
 memory services, guards, dynamic SQL table access and the streaming endpoints.
 
+Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJooby/Scenario`) plays a script of steps, one per model call: a tool call with its arguments, a text answer, a hang or a throw. A rule can branch on a marker in the messages it is given, such as the wording of a steer, and every call is recorded with the messages it saw so a test can assert what the model was shown at the second call or the ninth. `TurnScenario` seeds a tenant, a user with permission to use Ask Jooby and a conversation, runs one message through the real conversation service under the settings given, and returns the stream, the stop reason and the settings stamp of the root run, then removes what it created. The turn governor tests and the settings wiring tests are written on it, and the later turn management slices add their scenarios to it.
+
 ## General
 
 ### AdvancedAnalyticsAgentToolBinderTests
@@ -1942,3 +1944,107 @@ Category: Unit.
 | `TheSqlRunToolDescriptionSaysToValidateFirst`             | Fact   | The sql run tool description says to validate first.              |
 | `TheRValidateAndRunToolDescriptionsCarryTheSameDirection` | Fact   | The rvalidate and run tool descriptions carry the same direction. |
 | `NoPromptOrToolDescriptionPromisesDatabaseErrorText`      | Fact   | No prompt or tool description promises database error text.       |
+
+### AskJoobySettingCatalogueTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingCatalogueTests` — 7 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryKeyIsUnique` | Fact | Every key is unique. |
+| `EveryEditableNumericSettingHasARangeAndEveryLimitHasAMinimumOfOne` | Fact | Every editable numeric setting has a range and every limit has a minimum of one. |
+| `EveryDefinitionCarriesALabelAndADescriptionAndAKnownMode` | Fact | Every definition carries a label and a description and a known mode. |
+| `EveryDefaultParsesAndSitsInsideItsOwnRange` | Fact | Every default parses and sits inside its own range. |
+| `NoSecretCanBeOverriddenInTheApplication` | Fact | No secret can be overridden in the application. |
+| `EveryCatalogueDefaultEqualsTheDynamicEnvironmentDictionaryDefault` | Fact | Every catalogue default equals the dynamic environment dictionary default. |
+| `EveryAskJoobyKeyInTheEnvironmentDictionaryIsInTheCatalogue` | Fact | Every ask jooby key in the environment dictionary is in the catalogue. |
+
+### AskJoobySettingResolverTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingResolverTests` — 17 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `WithNothingSetTheCatalogueDefaultAppliesAndIsReportedAsTheDefault` | Fact | With nothing set the catalogue default applies and is reported as the default. |
+| `AnEnvironmentVariableBeatsTheDefault` | Fact | An environment variable beats the default. |
+| `AGlobalOverrideBeatsTheEnvironment` | Fact | A global override beats the environment. |
+| `ATenantOverrideBeatsTheGlobalOverride` | Fact | A tenant override beats the global override. |
+| `ATenantValueAboveTheEffectiveGlobalValueIsIgnoredAndFlagged` | Fact | A tenant value above the effective global value is ignored and flagged. |
+| `ATenantValueAboveTheDefaultCeilingIsIgnoredWhenNothingElseIsSet` | Fact | A tenant value above the default ceiling is ignored when nothing else is set. |
+| `AStoredValueOutsideTheRangeOrNotANumberIsIgnoredAndFlagged` | Theory | A stored value outside the range or not a number is ignored and flagged. |
+| `ATenantRowOnALandlordOnlySettingIsIgnored` | Fact | A tenant row on a landlord only setting is ignored. |
+| `AGlobalRowOnAnEnvironmentOnlySettingIsIgnored` | Fact | A global row on an environment only setting is ignored. |
+| `ATenantMayLoosenAFreeSettingWithinItsRange` | Fact | A tenant may loosen a free setting within its range. |
+| `ASecretNeverCarriesItsValueButShowsThatItIsSet` | Fact | A secret never carries its value but shows that it is set. |
+| `AnInvalidEnvironmentValueFallsBackToTheDefault` | Fact | An invalid environment value falls back to the default. |
+| `TheStampChangesWithAnOverrideAndIsStableWithout` | Fact | The stamp changes with an override and is stable without. |
+| `TheStampIgnoresSecrets` | Fact | The stamp ignores secrets. |
+| `TypedAccessorsParseInvariantCultureValues` | Fact | Typed accessors parse invariant culture values. |
+| `AnUnknownKeyIsAProgrammingErrorNotAQuietDefault` | Fact | An unknown key is a programming error not a quiet default. |
+| `EveryCatalogueKeyResolvesInTheSnapshot` | Fact | Every catalogue key resolves in the snapshot. |
+
+### AskJoobySettingsCacheTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingsCacheTests` — 5 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ASecondCallWithinThirtySecondsReusesTheResolvedValuesAsync` | Fact | A second call within thirty seconds reuses the resolved values. |
+| `AChangeIsSeenOnceTheThirtySecondsHavePassedAsync` | Fact | A change is seen once the thirty seconds have passed. |
+| `InvalidatingMakesTheNextCallReadAgainOnTheWritingNodeAsync` | Fact | Invalidating makes the next call read again on the writing node. |
+| `ASnapshotAlreadyTakenIsNotChangedByALaterWriteAsync` | Fact | A snapshot already taken is not changed by a later write. |
+| `EachTenantIsCachedSeparatelyAsync` | Fact | Each tenant is cached separately. |
+
+### AskJoobySettingServiceTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingServiceTests` — 24 tests. Category: Service. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ALandlordSetsAGlobalOverrideAndTheViewShowsItsSourceAndVersionAsync` | Fact | A landlord sets a global override and the view shows its source and version. |
+| `EverySaveWritesTheNextVersionAndTheHistoryListsThemNewestFirstAsync` | Fact | Every save writes the next version and the history lists them newest first. |
+| `ResetLogicallyDeletesTheOverrideAndWritesAResetVersionAndALaterSetContinuesTheNumberingAsync` | Fact | Reset logically deletes the override and writes a reset version and a later set continues the numbering. |
+| `ResettingWhereNothingIsOverriddenIsRefusedAsNotFoundAsync` | Fact | Resetting where nothing is overridden is refused as not found. |
+| `ARevertWritesANewVersionThatPointsAtTheOneItRestoredAsync` | Fact | A revert writes a new version that points at the one it restored. |
+| `RevertingToAResetVersionOrAMissingVersionIsRefusedAsync` | Fact | Reverting to a reset version or a missing version is refused. |
+| `ALandlordCannotPassTheCatalogueRangeAndZeroIsNotUnlimitedAsync` | Theory | A landlord cannot pass the catalogue range and zero is not unlimited. |
+| `ATenantMayTightenALimitButNotLoosenItAboveTheGlobalValueAndTheErrorNamesTheCeilingAsync` | Fact | A tenant may tighten a limit but not loosen it above the global value and the error names the ceiling. |
+| `ATenantLimitIsHeldToTheBuiltInDefaultWhenNothingGlobalIsSetAsync` | Fact | A tenant limit is held to the built in default when nothing global is set. |
+| `ATenantCannotOverrideALandlordOnlySettingOrAnEnvironmentOnlyOneOrASecretAsync` | Fact | A tenant cannot override a landlord only setting or an environment only one or a secret. |
+| `ALandlordCannotOverrideAnEnvironmentOnlySettingEitherAsync` | Fact | A landlord cannot override an environment only setting either. |
+| `ASecretIsNeverReturnedOnlyWhetherItIsSetAsync` | Fact | A secret is never returned only whether it is set. |
+| `ReadOnlyAccessSeesEverythingButChangesNothingAndNoPermissionSeesNothingAsync` | Fact | Read only access sees everything but changes nothing and no permission sees nothing. |
+| `ATenantAdministratorCannotReadOrWriteAnotherTenantAndSeesNotFoundNotForbiddenAsync` | Fact | A tenant administrator cannot read or write another tenant and sees not found not forbidden. |
+| `ATenantAdministratorsOwnOverrideIsInvisibleToAnotherTenantAsync` | Fact | A tenant administrators own override is invisible to another tenant. |
+| `ALandlordMaySetAndSeeAGivenTenantsOverrideAndNotAnUnknownTenantAsync` | Fact | A landlord may set and see a given tenants override and not an unknown tenant. |
+| `AnUnknownKeyIsNotFoundAsync` | Fact | An unknown key is not found. |
+| `SavingWithAStaleExpectedVersionIsRefusedAsAConflictAndChangesNothingAsync` | Fact | Saving with a stale expected version is refused as a conflict and changes nothing. |
+| `TwoSavesRacingFromTheSameVersionLeaveExactlyOneWinnerAndOneConflictAsync` | Fact | Two saves racing from the same version leave exactly one winner and one conflict. |
+| `EveryWriteInvalidatesTheResolverCacheAsync` | Fact | Every write invalidates the resolver cache. |
+| `NothingIsEverPhysicallyDeletedWhenTheServiceRunsAsTheRestrictedApplicationRoleAsync` | Fact | Nothing is ever physically deleted when the service runs as the restricted application role. |
+| `TheUniqueIndexRefusesASecondLiveOverrideOfTheSameKeyAtTheSameScopeAsync` | Fact | The unique index refuses a second live override of the same key at the same scope. |
+| `ANoteOverFiveHundredCharactersIsRefusedAsync` | Fact | A note over five hundred characters is refused. |
+| `AStoredValueThatIsOutOfRangeBySqlIsIgnoredAndFlaggedInTheViewAsync` | Fact | A stored value that is out of range by sql is ignored and flagged in the view. |
+
+### AskJoobySettingTurnWiringTests
+
+`Jube.Test.AskJooby.Settings.AskJoobySettingTurnWiringTests` — 3 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATenantOverrideOfTheWallClockStopsTheTurnAtThatLimitInsteadOfTheDefaultAsync` | Fact | A tenant override of the wall clock stops the turn at that limit instead of the default. |
+| `TheRootRunRecordsAStampAndTheStampDiffersWhenAnOverrideIsInForceAsync` | Fact | The root run records a stamp and the stamp differs when an override is in force. |
+| `ATurnWithNoResolverStillRecordsTheStampOfTheEnvironmentAndDefaultsAsync` | Fact | A turn with no resolver still records the stamp of the environment and defaults. |
+
+### ScriptedModelClientTests
+
+`Jube.Test.AskJooby.Scenario.ScriptedModelClientTests` — 6 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `StepsAreServedInOrderAndAnAnswerFollowsTheLastOneAsync` | Fact | Steps are served in order and an answer follows the last one. |
+| `ARuleBranchesOnAMarkerInTheMessagesTheModelIsGivenAsync` | Fact | A rule branches on a marker in the messages the model is given. |
+| `EveryModelCallIsRecordedWithTheMessagesItSawAsync` | Fact | Every model call is recorded with the messages it saw. |
+| `ACallWithoutToolsGivesTheWrapUpTextAndUtilityCallsGetTheirOwnAsync` | Fact | A call without tools gives the wrap up text and utility calls get their own. |
+| `AThrowStepThrowsAndAHangStepWaitsUntilCancelledAsync` | Fact | A throw step throws and a hang step waits until cancelled. |
+| `ThePlaceholderInSqlIsReplacedByTheCallNumberAsync` | Fact | The placeholder in sql is replaced by the call number. |

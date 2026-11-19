@@ -41,7 +41,8 @@
     "adminHubGovernance": "Styrning",
     "adminHubProcesses": "Processer",
     "adminProcessNew": "Ny process",
-    "adminWorkingHours": "Arbetstider"
+    "adminWorkingHours": "Arbetstider",
+    "adminAskJoobySettings": "Ask Jooby-inställningar"
   },
   "adminHub": {
     "breadcrumb": "Brödsmulor",
@@ -78,7 +79,8 @@
       "processMap": "Var processer används i plattformen.",
       "processDefinitions": "Ladda upp, versionshantera och godkänn processdefinitioner.",
       "processEditor": "Rita en ny process i redigeraren.",
-      "workingHours": "De arbetsdagar, arbetstider och helgdagar som tider i arbetstid räknas i."
+      "workingHours": "De arbetsdagar, arbetstider och helgdagar som tider i arbetstid räknas i.",
+      "askJoobySettings": "Turgränser, sökning, validering och modellinställningar som håller Ask Jooby på rätt spår, med gällande värde, varifrån det kommer och en versionshistorik som du kan återställa."
     }
   },
   "prefs": {
@@ -623,7 +625,9 @@
       "83": "Slutföra processuppgifter",
       "84": "Administrera processincidenter",
       "85": "Administrera processkrokar",
-      "86": "Visa processövervakning"
+      "86": "Visa processövervakning",
+      "87": "Läs Ask Jooby-inställningar",
+      "88": "Skriv Ask Jooby-inställningar"
     }
   },
   "roleAllocation": {
@@ -5851,6 +5855,71 @@
       "holidayDate": "Varje helgdag behöver ett datum som åååå-MM-dd.",
       "holidayName": "Varje helgdag behöver ett namn.",
       "holidayRepeat": "Ett datum kan bara vara helgdag en gång."
+    }
+  },
+  "askJoobySettings": {
+    "title": "Ask Jooby-inställningar",
+    "hint": "Varje Ask Jooby-inställning med gällande värde, varifrån värdet kommer (det inbyggda standardvärdet, miljön, en åsidosättning för alla hyresgäster eller en åsidosättning för den här hyresgästen), tillåtet intervall och en historik över varje ändring som du kan återställa. En sparad ändring når varje nod inom den angivna tiden. En tur som redan pågår behåller de inställningar den startade med.",
+    "denied": "Du har inte behörighet att se Ask Jooby-inställningar.",
+    "failed": "Inställningarna kunde inte läsas in. Uppdatera sidan och försök igen.",
+    "tenant": "Hyresgästnummer (endast plattformsägare)",
+    "everyTenant": "Alla hyresgäster",
+    "filter": "Sök en inställning",
+    "scopeGlobal": "Visar åsidosättningarna som gäller alla hyresgäster.",
+    "scopeTenant": "Visar de gällande inställningarna för hyresgäst {tenant}.",
+    "takesEffect": "En sparad ändring träder i kraft inom {seconds} sekunder.",
+    "differ": "Inställningar som avviker från standardvärdet: {count}",
+    "overridden": "Åsidosatt i programmet",
+    "restart": "Omstart krävs",
+    "defaultIs": "Standard: {value}",
+    "range": "Tillåtet: {range}",
+    "ceiling": "En hyresgäst får inte överskrida {value}",
+    "notePlaceholder": "Varför (valfritt)",
+    "note": "Orsak till ändringen",
+    "save": "Spara",
+    "reset": "Återställ till standard",
+    "history": "Historik",
+    "saved": "Inställningen sparades.",
+    "resetDone": "Inställningen återställdes till standardvärdet.",
+    "revertDone": "Det tidigare värdet återställdes.",
+    "revert": "Återgå till den här",
+    "revertedFrom": "återställer version {version}",
+    "noHistory": "Inga ändringar har gjorts.",
+    "defaultValue": "standardvärdet",
+    "notSet": "inte angiven",
+    "secretSet": "angiven (visas aldrig)",
+    "secretNotSet": "inte angiven",
+    "categories": {
+      "TurnLimits": "Turgränser",
+      "Retrieval": "Sökning",
+      "Validation": "Validering och förslag",
+      "ModelBehaviour": "Modellens beteende",
+      "RateLimits": "Hastighetsgränser",
+      "Tools": "Verktyg",
+      "ChatAudit": "Chattgranskning",
+      "Infrastructure": "Modeller och slutpunkter (anges i miljön)"
+    },
+    "sources": {
+      "Default": "Standard",
+      "Environment": "Miljö",
+      "Global": "Alla hyresgäster",
+      "Tenant": "Den här hyresgästen"
+    },
+    "notes": {
+      "InvalidIgnored": "Ett sparat värde ligger utanför det tillåtna intervallet och ignoreras.",
+      "AboveCeilingIgnored": "Hyresgästens värde ligger över den globala gränsen och ignoreras."
+    },
+    "issues": {
+      "empty": "Ange ett värde.",
+      "notNumber": "Ange ett tal.",
+      "low": "Värdet måste vara minst {min}. Noll betyder inte obegränsat.",
+      "high": "Värdet får vara högst {max}.",
+      "ceiling": "En hyresgäst kan bara skärpa den här gränsen: värdet får inte vara över {ceiling}."
+    },
+    "actions": {
+      "Set": "Ange",
+      "Reset": "Återställ",
+      "Revert": "Återgå"
     }
   },
   "decisionLog": {

@@ -41,7 +41,8 @@
     "adminHubGovernance": "Tata kelola",
     "adminHubProcesses": "Proses",
     "adminProcessNew": "Proses baru",
-    "adminWorkingHours": "Jam kerja"
+    "adminWorkingHours": "Jam kerja",
+    "adminAskJoobySettings": "Pengaturan Ask Jooby"
   },
   "adminHub": {
     "breadcrumb": "Jejak navigasi",
@@ -78,7 +79,8 @@
       "processMap": "Tempat proses digunakan di seluruh platform.",
       "processDefinitions": "Unggah, beri versi, dan setujui definisi proses.",
       "processEditor": "Gambar proses baru di editor.",
-      "workingHours": "Hari kerja, jam kerja, dan hari libur yang dipakai untuk menghitung tenggat dalam jam kerja."
+      "workingHours": "Hari kerja, jam kerja, dan hari libur yang dipakai untuk menghitung tenggat dalam jam kerja.",
+      "askJoobySettings": "Batas giliran, pencarian, validasi, dan pengaturan model yang menjaga Ask Jooby tetap di jalurnya, lengkap dengan nilai yang berlaku, asalnya, dan riwayat versi yang dapat dikembalikan."
     }
   },
   "prefs": {
@@ -623,7 +625,9 @@
       "83": "Menyelesaikan Tugas Proses",
       "84": "Mengelola Insiden Proses",
       "85": "Mengelola Hook Proses",
-      "86": "Lihat Pemantauan Proses"
+      "86": "Lihat Pemantauan Proses",
+      "87": "Baca Pengaturan Ask Jooby",
+      "88": "Tulis Pengaturan Ask Jooby"
     }
   },
   "roleAllocation": {
@@ -5851,6 +5855,71 @@
       "holidayDate": "Setiap hari libur memerlukan tanggal sebagai yyyy-MM-dd.",
       "holidayName": "Setiap hari libur memerlukan nama.",
       "holidayRepeat": "Satu tanggal hanya bisa menjadi hari libur sekali."
+    }
+  },
+  "askJoobySettings": {
+    "title": "Pengaturan Ask Jooby",
+    "hint": "Setiap pengaturan Ask Jooby beserta nilai yang berlaku, asal nilai itu (bawaan, lingkungan, penimpaan untuk semua penyewa, atau penimpaan untuk penyewa ini), rentang yang diizinkan, dan riwayat setiap perubahan yang dapat Anda kembalikan. Perubahan yang disimpan sampai ke setiap node dalam waktu yang ditampilkan. Giliran yang sedang berjalan tetap memakai pengaturan saat dimulai.",
+    "denied": "Anda tidak memiliki izin untuk melihat pengaturan Ask Jooby.",
+    "failed": "Pengaturan tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+    "tenant": "Nomor penyewa (hanya pemilik platform)",
+    "everyTenant": "Semua penyewa",
+    "filter": "Cari pengaturan",
+    "scopeGlobal": "Menampilkan penimpaan yang berlaku untuk semua penyewa.",
+    "scopeTenant": "Menampilkan pengaturan efektif untuk penyewa {tenant}.",
+    "takesEffect": "Perubahan yang disimpan berlaku dalam {seconds} detik.",
+    "differ": "Pengaturan yang berbeda dari bawaan: {count}",
+    "overridden": "Ditimpa di aplikasi",
+    "restart": "Perlu dimulai ulang",
+    "defaultIs": "Bawaan: {value}",
+    "range": "Diizinkan: {range}",
+    "ceiling": "Penyewa tidak boleh melebihi {value}",
+    "notePlaceholder": "Alasan (opsional)",
+    "note": "Alasan perubahan",
+    "save": "Simpan",
+    "reset": "Kembalikan ke bawaan",
+    "history": "Riwayat",
+    "saved": "Pengaturan disimpan.",
+    "resetDone": "Pengaturan dikembalikan ke nilai bawaan.",
+    "revertDone": "Nilai sebelumnya dipulihkan.",
+    "revert": "Kembali ke versi ini",
+    "revertedFrom": "memulihkan versi {version}",
+    "noHistory": "Belum ada perubahan.",
+    "defaultValue": "bawaan",
+    "notSet": "belum diatur",
+    "secretSet": "sudah diatur (tidak pernah ditampilkan)",
+    "secretNotSet": "belum diatur",
+    "categories": {
+      "TurnLimits": "Batas giliran",
+      "Retrieval": "Pencarian",
+      "Validation": "Validasi dan saran",
+      "ModelBehaviour": "Perilaku model",
+      "RateLimits": "Batas laju",
+      "Tools": "Alat",
+      "ChatAudit": "Audit obrolan",
+      "Infrastructure": "Model dan titik akhir (diatur di lingkungan)"
+    },
+    "sources": {
+      "Default": "Bawaan",
+      "Environment": "Lingkungan",
+      "Global": "Semua penyewa",
+      "Tenant": "Penyewa ini"
+    },
+    "notes": {
+      "InvalidIgnored": "Nilai yang tersimpan berada di luar rentang yang diizinkan dan diabaikan.",
+      "AboveCeilingIgnored": "Nilai penyewa melebihi batas global dan diabaikan."
+    },
+    "issues": {
+      "empty": "Masukkan nilai.",
+      "notNumber": "Masukkan angka.",
+      "low": "Nilai harus minimal {min}. Nol tidak berarti tanpa batas.",
+      "high": "Nilai harus maksimal {max}.",
+      "ceiling": "Penyewa hanya boleh memperketat batas ini: nilai tidak boleh melebihi {ceiling}."
+    },
+    "actions": {
+      "Set": "Atur",
+      "Reset": "Kembalikan",
+      "Revert": "Pulihkan"
     }
   },
   "decisionLog": {
