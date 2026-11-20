@@ -1123,6 +1123,28 @@ Collection: Database.
 | `ApiCallsAndWritesAreNeverServedFromTheStore`            | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
 | `ABadCookieIsIgnored`                                    | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
 
+### ClientPrecompressedAssetMiddlewareTests
+
+`Jube.Test.Code.ClientPrecompressedAssetMiddlewareTests` — 15 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|---|---|---|
+| `TheBestAcceptedVariantIsServedAndDecodesToTheOriginalAsync` | Theory | For each Accept-Encoding offer the best accepted precompressed variant is sent with that Content-Encoding, a text/javascript content type and an exact Content-Length, and decodes back to the original bundle. |
+| `TheBrotliVariantIsSmallerThanTheGzipVariantAndBothAreSmallerThanTheSourceAsync` | Fact | The stored brotli variant is smaller than the stored gzip variant and both are much smaller than the source. |
+| `AHashedAssetIsImmutableAndEveryResponseVariesOnAcceptEncodingAsync` | Fact | A hashed asset keeps the one year immutable cache control and carries Vary Accept-Encoding, an ETag and a Last-Modified. |
+| `OnlyAssetsAreCompressedOnceSoOtherFilesAreServedByTheNormalPathAsync` | Fact | Only script, style and similar text files under assets are precompressed; fonts already compressed and files outside assets are left to the normal static files. |
+| `AClientThatAcceptsNeitherVariantGetsTheOriginalBytesAsync` | Theory | A client sending no Accept-Encoding, identity, deflate or refusing both with q=0 receives the original uncompressed bytes. |
+| `ARepeatedRequestHasTheSameBytesAndValidatorBecauseNothingIsRecompressedAsync` | Fact | Two requests for the bundle return identical bytes and the same ETag with a known Content-Length, since the variant is compressed once. |
+| `EachEncodingHasItsOwnValidatorAsync` | Fact | The brotli and gzip variants of one file carry different ETags. |
+| `AMatchingEntityTagGetsANotModifiedWithNoBodyAsync` | Fact | A request whose If-None-Match matches the variant ETag gets 304 with no body and the ETag and cache headers. |
+| `AnEntityTagFromAnotherEncodingDoesNotMatchAsync` | Fact | An ETag belonging to the gzip variant does not produce a 304 for a brotli request. |
+| `ANotModifiedSinceTheLastModifiedGetsANotModifiedAsync` | Fact | A request whose If-Modified-Since is the file's Last-Modified gets 304. |
+| `AHeadRequestCarriesTheHeadersAndNoBodyAsync` | Fact | A HEAD request returns the encoding and length headers and no body. |
+| `ARangeRequestIsLeftToTheNormalStaticFilesAsync` | Fact | A request with a Range header is passed to the normal static files and answered 206 uncompressed. |
+| `AVariantThatIsNotReadyFallsBackToDynamicCompressionOfTheOriginalAsync` | Fact | Before the background compression has produced a variant, the file is served by the existing dynamic compressor and still decodes to the original, with the static file's own validator rather than a precompressed one. |
+| `WhenCompressionIsConfiguredOffNothingIsPrecompressedAndTheOriginalIsServedAsync` | Fact | With HTTP compression configured off no variant is produced or served. |
+| `ApiResponsesAreStillCompressedDynamicallyAsync` | Fact | An API response is still compressed on the fly by the response compression middleware, with no precompressed validator. |
+
 ### FirstLoadConventionTests
 
 `Jube.Test.Code.FirstLoadConventionTests` — 5 tests. Category: Unit.

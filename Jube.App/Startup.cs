@@ -408,6 +408,12 @@ namespace Jube.App
                 app.UseWhen(
                     httpContext =>
                         !httpContext.Request.Path.StartsWithSegments("/api/invoke", StringComparison.OrdinalIgnoreCase),
+                    appBuilder => appBuilder.UseMiddleware<ClientPrecompressedAssetMiddleware>()
+                );
+
+                app.UseWhen(
+                    httpContext =>
+                        !httpContext.Request.Path.StartsWithSegments("/api/invoke", StringComparison.OrdinalIgnoreCase),
                     appBuilder => appBuilder.UseStaticFiles(new StaticFileOptions
                     {
                         OnPrepareResponse = staticFileContext =>
@@ -1421,6 +1427,11 @@ namespace Jube.App
             services.AddSingleton<IRevocableConnectionRegistry>(watcherStreamRegistry);
             services.AddSingleton<IRevocableConnectionRegistry>(serviceChangeStreamRegistry);
             services.AddSingleton<ClientAssetStore>();
+            services.AddSingleton(provider => new ClientAssetCompressor(
+                provider.GetRequiredService<IWebHostEnvironment>(), provider.GetRequiredService<ILog>(),
+                WireOptions.TryParseHttpCompression(
+                    provider.GetRequiredService<DynamicEnvironment.DynamicEnvironment>()
+                        .AppSettings("WireHttpCompression"), out var kind) && kind != WireHttpCompressionKind.None));
             services.AddHostedService<ClientAssetPublisher>();
             services.AddHostedService<RevokedSessionSweeper>();
             services.AddHostedService<CaseKeyJournalJobs>();

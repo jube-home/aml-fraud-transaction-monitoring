@@ -19,7 +19,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class ClientAssetPublisher(ClientAssetStore store, ILog log) : IHostedService
+    public sealed class ClientAssetPublisher(ClientAssetStore store, ClientAssetCompressor compressor, ILog log) : IHostedService
     {
         public Task StartAsync(CancellationToken cancellationToken)
         {
@@ -34,6 +34,21 @@ namespace Jube.App.Code
                     if (log.IsWarnEnabled)
                     {
                         log.Warn($"Client assets: could not publish to the shared inventory as {ex.Message}.");
+                    }
+                }
+            }, CancellationToken.None);
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await compressor.CompressAsync().ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"Client assets: could not precompress as {ex.Message}.");
                     }
                 }
             }, CancellationToken.None);
