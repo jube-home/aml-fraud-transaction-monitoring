@@ -58,7 +58,7 @@ Each of these is counted for the turn so far and compared with its heavy thresho
 
 The multiple that turns Heavy into Extreme is `AskJoobyEffortExtremeMultiplier`, 2 by default.
 
-**There is no real corpus yet, so these defaults are conservative rather than measured.** They were chosen so that an ordinary turn, which the other pages describe as using 5 to 30 model calls and a handful of tool calls, is not graded, and a turn that does several times that is. The thresholds are expected to move once a set of golden questions with known good answers exists: the method is to run them, read the 95th percentile of each measure over the turns that were right, and set each heavy threshold just above it, exactly as for the drift thresholds in [Staying on trail](StayingOnTrail.html). Until then treat Heavy and Extreme as a reason to open the turn and look, not as a verdict.
+**There is no real corpus yet, so these defaults are conservative rather than measured.** They were chosen so that an ordinary turn, which the other pages describe as using 5 to 30 model calls and a handful of tool calls, is not graded, and a turn that does several times that is. The thresholds are expected to move once a set of golden questions with known good answers exists: the method is to run them, read the 95th percentile of each measure over the turns that were right, and set each heavy threshold just above it, exactly as for the drift thresholds in [Staying on trail](StayingOnTrail.html). Until then treat Heavy and Extreme as a reason to open the turn and look, not as a verdict. The first corpus, scripted and with no live model behind it, and the settings it points to are in [Tuning](Tuning.html).
 
 ## The meters
 
@@ -80,7 +80,7 @@ There is no screenshot of the chip, because it exists only during a live turn an
 
 ### On the runs monitor
 
-The list on the [runs monitor](RunMonitor.html) has a Turn health column with the level and, when it is not Proportionate, the effort, and a note under it when the turn was worse earlier than it ended. The page of a turn shows the same grade with its reasons and meters under the summary. They are worked out from the recorded rows of the turn, so they are the same for a turn that is running now and one from last week, and a running turn is refreshed every few seconds.
+The list on the [runs monitor](RunMonitor.html) has a Turn health column with the level and, when it is not Proportionate, the effort, and a note under it when the turn was worse earlier than it ended. The page of a turn shows the same grade with its reasons and meters under the summary. They are worked out from the recorded rows of the turn, so they are the same for a turn that is running now and one from last week, and a running turn is refreshed every few seconds. The thresholds and the limits the meters are measured against are those of the tenant that owns the turn, read from its settings when the page is built, so a tenant that has tightened the limits sees its own percentages in the history as well as in the chat; a landlord reading another tenant's turn sees that tenant's numbers.
 
 {% comment %}SHOT id=ask-jooby-run-turn-health
      route=/administration/ask-jooby/runs

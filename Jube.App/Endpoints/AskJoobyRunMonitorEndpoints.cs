@@ -96,7 +96,9 @@ namespace Jube.App.Endpoints
 
             try
             {
-                var service = await AskJoobyRunMonitorService.CreateAsync(dbContext, user, log, token: token);
+                var service = await AskJoobyRunMonitorService.CreateAsync(dbContext, user, log, token: token,
+                    settings: httpContext.RequestServices.GetService(typeof(Jube.AskJooby.Settings.Interfaces.IAskJoobySettings))
+                        as Jube.AskJooby.Settings.Interfaces.IAskJoobySettings);
 
                 return await action(service);
             }

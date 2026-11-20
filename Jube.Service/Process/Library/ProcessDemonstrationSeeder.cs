@@ -192,6 +192,7 @@ namespace Jube.Service.Process.Library
                 .ConfigureAwait(false);
 
             await new ProcessScenarioSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
+            await new AskJoobyHealthReviewSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
         }
 
         private static string Literal(string value)

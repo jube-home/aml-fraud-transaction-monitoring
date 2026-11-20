@@ -14,6 +14,9 @@
 using System.Globalization;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health;
+using Jube.AskJooby.Health.Models;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Query.AskJoobyRunMonitorListQuery;
 using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
@@ -48,12 +51,15 @@ namespace Jube.Service.AskJoobyRunMonitor
         private readonly ILog audit;
         private readonly PermissionValidation permissionValidation;
         private readonly int tenantRegistryId;
+        private readonly IAskJoobySettings? settings;
         private readonly TimeProvider? time;
         private readonly string userName;
+        private readonly Dictionary<int, (TurnHealthThresholds Thresholds, TurnHealthLimits Limits)> tenantHealth = [];
 
         private AskJoobyRunMonitorService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog audit, TimeProvider? time)
+            PermissionValidation permissionValidation, ILog audit, TimeProvider? time, IAskJoobySettings? settings)
         {
+            this.settings = settings;
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -65,7 +71,8 @@ namespace Jube.Service.AskJoobyRunMonitor
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
         public static async Task<AskJoobyRunMonitorService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            TimeProvider? time = null, ILog? audit = null, CancellationToken token = default)
+            TimeProvider? time = null, ILog? audit = null, CancellationToken token = default,
+            IAskJoobySettings? settings = null)
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
@@ -77,7 +84,32 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             return new AskJoobyRunMonitorService(dbContext, userName, tenant,
                 await PermissionValidation.CreateAsync(dbContext, userName, log, token).ConfigureAwait(false),
-                audit ?? LogManager.GetLogger("Jube.Audit"), time);
+                audit ?? LogManager.GetLogger("Jube.Audit"), time, settings);
+        }
+
+        private async Task<(TurnHealthThresholds? Thresholds, TurnHealthLimits? Limits)> HealthOfAsync(int? tenant,
+            CancellationToken token)
+        {
+            if (settings is null || tenant is null)
+            {
+                return (null, null);
+            }
+
+            if (tenantHealth.TryGetValue(tenant.Value, out var known))
+            {
+                return known;
+            }
+
+            var snapshot = await settings.SnapshotAsync(tenant.Value, token).ConfigureAwait(false);
+
+            var resolved = (TurnHealthThresholdsFactory.From(snapshot),
+                new TurnHealthLimits(snapshot.Int32("AskJoobyMaxModelCallsPerTurn"),
+                    snapshot.Int32("AskJoobyMaxToolCallsPerTurn"), snapshot.Int32("AskJoobyMaxSearchesPerTurn"),
+                    snapshot.Int32("AskJoobyMaxAgentsPerTurn"), snapshot.Int32("AskJoobyMaxSpawnDepth")));
+
+            tenantHealth[tenant.Value] = resolved;
+
+            return resolved;
         }
 
         public async Task<AskJoobyRunMonitorListDto> ListAsync(AskJoobyRunMonitorFilter? request,
@@ -130,7 +162,8 @@ namespace Jube.Service.AskJoobyRunMonitor
                 {
                     var root = roots[i];
                     var rootRun = facts.Runs.First(f => f.Id == root.RootRunId);
-                    var turn = AskJoobyRunMonitorTurnBuilder.Assemble(rootRun, facts, filter.LiveSince);
+                    var (thresholds, limits) = await HealthOfAsync(rootRun.TenantRegistryId, token).ConfigureAwait(false);
+                    var turn = AskJoobyRunMonitorTurnBuilder.Assemble(rootRun, facts, filter.LiveSince, thresholds, limits);
                     var row = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, filter.LiveSince, tenantNames, AskCharacters);
 
                     cursor = root.RootRunId;
@@ -204,7 +237,8 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             var facts = await factsQuery.ExecuteAsync([rootRunId], true, token).ConfigureAwait(false);
             var root = facts.Runs.First(f => f.Id == rootRunId);
-            var turn = AskJoobyRunMonitorTurnBuilder.Assemble(root, facts, liveSince);
+            var (thresholds, limits) = await HealthOfAsync(root.TenantRegistryId, token).ConfigureAwait(false);
+            var turn = AskJoobyRunMonitorTurnBuilder.Assemble(root, facts, liveSince, thresholds, limits);
 
             var canControl = permissionValidation.Validate(controlPermissions);
 

@@ -62,6 +62,9 @@ namespace Jube.Test.AskJooby
             ["AskJoobySettingVersion"] =
                 "the history of changes made to those settings by administrators -- platform configuration " +
                 "history, not something said in any conversation",
+            ["AskJoobySeedProvenance"] =
+                "provenance of seeded demonstration conversations -- how a seed was produced and against which " +
+                "corpus build, metadata about training material rather than something said in a conversation",
             ["AskJoobyTurnEvent"] =
                 "the timeline of stops, steers and wrap ups raised against a running turn -- operational " +
                 "control telemetry for the runs monitor; the wording of any steer is already in the " +

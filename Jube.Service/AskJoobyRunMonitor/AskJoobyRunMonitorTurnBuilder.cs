@@ -39,7 +39,7 @@ namespace Jube.Service.AskJoobyRunMonitor
         ];
 
         public static AskJoobyRunMonitorTurn Assemble(AskJoobyRunMonitorTurnRunDto root, AskJoobyRunMonitorTurnFactsDto facts,
-            DateTime liveSince)
+            DateTime liveSince, TurnHealthThresholds? thresholds = null, TurnHealthLimits? limits = null)
         {
             var runs = facts.Runs.Where(w => w.RootRunId == root.Id).ToList();
             var runIds = runs.Select(s => s.Id).ToHashSet();
@@ -124,7 +124,7 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
 
             var turnHealth = AskJoobyRunMonitorTurnHealth.Evaluate(root, runs, toolCalls, modelCalls, events, path,
-                flags, DateTime.UtcNow);
+                flags, DateTime.UtcNow, thresholds, limits);
 
             return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags,
                 events, turnHealth);

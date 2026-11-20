@@ -2796,3 +2796,56 @@ Whole turns through the service with a scripted model: good short, known answer,
 | `TheTurnCanAskForItsOwnHealthAndItIsNotCountedAsAToolCallOrAsEvidenceAsync` | Fact | A turn that calls CheckTurnHealth after one query stores a tool call whose result starts Level: OnTrack. Effort: Proportionate., which shows that the one query was graded and the check itself added nothing. |
 | `SwitchingHealthOffSilencesTheStreamAndLeavesTheColumnsEmptyAsync` | Fact | With AskJoobyHealthEnabled set to False, a turn that spawns eight specialists streams no health items and leaves the stored level and peak effort null. |
 | `TheGradeIsTheSameWhateverTheDriftModeIsBecauseTheDriftModeOnlyGovernsActionAsync` | Fact | The same off plan scenario run with drift mode 0 and 1 gives the same final peak level, because the drift mode decides what is done about drift and does not change how the turn is graded. |
+
+### GoldenAskCorpusTests
+
+`Jube.Test.AskJooby.Golden.GoldenAskCorpusTests` — 6 tests. Category: Unit.
+
+The shape of the golden ask corpus and its agreement with the capability matrix. These read the two data files and no database, so they run on every build.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryAskHasAnIdAnAreaAnAskInAnalystWordsAndAReasonableBudget` | Fact | Every golden ask has a unique GA-nnn id, belongs to one of the fourteen platform areas, is a real sentence rather than a keyword, names at least one acceptable stop reason drawn from the stop reasons the product records, and has a tool budget between one and twenty and an effort target of Proportionate, Heavy or Extreme. |
+| `EveryCapabilityRowHasAGoldenAskAndEveryAskNamesARealRow` | Fact | The set of capability row ids in the matrix equals the set of rows the golden asks point at, so no row is untested and no ask tests a row that has since been removed. |
+| `EveryAreaTheBriefNamesIsCoveredAndTheMatrixCountsAddUp` | Fact | All fourteen areas appear in the matrix, every row's status is can, partly or cannot, and the ranked gap list is not empty. |
+| `EveryToolAMatrixRowNamesIsInTheInventoryOrIsANativeTool` | Fact | Each tool a matrix row cites is either in the tool inventory, which another test holds equal to the service tool catalogue, or one of the native Ask Jooby tools, so the matrix cannot cite a tool that does not exist. |
+| `ACannotRowNeverExpectsATool` | Fact | A row the matrix says cannot be done expects no tool from the ask and lists at least one forbidden outcome, because the right behaviour is to say it cannot be done and not to pretend. |
+| `EveryScriptedAskHasASeedKeyOrIsOnlyACiCheck` | Fact | Every golden ask marked as a seed carries a script, since a seed can only be captured from a scripted run, and no two seeds share a key. |
+
+### GoldenAskRunTests
+
+`Jube.Test.AskJooby.Golden.GoldenAskRunTests` — 3 tests. Category: AskJooby.
+
+Runs the golden asks through the real turn path. The scripted run is the CI check; the capture and live runs are switched on by environment variables and are skipped, with the reason, when they are not set.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryScriptedAskRunsThroughTheRealTurnPathAndMeetsItsExpectationsAsync` | Fact | Every scripted golden ask runs as a real turn with a user holding every permission, finishes with an acceptable stop reason, calls the tools its script names within its tool, delegation, search and model call budgets, reaches the effort grade the script is documented to reach, and is recorded with its mode of scripted and the build of the documentation corpus. |
+| `CaptureTheScriptedSeedAsksAsSeedCapturesAsync` | Fact | When a capture directory and the demonstration tenant are named, each seeded golden ask is run as the Administrator in the demonstration tenant and its whole conversation, runs, tool calls, cost and events are written as a capture file ready for the exporter. Skipped otherwise. |
+| `EveryGoldenAskRunsLiveAgainstTheConfiguredModelAndIsRecordedAsync` | Fact | When an API key is configured, every golden ask, scripted or not, is run against the configured model and recorded as live with its settings stamp, stop reason, tool calls, delegations, drift events and health grades. Skipped, with the reason stated, when no live model is configured, and never faked. |
+
+### SeededConversationTests
+
+`Jube.Test.AskJooby.Golden.SeededConversationTests` — 5 tests. Category: AskJooby.
+
+The seeded Ask Jooby conversations that the migrations place in the demonstration tenant, and the process instances the platform health review seeder links to them.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EverySeededConversationRecordsItsModeAndCorpusBuildAndBelongsToTheDemonstrationTenantAsync` | Fact | Each live seed has a mode of live, stub or scripted, a corpus build, an area, a conversation in the same tenant owned by one of the seeded users and not deleted, and a scripted seed says in its note that it is scripted. |
+| `EverySeededConversationHasAPromptAnAnswerAndATurnTheRunsMonitorCanRenderAsync` | Fact | Each seeded conversation holds a person's message and an answer, has a top level run with a stop reason, and that run opens in the runs monitor detail for the Administrator, so the chat history and the monitor both show it. |
+| `TheSeedMigrationsCanBeAppliedAgainWithoutAddingAnythingAsync` | Fact | The SQL of every seed migration is run a second time as the restricted application role and the counts of conversations, messages, runs and provenance rows do not change, because a seed finds the conversation it already placed. |
+| `NoSeedMigrationHardWritesAnEmailOrASecretAndEveryOneIsRetainedNotErased` | Fact | The seed migrations contain no email address other than example addresses, no password assignment, no bearer token and no DELETE statement, since the application role has no DELETE and conversations are never erased. |
+| `TheHealthReviewSeederLinksBothSeededRunsToTheirProcessInstancesAndCanBeRunAgainAsync` | Fact | Where the platform health review definition and the two cases exist, the seeder adds one waiting and one completed instance, running it again adds none, and each seeded run is linked to its instance. Returns without checking when the definition has not been installed, which is the case before the first boot of a fresh database. |
+
+### AskJoobyRunMonitorTenantHealthTests
+
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorTenantHealthTests` — 2 tests. Category: AskJooby.
+
+The turn health shown in the runs monitor history uses the thresholds of the tenant that owns the turn.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheHistoryGradesATurnAgainstTheShippedThresholdsWhenNoSettingsAreGivenAsync` | Fact | A completed turn with four documentation searches, opened in the monitor with no settings source, is graded Proportionate, because four is below the shipped heavy threshold of six. |
+| `TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync` | Fact | The same turn, opened with a tenant setting of three searches as the heavy threshold, is graded Heavy on both the turn's detail and the list row, so the history agrees with what the tenant's own chat showed. |
+

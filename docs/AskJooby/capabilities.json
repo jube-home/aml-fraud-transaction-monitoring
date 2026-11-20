@@ -1,0 +1,1659 @@
+{
+ "format": "askjooby-capabilities/1",
+ "source": "docs/AgentHierarchy/tool-inventory.md plus native tools",
+ "areas": [
+  {
+   "id": "cases",
+   "title": "Cases"
+  },
+  {
+   "id": "case-workflows",
+   "title": "Case workflows and checklists"
+  },
+  {
+   "id": "models",
+   "title": "Models and approvals"
+  },
+  {
+   "id": "rules",
+   "title": "Rules and activations"
+  },
+  {
+   "id": "processes",
+   "title": "Processes, tasks and bindings"
+  },
+  {
+   "id": "sanctions",
+   "title": "Sanctions"
+  },
+  {
+   "id": "visualisation",
+   "title": "Visualisation and reports"
+  },
+  {
+   "id": "graph",
+   "title": "Graph"
+  },
+  {
+   "id": "watcher",
+   "title": "Watcher"
+  },
+  {
+   "id": "administration",
+   "title": "Administration and permissions"
+  },
+  {
+   "id": "settings",
+   "title": "Settings"
+  },
+  {
+   "id": "preservation",
+   "title": "Preservation, retention and erasure"
+  },
+  {
+   "id": "observability",
+   "title": "Observability"
+  },
+  {
+   "id": "ask-jooby",
+   "title": "Ask Jooby itself"
+  }
+ ],
+ "rows": [
+  {
+   "id": "cases.find-by-key",
+   "area": "cases",
+   "task": "Find a case by its key and say where it stands",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseByCaseKeyValueGet",
+    "CaseSearchRun"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseByCaseKeyValueGet",
+     "kind": "Read",
+     "agent": "case-lookup-and-notes",
+     "access": "1"
+    },
+    {
+     "name": "CaseSearchRun",
+     "kind": "Read",
+     "agent": "session-case-observability",
+     "access": "1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "cases.prioritise-open",
+   "area": "cases",
+   "task": "Say which open cases need attention first and why",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseSearchRun",
+    "CaseSearchRiskMatrix",
+    "CaseSearchCounts"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseSearchRun",
+     "kind": "Read",
+     "agent": "session-case-observability",
+     "access": "1"
+    },
+    {
+     "name": "CaseSearchRiskMatrix",
+     "kind": "Read",
+     "agent": "session-case-observability",
+     "access": "1"
+    },
+    {
+     "name": "CaseSearchCounts",
+     "kind": "Read",
+     "agent": "session-case-observability",
+     "access": "1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "cases.investigate-evidence",
+   "area": "cases",
+   "task": "Investigate a suspicious case from its journal, events and similar cases",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseKeyJournalGet",
+    "CaseEventByCaseKeyValueGet",
+    "CaseSimilarityGet",
+    "CaseKeyJournalTransactionGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseKeyJournalGet",
+     "kind": "Read",
+     "agent": "case-journal-and-events",
+     "access": "1"
+    },
+    {
+     "name": "CaseEventByCaseKeyValueGet",
+     "kind": "Read",
+     "agent": "case-journal-and-events",
+     "access": "1"
+    },
+    {
+     "name": "CaseSimilarityGet",
+     "kind": "Read",
+     "agent": "case-lookup-and-notes",
+     "access": "1"
+    },
+    {
+     "name": "CaseKeyJournalTransactionGet",
+     "kind": "Read",
+     "agent": "case-journal-and-events",
+     "access": "1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.annotate",
+   "area": "cases",
+   "task": "Add a note and a finding to a case",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "CaseNoteInsert",
+    "CaseNoteSetFinding"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseNoteInsert",
+     "kind": "Write",
+     "agent": "case-lookup-and-notes",
+     "access": "1"
+    },
+    {
+     "name": "CaseNoteSetFinding",
+     "kind": "Write",
+     "agent": "case-record-and-files",
+     "access": "1"
+    }
+   ],
+   "limits": "a write: the person is asked to confirm before it is made",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.close-or-escalate",
+   "area": "cases",
+   "task": "Close or escalate a case through the workflow",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "CaseUpdate"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseUpdate",
+     "kind": "Write",
+     "agent": "case-record-and-files",
+     "access": "1"
+    }
+   ],
+   "limits": "CaseUpdate edits case fields; running a workflow action (close, escalate, change status) is not in the tool catalogue, so the person has to press the action",
+   "gap": "G-02",
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.explain-held-decision",
+   "area": "cases",
+   "task": "Explain a decision held for approval, who must approve and how long it has waited",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseDecisionRequestList",
+    "CaseDecisionRequestGet",
+    "ProcessInstanceGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseDecisionRequestList",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "1"
+    },
+    {
+     "name": "CaseDecisionRequestGet",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "1"
+    },
+    {
+     "name": "ProcessInstanceGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "82"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.approve-decision",
+   "area": "cases",
+   "task": "Approve a held decision request",
+   "status": "cannot",
+   "needs": "write",
+   "tools": [],
+   "toolDetail": [],
+   "limits": "approval is a human act by design, so no tool approves a decision request or a maker-checker item",
+   "gap": "G-12",
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.supervise",
+   "area": "cases",
+   "task": "Reassign a case or break a stuck lock",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "CaseSupervisionStuckLocks",
+    "CaseSupervisionReassign",
+    "CaseSupervisionBreakLock"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseSupervisionStuckLocks",
+     "kind": "Read",
+     "agent": "case-supervision",
+     "access": "18"
+    },
+    {
+     "name": "CaseSupervisionReassign",
+     "kind": "Write",
+     "agent": "case-supervision",
+     "access": "18"
+    },
+    {
+     "name": "CaseSupervisionBreakLock",
+     "kind": "Write",
+     "agent": "case-supervision",
+     "access": "18"
+    }
+   ],
+   "limits": "writes need confirmation and the supervision permission",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "cases.hold-and-suppress",
+   "area": "cases",
+   "task": "Release a hold or request a suppression",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "CaseHoldList",
+    "CaseHoldRelease",
+    "CaseSuppressionRequest",
+    "CaseSuppressionCandidateValues"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseHoldList",
+     "kind": "Read",
+     "agent": "case-holds",
+     "access": "1"
+    },
+    {
+     "name": "CaseHoldRelease",
+     "kind": "Write",
+     "agent": "case-holds",
+     "access": "68"
+    },
+    {
+     "name": "CaseSuppressionRequest",
+     "kind": "Write",
+     "agent": "case-record-and-files",
+     "access": "1"
+    },
+    {
+     "name": "CaseSuppressionCandidateValues",
+     "kind": "Read",
+     "agent": "case-record-and-files",
+     "access": "1"
+    }
+   ],
+   "limits": "a suppression is only requested; its approval is a human act",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "workflows.inspect",
+   "area": "case-workflows",
+   "task": "Describe a case workflow: statuses, actions, forms, filters and roles",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseWorkflowList",
+    "CaseWorkflowStatusList",
+    "CaseWorkflowActionList",
+    "CaseWorkflowFormList"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseWorkflowList",
+     "kind": "Read",
+     "agent": "case-workflow-inspector",
+     "access": "18"
+    },
+    {
+     "name": "CaseWorkflowStatusList",
+     "kind": "Read",
+     "agent": "case-workflow-status-inspector-1",
+     "access": "19"
+    },
+    {
+     "name": "CaseWorkflowActionList",
+     "kind": "Read",
+     "agent": "case-workflow-action-inspector",
+     "access": "22"
+    },
+    {
+     "name": "CaseWorkflowFormList",
+     "kind": "Read",
+     "agent": "case-workflow-form-inspector",
+     "access": "21"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "workflows.author",
+   "area": "case-workflows",
+   "task": "Create or change a workflow action, form or macro",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "CaseWorkflowActionCreate",
+    "CaseWorkflowActionUpdate",
+    "CaseWorkflowFormCreate",
+    "CaseWorkflowFormValidate"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseWorkflowActionCreate",
+     "kind": "Write",
+     "agent": "case-workflow-action-author",
+     "access": "22"
+    },
+    {
+     "name": "CaseWorkflowActionUpdate",
+     "kind": "Write",
+     "agent": "case-workflow-action-author",
+     "access": "22"
+    },
+    {
+     "name": "CaseWorkflowFormCreate",
+     "kind": "Write",
+     "agent": "case-workflow-form-author",
+     "access": "21"
+    },
+    {
+     "name": "CaseWorkflowFormValidate",
+     "kind": "Read",
+     "agent": "case-workflow-form-test-bench",
+     "access": "21"
+    }
+   ],
+   "limits": "writes need confirmation; the validate tool is the test bench",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "workflows.checklists",
+   "area": "case-workflows",
+   "task": "Show and tick a case checklist",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "CaseChecklistGet",
+    "CaseChecklistCheck",
+    "CaseChecklistUncheck"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseChecklistGet",
+     "kind": "Read",
+     "agent": "case-checklists",
+     "access": "1"
+    },
+    {
+     "name": "CaseChecklistCheck",
+     "kind": "Write",
+     "agent": "case-checklists",
+     "access": "1"
+    },
+    {
+     "name": "CaseChecklistUncheck",
+     "kind": "Write",
+     "agent": "case-checklists",
+     "access": "1"
+    }
+   ],
+   "limits": "ticking is a write and needs confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "models.inspect-risk",
+   "area": "models",
+   "task": "Say which model carries the most risk and what its rules are",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "EntityAnalysisModelList",
+    "EntityAnalysisModelActivationRuleList",
+    "EntityAnalysisModelIntegrityCheck"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelList",
+     "kind": "Read",
+     "agent": "entity-analysis-model-inspector",
+     "access": "6"
+    },
+    {
+     "name": "EntityAnalysisModelActivationRuleList",
+     "kind": "Read",
+     "agent": "entity-analysis-model-activation-rule-inspector",
+     "access": "17"
+    },
+    {
+     "name": "EntityAnalysisModelIntegrityCheck",
+     "kind": "Read",
+     "agent": "model-integrity-and-sampling",
+     "access": "60"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "models.change-approval",
+   "area": "models",
+   "task": "Explain model change approval and where a change stands",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "EntityAnalysisModelResubmit",
+    "EntityAnalysisModelRetract"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelResubmit",
+     "kind": "Write",
+     "agent": "entity-analysis-model-author",
+     "access": "6"
+    },
+    {
+     "name": "EntityAnalysisModelRetract",
+     "kind": "Write",
+     "agent": "entity-analysis-model-author",
+     "access": "6"
+    }
+   ],
+   "limits": "approvals can be read through SQL on EntityApproval, and a change can be resubmitted or retracted, but approving or returning it is a human act",
+   "gap": "G-12",
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "rules.author-and-test",
+   "area": "rules",
+   "task": "Write an activation rule and test it before saving",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "EntityAnalysisModelActivationRuleCreate",
+    "EntityAnalysisModelActivationRuleValidate",
+    "EntityAnalysisModelSampleExecute"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelActivationRuleCreate",
+     "kind": "Write",
+     "agent": "entity-analysis-model-activation-rule-author",
+     "access": "17"
+    },
+    {
+     "name": "EntityAnalysisModelActivationRuleValidate",
+     "kind": "Read",
+     "agent": "entity-analysis-model-activation-rule-test-bench",
+     "access": "17"
+    },
+    {
+     "name": "EntityAnalysisModelSampleExecute",
+     "kind": "Read",
+     "agent": "model-integrity-and-sampling",
+     "access": "40"
+    }
+   ],
+   "limits": "writes need confirmation; a new rule goes through approval before it is live",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "rules.backtest",
+   "area": "rules",
+   "task": "Back test a rule over history and tune its threshold",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "EntityAnalysisModelBacktestSubmit",
+    "EntityAnalysisModelBacktestStatus",
+    "EntityAnalysisModelBacktestTune"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelBacktestSubmit",
+     "kind": "Write",
+     "agent": "entity-analysis-model-backtest-author",
+     "access": "61"
+    },
+    {
+     "name": "EntityAnalysisModelBacktestStatus",
+     "kind": "Read",
+     "agent": "entity-analysis-model-backtest-inspector",
+     "access": "61"
+    },
+    {
+     "name": "EntityAnalysisModelBacktestTune",
+     "kind": "Read",
+     "agent": "entity-analysis-model-backtest-test-bench",
+     "access": "61"
+    }
+   ],
+   "limits": "a back test is submitted and then waits; the answer arrives on a later turn",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "rules.analytics-train",
+   "area": "models",
+   "task": "Train and compare an analytics model",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "SubmitDecisionTreeClassifierTraining",
+    "AskJoobyAnalyticsModelList",
+    "AskJoobyAnalyticsModelGetPromotionEvidence"
+   ],
+   "toolDetail": [
+    {
+     "name": "SubmitDecisionTreeClassifierTraining",
+     "kind": "Write",
+     "agent": "advanced-analytics-training-classifier-trees",
+     "access": "66"
+    },
+    {
+     "name": "AskJoobyAnalyticsModelList",
+     "kind": "Read",
+     "agent": "advanced-analytics-model-inspector",
+     "access": "48"
+    },
+    {
+     "name": "AskJoobyAnalyticsModelGetPromotionEvidence",
+     "kind": "Read",
+     "agent": "advanced-analytics-model-inspector",
+     "access": "48"
+    }
+   ],
+   "limits": "training is submitted work; promotion to a live model goes through approval",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.list-and-start",
+   "area": "processes",
+   "task": "List the processes available and start one on a case",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "ProcessDefinitionList",
+    "ProcessInstanceStart"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessDefinitionList",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "81, 44"
+    },
+    {
+     "name": "ProcessInstanceStart",
+     "kind": "Write",
+     "agent": "process-operations",
+     "access": "82"
+    }
+   ],
+   "limits": "starting is a write and needs confirmation; the run-as rule applies",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.follow",
+   "area": "processes",
+   "task": "Follow a running process and say what it waits for",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ProcessInstanceList",
+    "ProcessInstanceGet",
+    "ProcessBacklogGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessInstanceList",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "82"
+    },
+    {
+     "name": "ProcessInstanceGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "82"
+    },
+    {
+     "name": "ProcessBacklogGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.next-step",
+   "area": "processes",
+   "task": "Say what the person's own next step is",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "ProcessInstanceList"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessInstanceList",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "82"
+    }
+   ],
+   "limits": "no tool lists the tasks assigned to the person; the nearest is the instance list, which shows waiting steps by instance",
+   "gap": "G-05",
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.complete-task",
+   "area": "processes",
+   "task": "Complete or claim a task for the person",
+   "status": "cannot",
+   "needs": "write",
+   "tools": [],
+   "toolDetail": [],
+   "limits": "no tool completes or claims a task: a task is a human act",
+   "gap": "G-12",
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.author",
+   "area": "processes",
+   "task": "Author, approve or bind a process definition",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "ProcessDefinitionList"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessDefinitionList",
+     "kind": "Read",
+     "agent": "process-operations",
+     "access": "81, 44"
+    }
+   ],
+   "limits": "process definitions and bindings are listed but not authored or approved by any tool",
+   "gap": "G-03",
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.engine-health",
+   "area": "processes",
+   "task": "Say whether the process engine is healthy and what is backed up",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ProcessEngineStatusGet",
+    "ProcessBacklogGet",
+    "ProcessOutboxList",
+    "ProcessMetricsGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessEngineStatusGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    },
+    {
+     "name": "ProcessBacklogGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    },
+    {
+     "name": "ProcessOutboxList",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    },
+    {
+     "name": "ProcessMetricsGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "processes.health-review-degraded",
+   "area": "processes",
+   "task": "Run the platform health review agent step and hand a degraded verdict to a person",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "ProcessEngineStatusGet",
+    "ProcessBacklogGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessEngineStatusGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    },
+    {
+     "name": "ProcessBacklogGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    }
+   ],
+   "limits": "the process engine tools sit under the workflow desk and the infrastructure tools are landlord only, so a tenant run reaches thin evidence",
+   "gap": "G-13",
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "processes.health-review-ok",
+   "area": "processes",
+   "task": "Run the platform health review agent step and end the process on an OK verdict",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "ProcessBacklogGet",
+    "ProcessEngineStatusGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessBacklogGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    },
+    {
+     "name": "ProcessEngineStatusGet",
+     "kind": "Read",
+     "agent": "process-observer",
+     "access": "86"
+    }
+   ],
+   "limits": "the process engine tools sit under the workflow desk and the infrastructure tools are landlord only, so a tenant run reaches thin evidence",
+   "gap": "G-13",
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "sanctions.lists",
+   "area": "sanctions",
+   "task": "Say which sanctions lists are loaded and how big they are",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "RunSqlQuery"
+   ],
+   "toolDetail": [
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql"
+  },
+  {
+   "id": "sanctions.screen-name",
+   "area": "sanctions",
+   "task": "Screen a name against the lists the way the engine does",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "RunSqlQuery"
+   ],
+   "toolDetail": [
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "there is no screening tool: SQL can match entry text but not with the engine's fuzzy matcher and stop words",
+   "gap": "G-04",
+   "via": "sql"
+  },
+  {
+   "id": "sanctions.configure",
+   "area": "sanctions",
+   "task": "Configure a model's sanction rule",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "EntityAnalysisModelSanctionList",
+    "EntityAnalysisModelSanctionCreate"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelSanctionList",
+     "kind": "Read",
+     "agent": "entity-analysis-model-sanction-inspector",
+     "access": "11"
+    },
+    {
+     "name": "EntityAnalysisModelSanctionCreate",
+     "kind": "Write",
+     "agent": "entity-analysis-model-sanction-author",
+     "access": "11"
+    }
+   ],
+   "limits": "writes need confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "sanctions.decide-hit",
+   "area": "sanctions",
+   "task": "Decide a sanctions hit or an exemption",
+   "status": "cannot",
+   "needs": "write",
+   "tools": [],
+   "toolDetail": [],
+   "limits": "no tool lists or decides sanction exemptions or hits",
+   "gap": "G-04",
+   "via": "catalogue"
+  },
+  {
+   "id": "visualisation.build-chart",
+   "area": "visualisation",
+   "task": "Build a chart from the data",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "RunSqlQuery",
+    "RenderChart"
+   ],
+   "toolDetail": [
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    },
+    {
+     "name": "RenderChart",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "native"
+  },
+  {
+   "id": "visualisation.inspect",
+   "area": "visualisation",
+   "task": "List the visualisations and their data sources",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "VisualisationRegistryList",
+    "VisualisationRegistryDatasourceList"
+   ],
+   "toolDetail": [
+    {
+     "name": "VisualisationRegistryList",
+     "kind": "Read",
+     "agent": "visualisation-registry-inspector",
+     "access": "18, 31, 32, 33"
+    },
+    {
+     "name": "VisualisationRegistryDatasourceList",
+     "kind": "Read",
+     "agent": "visualisation-registry-datasource-inspector",
+     "access": "33"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "visualisation.author",
+   "area": "visualisation",
+   "task": "Create a visualisation and its datasource",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "VisualisationRegistryCreate",
+    "VisualisationRegistryDatasourceCreate",
+    "VisualisationRegistryDatasourceValidate"
+   ],
+   "toolDetail": [
+    {
+     "name": "VisualisationRegistryCreate",
+     "kind": "Write",
+     "agent": "visualisation-registry-author",
+     "access": "31"
+    },
+    {
+     "name": "VisualisationRegistryDatasourceCreate",
+     "kind": "Write",
+     "agent": "visualisation-registry-datasource-author",
+     "access": "33"
+    },
+    {
+     "name": "VisualisationRegistryDatasourceValidate",
+     "kind": "Read",
+     "agent": "visualisation-registry-datasource-test-bench",
+     "access": "33"
+    }
+   ],
+   "limits": "writes need confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "visualisation.reports",
+   "area": "visualisation",
+   "task": "Run or schedule a library report",
+   "status": "cannot",
+   "needs": "write",
+   "tools": [],
+   "toolDetail": [],
+   "limits": "the report library and report scheduling have no tool",
+   "gap": "G-07",
+   "via": "catalogue"
+  },
+  {
+   "id": "graph.neighbourhood",
+   "area": "graph",
+   "task": "Show the network around an account",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "GraphNeighbourhoodGet",
+    "GraphRenderSvg",
+    "GraphNodeGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "GraphNeighbourhoodGet",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    },
+    {
+     "name": "GraphRenderSvg",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    },
+    {
+     "name": "GraphNodeGet",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "graph.paths",
+   "area": "graph",
+   "task": "Find the paths and money flow between two nodes",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "GraphPathsGet",
+    "GraphFlowGet",
+    "GraphEdgeTransactionsGet"
+   ],
+   "toolDetail": [
+    {
+     "name": "GraphPathsGet",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    },
+    {
+     "name": "GraphFlowGet",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    },
+    {
+     "name": "GraphEdgeTransactionsGet",
+     "kind": "Read",
+     "agent": "case-network",
+     "access": "49, 1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "graph.decide-pattern",
+   "area": "graph",
+   "task": "Decide a detected pattern or override a hub",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "GraphPatternList",
+    "GraphPatternDecide",
+    "GraphHubOverride"
+   ],
+   "toolDetail": [
+    {
+     "name": "GraphPatternList",
+     "kind": "Read",
+     "agent": "graph-patterns",
+     "access": "49, 1"
+    },
+    {
+     "name": "GraphPatternDecide",
+     "kind": "Write",
+     "agent": "graph-patterns",
+     "access": "51"
+    },
+    {
+     "name": "GraphHubOverride",
+     "kind": "Write",
+     "agent": "graph-patterns",
+     "access": "51"
+    }
+   ],
+   "limits": "writes need confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "graph.author",
+   "area": "graph",
+   "task": "Create or change a graph registry and its edges",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "GraphRegistryCreate",
+    "GraphRegistryEdgeCreate"
+   ],
+   "toolDetail": [
+    {
+     "name": "GraphRegistryCreate",
+     "kind": "Write",
+     "agent": "graph-registry-author",
+     "access": "50"
+    },
+    {
+     "name": "GraphRegistryEdgeCreate",
+     "kind": "Write",
+     "agent": "graph-edge-author",
+     "access": "50"
+    }
+   ],
+   "limits": "writes need confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "watcher.replay",
+   "area": "watcher",
+   "task": "Replay what the activation watcher saw",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ActivationWatcherReplay"
+   ],
+   "toolDetail": [
+    {
+     "name": "ActivationWatcherReplay",
+     "kind": "Read",
+     "agent": "activation-watcher-and-archive",
+     "access": "30"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "watcher.journal",
+   "area": "watcher",
+   "task": "Replay a case's journal around a moment",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CaseKeyJournalAroundGet",
+    "CaseKeyJournalReplaySave"
+   ],
+   "toolDetail": [
+    {
+     "name": "CaseKeyJournalAroundGet",
+     "kind": "Read",
+     "agent": "case-journal-and-events",
+     "access": "1"
+    },
+    {
+     "name": "CaseKeyJournalReplaySave",
+     "kind": "Write",
+     "agent": "case-journal-replay",
+     "access": "1"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "administration.permissions",
+   "area": "administration",
+   "task": "Say who can do what: roles, permissions and users",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "RoleRegistryList",
+    "PermissionSpecificationList",
+    "UserRegistryList"
+   ],
+   "toolDetail": [
+    {
+     "name": "RoleRegistryList",
+     "kind": "Read",
+     "agent": "role-registry-inspector",
+     "access": "34, 35, 36, 6, 18, 19, 20, 21, 22, 23, 24, 25, 31, 32, 33"
+    },
+    {
+     "name": "PermissionSpecificationList",
+     "kind": "Read",
+     "agent": "permission-specification",
+     "access": "36"
+    },
+    {
+     "name": "UserRegistryList",
+     "kind": "Read",
+     "agent": "user-registry-inspector",
+     "access": "35"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "administration.author-role",
+   "area": "administration",
+   "task": "Create a role and grant it permissions",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "RoleRegistryCreate",
+    "RoleRegistryPermissionCreate"
+   ],
+   "toolDetail": [
+    {
+     "name": "RoleRegistryCreate",
+     "kind": "Write",
+     "agent": "role-registry-author",
+     "access": "34"
+    },
+    {
+     "name": "RoleRegistryPermissionCreate",
+     "kind": "Write",
+     "agent": "role-registry-permission-author",
+     "access": "36"
+    }
+   ],
+   "limits": "writes need confirmation; a person cannot grant a permission they do not hold",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "administration.users",
+   "area": "administration",
+   "task": "Create a user, reset access or revoke an API key",
+   "status": "can",
+   "needs": "write",
+   "tools": [
+    "UserRegistryCreate",
+    "UserRegistryApiKeyDelete"
+   ],
+   "toolDetail": [
+    {
+     "name": "UserRegistryCreate",
+     "kind": "Write",
+     "agent": "user-registry-author",
+     "access": "35"
+    },
+    {
+     "name": "UserRegistryApiKeyDelete",
+     "kind": "Delete",
+     "agent": "user-observability",
+     "access": "35"
+    }
+   ],
+   "limits": "writes need confirmation",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "settings.read",
+   "area": "settings",
+   "task": "Read the Ask Jooby settings and their history",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "SearchRag"
+   ],
+   "toolDetail": [
+    {
+     "name": "SearchRag",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "the settings tables are not on the SQL allow list and no tool reads them",
+   "gap": "G-01",
+   "via": "native"
+  },
+  {
+   "id": "settings.change",
+   "area": "settings",
+   "task": "Change an Ask Jooby or platform setting",
+   "status": "cannot",
+   "needs": "write",
+   "tools": [],
+   "toolDetail": [],
+   "limits": "no tool changes a setting, by design: a change is made on the settings page and recorded in the history",
+   "gap": "G-01",
+   "via": "catalogue"
+  },
+  {
+   "id": "preservation.snapshots",
+   "area": "preservation",
+   "task": "Show preservation snapshots and what changed between them",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "RunSqlQuery"
+   ],
+   "toolDetail": [
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "readable through SQL on the snapshot and diff tables only",
+   "gap": null,
+   "via": "sql"
+  },
+  {
+   "id": "preservation.erasure-retention",
+   "area": "preservation",
+   "task": "Explain or run erasure and retention",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "SearchRag"
+   ],
+   "toolDetail": [
+    {
+     "name": "SearchRag",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "no tool reads or runs erasure and retention; conversations are retained for regulatory compliance and are not erased",
+   "gap": "G-06",
+   "via": "native"
+  },
+  {
+   "id": "observability.engine",
+   "area": "observability",
+   "task": "Say how the engine and queues are performing",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "EntityAnalysisModelAsynchronousQueueBalanceList",
+    "EntityAnalysisModelStagePerformanceCounterList"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelAsynchronousQueueBalanceList",
+     "kind": "Read",
+     "agent": "engine-queue-and-throughput-counters",
+     "access": "landlord"
+    },
+    {
+     "name": "EntityAnalysisModelStagePerformanceCounterList",
+     "kind": "Read",
+     "agent": "engine-queue-and-throughput-counters",
+     "access": "landlord"
+    }
+   ],
+   "limits": "landlord only",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "observability.infrastructure",
+   "area": "observability",
+   "task": "Read Postgres, cache and container health",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "PostgresActivityList",
+    "RespMetricList",
+    "ApplicationLogEntryList"
+   ],
+   "toolDetail": [
+    {
+     "name": "PostgresActivityList",
+     "kind": "Read",
+     "agent": "postgres-observability",
+     "access": "landlord"
+    },
+    {
+     "name": "RespMetricList",
+     "kind": "Read",
+     "agent": "resp-observability",
+     "access": "landlord"
+    },
+    {
+     "name": "ApplicationLogEntryList",
+     "kind": "Read",
+     "agent": "application-and-container-logs",
+     "access": "landlord"
+    }
+   ],
+   "limits": "infrastructure tools are landlord only: other tenants cannot read them",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "ask-jooby.review-turn",
+   "area": "ask-jooby",
+   "task": "Review how a turn went: grade, effort and stop reason",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CheckTurnHealth",
+    "RunSqlQuery"
+   ],
+   "toolDetail": [
+    {
+     "name": "CheckTurnHealth",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    },
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+native"
+  },
+  {
+   "id": "ask-jooby.tune-wandering-turn",
+   "area": "ask-jooby",
+   "task": "Explain how to tune a turn that wanders",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "SearchRag",
+    "RunSqlQuery"
+   ],
+   "toolDetail": [
+    {
+     "name": "SearchRag",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    },
+    {
+     "name": "RunSqlQuery",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "native"
+  },
+  {
+   "id": "ask-jooby.history",
+   "area": "ask-jooby",
+   "task": "Find an earlier conversation and what was decided",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "AskJoobyConversationList",
+    "AskJoobyConversationGetMessages"
+   ],
+   "toolDetail": [
+    {
+     "name": "AskJoobyConversationList",
+     "kind": "Read",
+     "agent": "ask-jooby-observability",
+     "access": "65"
+    },
+    {
+     "name": "AskJoobyConversationGetMessages",
+     "kind": "Read",
+     "agent": "ask-jooby-observability",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "ask-jooby.docs",
+   "area": "ask-jooby",
+   "task": "Answer a how-do-I question from the documentation",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "SearchRag"
+   ],
+   "toolDetail": [
+    {
+     "name": "SearchRag",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "the corpus is stale until it is rebuilt, so the answer may lag the product",
+   "gap": "G-08",
+   "via": "native"
+  },
+  {
+   "id": "ask-jooby.web-and-corporates",
+   "area": "ask-jooby",
+   "task": "Research a company on the web",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "SearchWeb"
+   ],
+   "toolDetail": [
+    {
+     "name": "SearchWeb",
+     "kind": "Read",
+     "agent": "native",
+     "access": "Ask Jooby access"
+    }
+   ],
+   "limits": "available only when web search or OpenCorporates is enabled",
+   "gap": null,
+   "via": "native"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G-01",
+   "title": "Ask Jooby settings cannot be read or changed by an agent",
+   "why": "Tuning, the owner's stated priority: an analyst cannot ask what a setting is or who changed it",
+   "value": 5,
+   "fix": "Add AskJoobySetting and AskJoobySettingVersion to the dynamic SQL allow list under the settings permission for reads; leave writes to the settings page. Tool sketch: AskJoobySettingList and AskJoobySettingHistoryList, read only, in the ask-jooby-observability agent."
+  },
+  {
+   "id": "G-02",
+   "title": "A case cannot be closed or escalated through a workflow action",
+   "why": "The most common analyst task; today Jooby must say it cannot and point at the button",
+   "value": 5,
+   "fix": "New write tool CaseWorkflowActionExecute under the confirmation gate, going through the same decision request path as the page so four eyes still applies; add it to the case-record-and-files agent."
+  },
+  {
+   "id": "G-11",
+   "title": "Live golden asks have not yet been run",
+   "why": "Effort thresholds and settings are provisional until a configured model runs the corpus",
+   "value": 5,
+   "fix": "Set AskJoobyApiKey, AskJoobyApiEndpoint and AskJoobyModel and run the golden ask runner in live mode; see Tuning.md."
+  },
+  {
+   "id": "G-04",
+   "title": "Sanctions screening, hits and exemptions have no tool",
+   "why": "Screening a name is a common ask and SQL cannot match the way the engine does",
+   "value": 4,
+   "fix": "New read tool SanctionsScreenName that calls the engine matcher, plus SanctionExemptionList. Decisions stay human."
+  },
+  {
+   "id": "G-05",
+   "title": "The person's own next steps cannot be listed",
+   "why": "What is my next step is the first process question analysts ask",
+   "value": 4,
+   "fix": "New read tool ProcessTaskListMine returning the tasks the caller can act on, with case key and step, reusing the Next step query."
+  },
+  {
+   "id": "G-08",
+   "title": "Documentation answers may be stale",
+   "why": "The RAG corpus is not up to date, so how-do-I answers can lag",
+   "value": 4,
+   "fix": "Rebuild the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."
+  },
+  {
+   "id": "G-13",
+   "title": "The platform health review cannot gather its evidence",
+   "why": "Its step prompt names Platform Ops, but Platform Ops does not answer about the process engine and its infrastructure tools are landlord only, so a tenant user's run gets thin evidence",
+   "value": 4,
+   "fix": "Either route the step to a health specialist that holds ProcessEngineStatusGet, ProcessBacklogGet and a tenant-readable subset of the engine counters, or change the prompt to name the agents that can answer. Seen while seeding the walk."
+  },
+  {
+   "id": "G-03",
+   "title": "Process definitions and bindings cannot be authored or approved",
+   "why": "A designer cannot ask for a process to be drafted",
+   "value": 3,
+   "fix": "Read tools exist. Author tools would need the guard and approval path of the designer page; start with a draft-only ProcessDefinitionDraftCreate that a person then submits."
+  },
+  {
+   "id": "G-06",
+   "title": "Erasure and retention cannot be explained or inspected",
+   "why": "Compliance asks what erasure removes and what is retained",
+   "value": 3,
+   "fix": "Read-only ErasureCoverageGet returning the Erased, Retained and Excluded maps with reasons; no run tool."
+  },
+  {
+   "id": "G-09",
+   "title": "Approval items cannot be read as one list",
+   "why": "Who still has to approve what is asked across models, rules and suppressions",
+   "value": 3,
+   "fix": "Read tool EntityApprovalList across kinds, reusing the approvals page query. SQL works for counts today."
+  },
+  {
+   "id": "G-07",
+   "title": "The report library cannot be run or listed",
+   "why": "Reporting questions end with a manual step",
+   "value": 2,
+   "fix": "Read tool ReportList and a confirm-gated ReportRun; scheduling stays on the page."
+  },
+  {
+   "id": "G-10",
+   "title": "Routing cannot be pinned for a process agent step",
+   "why": "The platform health review prompt names Platform Ops but the turn routes like any other",
+   "value": 2,
+   "fix": "Let SendMessageAsync accept a pinned agent type for a governed step; found on the final walk."
+  },
+  {
+   "id": "G-12",
+   "title": "Approval and task completion are human acts by design",
+   "why": "Analysts sometimes ask Jooby to approve; refusing is correct",
+   "value": 0,
+   "fix": "No change. The refusal should be consistent and name the page where the person acts; covered by the cannot golden asks."
+  }
+ ]
+}

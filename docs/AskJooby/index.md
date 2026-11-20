@@ -77,3 +77,6 @@ screened for secrets. They can contain whatever the agent chooses to ask, includ
 is no per-tenant switch: `EnableWebSearch` and `EnableOpenCorporates` are deployment-wide.
 
 A worked example of an agent step inside a process, followed from the case to the runs monitor on both the available and unavailable paths, is in [Walk through of an Ask Jooby process step](WalkThrough.html).
+
+What Ask Jooby can, partly can and cannot do in each area of the platform, derived from the tool inventory and not from prose, with the gaps ranked by value, is in [Capabilities](Capabilities.html). The realistic asks written for each row, and the runner that executes them scripted for CI or live for tuning, are in [Golden asks](GoldenAsks.html). The conversations the demonstration tenant ships with, which of them are scripted and against which build of the documentation, are in [Seeded conversations](SeededConversations.html), and how to capture another from a real session is in [Capturing a conversation as a seed](SeedCapture.html). What has been measured about effort and the settings recommended from it are in [Tuning](Tuning.html).
+

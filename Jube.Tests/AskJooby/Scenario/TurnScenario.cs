@@ -97,6 +97,8 @@ namespace Jube.Test.AskJooby.Scenario
                     .DeleteAsync();
                 await dbContext.AskJoobyCompaction
                     .Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
+                await dbContext.AskJoobyFile.Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
+                    .DeleteAsync();
                 await dbContext.AskJoobyMessage.Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .DeleteAsync();
                 await dbContext.AskJoobyDataCache
@@ -199,7 +201,7 @@ namespace Jube.Test.AskJooby.Scenario
             });
         }
 
-        public async Task<TurnScenarioResult> RunAsync(ScriptedModelClient client,
+        public async Task<TurnScenarioResult> RunAsync(IChatClient client,
             IReadOnlyDictionary<string, string> environment, string ask = DefaultAsk, int? tenantId = null,
             string? userName = null, IAskJoobySettings? resolver = null,
             IEmbeddingGenerator<string, Embedding<float>>? embedder = null, int? existingConversationId = null,

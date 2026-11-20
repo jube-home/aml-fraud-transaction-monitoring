@@ -1,0 +1,163 @@
+/* Copyright (C) 2022-present Jube Holdings Limited.
+ *
+ * This file is part of Jube™ software.
+ *
+ * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+ * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+ * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
+ * see <https://www.gnu.org/licenses/>.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Jube.Test.AskJooby.Scenario;
+using Jube.Test.Infrastructure.DatabaseFixture;
+using LinqToDB;
+using LinqToDB.Async;
+using Newtonsoft.Json;
+using Xunit;
+
+namespace Jube.Test.AskJooby.Golden
+{
+    [Trait("Category", "AskJooby")]
+    [Collection("Database")]
+    public sealed class GoldenAskRunTests(DatabaseFixture fx) : IAsyncLifetime
+    {
+        public const string OutputVariable = "JubeGoldenOutputDirectory";
+        public const string DemoTenantVariable = "JubeGoldenDemoTenant";
+        public const string DemoUser = "Administrator";
+
+        private readonly TurnScenario scenario = new(fx);
+
+        public Task InitializeAsync()
+        {
+            return Task.CompletedTask;
+        }
+
+        public async Task DisposeAsync()
+        {
+            await scenario.DisposeAsync();
+        }
+
+        private async Task<(int Tenant, string User)> UserAsync()
+        {
+            var (tenant, _) = await scenario.SeedTenantAsync();
+
+            await using var db = fx.GetDbContext();
+            var permissions = await db.PermissionSpecification.Select(s => s.Id).ToListAsync();
+
+            return (tenant, await scenario.SeedUserAsync(tenant, [.. permissions]));
+        }
+
+        private static void Write(GoldenResultsFile results, string mode)
+        {
+            var directory = Environment.GetEnvironmentVariable(OutputVariable);
+
+            if (string.IsNullOrWhiteSpace(directory))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(directory);
+
+            File.WriteAllText(Path.Combine(directory, $"golden-results-{mode}-{DateTime.UtcNow:yyyyMMddHHmmss}.json"),
+                JsonConvert.SerializeObject(results, GoldenCorpus.Settings));
+        }
+
+        [Fact]
+        public async Task EveryScriptedAskRunsThroughTheRealTurnPathAndMeetsItsExpectationsAsync()
+        {
+            var corpus = GoldenCorpus.Load();
+            var (tenant, user) = await UserAsync();
+            var runner = new GoldenAskRunner(fx, scenario);
+            await using var db = fx.GetDbContext();
+
+            var results = new GoldenResultsFile
+            {
+                Mode = "scripted", RagBuild = await GoldenRagBuild.ReadAsync(db), Model = "ScriptedModelClient",
+                RunDate = DateTime.UtcNow.ToString("O")
+            };
+
+            foreach (var ask in corpus.Asks.Where(a => a.Script is not null))
+            {
+                results.Runs.Add(await runner.RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, user));
+            }
+
+            Write(results, "scripted");
+
+            results.Runs.Should().NotBeEmpty();
+
+            var failed = results.Runs.Where(w => !w.Passed)
+                .Select(s => $"{s.AskId} {s.CapabilityId}: {string.Join("; ", s.Failures)}").ToList();
+
+            failed.Should().BeEmpty();
+            results.Runs.Should().OnlyContain(r => r.Mode == "scripted" && r.RagBuild.StartsWith("rag-"));
+        }
+
+        [FactIfGoldenCapture]
+        public async Task CaptureTheScriptedSeedAsksAsSeedCapturesAsync()
+        {
+            var directory = Environment.GetEnvironmentVariable(FactIfGoldenCaptureAttribute.Variable)!;
+            var tenant = int.Parse(Environment.GetEnvironmentVariable(DemoTenantVariable) ?? "1");
+            var runner = new GoldenAskRunner(fx, scenario);
+            await using var db = fx.GetDbContext();
+            var ragBuild = await GoldenRagBuild.ReadAsync(db);
+
+            Directory.CreateDirectory(directory);
+
+            foreach (var ask in GoldenCorpus.Load().Asks.Where(a => a.Seed is not null && a.Script is not null))
+            {
+                var record = await runner.RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, DemoUser);
+
+                record.ConversationId.Should().NotBeNull(ask.Id);
+
+                var capture = await GoldenCaptureWriter.CaptureAsync(fx, record.ConversationId!.Value, ask.Seed!,
+                    "scripted", ragBuild, ask.Id,
+                    "Scripted: the model replies came from the ScriptedModelClient and were not written by a live model. "
+                    + "The turn, its tools, records, health grade and answer text are otherwise the real turn path against the demonstration data. "
+                    + $"Captured {DateTime.UtcNow:yyyy-MM-dd} with a documentation corpus that was not up to date. Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}.");
+
+                await File.WriteAllTextAsync(Path.Combine(directory, ask.Seed!.Key + ".json"),
+                    capture.ToString(Formatting.Indented));
+            }
+        }
+
+        [FactIfLiveModel]
+        public async Task EveryGoldenAskRunsLiveAgainstTheConfiguredModelAndIsRecordedAsync()
+        {
+            var tenant = int.Parse(Environment.GetEnvironmentVariable(DemoTenantVariable) ?? "0");
+            var user = DemoUser;
+
+            if (tenant == 0)
+            {
+                (tenant, user) = await UserAsync();
+            }
+
+            var client = GoldenLiveClient.BuildOrNull()!;
+            var runner = new GoldenAskRunner(fx, scenario);
+            await using var db = fx.GetDbContext();
+
+            var results = new GoldenResultsFile
+            {
+                Mode = "live", RagBuild = await GoldenRagBuild.ReadAsync(db), Model = GoldenLiveClient.Model ?? string.Empty,
+                RunDate = DateTime.UtcNow.ToString("O")
+            };
+
+            foreach (var ask in GoldenCorpus.Load().Asks)
+            {
+                results.Runs.Add(await runner.RunAsync(ask, client, "live", tenant, user));
+            }
+
+            Write(results, "live");
+
+            results.Runs.Should().OnlyContain(r => r.Mode == "live");
+        }
+    }
+}
