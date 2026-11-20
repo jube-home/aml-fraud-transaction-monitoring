@@ -16,6 +16,7 @@ using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Tools.Delegation;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Observability
@@ -51,6 +52,11 @@ namespace Jube.AskJooby.Observability
             }
 
             activity?.RecordToolCall();
+
+            if (Name != PlanTool.ToolName)
+            {
+                activity?.RecordEvidence();
+            }
 
             if (governor is not null)
             {

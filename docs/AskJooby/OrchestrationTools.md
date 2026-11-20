@@ -12,25 +12,27 @@ delegating, delegating one or many sub-tasks to specialist Joobriks, handing a s
 stopping a turn outright to ask the caller a clarifying question, and following (and recording progress against) a
 graph-directed workflow.
 
-## `WritePlan`: required before the first delegation
+## `WritePlan`: the turn's plan, kept as state
 
 `PlanTool.WritePlan` (`Jube.AskJooby/Tools/Delegation/PlanTool.cs`) writes the plan for the current turn, before
 anything is handed over: each step's description, which specialist it goes to (or none, if the calling agent will
 answer it itself), which stable (domain) owns that specialist, and a concrete check for knowing the step worked --
-the tool's description insists this must be "a concrete result you can observe, not 'it is done'." A turn's plan is
-written once, at the start; a step that turns out wrong is handled by a later step of the same plan rather than by
-calling `WritePlan` again.
+the tool's description insists this must be "a concrete result you can observe, not 'it is done'." Each step also
+carries a status (pending, in progress, done, blocked or skipped). The first call writes the plan and every later call
+resends the whole list with the statuses brought up to date; changing the steps themselves is a replan, which carries a
+reason and is allowed `AskJoobyMaxReplansPerTurn` times a turn, after which the call is refused with a message naming the
+step the agent is on and the plan stays as it was. The plan is held in `TurnActivityLedger`, each call writes a
+`PlanWritten` or `PlanUpdated` event and streams a `Plan` item that the chat draws as a card, and `TurnAnchorChatClient`
+restates the plan at the end of the model's messages. See [The plan and the anchor](TurnPlan.html).
 
 This is a hard gate, not just a prompt convention. `AgentFactory.cs` adds a `PlanTool` for an agent only when
 delegation is actually possible for it, and which plan the tool records against depends on depth: at depth 0
 (Jooby itself, the root orchestrator) it records against `context.TurnActivity`, the whole turn's plan; at depth 1
 or deeper (a stable supervisor delegating within its own stable) it records a *stable-scoped* plan instead, via the
 `ownerStable` constructor argument, and `WritePlan` refuses any step there whose specialist does not belong to that
-same stable -- "hand that step back to Jooby rather than planning it here." `SpawnAgent`/`SpawnAgents` both check
-for an existing plan before running (see below) and refuse to delegate until one exists, so a plan genuinely has to
-be written, in code, not merely requested in a system prompt.
+same stable -- "hand that step back to Jooby rather than planning it here." With `AskJoobyPlanMode` at 2 (required) the first handover, or the third tool call, is refused once until a plan exists; at the default of 1 an unplanned single handover is allowed and counted, and a handover to several stables at once still needs a plan.
 
-`WritePlan` validates its own input before recording anything: between 1 and 12 steps (`MaxSteps`), every step
+`WritePlan` validates its own input before recording anything: between 1 and `AskJoobyPlanMaxSteps` steps (8 unless changed), every step
 needs both a description and a check, and a step's named `Specialist` is resolved against
 `AgentDefinitions.HierarchyDomainOf` -- if the specialist's real owning stable disagrees with a `Stable` the caller
 also supplied, the call is rejected outright rather than silently preferring one or the other.

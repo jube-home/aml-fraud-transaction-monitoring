@@ -20,14 +20,17 @@ import {
   activityRoles,
   attachmentsHtml,
   defaultFeedbackLabels,
+  defaultPlanLabels,
   extractSvgBlocks,
   metaHtml,
   neutraliseMarkdownImages,
+  planHtml,
   svgDiagramHtml,
   thinkingLabel,
   unwrapMarkdownBlocks,
   withoutSvgBlocks,
 } from './render'
+import type {PlanLabels} from './render'
 import type {JoobyApi} from './api'
 import type {
   ActivityKind,
@@ -135,6 +138,7 @@ export function createJoobyController(options: JoobyOptions) {
   let creating: Promise<number> | undefined
   let lastAgent: string | null = null
   let pendingKey = 0
+  let planIndex: number | null = null
 
   const now = (): Date => options.now?.() ?? new Date()
   const feedbackLabels = (): { good: string; bad: string } => ({
@@ -191,6 +195,40 @@ export function createJoobyController(options: JoobyOptions) {
       role: activityRoles[kind],
       html: activityHtml(kind, text, detail, iconId, timestamp ?? now()),
     })
+  }
+
+  function planLabels(): PlanLabels {
+    return {
+      title: say('planTitle', defaultPlanLabels.title),
+      progress: (done, total) =>
+        say('planProgress', defaultPlanLabels.progress(done, total), {done, total}),
+      revision: (revision) => say('planRevision', defaultPlanLabels.revision(revision), {revision}),
+      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), {reason}),
+      status: {
+        pending: say('planPending', defaultPlanLabels.status.pending),
+        in_progress: say('planInProgress', defaultPlanLabels.status.in_progress),
+        done: say('planDone', defaultPlanLabels.status.done),
+        blocked: say('planBlocked', defaultPlanLabels.status.blocked),
+        skipped: say('planSkipped', defaultPlanLabels.status.skipped),
+      },
+    }
+  }
+
+  function showPlan(text: string, detail: string | null | undefined): void {
+    const html = planHtml(detail, planLabels())
+
+    if (!html) {
+      addActivity('Step', text)
+      return
+    }
+
+    if (planIndex !== null) {
+      surface?.update(planIndex, {html})
+      surface?.scrollToBottom()
+      return
+    }
+
+    planIndex = show({role: activityRoles.Plan, html})
   }
 
   function addMessage(
@@ -276,11 +314,14 @@ export function createJoobyController(options: JoobyOptions) {
     state.approvals = []
     state.startedAt = entries[0]?.createdDate ?? null
     state.updatedAt = entries.at(-1)?.createdDate ?? null
+    planIndex = null
 
     let first = true
 
     for (const entry of entries) {
       if (entry.kind === 'Message') {
+        if (entry.role === 'User') planIndex = null
+
         const greeting = first
 
         first = false
@@ -291,6 +332,8 @@ export function createJoobyController(options: JoobyOptions) {
           attachments: entry.attachments,
           greeting,
         })
+      } else if (entry.kind === 'Plan') {
+        showPlan(entry.text, entry.detail)
       } else {
         addActivity(entry.kind, entry.text, entry.detail, entry.iconId, entry.createdDate)
       }
@@ -414,6 +457,11 @@ export function createJoobyController(options: JoobyOptions) {
         addActivity('Thought', item.text)
         state.thinking = true
         break
+      case 'Plan':
+        resetAssistant()
+        showPlan(item.text, item.detail)
+        state.thinking = true
+        break
       case 'Guard':
         resetAssistant()
         addActivity('Guard', item.text, item.detail)
@@ -472,6 +520,8 @@ export function createJoobyController(options: JoobyOptions) {
     allowStop: boolean,
   ): Promise<void> {
     const abort = new AbortController()
+
+    planIndex = null
     const context: ReplyContext = {
       isGreeting,
       assistantIndex: null,

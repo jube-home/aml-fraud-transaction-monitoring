@@ -29,7 +29,8 @@ namespace Jube.AskJooby.Agents.Models
         Handoff,
 
         Clarification,
-        Error
+        Error,
+        Plan
     }
 
     public sealed record AgentStreamItem(

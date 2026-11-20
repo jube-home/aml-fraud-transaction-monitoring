@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Basadressen för företagsregistertjänsten.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Om en tur först måste skriva en plan</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 av, 1 rådgivande, 2 krav. Det rådgivande läget ber huvudagenten skriva en kort plan före en tur som kommer att göra flera anrop eller lämna över arbete, och räknar bara de turer där den inte gjorde det. Kravläget avvisar den första överlämningen, eller det tredje verktygsanropet, tills en plan finns, en gång per tur. Avstängt frågas det inte längre efter någon plan och agenten påminns inte om den; att skicka specialister till flera grupper samtidigt kräver fortfarande en.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Antal gånger planen får ändras per tur</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Hur många gånger huvudagenten får ändra stegen i sin plan under en tur. Att markera steg som klara räknas inte; att lägga till, ta bort eller formulera om steg räknas. En ändring utöver detta avvisas med en påminnelse om steget agenten arbetar med, så att en tur inte kan fortsätta skriva om sitt eget mål.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Antal tillåtna steg i en plan</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>Det största antalet steg en plan får ha. En lång plan är ett tecken på att frågan delas upp för finkornigt; åtta räcker för varje vanlig tur.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Påminna agenten om förfrågan under en tur</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 av, 1 bara efter att en specialist rapporterat, 2 även enligt schemat nedan. Påminnelsen läggs till sist i det modellen läser för just det anropet, sparas aldrig och rör inte den cachade början av prompten. Den upprepar förfrågan, planen med varje steg markerat och de anrop som hittills använts. Den läggs aldrig till för en agent utan plan eller för en tur som bara behöver ett anrop.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Modellanrop mellan påminnelser</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>När en plan finns läggs påminnelsen till efter de första verktygsresultaten, efter varje specialists rapport, direkt när vägledning kommit och därefter en gång per så här många modellanrop. Lägre tal håller förfrågan färskare och kostar några fler tokens.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Längsta förfrågan som citeras i en påminnelse</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>Användarens förfrågan citeras ordagrant i varje påminnelse upp till så här många tecken och klipps sedan. Längre citat kostar mer varje gång en påminnelse läggs till.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Längsta förfrågan som skickas till en specialist</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>När huvudagenten skickar ut en specialist förs användarens ursprungliga förfrågan vidare ordagrant, upp till så här många tecken, före den del av arbetet specialisten får. Det hindrar att en begränsning, till exempel ett datumintervall eller en modell, går förlorad i återberättandet.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Låt det första anropet tänka, för att planera</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>När det är på använder huvudagentens första modellanrop, det som skriver planen, modellens resonemangsläge på den ansträngningsnivå som satts för agenter, och inget senare anrop gör det. Det är ett experiment för att se om det håller en tur på banan billigare att tänka en gång i början än att tänka hela tiden. Av som standard.</value>
+    </data>
 </root>

@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Alamat dasar layanan registri perusahaan.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Apakah giliran harus menulis rencana lebih dulu</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 mati, 1 anjuran, 2 wajib. Mode anjuran meminta agen utama menulis rencana singkat sebelum giliran yang akan melakukan beberapa panggilan atau menyerahkan pekerjaan, dan hanya menghitung giliran yang tidak melakukannya. Mode wajib menolak penyerahan pertama, atau panggilan alat ketiga, sampai ada rencana, sekali per giliran. Jika mati, rencana tidak diminta dan tidak diingatkan lagi; mengirim spesialis ke beberapa kelompok sekaligus tetap memerlukan rencana.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Berapa kali rencana boleh diubah per giliran</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Berapa kali agen utama boleh mengubah langkah rencananya dalam satu giliran. Menandai langkah selesai tidak dihitung; menambah, menghapus, atau menulis ulang langkah dihitung. Perubahan di atas batas ini ditolak disertai pengingat langkah yang sedang dikerjakan agen, sehingga giliran tidak terus menulis ulang tujuannya sendiri.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Jumlah langkah yang diizinkan dalam rencana</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>Jumlah langkah terbanyak yang boleh dimiliki sebuah rencana. Rencana yang panjang menandakan pertanyaan dipecah terlalu halus; delapan sudah cukup untuk setiap giliran biasa.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Mengingatkan agen tentang permintaan selama giliran</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 mati, 1 hanya setelah spesialis melapor, 2 juga sesuai jadwal di bawah. Pengingat ditambahkan di akhir apa yang dibaca model untuk panggilan itu saja, tidak pernah disimpan, dan tidak mengganggu awal prompt yang di-cache. Isinya mengulang permintaan, rencana dengan tiap langkah bertanda, dan jumlah panggilan yang sudah dipakai. Tidak pernah ditambahkan untuk agen tanpa rencana atau giliran yang hanya butuh satu panggilan.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Panggilan model antar pengingat</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Setelah rencana ada, pengingat ditambahkan setelah hasil alat pertama, setelah laporan tiap spesialis, segera setelah arahan tiba, lalu sekali setiap sejumlah panggilan model ini. Angka lebih kecil menjaga permintaan tetap segar dan memakan beberapa token tambahan.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Panjang terbesar permintaan yang dikutip dalam pengingat</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>Permintaan pengguna dikutip kata demi kata dalam setiap pengingat sampai sejumlah karakter ini, lalu dipotong. Kutipan yang lebih panjang lebih mahal setiap kali pengingat ditambahkan.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Panjang terbesar permintaan yang diteruskan ke spesialis</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>Saat agen utama mengirim spesialis, permintaan asli pengguna diteruskan kata demi kata, sampai sejumlah karakter ini, sebelum bagian pekerjaan yang diberikan kepada spesialis. Ini mencegah batasan seperti rentang tanggal atau model hilang saat diceritakan ulang.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Biarkan panggilan pertama berpikir untuk merencanakan</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>Jika Benar, panggilan model pertama dari agen utama, yang menulis rencana, memakai mode penalaran model pada tingkat upaya yang ditetapkan untuk agen, dan tidak ada panggilan berikutnya yang memakainya. Ini percobaan untuk melihat apakah berpikir sekali di awal menjaga giliran tetap di jalur dengan biaya lebih murah daripada berpikir sepanjang waktu. Mati secara bawaan.</value>
+    </data>
 </root>

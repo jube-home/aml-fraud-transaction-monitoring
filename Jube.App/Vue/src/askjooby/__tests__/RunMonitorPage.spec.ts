@@ -89,6 +89,7 @@ function list(rows: RunRow[], patch: Partial<RunList> = {}): RunList {
 
 const path: RunPath = {
   hasPlan: true,
+  stepStatusFromEvents: false,
   revisions: [],
   steps: [
     {number: 1, step: 'Count the cases', specialist: 'case-analyst-summary-statistics', stable: 'case-analyst', check: 'n', status: 'Delegated', delegations: 1},
@@ -227,7 +228,7 @@ describe('askJoobyRunMonitorApi helpers', () => {
 
   it('has no marker for a turn that never left its plan', () => {
     expect(layoutPath({...path, marker: null}).markerX).toBeNull()
-    expect(layoutPath({hasPlan: false, revisions: [], steps: [], items: [], marker: null}).steps).toEqual([])
+    expect(layoutPath({hasPlan: false, stepStatusFromEvents: false, revisions: [], steps: [], items: [], marker: null}).steps).toEqual([])
   })
 
   it('widens the picture so that many tool calls never overlap', () => {
@@ -324,6 +325,42 @@ describe('RunPathView', () => {
     expect(harness.byTestId('path-marker')?.textContent).toContain('stray')
     expect(harness.byTestId('path-marker')?.textContent).toContain('the plan did not name it')
     expect(harness.byTestId('path-no-plan')).toBeNull()
+  })
+
+  it('shows the status the agent recorded, each plan revision with its reason, and a refusal', async () => {
+    const recorded: RunPath = {
+      ...path,
+      stepStatusFromEvents: true,
+      revisions: [
+        {number: 1, createdDate: null, accepted: true, steps: [], reason: null, replan: false},
+        {number: 2, createdDate: null, accepted: true, steps: [], reason: 'The source has nothing', replan: true},
+      ],
+      steps: [
+        {number: 1, step: 'Find it', specialist: null, stable: null, check: 'n', status: 'Done', delegations: 0},
+        {number: 2, step: 'Check it', specialist: null, stable: null, check: 'n', status: 'InProgress', delegations: 0},
+        {number: 3, step: 'Explain it', specialist: null, stable: null, check: 'n', status: 'Blocked', delegations: 0},
+      ],
+      items: [
+        ...path.items,
+        {sequence: 4, kind: 'Refusal', name: 'ReplanCap', runId: null, toolCallId: null, status: 'Refused', durationMs: null, startedDate: '2026-11-19T10:00:10Z', alignment: 'None', planStepNumber: null, descendants: 0},
+      ],
+    }
+
+    harness = await mountWith(RunPathView, {path: recorded})
+
+    expect(harness.byTestId('path-step-1')?.textContent).toContain('done')
+    expect(harness.byTestId('path-step-2')?.textContent).toContain('in progress')
+    expect(harness.byTestId('path-step-3')?.textContent).toContain('blocked')
+    expect(harness.byTestId('path-revision-2')?.textContent).toContain('The source has nothing')
+    expect(harness.byTestId('path-revision-2')?.textContent).toContain('steps changed')
+    expect(harness.byTestId('path-revision-1')?.textContent).not.toContain('steps changed')
+    expect(harness.byTestId('path-items')?.textContent).toContain('Plan change refused')
+  })
+
+  it('shows no revision list when the steps were reconstructed rather than recorded', async () => {
+    harness = await mountWith(RunPathView, {path})
+
+    expect(harness.byTestId('path-revisions')).toBeNull()
   })
 
   it('says no plan was written and still lists delegations', async () => {

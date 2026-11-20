@@ -30,6 +30,11 @@ namespace Jube.Service.AskJoobyRunMonitor
         public const string AlignmentRepeat = "Repeat";
         public const string StepDelegated = "Delegated";
         public const string StepNoEvidence = "NoEvidence";
+        public const string StepPending = "Pending";
+        public const string StepInProgress = "InProgress";
+        public const string StepDone = "Done";
+        public const string StepBlocked = "Blocked";
+        public const string StepSkipped = "Skipped";
 
         private static readonly string[] spawnTools = ["SpawnAgent", "SpawnAgents"];
 
@@ -41,12 +46,19 @@ namespace Jube.Service.AskJoobyRunMonitor
 
         public static AskJoobyRunPathResult Build(AskJoobyRunMonitorTurnRunDto root,
             IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs, IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> toolCalls,
-            string outcome)
+            string outcome, IReadOnlyList<AskJoobyRunMonitorTurnEventDto>? events = null)
         {
             var rootCalls = toolCalls.Where(w => w.RunId == root.Id).OrderBy(o => o.CreatedDate ?? DateTime.MinValue)
                 .ThenBy(o => o.Id).ToList();
 
-            var revisions = Revisions(rootCalls);
+            var planEvents = (events ?? [])
+                .Where(w => w.KindId is (short)AskJoobyTurnEventKind.PlanWritten
+                    or (short)AskJoobyTurnEventKind.PlanUpdated)
+                .OrderBy(o => o.Id).ToList();
+
+            var fromEvents = planEvents.Count > 0;
+
+            var revisions = fromEvents ? RevisionsFromEvents(planEvents) : Revisions(rootCalls);
             var accepted = revisions.Where(w => w.Accepted).ToList();
             var finalPlan = accepted.Count == 0 ? null : accepted[^1];
 
@@ -66,15 +78,16 @@ namespace Jube.Service.AskJoobyRunMonitor
             var alignments = delegations.ToDictionary(k => k.Run.Id,
                 v => new AskJoobyRunPathAlignment(v.Alignment, v.Step));
 
-            var steps = StepsWithStatus(finalPlan, delegations, runs, root.Id);
+            var steps = StepsWithStatus(finalPlan, delegations, runs, root.Id, fromEvents);
 
-            var items = Items(rootCalls, revisions, delegations, runs);
+            var items = Items(rootCalls, revisions, delegations, runs, events ?? []);
 
             var first = items.FirstOrDefault(f => f.Alignment is AlignmentOffPlan or AlignmentRepeat);
 
             var path = new AskJoobyRunMonitorPathDto
             {
                 HasPlan = accepted.Count > 0,
+                StepStatusFromEvents = fromEvents,
                 Revisions = revisions,
                 Steps = steps,
                 Items = items,
@@ -91,7 +104,7 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             return new AskJoobyRunPathResult(path, alignments,
                 delegations.Count(c => c.Alignment is AlignmentOffPlan or AlignmentRepeat), steps.Count,
-                steps.Count(c => c.Status == StepDelegated));
+                steps.Count(c => c.Delegations > 0));
         }
 
         private static List<AskJoobyRunMonitorPathRevisionDto> Revisions(
@@ -113,6 +126,68 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
 
             return revisions;
+        }
+
+        private static List<AskJoobyRunMonitorPathRevisionDto> RevisionsFromEvents(
+            IReadOnlyList<AskJoobyRunMonitorTurnEventDto> planEvents)
+        {
+            var revisions = new List<AskJoobyRunMonitorPathRevisionDto>();
+
+            foreach (var planEvent in planEvents)
+            {
+                try
+                {
+                    using var document = JsonDocument.Parse(planEvent.DetailJson ?? "{}");
+                    var root = document.RootElement;
+
+                    var steps = new List<AskJoobyRunMonitorPathStepDto>();
+
+                    if (root.TryGetProperty("steps", out var stepArray) && stepArray.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var element in stepArray.EnumerateArray())
+                        {
+                            steps.Add(new AskJoobyRunMonitorPathStepDto
+                            {
+                                Number = steps.Count + 1,
+                                Step = Text(element, "step") ?? string.Empty,
+                                Specialist = Text(element, "specialist"),
+                                Stable = Text(element, "stable"),
+                                Check = Text(element, "check"),
+                                Status = StatusName(Text(element, "status"))
+                            });
+                        }
+                    }
+
+                    revisions.Add(new AskJoobyRunMonitorPathRevisionDto
+                    {
+                        Number = root.TryGetProperty("revision", out var revision) && revision.TryGetInt32(out var n)
+                            ? n
+                            : revisions.Count + 1,
+                        CreatedDate = planEvent.CreatedDate,
+                        Accepted = steps.Count > 0,
+                        Reason = Text(root, "reason"),
+                        Replan = root.TryGetProperty("replan", out var replan) && replan.ValueKind == JsonValueKind.True,
+                        Steps = steps
+                    });
+                }
+                catch (JsonException)
+                {
+                }
+            }
+
+            return revisions;
+        }
+
+        private static string StatusName(string? status)
+        {
+            return status switch
+            {
+                "in_progress" => StepInProgress,
+                "done" => StepDone,
+                "blocked" => StepBlocked,
+                "skipped" => StepSkipped,
+                _ => StepPending
+            };
         }
 
         private static List<AskJoobyRunMonitorPathStepDto> ParseSteps(string? arguments)
@@ -274,7 +349,8 @@ namespace Jube.Service.AskJoobyRunMonitor
         }
 
         private static List<AskJoobyRunMonitorPathStepDto> StepsWithStatus(AskJoobyRunMonitorPathRevisionDto? plan,
-            IReadOnlyList<Delegation> delegations, IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs, int rootId)
+            IReadOnlyList<Delegation> delegations, IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs, int rootId,
+            bool fromEvents)
         {
             if (plan is null)
             {
@@ -299,7 +375,7 @@ namespace Jube.Service.AskJoobyRunMonitor
                     Stable = s.Stable,
                     Check = s.Check,
                     Delegations = count,
-                    Status = count > 0 ? StepDelegated : StepNoEvidence
+                    Status = fromEvents ? s.Status : count > 0 ? StepDelegated : StepNoEvidence
                 };
             })];
         }
@@ -307,9 +383,21 @@ namespace Jube.Service.AskJoobyRunMonitor
         private static List<AskJoobyRunMonitorPathItemDto> Items(
             IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> rootCalls,
             IReadOnlyList<AskJoobyRunMonitorPathRevisionDto> revisions, IReadOnlyList<Delegation> delegations,
-            IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs)
+            IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs, IReadOnlyList<AskJoobyRunMonitorTurnEventDto> events)
         {
             var items = new List<(DateTime When, int Order, int Id, AskJoobyRunMonitorPathItemDto Item)>();
+
+            foreach (var refusal in events.Where(w => w.KindId == (short)AskJoobyTurnEventKind.Refusal))
+            {
+                items.Add((refusal.CreatedDate ?? DateTime.MinValue, 0, refusal.Id, new AskJoobyRunMonitorPathItemDto
+                {
+                    Kind = "Refusal",
+                    Name = RefusalReason(refusal.DetailJson),
+                    Status = "Refused",
+                    StartedDate = refusal.CreatedDate,
+                    Alignment = AlignmentNone
+                }));
+            }
 
             foreach (var revision in revisions)
             {
@@ -364,6 +452,20 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
 
             return ordered;
+        }
+
+        private static string RefusalReason(string? detailJson)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(detailJson ?? "{}");
+
+                return Text(document.RootElement, "reason") ?? "Refused";
+            }
+            catch (JsonException)
+            {
+                return "Refused";
+            }
         }
 
         private static int Descendants(int runId, IReadOnlyList<AskJoobyRunMonitorTurnRunDto> runs)

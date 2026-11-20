@@ -1483,6 +1483,30 @@ namespace Jube.DynamicEnvironment
                     "AskJoobySteerBeforeFirstSpawn", "True"
                 },
                 {
+                    "AskJoobyPlanMode", "1"
+                },
+                {
+                    "AskJoobyMaxReplansPerTurn", "2"
+                },
+                {
+                    "AskJoobyPlanMaxSteps", "8"
+                },
+                {
+                    "AskJoobyAnchorMode", "2"
+                },
+                {
+                    "AskJoobyAnchorEveryModelCalls", "4"
+                },
+                {
+                    "AskJoobyAnchorMaxAskCharacters", "600"
+                },
+                {
+                    "AskJoobyChildAskCharacters", "800"
+                },
+                {
+                    "AskJoobyPlanningCallThinking", "False"
+                },
+                {
                     "AskJoobyTurnTokenBudget", "10000000"
                 },
                 {

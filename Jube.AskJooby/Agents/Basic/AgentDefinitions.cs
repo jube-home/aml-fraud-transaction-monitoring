@@ -73,10 +73,7 @@ namespace Jube.AskJooby.Agents.Basic
                 "All of that is about things to be done. When the caller wants something known and the " +
                 "Pasture already answers it, answer from the Pasture directly: do not hand a question " +
                 "to a Joobrik only for it to search for the same documentation you are already holding. " +
-                "A single handover needs no plan. Before you send work to more than one stable on a turn, call " +
-                "WritePlan once, at the start: name each step in order, the specialist it goes to (or none, if " +
-                "you answer that step yourself), the stable that owns that specialist, and how you will know it " +
-                "worked. Once a plan exists, a handover to a stable it does not name is refused, so a question " +
+                "Once a plan exists, a handover to a stable it does not name is refused, so a question " +
                 "that spans two stables needs a step for each. " +
                 "Before any build that creates something, run the reuse check first: look at what already " +
                 "exists, and where an existing object already does the job, report it once and stop -- do " +

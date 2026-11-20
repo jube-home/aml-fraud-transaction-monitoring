@@ -263,7 +263,16 @@
     "conversationLog": "المحادثة",
     "forceStop": "فرض الإيقاف",
     "stopRequested": "جارٍ الإيقاف: جوبي يُنهي بما لديه. اضغط إيقاف مرة أخرى لفرضه.",
-    "stopForced": "جارٍ فرض الإيقاف."
+    "stopForced": "جارٍ فرض الإيقاف.",
+    "planTitle": "الخطة",
+    "planProgress": "اكتملت {done} من {total} خطوات",
+    "planRevision": "المراجعة {revision}",
+    "planReason": "سبب التغيير: {reason}",
+    "planPending": "لم تبدأ",
+    "planInProgress": "قيد التنفيذ",
+    "planDone": "تمت",
+    "planBlocked": "معطّلة",
+    "planSkipped": "تم تخطيها"
   },
   "notifications": {
     "label": "الإشعارات",
@@ -6093,7 +6102,12 @@
       "step": "الخطوة {number}",
       "status": {
         "Delegated": "سُلّم",
-        "NoEvidence": "لا دليل"
+        "NoEvidence": "لا دليل",
+        "Pending": "لم تبدأ",
+        "InProgress": "قيد التنفيذ",
+        "Done": "تمت",
+        "Blocked": "معطّلة",
+        "Skipped": "تم تخطيها"
       },
       "reasons": {
         "UnplannedSpecialist": "لم تذكره الخطة",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "خطة",
         "ToolCall": "أداة",
-        "Delegation": "متخصص"
+        "Delegation": "متخصص",
+        "Refusal": "مرفوض"
       },
-      "flowLane": "الخطط واستدعاءات الأدوات"
+      "flowLane": "الخطط واستدعاءات الأدوات",
+      "refusals": {
+        "ReplanCap": "رُفض تغيير الخطة",
+        "PlanRequired": "مرفوض حتى توجد خطة"
+      },
+      "revisions": "مراجعات الخطة",
+      "replanned": "تغيّرت الخطوات"
     },
     "events": {
       "none": "لم يُتخذ أي إجراء من الخارج على هذا الدور أثناء تنفيذه.",

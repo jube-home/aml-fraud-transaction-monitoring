@@ -45,6 +45,11 @@ namespace Jube.AskJooby.Observability.Interfaces
             return Task.CompletedTask;
         }
 
+        Task RecordTurnEventAsync(string runId, int kindId, string detailJson, CancellationToken token = default)
+        {
+            return Task.CompletedTask;
+        }
+
         Task RecordModelCallAsync(string runId, string model, int? inputTokens, int? outputTokens,
             long? cachedInputTokens, string? promptPrefixHash, string? usageCountsJson,
             long? promptDetailCachedTokens,

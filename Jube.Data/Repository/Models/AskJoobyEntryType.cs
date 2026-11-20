@@ -22,6 +22,7 @@ namespace Jube.Data.Repository.Models
         Delegation = 5,
         Handoff = 6,
         Validation = 7,
-        Revision = 8
+        Revision = 8,
+        Plan = 9
     }
 }

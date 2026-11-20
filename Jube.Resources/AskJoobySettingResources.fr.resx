@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>L'adresse de base du service de registre d'entreprises.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Obligation d'écrire d'abord un plan</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 désactivé, 1 consultatif, 2 obligatoire. Le mode consultatif demande à l'agent principal d'écrire un court plan avant un tour qui fera plusieurs appels ou confiera du travail, et se contente de compter les tours où il ne l'a pas fait. Le mode obligatoire refuse la première délégation, ou le troisième appel d'outil, tant qu'aucun plan n'existe, une seule fois par tour. Désactivé, il ne demande plus de plan et n'en rappelle plus l'existence ; l'envoi de spécialistes vers plusieurs familles à la fois en exige toujours un.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Nombre de modifications du plan par tour</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Combien de fois l'agent principal peut modifier les étapes de son plan pendant un tour. Marquer des étapes comme terminées ne compte pas ; ajouter, retirer ou reformuler des étapes compte. Une modification au-delà est refusée avec un rappel de l'étape en cours, afin qu'un tour ne puisse pas réécrire sans cesse son propre objectif.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Nombre d'étapes autorisées dans un plan</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>Le nombre maximal d'étapes d'un plan. Un plan long signale une question découpée trop finement ; huit suffisent pour tout tour ordinaire.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Rappel de la demande à l'agent pendant un tour</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 désactivé, 1 seulement après le rapport d'un spécialiste, 2 aussi selon le calendrier ci-dessous. Le rappel est ajouté à la fin de ce que le modèle lit pour cet appel seulement, n'est jamais enregistré et ne touche pas au début du prompt mis en cache. Il reformule la demande, le plan avec chaque étape marquée et les appels utilisés jusqu'ici. Il n'est jamais ajouté pour un agent sans plan ni pour un tour qui n'exige qu'un appel.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Appels au modèle entre deux rappels</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Une fois le plan établi, le rappel est ajouté après les premiers résultats d'outils, après le rapport de chaque spécialiste, juste après l'arrivée d'une consigne, puis une fois tous les tant d'appels au modèle. Des valeurs plus petites gardent la demande plus présente et coûtent quelques jetons de plus.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Longueur maximale de la demande citée dans un rappel</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>La demande de l'utilisateur est citée mot pour mot dans chaque rappel jusqu'à ce nombre de caractères, puis coupée. Des citations plus longues coûtent davantage à chaque ajout d'un rappel.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Longueur maximale de la demande transmise à un spécialiste</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>Lorsque l'agent principal envoie un spécialiste, la demande d'origine de l'utilisateur lui est transmise mot pour mot, jusqu'à ce nombre de caractères, avant la part du travail qui lui est confiée. Cela évite qu'une contrainte, comme une plage de dates ou un modèle, se perde dans la reformulation.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Laisser le premier appel réfléchir, pour planifier</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>Si activé, le premier appel au modèle de l'agent principal, celui qui écrit le plan, utilise le mode de raisonnement au niveau d'effort réglé pour les agents, et aucun appel suivant ne le fait. C'est une expérience pour voir si réfléchir une fois au début garde un tour sur la bonne voie pour moins cher que réfléchir tout du long. Désactivé par défaut.</value>
+    </data>
 </root>

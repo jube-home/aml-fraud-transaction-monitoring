@@ -30,7 +30,8 @@ namespace Jube.Service.AskJoobyConversation
         int? askJoobyConversationId,
         int tenantRegistryId,
         string userName,
-        string? settingsStamp = null) : IRunRecorder
+        string? settingsStamp = null,
+        AskJoobyTurnEventRepository? turnEventRepository = null) : IRunRecorder
     {
         private int? askJoobyRoutingId;
 
@@ -56,6 +57,18 @@ namespace Jube.Service.AskJoobyConversation
             }, token).ConfigureAwait(false);
 
             return run.Id.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public async Task RecordTurnEventAsync(string runId, int kindId, string detailJson,
+            CancellationToken token = default)
+        {
+            if (turnEventRepository is null)
+            {
+                return;
+            }
+
+            await turnEventRepository.InsertAsync(tenantRegistryId, int.Parse(runId, CultureInfo.InvariantCulture),
+                (AskJoobyTurnEventKind)kindId, detailJson, userName, token).ConfigureAwait(false);
         }
 
         public Task CompleteRunAsync(string runId, string status, string? result, long durationMs,

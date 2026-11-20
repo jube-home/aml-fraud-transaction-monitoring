@@ -20,7 +20,8 @@ namespace Jube.AskJooby.Prompts
             IReadOnlyDictionary<string, string>? availableSpecialists = null,
             IReadOnlyList<string>? errata = null,
             int? reachedSpawnDepthLimit = null,
-            Models.PageContext? pageContext = null)
+            Models.PageContext? pageContext = null,
+            bool canPlan = true)
         {
             var specialistList = availableSpecialists is { Count: > 0 }
                 ? BuildSpecialistList(availableSpecialists)
@@ -32,7 +33,7 @@ namespace Jube.AskJooby.Prompts
                 $"{BuildPageContextNote(pageContext)}" +
                 $"{agentSpecificInstructions}{specialistList}\n\n" +
                 $"{BuildSpawnDepthCeilingNote(reachedSpawnDepthLimit)}" +
-                $"{BuildRecap(depth)}";
+                $"{BuildRecap(depth, canPlan)}";
         }
 
         private static string BuildPageContextNote(Models.PageContext? pageContext)
@@ -132,7 +133,7 @@ namespace Jube.AskJooby.Prompts
             return stop < 0 ? instructions : instructions[..(stop + 1)];
         }
 
-        private static string BuildRecap(int depth)
+        private static string BuildRecap(int depth, bool canPlan)
         {
             var clarifyOrAssume = depth == 0
                 ? "If the person's request is genuinely ambiguous about what they actually " +
@@ -148,14 +149,17 @@ namespace Jube.AskJooby.Prompts
                   "something is ambiguous, make your best reasonable assumption, say so " +
                   "plainly, and still produce the actual result your instructions ask for.";
 
+            var planning = canPlan
+                ? "For any turn that will use more than two tool calls or any delegation, call WritePlan first " +
+                  "with 2 to 6 steps, mark the step you are on in_progress, mark steps done when their check " +
+                  "passes, and change the plan only with a stated reason. If one retrieval or one call answers " +
+                  "the question, answer directly. "
+                : string.Empty;
+
             return "Before you respond: stay on topic (Jube, fraud/AML, this platform -- " +
-                   "decline anything else, briefly, in character). Before your first tool call, " +
-                   "whenever this turn will delegate, write, or follow a workflow, set out a short " +
-                   "plan in plain text: which specialist owns this, which workflow applies, what has " +
-                   "to exist before what, and what you are missing. That is the decision that is " +
-                   "expensive to get wrong, it is made before any result exists to react to, and a " +
-                   "turn that starts by searching has already made it without noticing. Set out a " +
-                   $"fresh plan after any surprising or non-trivial tool result. Keep each plan to the decision itself, not to a narration of these instructions. {clarifyOrAssume} If your own instructions above " +
+                   "decline anything else, briefly, in character). " +
+                   planning +
+                   $"{clarifyOrAssume} If your own instructions above " +
                    "require your reply to end in a specific exact format (e.g. a specific " +
                    "word), that requirement still applies and takes priority over this " +
                    "reminder -- this doesn't change how your reply should end.";

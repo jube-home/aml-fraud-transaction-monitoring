@@ -21,6 +21,15 @@ namespace Jube.Test.AskJooby.Scenario
     {
         public string AllText => string.Join("\n", Messages.Select(m => m.Text ?? string.Empty));
 
+        public string ToolResultText => string.Join("\n", Messages
+            .SelectMany(m => m.Contents.OfType<Microsoft.Extensions.AI.FunctionResultContent>())
+            .Select(r => r.Result?.ToString() ?? string.Empty));
+
+        public bool SawResult(string marker)
+        {
+            return ToolResultText.Contains(marker, System.StringComparison.Ordinal);
+        }
+
         public bool Saw(string marker)
         {
             return AllText.Contains(marker, System.StringComparison.Ordinal);

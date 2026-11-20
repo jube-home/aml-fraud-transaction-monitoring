@@ -162,6 +162,7 @@ describe('locale files', () => {
       'askJoobyRuns.tabs.',
       'askJoobyRuns.path.status.',
       'askJoobyRuns.path.reasons.',
+      'askJoobyRuns.path.refusals.',
       'askJoobyRuns.path.kinds.',
       'askJoobyRuns.events.',
       'askJoobyRuns.control.result.',

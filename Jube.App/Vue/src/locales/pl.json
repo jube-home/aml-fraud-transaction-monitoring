@@ -263,7 +263,16 @@
     "conversationLog": "Rozmowa",
     "forceStop": "Wymuś zatrzymanie",
     "stopRequested": "Zatrzymywanie: Jooby kończy na podstawie tego, co ma. Naciśnij Zatrzymaj jeszcze raz, aby to wymusić.",
-    "stopForced": "Wymuszanie zatrzymania."
+    "stopForced": "Wymuszanie zatrzymania.",
+    "planTitle": "Plan",
+    "planProgress": "Ukończono {done} z {total} kroków",
+    "planRevision": "Wersja {revision}",
+    "planReason": "Powód zmiany: {reason}",
+    "planPending": "Nie rozpoczęto",
+    "planInProgress": "W toku",
+    "planDone": "Gotowe",
+    "planBlocked": "Zablokowane",
+    "planSkipped": "Pominięto"
   },
   "notifications": {
     "label": "Powiadomienia",
@@ -6093,7 +6102,12 @@
       "step": "krok {number}",
       "status": {
         "Delegated": "przekazany",
-        "NoEvidence": "brak dowodów"
+        "NoEvidence": "brak dowodów",
+        "Pending": "nie rozpoczęto",
+        "InProgress": "w toku",
+        "Done": "gotowe",
+        "Blocked": "zablokowane",
+        "Skipped": "pominięto"
       },
       "reasons": {
         "UnplannedSpecialist": "plan go nie wymieniał",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "Plan",
         "ToolCall": "Narzędzie",
-        "Delegation": "Specjalista"
+        "Delegation": "Specjalista",
+        "Refusal": "Odrzucono"
       },
-      "flowLane": "Plany i wywołania narzędzi"
+      "flowLane": "Plany i wywołania narzędzi",
+      "refusals": {
+        "ReplanCap": "Odrzucono zmianę planu",
+        "PlanRequired": "Odrzucono do czasu powstania planu"
+      },
+      "revisions": "Wersje planu",
+      "replanned": "zmieniono kroki"
     },
     "events": {
       "none": "Nic nie zrobiono z zewnątrz z tą turą w trakcie jej działania.",

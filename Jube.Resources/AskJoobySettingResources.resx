@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>The address of the company registry service.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Whether a turn must write a plan first</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 off, 1 advisory, 2 required. Advisory asks the main agent to write a short plan before a turn that will make several calls or hand work over, and only counts the turns where it did not. Required refuses the first handover, or the third tool call, until a plan exists, once per turn. Off stops asking for a plan and stops reminding the agent of it; sending specialists to several stables at once still needs one.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Times the plan may be changed per turn</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>How many times the main agent may change the steps of its plan during one turn. Marking steps done does not count; adding, removing or rewording steps does. A change beyond this is refused with a reminder of the step the agent is on, so a turn cannot keep rewriting its own goal.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Steps allowed in a plan</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>The most steps a plan may have. A long plan is a sign the question is being split too finely; eight covers every ordinary turn.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Reminding the agent of the request during a turn</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 off, 1 only after a specialist reports, 2 on the schedule below as well. The reminder is added to the end of what the model reads for that call only, is never saved, and leaves the cached start of the prompt alone. It restates the request, the plan with each step marked, and the calls used so far. It is never added for an agent that has no plan or for a turn that needs only one call.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Model calls between reminders</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Once a plan exists the reminder is added after the first tool results, after every specialist's report, straight after guidance arrives, and then once every this many model calls. Smaller numbers keep the request fresher and cost a few more tokens.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Longest request quoted in a reminder</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>The caller's request is quoted word for word in each reminder up to this many characters, then cut. Longer quotes cost more every time a reminder is added.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Longest request passed to a specialist</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>When the main agent sends a specialist out, the caller's original request is passed along word for word, up to this many characters, ahead of the part of the work the specialist is given. It stops a constraint such as a date range or a model from being lost in the retelling.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Let the first call think, to plan</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>When True the main agent's first model call, the one that writes the plan, uses the model's reasoning mode at the effort set for agents, and every later call does not. It is an experiment to see whether thinking once at the start keeps a turn on trail for less than thinking throughout. Off by default.</value>
+    </data>
 </root>

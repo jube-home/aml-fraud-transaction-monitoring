@@ -333,6 +333,102 @@ describe('the Jooby controller', () => {
     expect(messages.find((message) => message.role === 'failure')!.html).toContain('Bad news')
   })
 
+  it('shows the plan as one card that is redrawn in place as the plan moves', async () => {
+    const first = JSON.stringify({
+      revision: 1,
+      steps: [
+        {step: 'Find it', status: 'in_progress', specialist: null},
+        {step: 'Explain it', status: 'pending', specialist: null},
+      ],
+    })
+    const second = JSON.stringify({
+      revision: 2,
+      steps: [
+        {step: 'Find it', status: 'done', specialist: null},
+        {step: 'Explain it', status: 'in_progress', specialist: null},
+      ],
+    })
+    const api = fakeApi({
+      stream: vi
+        .fn()
+        .mockResolvedValue(
+          itemsOf(
+            {kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: first},
+            {kind: 'Step', text: 'Looked it up', detail: 'q=1', iconId: 3},
+            {kind: 'Plan', text: 'Plan: 1 of 2 steps done', detail: second},
+          ),
+        ),
+    })
+    const {controller, messages} = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('go', true)
+    await settle()
+
+    const cards = messages.filter((message) => message.role === 'plan')
+
+    expect(cards).toHaveLength(1)
+    expect(cards[0]!.html).toContain('1 of 2 steps done')
+    expect(cards[0]!.html).toContain('jooby-plan-step-done')
+    expect(cards[0]!.html).toContain('Revision 2')
+  })
+
+  it('starts a new plan card for the next turn', async () => {
+    const detail = JSON.stringify({revision: 1, steps: [{step: 'Only', status: 'pending'}]})
+    const api = fakeApi({
+      stream: vi
+        .fn()
+        .mockImplementation(() => Promise.resolve(itemsOf({kind: 'Plan', text: 'Plan', detail}))),
+    })
+    const {controller, messages} = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('one', true)
+    await settle()
+    await controller.send('two', true)
+    await settle()
+
+    expect(messages.filter((message) => message.role === 'plan')).toHaveLength(2)
+  })
+
+  it('falls back to a plain step when the plan detail cannot be read', async () => {
+    const api = fakeApi({
+      stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Plan', text: 'Plan: 0 of 2 steps done', detail: 'nonsense'})),
+    })
+    const {controller, messages} = build(api)
+
+    await controller.newConversation(false)
+    await controller.send('go', true)
+    await settle()
+
+    expect(messages.some((message) => message.role === 'plan')).toBe(false)
+    expect(messages.some((message) => message.html?.includes('Plan: 0 of 2 steps done'))).toBe(true)
+  })
+
+  it('replays a stored plan as a single card per turn showing the last version', async () => {
+    const earlier = JSON.stringify({revision: 1, steps: [{step: 'Find it', status: 'in_progress'}]})
+    const later = JSON.stringify({revision: 2, steps: [{step: 'Find it', status: 'done'}]})
+    const api = fakeApi({
+      messages: vi.fn().mockResolvedValue([
+        {kind: 'Message', id: 2, role: 'User', text: 'Q', createdDate: '2026-10-20T09:01:00Z', attachments: null},
+        {kind: 'Plan', text: 'Plan: 0 of 1 steps done', detail: earlier, iconId: null, createdDate: '2026-10-20T09:02:00Z'},
+        {kind: 'Plan', text: 'Plan: 1 of 1 steps done', detail: later, iconId: null, createdDate: '2026-10-20T09:03:00Z'},
+        {kind: 'Message', id: 3, role: 'Assistant', text: 'A', createdDate: '2026-10-20T09:04:00Z', attachments: null},
+        {kind: 'Message', id: 4, role: 'User', text: 'Q2', createdDate: '2026-10-20T09:05:00Z', attachments: null},
+        {kind: 'Plan', text: 'Plan: 0 of 1 steps done', detail: earlier, iconId: null, createdDate: '2026-10-20T09:06:00Z'},
+      ]),
+    })
+    const {controller, messages} = build(api)
+
+    await controller.openConversation(1)
+
+    const cards = messages.filter((message) => message.role === 'plan')
+
+    expect(cards).toHaveLength(2)
+    expect(cards[0]!.html).toContain('Revision 2')
+    expect(cards[1]!.html).toContain('Revision 1')
+  })
+
   it('sends the typed text with the page context and the uploaded file ids', async () => {
     const api = fakeApi()
     const {controller} = build(api)

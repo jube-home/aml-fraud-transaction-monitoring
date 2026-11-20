@@ -20,7 +20,10 @@ namespace Jube.Test.AskJooby.Scenario
         IReadOnlyList<string> Steps,
         string Text,
         byte? StopReasonId,
-        string? SettingsStamp)
+        string? SettingsStamp,
+        int? RootRunId = null,
+        IReadOnlyList<string>? Replayed = null,
+        IReadOnlyList<string>? PlanDetails = null)
     {
         public string Describe()
         {

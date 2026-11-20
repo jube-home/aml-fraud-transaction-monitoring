@@ -39,7 +39,16 @@ export type ActivityKind =
   | 'Validation'
   | 'Revision'
   | 'Guard'
+  | 'Plan'
   | 'Error'
+
+export type PlanStepStatus = 'pending' | 'in_progress' | 'done' | 'blocked' | 'skipped'
+
+export interface PlanView {
+  revision: number
+  reason: string | null
+  steps: { step: string; status: PlanStepStatus; specialist: string | null }[]
+}
 
 export interface MessageStats {
   inputTokens: number | null
@@ -75,6 +84,7 @@ export type StreamItem =
   | { kind: 'Step'; text: string; detail?: string; iconId?: number; agentLabel?: string }
   | { kind: 'Thought'; text: string; agentLabel?: string }
   | { kind: 'Guard'; text: string; detail?: string }
+  | { kind: 'Plan'; text: string; detail?: string }
   | {
   kind: 'Delegation' | 'Handoff' | 'Validation' | 'Revision'
   text: string

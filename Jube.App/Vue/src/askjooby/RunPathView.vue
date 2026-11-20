@@ -38,7 +38,21 @@ const strip = computed(() => {
 const stripTop = computed(() => layout.value.height + 14)
 
 function fill(status: string): string {
-  return status === 'Delegated' ? 'var(--color-success)' : 'var(--color-base-300)'
+  return (
+    {
+      Delegated: 'var(--color-success)',
+      Done: 'var(--color-success)',
+      InProgress: 'var(--color-info)',
+      Blocked: 'var(--color-error)',
+    }[status] ?? 'var(--color-base-300)'
+  )
+}
+
+function itemName(item: {kind: string; name: string | null}): string {
+  if (item.kind === 'Plan') return t('askJoobyRuns.path.revision', {number: item.name})
+  if (item.kind === 'Refusal') return t(`askJoobyRuns.path.refusals.${item.name}`)
+
+  return item.name ?? ''
 }
 
 function label(text: string | null): string {
@@ -87,7 +101,7 @@ function dot(alignment: string): string {
         <circle :cx="entry.x" :cy="entry.y" r="6" :fill="dot(entry.item.alignment)"
                 :fill-opacity="entry.item.kind === 'Delegation' ? 1 : 0.5"/>
         <text :x="entry.x + 10" :y="entry.y + 4" font-size="10" fill="var(--color-base-content)">
-          {{ label(entry.item.kind === 'Plan' ? t('askJoobyRuns.path.revision', {number: entry.item.name}) : entry.item.name) }}
+          {{ label(itemName(entry.item)) }}
         </text>
       </g>
 
@@ -104,11 +118,21 @@ function dot(alignment: string): string {
       }) }}
     </p>
 
+    <ul v-if="path.stepStatusFromEvents" class="mt-3 flex flex-col gap-1 text-sm" data-testid="path-revisions"
+        :aria-label="t('askJoobyRuns.path.revisions')">
+      <li v-for="revision in path.revisions" :key="revision.number" class="flex flex-wrap items-center gap-2"
+          :data-testid="`path-revision-${revision.number}`">
+        <span class="badge badge-sm badge-outline">{{ t('askJoobyRuns.path.revision', {number: revision.number}) }}</span>
+        <span v-if="revision.replan" class="badge badge-sm badge-warning">{{ t('askJoobyRuns.path.replanned') }}</span>
+        <span v-if="revision.reason" class="text-base-content/80">{{ revision.reason }}</span>
+      </li>
+    </ul>
+
     <ol class="mt-3 flex flex-col gap-1 text-sm" data-testid="path-items">
       <li v-for="item in path.items" :key="item.sequence" class="flex flex-wrap items-center gap-2">
         <span class="text-base-content/60 w-6 text-end font-mono text-xs">{{ item.sequence }}</span>
         <span class="badge badge-sm badge-outline">{{ t(`askJoobyRuns.path.kinds.${item.kind}`) }}</span>
-        <span>{{ item.kind === 'Plan' ? t('askJoobyRuns.path.revision', {number: item.name}) : item.name }}</span>
+        <span>{{ itemName(item) }}</span>
         <span class="text-base-content/70 text-xs">{{ item.status }}</span>
         <span v-if="item.planStepNumber !== null" class="text-xs">{{ t('askJoobyRuns.path.step', {number: item.planStepNumber}) }}</span>
         <span v-if="item.alignment === 'OffPlan' || item.alignment === 'Repeat'" class="badge badge-sm badge-error">

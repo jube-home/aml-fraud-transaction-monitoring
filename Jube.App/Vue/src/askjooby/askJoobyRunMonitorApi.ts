@@ -171,7 +171,7 @@ export interface PathStep {
   specialist: string | null
   stable: string | null
   check: string | null
-  status: 'Delegated' | 'NoEvidence'
+  status: 'Delegated' | 'NoEvidence' | 'Pending' | 'InProgress' | 'Done' | 'Blocked' | 'Skipped'
   delegations: number
 }
 
@@ -180,11 +180,13 @@ export interface PathRevision {
   createdDate: string | null
   accepted: boolean
   steps: PathStep[]
+  reason: string | null
+  replan: boolean
 }
 
 export interface PathItem {
   sequence: number
-  kind: 'Plan' | 'ToolCall' | 'Delegation'
+  kind: 'Plan' | 'ToolCall' | 'Delegation' | 'Refusal'
   name: string | null
   runId: number | null
   toolCallId: number | null
@@ -205,6 +207,7 @@ export interface PathMarker {
 
 export interface RunPath {
   hasPlan: boolean
+  stepStatusFromEvents: boolean
   revisions: PathRevision[]
   steps: PathStep[]
   items: PathItem[]

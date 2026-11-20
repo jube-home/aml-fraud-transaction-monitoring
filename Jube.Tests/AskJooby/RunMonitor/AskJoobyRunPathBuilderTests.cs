@@ -239,5 +239,78 @@ namespace Jube.Test.AskJooby.RunMonitor
             result.Path.HasPlan.Should().BeFalse();
             result.Path.Revisions.Should().HaveCount(2).And.OnlyContain(o => !o.Accepted);
         }
+
+        private static AskJoobyRunMonitorTurnEventDto PlanEvent(int id, AskJoobyTurnEventKind kind, int second,
+            string json)
+        {
+            return new AskJoobyRunMonitorTurnEventDto
+            {
+                Id = id, RootRunId = 1, KindId = (short)kind, DetailJson = json,
+                CreatedDate = start.AddSeconds(second), CreatedUser = "x"
+            };
+        }
+
+        private static string PlanJson(int revision, bool replan, string? reason,
+            params (string Step, string? Specialist, string Status)[] steps)
+        {
+            var items = steps.Select(s => $"{{\"number\":1,\"step\":\"{s.Step}\",\"status\":\"{s.Status}\",\"specialist\":" +
+                                          (s.Specialist is null ? "null" : $"\"{s.Specialist}\"") +
+                                          ",\"stable\":null,\"check\":\"seen\"}");
+
+            return $"{{\"revision\":{revision},\"replan\":{(replan ? "true" : "false")},\"current\":1," +
+                   $"\"reason\":{(reason is null ? "null" : $"\"{reason}\"")},\"steps\":[{string.Join(",", items)}]}}";
+        }
+
+        [Fact]
+        public void WhenThePlanWasRecordedAsEventsEachStepShowsTheStatusTheAgentGaveItAndEachRevisionKeepsItsReason()
+        {
+            var runs = new[] { Root(), Child(2, Summary, 10, "count open cases") };
+            var calls = new[] { Call(1, "WritePlan", 1, Plan(("Count cases", Summary))), Call(2, "SpawnAgent", 9, "{}") };
+
+            var events = new[]
+            {
+                PlanEvent(1, AskJoobyTurnEventKind.PlanWritten, 1, PlanJson(1, false, null,
+                    ("Count cases", Summary, "in_progress"), ("Explain", null, "pending"))),
+                PlanEvent(2, AskJoobyTurnEventKind.PlanUpdated, 20, PlanJson(2, false, null,
+                    ("Count cases", Summary, "done"), ("Explain", null, "in_progress"))),
+                PlanEvent(3, AskJoobyTurnEventKind.PlanUpdated, 25, PlanJson(3, true, "The count was empty",
+                    ("Count cases", Summary, "done"), ("Try a different count", null, "blocked"),
+                    ("Explain", null, "skipped")))
+            };
+
+            var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events);
+
+            result.Path.StepStatusFromEvents.Should().BeTrue();
+            result.Path.Revisions.Select(r => r.Number).Should().Equal(1, 2, 3);
+            result.Path.Revisions[2].Reason.Should().Be("The count was empty");
+            result.Path.Revisions[2].Replan.Should().BeTrue();
+            result.Path.Revisions[0].Replan.Should().BeFalse();
+            result.Path.Steps.Select(s => s.Status).Should().Equal("Done", "Blocked", "Skipped");
+            result.Path.Steps[0].Delegations.Should().Be(1);
+            result.PlanStepsDelegated.Should().Be(1);
+            result.Alignments[2].Alignment.Should().Be("OnPlan");
+        }
+
+        [Fact]
+        public void ARefusalEventAppearsAsItsOwnItemAndWithoutEventsTheStatusIsStillReconstructed()
+        {
+            var runs = new[] { Root() };
+            var calls = new[] { Call(1, "WritePlan", 1, Plan(("Count cases", Summary))) };
+
+            var events = new[]
+            {
+                PlanEvent(1, AskJoobyTurnEventKind.PlanWritten, 1, PlanJson(1, false, null, ("Count cases", Summary, "pending"))),
+                PlanEvent(2, AskJoobyTurnEventKind.Refusal, 5, "{\"reason\":\"ReplanCap\",\"replans\":2}")
+            };
+
+            var withEvents = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events);
+
+            withEvents.Path.Items.Should().Contain(i => i.Kind == "Refusal" && i.Name == "ReplanCap" && i.Status == "Refused");
+
+            var without = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
+
+            without.Path.StepStatusFromEvents.Should().BeFalse();
+            without.Path.Steps.Single().Status.Should().Be("NoEvidence");
+        }
     }
 }

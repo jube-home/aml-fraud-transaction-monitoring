@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>کمپنی رجسٹری سروس کا بنیادی پتا۔</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>کیا ٹرن کو پہلے منصوبہ لکھنا ہوگا</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 بند، 1 مشورتی، 2 لازمی۔ مشورتی موڈ مرکزی ایجنٹ سے کہتا ہے کہ کئی کالز کرنے یا کام سونپنے والے ٹرن سے پہلے مختصر منصوبہ لکھے، اور صرف ان ٹرنز کو گنتا ہے جن میں اس نے ایسا نہیں کیا۔ لازمی موڈ منصوبہ بننے تک پہلی حوالگی یا تیسری ٹول کال مسترد کرتا ہے، ہر ٹرن میں صرف ایک بار۔ بند ہونے پر منصوبہ مانگا جاتا ہے نہ یاد دلایا جاتا ہے؛ ایک ساتھ کئی گروہوں کو ماہرین بھیجنے کے لیے پھر بھی منصوبہ درکار ہے۔</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>ہر ٹرن میں منصوبہ کتنی بار بدلا جا سکتا ہے</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>مرکزی ایجنٹ ایک ٹرن میں اپنے منصوبے کے مراحل کتنی بار بدل سکتا ہے۔ مراحل کو مکمل نشان زد کرنا شمار نہیں ہوتا؛ مراحل شامل کرنا، ہٹانا یا دوبارہ لکھنا شمار ہوتا ہے۔ اس حد سے آگے کی تبدیلی ایجنٹ کے موجودہ مرحلے کی یاد دہانی کے ساتھ مسترد کر دی جاتی ہے تاکہ ٹرن اپنا مقصد بار بار نہ لکھتا رہے۔</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>منصوبے میں اجازت یافتہ مراحل</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>ایک منصوبے میں زیادہ سے زیادہ کتنے مراحل ہو سکتے ہیں۔ لمبا منصوبہ اس بات کی علامت ہے کہ سوال کو حد سے زیادہ باریک تقسیم کیا جا رہا ہے؛ آٹھ مراحل ہر عام ٹرن کے لیے کافی ہیں۔</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>ٹرن کے دوران ایجنٹ کو درخواست یاد دلانا</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 بند، 1 صرف کسی ماہر کی رپورٹ کے بعد، 2 نیچے دیے گئے وقفے پر بھی۔ یاد دہانی صرف اسی کال کے لیے ماڈل کے پڑھے ہوئے متن کے آخر میں شامل ہوتی ہے، کبھی محفوظ نہیں ہوتی اور پرامپٹ کے کیش شدہ آغاز کو نہیں چھیڑتی۔ اس میں درخواست، ہر مرحلے کے نشان کے ساتھ منصوبہ اور اب تک استعمال ہونے والی کالز دہرائی جاتی ہیں۔ یہ منصوبے کے بغیر ایجنٹ یا صرف ایک کال والے ٹرن کے لیے کبھی شامل نہیں ہوتی۔</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>یاد دہانیوں کے درمیان ماڈل کالز</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>منصوبہ بننے کے بعد یاد دہانی پہلے ٹول نتائج کے بعد، ہر ماہر کی رپورٹ کے بعد، رہنمائی آتے ہی، اور پھر اتنی ماڈل کالز میں ایک بار شامل ہوتی ہے۔ چھوٹے اعداد درخواست کو تازہ رکھتے ہیں اور چند ٹوکن زیادہ لیتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>یاد دہانی میں نقل کی جانے والی درخواست کی زیادہ سے زیادہ لمبائی</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>صارف کی درخواست ہر یاد دہانی میں اتنے حروف تک لفظ بہ لفظ نقل ہوتی ہے، پھر کاٹ دی جاتی ہے۔ لمبے اقتباسات ہر بار یاد دہانی شامل ہونے پر زیادہ خرچ کرتے ہیں۔</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>ماہر کو بھیجی جانے والی درخواست کی زیادہ سے زیادہ لمبائی</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>جب مرکزی ایجنٹ کسی ماہر کو بھیجتا ہے تو صارف کی اصل درخواست لفظ بہ لفظ، اتنے حروف تک، ماہر کو سونپے گئے کام کے حصے سے پہلے دی جاتی ہے۔ اس سے تاریخ کی حد یا ماڈل جیسی شرط دوبارہ بیان کرنے میں ضائع نہیں ہوتی۔</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>منصوبہ بندی کے لیے پہلی کال کو سوچنے دیں</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>فعال ہونے پر مرکزی ایجنٹ کی پہلی ماڈل کال، جو منصوبہ لکھتی ہے، ایجنٹس کے لیے مقرر کوشش کی سطح پر ماڈل کا استدلالی موڈ استعمال کرتی ہے، اور بعد کی کوئی کال نہیں کرتی۔ یہ ایک تجربہ ہے کہ شروع میں ایک بار سوچنا پورا وقت سوچنے سے کم خرچ میں ٹرن کو راہ پر رکھتا ہے یا نہیں۔ بطور ڈیفالٹ بند۔</value>
+    </data>
 </root>

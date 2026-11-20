@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Planning;
+
 namespace Jube.AskJooby.Observability.Interfaces
 {
     public interface ITurnActivityLedger
@@ -26,9 +28,11 @@ namespace Jube.AskJooby.Observability.Interfaces
         bool HasPlan { get; }
         IReadOnlySet<string> PlannedStables { get; }
         int UnplannedHandovers { get; }
-        void RecordPlan(string plan, IReadOnlySet<string> stables);
         bool HasStablePlan(string stable);
-        void RecordStablePlan(string stable, string plan);
+        TurnPlan PlanOf(string? ownerStable);
+        bool TryClaimPlanRefusal();
+        int EvidenceItems { get; }
+        void RecordEvidence();
         void NoteUnplannedHandover();
         string Describe();
     }

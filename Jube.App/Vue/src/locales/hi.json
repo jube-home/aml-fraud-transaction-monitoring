@@ -263,7 +263,16 @@
     "conversationLog": "बातचीत",
     "forceStop": "ज़बरदस्ती रोकें",
     "stopRequested": "रोका जा रहा है: जूबी अपने पास मौजूद जानकारी से उत्तर समेट रहा है। ज़बरदस्ती रोकने के लिए फिर से रोकें दबाएँ।",
-    "stopForced": "ज़बरदस्ती रोका जा रहा है।"
+    "stopForced": "ज़बरदस्ती रोका जा रहा है।",
+    "planTitle": "योजना",
+    "planProgress": "{total} में से {done} चरण पूरे",
+    "planRevision": "संशोधन {revision}",
+    "planReason": "बदलाव का कारण: {reason}",
+    "planPending": "शुरू नहीं हुआ",
+    "planInProgress": "जारी है",
+    "planDone": "पूर्ण",
+    "planBlocked": "अवरुद्ध",
+    "planSkipped": "छोड़ा गया"
   },
   "notifications": {
     "label": "सूचनाएँ",
@@ -6093,7 +6102,12 @@
       "step": "चरण {number}",
       "status": {
         "Delegated": "सौंपा गया",
-        "NoEvidence": "कोई प्रमाण नहीं"
+        "NoEvidence": "कोई प्रमाण नहीं",
+        "Pending": "शुरू नहीं हुआ",
+        "InProgress": "जारी है",
+        "Done": "पूर्ण",
+        "Blocked": "अवरुद्ध",
+        "Skipped": "छोड़ा गया"
       },
       "reasons": {
         "UnplannedSpecialist": "योजना में इसका नाम नहीं था",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "योजना",
         "ToolCall": "टूल",
-        "Delegation": "विशेषज्ञ"
+        "Delegation": "विशेषज्ञ",
+        "Refusal": "अस्वीकृत"
       },
-      "flowLane": "योजनाएँ और टूल कॉल"
+      "flowLane": "योजनाएँ और टूल कॉल",
+      "refusals": {
+        "ReplanCap": "योजना में बदलाव अस्वीकृत",
+        "PlanRequired": "योजना बनने तक अस्वीकृत"
+      },
+      "revisions": "योजना के संशोधन",
+      "replanned": "चरण बदले"
     },
     "events": {
       "none": "इस टर्न के चलने के दौरान बाहर से इस पर कुछ नहीं किया गया।",

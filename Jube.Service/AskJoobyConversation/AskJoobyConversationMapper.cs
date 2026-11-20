@@ -71,6 +71,7 @@ namespace Jube.Service.AskJoobyConversation
                 AskJoobyMessageRepository.EntryTypeHandoff => "Handoff",
                 AskJoobyMessageRepository.EntryTypeValidation => "Validation",
                 AskJoobyMessageRepository.EntryTypeRevision => "Revision",
+                AskJoobyMessageRepository.EntryTypePlan => "Plan",
                 _ => "Message"
             };
 

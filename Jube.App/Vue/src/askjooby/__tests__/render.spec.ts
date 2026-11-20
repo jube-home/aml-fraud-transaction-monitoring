@@ -18,6 +18,8 @@ import {
   extractSvgBlocks,
   metaHtml,
   neutraliseMarkdownImages,
+  parsePlan,
+  planHtml,
   svgDiagramHtml,
   unwrapMarkdownBlocks,
   withoutSvgBlocks,
@@ -203,5 +205,73 @@ describe('unwrapMarkdownBlocks', () => {
   it('drops the opening fence while the block is still streaming and leaves other fences', () => {
     expect(unwrapMarkdownBlocks('x\n```markdown\n# Ti')).toBe('x\n# Ti')
     expect(unwrapMarkdownBlocks('```sql\nselect 1\n```')).toBe('```sql\nselect 1\n```')
+  })
+})
+
+const planDetail = JSON.stringify({
+  revision: 3,
+  reason: 'The first source had <nothing>',
+  steps: [
+    {number: 1, step: 'Find the counter', status: 'done', specialist: null},
+    {number: 2, step: 'Read <b>its</b> settings', status: 'in_progress', specialist: 'model-risk'},
+    {number: 3, step: 'Explain it', status: 'pending', specialist: null},
+    {number: 4, step: 'Skip me', status: 'skipped', specialist: null},
+    {number: 5, step: 'Stuck', status: 'blocked', specialist: null},
+  ],
+})
+
+describe('planHtml', () => {
+  it('draws each step with the mark of its status and counts done and skipped as progress', () => {
+    const html = planHtml(planDetail)!
+
+    expect(html).toContain('jooby-plan-step-done')
+    expect(html).toContain('jooby-plan-step-in_progress')
+    expect(html).toContain('jooby-plan-step-pending')
+    expect(html).toContain('jooby-plan-step-skipped')
+    expect(html).toContain('jooby-plan-step-blocked')
+    expect(html).toContain('2 of 5 steps done')
+    expect(html).toContain('Revision 3')
+    expect(html).toContain('model-risk')
+  })
+
+  it('escapes every piece of text the model wrote', () => {
+    const html = planHtml(planDetail)!
+
+    expect(html).not.toContain('<b>its</b>')
+    expect(html).toContain('Read &lt;b&gt;its&lt;/b&gt; settings')
+    expect(html).toContain('The first source had &lt;nothing&gt;')
+  })
+
+  it('names each status for assistive technology in the supplied language', () => {
+    const html = planHtml(planDetail, {
+      title: 'Plan',
+      progress: (done, total) => `${done}/${total}`,
+      revision: (revision) => `R${revision}`,
+      reason: (reason) => `Why: ${reason}`,
+      status: {
+        pending: 'Pas commencée',
+        in_progress: 'En cours',
+        done: 'Terminée',
+        blocked: 'Bloquée',
+        skipped: 'Ignorée',
+      },
+    })!
+
+    expect(html).toContain('aria-label="En cours"')
+    expect(html).toContain('2/5')
+    expect(html).toContain('R3')
+  })
+
+  it('shows no reason line when none was given', () => {
+    const html = planHtml(JSON.stringify({revision: 1, steps: [{step: 'Only', status: 'pending'}]}))!
+
+    expect(html).not.toContain('jooby-plan-reason')
+  })
+
+  it('treats an unknown status as pending and refuses a detail that is not a plan', () => {
+    expect(parsePlan(JSON.stringify({steps: [{step: 'A', status: 'halfway'}]}))!.steps[0]!.status).toBe('pending')
+    expect(planHtml('not json')).toBeUndefined()
+    expect(planHtml(JSON.stringify({steps: []}))).toBeUndefined()
+    expect(planHtml(null)).toBeUndefined()
   })
 })

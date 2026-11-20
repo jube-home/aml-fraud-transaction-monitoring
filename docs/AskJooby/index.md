@@ -48,6 +48,8 @@ deployment multiplies the figure. Tool calls and tokens per turn are bounded by 
 
 Every one of these limits, and the rest of the turn limits, retrieval, validation and model settings, can be seen with the value in force and its source, changed, versioned and reverted under Administration, then Platform, then Ask Jooby settings, without a restart. A limit has a smallest value of 1, so zero never means unlimited, and a tenant may tighten but never loosen what the platform owner has set. The page, the override rules and guidance on tuning the limits to keep a turn on trail are in [Settings and Turn Limits](Settings.html).
 
+How a turn is kept on what was asked, by a plan whose steps carry a status and a reminder of the request added to the end of what the model reads, is in [The plan and the anchor](TurnPlan.html).
+
 What each turn actually did, across every user and session, is seen under Administration, then Governance, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).
 
 ## Sandboxed R

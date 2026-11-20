@@ -206,8 +206,10 @@ namespace Jube.Test.AskJooby.RunMonitor
             delegation.Name.Should().Be(Stable);
             delegation.Alignment.Should().Be("OnPlan");
             delegation.PlanStepNumber.Should().Be(1);
-            detail.Path.Steps[0].Status.Should().Be("Delegated");
-            detail.Path.Steps[1].Status.Should().Be("NoEvidence");
+            detail.Path.StepStatusFromEvents.Should().BeTrue("the plan was recorded as it ran");
+            detail.Path.Steps[0].Status.Should().Be("Pending", "the scripted model never marked the step");
+            detail.Path.Steps[0].Delegations.Should().BeGreaterThan(0);
+            detail.Path.Steps[1].Status.Should().Be("Pending");
             detail.Nodes.Should().HaveCount(2);
             row.Agents.Should().Be(1);
         }

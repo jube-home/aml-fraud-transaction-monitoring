@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'A568EE9F980EEC35'
+export const typesHash = '1B3D06109E51DA44'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -1068,6 +1068,7 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto(value: unknown)
     steps: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto))(a[2] ?? null),
     items: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathItemDto))(a[3] ?? null),
     marker: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathMarkerDto(a[4] ?? null),
+    stepStatusFromEvents: a[5] ?? null,
   }
 }
 
@@ -1108,6 +1109,8 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathRevisionDto(value: 
     createdDate: a[1] ?? null,
     accepted: a[2] ?? null,
     steps: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathStepDto))(a[3] ?? null),
+    reason: a[4] ?? null,
+    replan: a[5] ?? null,
   }
 }
 

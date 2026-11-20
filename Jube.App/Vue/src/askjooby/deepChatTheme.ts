@@ -48,6 +48,7 @@ const roles = {
   activity: flat({}),
   banner: flat({width: '100%'}),
   guard: flat({width: '100%'}),
+  plan: flat({width: '100%'}),
   failure: flat({}),
   meta: flat({fontSize: '0.75rem'}),
   files: flat({}),
@@ -133,6 +134,20 @@ export const auxiliaryStyle = `
   .jooby-banner-glyph { width: 1rem; height: 1rem; flex: none; }
   .jooby-banner-avatar { border-radius: 50%; object-fit: cover; }
   .jooby-activity-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jooby-plan { box-sizing: border-box; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--color-base-300); border-inline-start: 0.25rem solid var(--color-primary); border-radius: var(--radius-field); background: var(--color-base-100); color: var(--color-base-content); }
+  .jooby-plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
+  .jooby-plan-title { font-weight: 600; }
+  .jooby-plan-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
+  .jooby-plan-step { display: flex; align-items: baseline; gap: 0.5rem; }
+  .jooby-plan-mark { flex: none; width: 1rem; text-align: center; color: var(--color-secondary); }
+  .jooby-plan-text { min-width: 0; unicode-bidi: plaintext; }
+  .jooby-plan-step-in_progress { font-weight: 600; }
+  .jooby-plan-step-in_progress .jooby-plan-mark { color: var(--color-primary); }
+  .jooby-plan-step-done .jooby-plan-mark { color: var(--color-success); }
+  .jooby-plan-step-done .jooby-plan-text, .jooby-plan-step-skipped .jooby-plan-text { color: var(--color-secondary); }
+  .jooby-plan-step-skipped .jooby-plan-text { text-decoration: line-through; }
+  .jooby-plan-step-blocked .jooby-plan-mark { color: var(--color-error); }
+  .jooby-plan-reason { margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--color-secondary); unicode-bidi: plaintext; }
   .jooby-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
   .jooby-feedback { display: inline-flex; padding: 0.25rem; border-radius: var(--radius-field); border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; }
   .jooby-feedback:hover:not([disabled]) { border-color: var(--color-base-300); background: var(--color-base-100); }
@@ -168,6 +183,7 @@ export const avatars = {
   activity: noAvatar,
   banner: noAvatar,
   guard: noAvatar,
+  plan: noAvatar,
   failure: noAvatar,
   meta: noAvatar,
   files: noAvatar,

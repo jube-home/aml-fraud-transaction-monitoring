@@ -37,6 +37,7 @@ using Jube.AskJooby.Memory;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Observability.Models;
+using Jube.AskJooby.Planning;
 using Jube.AskJooby.Prompts.Models;
 using Jube.AskJooby.Rag;
 using Jube.AskJooby.Reasoning;
@@ -1175,7 +1176,8 @@ namespace Jube.Service.AskJoobyConversation
             {
                 recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp);
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp,
+                    new AskJoobyTurnEventRepository(dbContext));
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -1239,6 +1241,8 @@ namespace Jube.Service.AskJoobyConversation
                     MaxIterationsPerRequest: MaxIterationsPerRequest,
                     MaxIterationsPerChildRequest: MaxIterationsPerChildRequest,
                     Governor: governor,
+                    Planning: PlanningOptionsFactory.From(settings),
+                    TurnAsk: text,
                     LoggerFactory: loggerFactory,
                     GuardRejectionLedger: topLevelScope?.GuardRejectionLedger
                                           ?? new AskJoobyPersistedGuardRejectionLedger(
@@ -2200,7 +2204,8 @@ namespace Jube.Service.AskJoobyConversation
             {
                 var recorder = new AskJoobyRunRecorder(runRepository, toolCallRepository, modelCallRepository,
                     embeddingCallRepository, rerankCallRepository, webSearchCallRepository,
-                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp);
+                    openCorporatesCallRepository, conversationId, tenantRegistryId, userName, settings.Stamp,
+                    new AskJoobyTurnEventRepository(dbContext));
 
                 topLevelScope = isolatedRunScopeFactory is null
                     ? null
@@ -3676,6 +3681,7 @@ namespace Jube.Service.AskJoobyConversation
                 AgentStreamItemKind.Thinking => AskJoobyMessageRepository.EntryTypeThinking,
                 AgentStreamItemKind.Delegation => AskJoobyMessageRepository.EntryTypeDelegation,
                 AgentStreamItemKind.Handoff => AskJoobyMessageRepository.EntryTypeHandoff,
+                AgentStreamItemKind.Plan => AskJoobyMessageRepository.EntryTypePlan,
                 _ => AskJoobyMessageRepository.EntryTypeMessage
             };
         }
@@ -4081,7 +4087,7 @@ namespace Jube.Service.AskJoobyConversation
                     new AskJoobyRerankCallRepository(scopedDbContext),
                     new AskJoobyWebSearchCallRepository(scopedDbContext),
                     new AskJoobyOpenCorporatesCallRepository(scopedDbContext), conversationId, tenantRegistryId,
-                    userName, settingsStamp);
+                    userName, settingsStamp, new AskJoobyTurnEventRepository(scopedDbContext));
 
                 var sqlQueryClient = new AskJoobySqlQueryClient(
                     connectionString, scopedDbContext, log, userName, hasPermission, conversationId,

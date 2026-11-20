@@ -200,6 +200,7 @@ namespace Jube.Test.AskJooby.Scenario
             var kinds = new List<string>();
             var steps = new List<string>();
             var text = new List<string>();
+            var planDetails = new List<string>();
 
             await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null,
                                CancellationToken.None))
@@ -215,6 +216,11 @@ namespace Jube.Test.AskJooby.Scenario
                 {
                     text.Add(item.Text);
                 }
+
+                if (item.Kind == "Plan" && item.Detail is not null)
+                {
+                    planDetails.Add(item.Detail);
+                }
             }
 
             var replayed = await service.GetMessagesAsync(conversationId);
@@ -228,7 +234,8 @@ namespace Jube.Test.AskJooby.Scenario
                 .Select(entry => entry.Text));
 
             return new TurnScenarioResult(kinds, steps, string.Join("\n", text) + "\n" + saved,
-                rootRun?.StopReasonId, rootRun?.SettingsStamp);
+                rootRun?.StopReasonId, rootRun?.SettingsStamp, rootRun?.Id,
+                replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails);
         }
 
         public IAskJoobySettings Resolver(IReadOnlyDictionary<string, string>? environment = null)

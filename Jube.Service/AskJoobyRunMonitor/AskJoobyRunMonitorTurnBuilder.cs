@@ -47,7 +47,7 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             var events = facts.Events.Where(w => w.RootRunId == root.Id).ToList();
 
-            var path = AskJoobyRunPathBuilder.Build(root, runs, toolCalls, Outcome(root, state));
+            var path = AskJoobyRunPathBuilder.Build(root, runs, toolCalls, Outcome(root, state), events);
 
             var routings = facts.Routings.Where(w => w.Id == root.RoutingId)
                 .Select(s => new AskJoobyRouting { Id = s.Id, Stage = s.Stage, AgentType = s.AgentType }).ToList();

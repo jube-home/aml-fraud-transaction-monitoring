@@ -263,7 +263,16 @@
     "conversationLog": "گفتگو",
     "forceStop": "زبردستی روکیں",
     "stopRequested": "روکا جا رہا ہے: جوبی اپنے پاس موجود معلومات سے جواب سمیٹ رہا ہے۔ زبردستی روکنے کے لیے دوبارہ روکیں دبائیں۔",
-    "stopForced": "زبردستی روکا جا رہا ہے۔"
+    "stopForced": "زبردستی روکا جا رہا ہے۔",
+    "planTitle": "منصوبہ",
+    "planProgress": "{total} میں سے {done} مراحل مکمل",
+    "planRevision": "نظرثانی {revision}",
+    "planReason": "تبدیلی کی وجہ: {reason}",
+    "planPending": "شروع نہیں ہوا",
+    "planInProgress": "جاری ہے",
+    "planDone": "مکمل",
+    "planBlocked": "رکا ہوا",
+    "planSkipped": "چھوڑ دیا گیا"
   },
   "notifications": {
     "label": "اطلاعات",
@@ -6093,7 +6102,12 @@
       "step": "مرحلہ {number}",
       "status": {
         "Delegated": "سونپا گیا",
-        "NoEvidence": "کوئی ثبوت نہیں"
+        "NoEvidence": "کوئی ثبوت نہیں",
+        "Pending": "شروع نہیں ہوا",
+        "InProgress": "جاری ہے",
+        "Done": "مکمل",
+        "Blocked": "رکا ہوا",
+        "Skipped": "چھوڑ دیا گیا"
       },
       "reasons": {
         "UnplannedSpecialist": "منصوبے میں اس کا نام نہیں تھا",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "منصوبہ",
         "ToolCall": "ٹول",
-        "Delegation": "ماہر"
+        "Delegation": "ماہر",
+        "Refusal": "مسترد"
       },
-      "flowLane": "منصوبے اور ٹول کالز"
+      "flowLane": "منصوبے اور ٹول کالز",
+      "refusals": {
+        "ReplanCap": "منصوبے کی تبدیلی مسترد",
+        "PlanRequired": "منصوبہ بننے تک مسترد"
+      },
+      "revisions": "منصوبے کی نظرثانیاں",
+      "replanned": "مراحل بدل گئے"
     },
     "events": {
       "none": "اس ٹرن کے چلنے کے دوران باہر سے اس پر کچھ نہیں کیا گیا۔",

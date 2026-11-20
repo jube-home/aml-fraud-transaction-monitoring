@@ -43,7 +43,9 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Key(4)]
         public string? Check { get; set; }
 
-        [Description("Delegated when a specialist was sent out for it, NoEvidence otherwise.")]
+        [Description("The status the main agent recorded for the step when the plan carries one: Pending, InProgress, Done, " +
+                     "Blocked or Skipped. Otherwise Delegated when a specialist was sent out for it, NoEvidence " +
+                     "when none was.")]
         [Key(5)]
         public string Status { get; set; } = string.Empty;
 

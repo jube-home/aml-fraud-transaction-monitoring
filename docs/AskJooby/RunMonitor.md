@@ -153,7 +153,7 @@ A turn that wrote no plan says so, and still lists every specialist it sent out.
 
 A step also counts as handed over when its named specialist ran beneath the stable that the first agent sent out. A turn with no plan in force is never judged.
 
-This version of the path is rebuilt after the event from the arguments of the plan tool, the specialist tool calls and the child runs. A step carries no recorded status of its own, which is why it shows handed over or no evidence and not done or blocked. When the plan itself becomes recorded state, the same page will show each step's real status.
+The plan is recorded as it is written and updated (see [The plan and the anchor](TurnPlan.html)), so each step shows the status Jooby gave it, not started, in progress, done, blocked or skipped, and a list under the picture gives each revision of the plan with the reason for any replan. A refused replan or a refused unplanned handover is listed as an item of its own. The tool calls and specialists are still rebuilt from what was recorded. A turn that was run before plans were recorded as events has no statuses of its own, so its steps show handed over or no evidence, as they always did.
 
 ### Tool calls, model calls and health
 

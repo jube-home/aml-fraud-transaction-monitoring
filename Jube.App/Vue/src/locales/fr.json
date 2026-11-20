@@ -263,7 +263,16 @@
     "conversationLog": "Conversation",
     "forceStop": "Forcer l'arrêt",
     "stopRequested": "Arrêt en cours : Jooby conclut à partir de ce qu'il a. Appuyez de nouveau sur Arrêter pour le forcer.",
-    "stopForced": "Arrêt forcé en cours."
+    "stopForced": "Arrêt forcé en cours.",
+    "planTitle": "Plan",
+    "planProgress": "{done} étapes sur {total} terminées",
+    "planRevision": "Révision {revision}",
+    "planReason": "Raison du changement : {reason}",
+    "planPending": "Non commencée",
+    "planInProgress": "En cours",
+    "planDone": "Terminée",
+    "planBlocked": "Bloquée",
+    "planSkipped": "Ignorée"
   },
   "notifications": {
     "label": "Notifications",
@@ -6093,7 +6102,12 @@
       "step": "étape {number}",
       "status": {
         "Delegated": "confiée",
-        "NoEvidence": "aucune trace"
+        "NoEvidence": "aucune trace",
+        "Pending": "non commencée",
+        "InProgress": "en cours",
+        "Done": "terminée",
+        "Blocked": "bloquée",
+        "Skipped": "ignorée"
       },
       "reasons": {
         "UnplannedSpecialist": "le plan ne le nommait pas",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "Plan",
         "ToolCall": "Outil",
-        "Delegation": "Spécialiste"
+        "Delegation": "Spécialiste",
+        "Refusal": "Refusé"
       },
-      "flowLane": "Plans et appels d'outils"
+      "flowLane": "Plans et appels d'outils",
+      "refusals": {
+        "ReplanCap": "Modification du plan refusée",
+        "PlanRequired": "Refusé tant qu'aucun plan n'existe"
+      },
+      "revisions": "Révisions du plan",
+      "replanned": "étapes modifiées"
     },
     "events": {
       "none": "Rien n'a été fait de l'extérieur sur ce tour pendant son exécution.",

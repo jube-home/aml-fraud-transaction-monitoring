@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>კომპანიების რეესტრის სერვისი-ის საბაზისო მისამართი.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>უნდა დაწეროს თუ არა სვლამ ჯერ გეგმა</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 გამორთული, 1 რჩევითი, 2 სავალდებულო. რჩევითი რეჟიმი მთავარ აგენტს სთხოვს მოკლე გეგმის დაწერას იმ სვლამდე, რომელიც რამდენიმე გამოძახებას გააკეთებს ან სამუშაოს გადასცემს, და მხოლოდ ითვლის სვლებს, სადაც ეს არ გაკეთდა. სავალდებულო რეჟიმი უარყოფს პირველ გადაცემას ან მესამე ხელსაწყოს გამოძახებას გეგმის გაჩენამდე, თითო სვლაზე ერთხელ. გამორთვისას გეგმა აღარ მოითხოვება და აღარ ახსენდება; სპეციალისტების ერთდროულად რამდენიმე ჯგუფში გაგზავნას მაინც სჭირდება გეგმა.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>რამდენჯერ შეიძლება გეგმის შეცვლა სვლაზე</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>რამდენჯერ შეუძლია მთავარ აგენტს ერთი სვლის განმავლობაში თავისი გეგმის საფეხურების შეცვლა. საფეხურების დასრულებულად მონიშვნა არ ითვლება; საფეხურების დამატება, ამოღება ან გადაფორმულება ითვლება. ამ ზღვარს გადაცილებული ცვლილება უარყოფილია იმ საფეხურის შეხსენებით, რომელზეც აგენტი მუშაობს, რათა სვლამ საკუთარი მიზანი განუწყვეტლივ არ გადაწეროს.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>გეგმაში დაშვებული საფეხურები</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>ყველაზე მეტი საფეხური, რაც გეგმას შეიძლება ჰქონდეს. გრძელი გეგმა იმის ნიშანია, რომ კითხვა ზედმეტად წვრილად იყოფა; რვა საფეხური საკმარისია ყოველი ჩვეულებრივი სვლისთვის.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>აგენტისთვის მოთხოვნის შეხსენება სვლის დროს</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 გამორთული, 1 მხოლოდ სპეციალისტის ანგარიშის შემდეგ, 2 ქვემოთ მოცემული განრიგითაც. შეხსენება ემატება მხოლოდ იმ გამოძახებისთვის მოდელის წასაკითხის ბოლოს, არასოდეს ინახება და არ ეხება პრომპტის ქეშირებულ დასაწყისს. ის იმეორებს მოთხოვნას, გეგმას თითოეული საფეხურის ნიშნით და აქამდე გამოყენებულ გამოძახებებს. არასოდეს ემატება აგენტს გეგმის გარეშე ან სვლას, რომელსაც მხოლოდ ერთი გამოძახება სჭირდება.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>მოდელის გამოძახებები შეხსენებებს შორის</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>გეგმის გაჩენის შემდეგ შეხსენება ემატება ხელსაწყოების პირველი შედეგების შემდეგ, თითოეული სპეციალისტის ანგარიშის შემდეგ, მითითების მიღებისთანავე და შემდეგ მოდელის ამდენი გამოძახებით ერთხელ. მცირე რიცხვი მოთხოვნას უფრო ახალს ინახავს და რამდენიმე ტოკენს მეტი ჯდება.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>შეხსენებაში ციტირებული მოთხოვნის უდიდესი სიგრძე</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>მომხმარებლის მოთხოვნა ყოველ შეხსენებაში სიტყვასიტყვით ციტირდება ამ რაოდენობის სიმბოლომდე, შემდეგ იჭრება. უფრო გრძელი ციტატა უფრო ძვირი ჯდება შეხსენების ყოველ დამატებაზე.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>სპეციალისტისთვის გადაცემული მოთხოვნის უდიდესი სიგრძე</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>როცა მთავარი აგენტი სპეციალისტს აგზავნის, მომხმარებლის თავდაპირველი მოთხოვნა სიტყვასიტყვით გადაეცემა ამ რაოდენობის სიმბოლომდე, სპეციალისტისთვის მიცემულ სამუშაოს წინ. ეს აჩერებს შეზღუდვის, მაგალითად თარიღების დიაპაზონის ან მოდელის, გადმოცემისას დაკარგვას.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>ნება დართეთ პირველ გამოძახებას იფიქროს, გეგმისთვის</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>ჩართვისას მთავარი აგენტის პირველი გამოძახება მოდელთან, რომელიც გეგმას წერს, იყენებს მოდელის მსჯელობის რეჟიმს აგენტებისთვის დაყენებული დონით, ხოლო არცერთი შემდგომი არ იყენებს. ეს ექსპერიმენტია იმის გასაგებად, ინახავს თუ არა ერთხელ დასაწყისში ფიქრი სვლას გზაზე ისე, რომ ყოველთვის ფიქრზე იაფი ჯდებოდეს. ნაგულისხმევად გამორთულია.</value>
+    </data>
 </root>

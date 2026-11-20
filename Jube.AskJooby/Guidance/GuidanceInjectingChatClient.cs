@@ -28,6 +28,8 @@ namespace Jube.AskJooby.Guidance
         string agentType,
         ChannelWriter<AgentStreamItem>? transcript = null) : IChatClient
     {
+        public const string Preamble = "The caller has said this while you were working";
+
         public async Task<ChatResponse> GetResponseAsync(
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
@@ -82,8 +84,8 @@ namespace Jube.AskJooby.Guidance
 
             return messages.Concat([
                 new ChatMessage(ChatRole.User,
-                    "The caller has said this while you were working, and it takes precedence over your "
-                    + "current plan where the two disagree:\n\n" + text)
+                    Preamble + ", and it takes precedence over your current plan where the two disagree:\n\n"
+                    + text)
             ]);
         }
     }

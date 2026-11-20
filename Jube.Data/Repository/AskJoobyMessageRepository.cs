@@ -35,6 +35,7 @@ namespace Jube.Data.Repository
         public const byte EntryTypeHandoff = (byte)AskJoobyEntryType.Handoff;
         public const byte EntryTypeValidation = (byte)AskJoobyEntryType.Validation;
         public const byte EntryTypeRevision = (byte)AskJoobyEntryType.Revision;
+        public const byte EntryTypePlan = (byte)AskJoobyEntryType.Plan;
 
         private const string InsertWithEmbeddingSql = """
                                                       INSERT INTO "AskJoobyMessage"

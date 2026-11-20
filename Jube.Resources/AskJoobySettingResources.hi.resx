@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>कंपनी रजिस्ट्री सेवा का आधार पता।</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>क्या टर्न को पहले योजना लिखनी होगी</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 बंद, 1 सलाहकारी, 2 अनिवार्य। सलाहकारी मोड में मुख्य एजेंट से कहा जाता है कि कई कॉल करने वाले या काम सौंपने वाले टर्न से पहले छोटी योजना लिखे, और जहाँ उसने नहीं लिखी वहाँ केवल गिनती होती है। अनिवार्य मोड योजना बनने तक पहला सौंपना या तीसरा टूल कॉल अस्वीकार करता है, प्रति टर्न केवल एक बार। बंद करने पर योजना माँगना और उसकी याद दिलाना रुक जाता है; एक साथ कई स्टेबल को विशेषज्ञ भेजने के लिए फिर भी योजना चाहिए।</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>प्रति टर्न योजना कितनी बार बदली जा सकती है</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>मुख्य एजेंट एक टर्न में अपनी योजना के चरण कितनी बार बदल सकता है। चरणों को पूर्ण चिह्नित करना गिना नहीं जाता; चरण जोड़ना, हटाना या दोबारा लिखना गिना जाता है। इससे आगे का बदलाव एजेंट के वर्तमान चरण की याद दिलाते हुए अस्वीकार कर दिया जाता है, ताकि टर्न अपना लक्ष्य बार-बार न लिखता रहे।</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>योजना में अनुमत चरण</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>एक योजना में अधिकतम कितने चरण हो सकते हैं। लंबी योजना का अर्थ है कि प्रश्न को बहुत बारीकी से बाँटा जा रहा है; आठ चरण हर सामान्य टर्न के लिए पर्याप्त हैं।</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>टर्न के दौरान एजेंट को अनुरोध की याद दिलाना</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 बंद, 1 केवल किसी विशेषज्ञ की रिपोर्ट के बाद, 2 नीचे दिए गए अंतराल पर भी। याद दिलाने वाला अंश केवल उसी कॉल के लिए मॉडल जो पढ़ता है उसके अंत में जुड़ता है, कभी सहेजा नहीं जाता और प्रॉम्प्ट के कैश किए गए आरंभ को नहीं छूता। इसमें अनुरोध, प्रत्येक चरण की स्थिति के साथ योजना और अब तक उपयोग हुए कॉल दोहराए जाते हैं। बिना योजना वाले एजेंट या केवल एक कॉल वाले टर्न के लिए यह कभी नहीं जुड़ता।</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>रिमाइंडर के बीच मॉडल कॉल</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>योजना बनने के बाद रिमाइंडर पहले टूल परिणामों के बाद, हर विशेषज्ञ की रिपोर्ट के बाद, मार्गदर्शन आते ही, और फिर इतने मॉडल कॉल पर एक बार जोड़ा जाता है। छोटी संख्या अनुरोध को अधिक ताज़ा रखती है और कुछ अधिक टोकन लेती है।</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>रिमाइंडर में उद्धृत अनुरोध की अधिकतम लंबाई</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>उपयोगकर्ता का अनुरोध प्रत्येक रिमाइंडर में शब्दशः इतने वर्णों तक उद्धृत होता है, फिर काट दिया जाता है। लंबे उद्धरण हर बार रिमाइंडर जुड़ने पर अधिक खर्च करते हैं।</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>विशेषज्ञ को भेजे जाने वाले अनुरोध की अधिकतम लंबाई</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>जब मुख्य एजेंट किसी विशेषज्ञ को भेजता है तो उपयोगकर्ता का मूल अनुरोध शब्दशः, इतने वर्णों तक, विशेषज्ञ को सौंपे गए काम के हिस्से से पहले दिया जाता है। इससे तारीख़ सीमा या मॉडल जैसी शर्तें दोबारा बताने में खोती नहीं।</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>योजना बनाने के लिए पहली कॉल को सोचने दें</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>सक्षम होने पर मुख्य एजेंट की पहली मॉडल कॉल, जो योजना लिखती है, एजेंटों के लिए तय प्रयास स्तर पर मॉडल का तर्क मोड उपयोग करती है, और आगे की कोई कॉल नहीं करती। यह प्रयोग है कि शुरू में एक बार सोचना पूरे समय सोचने से कम खर्च में टर्न को राह पर रखता है या नहीं। डिफ़ॉल्ट रूप से बंद।</value>
+    </data>
 </root>

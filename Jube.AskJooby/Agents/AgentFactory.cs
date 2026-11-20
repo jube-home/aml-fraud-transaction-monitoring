@@ -20,6 +20,8 @@ using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Observability;
+using Jube.AskJooby.Planning;
+using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Security;
@@ -78,6 +80,23 @@ namespace Jube.AskJooby.Agents
                     context.RecordPromptPrefixHash);
 
             loggedChatClient = new ProviderMarkupChatClient(loggedChatClient);
+
+            var planning = context.Planning ?? PlanningOptions.Default;
+            var planOwner = depth == 0 ? null : AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
+            var hasPlanTool = context.AllowDelegation && context.TurnActivity is not null;
+            var canPlan = hasPlanTool && planning.Mode != PlanMode.Off;
+
+            if (canPlan && planning.Anchor != AnchorMode.Off && context.TurnActivity is { } anchorLedger
+                && (depth == 0 || planOwner == agentType))
+            {
+                loggedChatClient = new TurnAnchorChatClient(loggedChatClient, anchorLedger, planning, planOwner,
+                    depth == 0, task, context.Governor, depth == 0 ? context.Recorder : null, runId);
+            }
+
+            if (canPlan && depth == 0 && planning.PlanningCallThinking && !context.EnableThinking)
+            {
+                loggedChatClient = new PlanningThinkingChatClient(loggedChatClient, context.ThinkingEffort);
+            }
 
             if (context.GuidanceExchange is not null && context.ConversationId is not null)
             {
@@ -158,12 +177,12 @@ namespace Jube.AskJooby.Agents
             {
                 if (depth == 0 && context.TurnActivity is { } turnActivity)
                 {
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(turnActivity).WritePlan));
+                    tools.Add(AIFunctionFactory.Create(new PlanTool(turnActivity, null, planning, context.Recorder,
+                        runId, context.DelegationChannel).WritePlan));
                 }
                 else if (depth >= 1 && context.TurnActivity is { } stableTurn)
                 {
-                    var ownerStable = AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(stableTurn, ownerStable).WritePlan));
+                    tools.Add(AIFunctionFactory.Create(new PlanTool(stableTurn, planOwner, planning).WritePlan));
                 }
             }
 
@@ -204,6 +223,14 @@ namespace Jube.AskJooby.Agents
                     .ToList();
             }
 
+            if (planning.Mode == PlanMode.Required && depth == 0 && context.TurnActivity is { } requiredLedger
+                && hasPlanTool)
+            {
+                tools = tools.Select(tool =>
+                        (AIFunction)new PlanRequiringAiFunction(tool, requiredLedger, context.Recorder, runId))
+                    .ToList();
+            }
+
             if (context.RepeatedTools is not null)
             {
                 tools = tools.Select(tool =>
@@ -225,7 +252,7 @@ namespace Jube.AskJooby.Agents
 
             var instructions =
                 InstructionsBuilder.Build(definition.Instructions, depth, specialistDescriptions, errata,
-                    reachedSpawnDepthCeiling ? context.MaxDepth : null, context.PageContext);
+                    reachedSpawnDepthCeiling ? context.MaxDepth : null, context.PageContext, canPlan);
 
             var options = new HarnessAgentOptions
             {

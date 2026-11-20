@@ -263,7 +263,16 @@
     "conversationLog": "Conversation",
     "forceStop": "Force stop",
     "stopRequested": "Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.",
-    "stopForced": "Forcing the stop."
+    "stopForced": "Forcing the stop.",
+    "planTitle": "Plan",
+    "planProgress": "{done} of {total} steps done",
+    "planRevision": "Revision {revision}",
+    "planReason": "Why it changed: {reason}",
+    "planPending": "Not started",
+    "planInProgress": "In progress",
+    "planDone": "Done",
+    "planBlocked": "Blocked",
+    "planSkipped": "Skipped"
   },
   "notifications": {
     "label": "Notifications",
@@ -6093,7 +6102,12 @@
       "step": "step {number}",
       "status": {
         "Delegated": "handed over",
-        "NoEvidence": "no evidence"
+        "NoEvidence": "no evidence",
+        "Pending": "not started",
+        "InProgress": "in progress",
+        "Done": "done",
+        "Blocked": "blocked",
+        "Skipped": "skipped"
       },
       "reasons": {
         "UnplannedSpecialist": "the plan did not name it",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "Plan",
         "ToolCall": "Tool",
-        "Delegation": "Specialist"
+        "Delegation": "Specialist",
+        "Refusal": "Refused"
       },
-      "flowLane": "Plans and tool calls"
+      "flowLane": "Plans and tool calls",
+      "refusals": {
+        "ReplanCap": "Plan change refused",
+        "PlanRequired": "Refused until a plan exists"
+      },
+      "revisions": "Plan revisions",
+      "replanned": "steps changed"
     },
     "events": {
       "none": "Nothing was done to this turn from outside while it ran.",

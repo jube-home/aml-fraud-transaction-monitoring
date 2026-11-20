@@ -263,7 +263,16 @@
     "conversationLog": "Percakapan",
     "forceStop": "Paksa berhenti",
     "stopRequested": "Menghentikan: Jooby menyelesaikan dengan apa yang dimilikinya. Tekan Hentikan lagi untuk memaksanya.",
-    "stopForced": "Memaksa berhenti."
+    "stopForced": "Memaksa berhenti.",
+    "planTitle": "Rencana",
+    "planProgress": "{done} dari {total} langkah selesai",
+    "planRevision": "Revisi {revision}",
+    "planReason": "Alasan perubahan: {reason}",
+    "planPending": "Belum dimulai",
+    "planInProgress": "Sedang berjalan",
+    "planDone": "Selesai",
+    "planBlocked": "Terhambat",
+    "planSkipped": "Dilewati"
   },
   "notifications": {
     "label": "Notifikasi",
@@ -6093,7 +6102,12 @@
       "step": "langkah {number}",
       "status": {
         "Delegated": "diserahkan",
-        "NoEvidence": "tanpa bukti"
+        "NoEvidence": "tanpa bukti",
+        "Pending": "belum dimulai",
+        "InProgress": "sedang berjalan",
+        "Done": "selesai",
+        "Blocked": "terhambat",
+        "Skipped": "dilewati"
       },
       "reasons": {
         "UnplannedSpecialist": "rencana tidak menyebutnya",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "Rencana",
         "ToolCall": "Alat",
-        "Delegation": "Spesialis"
+        "Delegation": "Spesialis",
+        "Refusal": "Ditolak"
       },
-      "flowLane": "Rencana dan panggilan alat"
+      "flowLane": "Rencana dan panggilan alat",
+      "refusals": {
+        "ReplanCap": "Perubahan rencana ditolak",
+        "PlanRequired": "Ditolak sampai ada rencana"
+      },
+      "revisions": "Revisi rencana",
+      "replanned": "langkah diubah"
     },
     "events": {
       "none": "Tidak ada yang dilakukan dari luar terhadap giliran ini saat berjalan.",

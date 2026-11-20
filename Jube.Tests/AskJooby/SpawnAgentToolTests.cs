@@ -50,8 +50,8 @@ namespace Jube.Test.AskJooby
             var childContext = new RunContext(null, null, null, _ => true);
             var turn = new TurnActivityLedger();
 
-            turn.RecordPlan("1. Count the cases -> case-analyst stable, case-analyst-trend. Check: a count comes back.",
-                new HashSet<string> { "case-analyst" });
+            PlanFixtures.WritePlan(turn, null,
+                ("Count the cases", "case-analyst-trend", "case-analyst"));
 
             var tool = new SpawnAgentTool(new FakeSpawnChatClient(), new FakeSpawnRagClient(),
                 new FakeSpawnMemoryClient(), new FakeSpawnHistoryClient(), 0,
@@ -69,8 +69,8 @@ namespace Jube.Test.AskJooby
             var childContext = new RunContext(null, null, null, _ => true);
             var turn = new TurnActivityLedger();
 
-            turn.RecordPlan("1. Inspect -> model-risk stable, advanced-analytics-model-inspector. Check: it is read.",
-                new HashSet<string> { "model-risk" });
+            PlanFixtures.WritePlan(turn, null,
+                ("Inspect", "advanced-analytics-model-inspector", "model-risk"));
 
             var tool = new SpawnAgentTool(new FakeSpawnChatClient(), new FakeSpawnRagClient(),
                 new FakeSpawnMemoryClient(), new FakeSpawnHistoryClient(), 1, childContext with { TurnActivity = turn },
@@ -90,8 +90,7 @@ namespace Jube.Test.AskJooby
         {
             var turn = new TurnActivityLedger();
 
-            turn.RecordPlan("1. Look up the counters -> researcher. Check: the counter names come back.",
-                new HashSet<string>());
+            PlanFixtures.WritePlan(turn, null, ("Look up the counters", "researcher", null));
 
             return context with { TurnActivity = turn };
         }

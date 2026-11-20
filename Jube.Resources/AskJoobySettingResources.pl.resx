@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>Adres bazowy usługi rejestru firm.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Czy tura musi najpierw napisać plan</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 wyłączone, 1 doradcze, 2 wymagane. Tryb doradczy prosi agenta głównego o krótki plan przed turą, która wykona kilka wywołań lub przekaże pracę, i tylko liczy tury, w których tego nie zrobił. Tryb wymagany odrzuca pierwsze przekazanie lub trzecie wywołanie narzędzia, dopóki nie powstanie plan, raz na turę. Po wyłączeniu plan nie jest już żądany ani przypominany; wysłanie specjalistów do kilku grup naraz nadal go wymaga.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Ile razy plan może się zmienić w turze</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Ile razy agent główny może zmienić kroki swojego planu w jednej turze. Oznaczanie kroków jako wykonane nie jest liczone; dodawanie, usuwanie lub przeformułowywanie kroków jest. Zmiana ponad ten limit jest odrzucana z przypomnieniem kroku, nad którym agent pracuje, aby tura nie mogła bez końca przepisywać własnego celu.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Liczba kroków dozwolona w planie</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>Największa liczba kroków, jaką może mieć plan. Długi plan oznacza zbyt drobny podział pytania; osiem kroków wystarcza na każdą zwykłą turę.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Przypominanie agentowi o prośbie w trakcie tury</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 wyłączone, 1 tylko po raporcie specjalisty, 2 także według harmonogramu poniżej. Przypomnienie jest dodawane na końcu tego, co model czyta, tylko dla tego wywołania, nigdy nie jest zapisywane i nie narusza zapamiętanego początku promptu. Powtarza prośbę, plan z oznaczonym każdym krokiem i dotychczas wykorzystane wywołania. Nigdy nie jest dodawane dla agenta bez planu ani dla tury, która potrzebuje tylko jednego wywołania.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Wywołania modelu między przypomnieniami</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Gdy plan istnieje, przypomnienie jest dodawane po pierwszych wynikach narzędzi, po raporcie każdego specjalisty, zaraz po nadejściu wskazówki, a potem raz na tyle wywołań modelu. Mniejsze liczby utrzymują prośbę świeżą i kosztują kilka tokenów więcej.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Największa długość prośby cytowanej w przypomnieniu</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>Prośba użytkownika jest cytowana słowo w słowo w każdym przypomnieniu do tylu znaków, a potem ucinana. Dłuższe cytaty kosztują więcej przy każdym dodaniu przypomnienia.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Największa długość prośby przekazywanej specjaliście</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>Gdy agent główny wysyła specjalistę, pierwotna prośba użytkownika jest przekazywana słowo w słowo, do tylu znaków, przed częścią pracy przydzieloną specjaliście. Dzięki temu ograniczenie, takie jak zakres dat czy model, nie ginie w przekazie.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Pozwól pierwszemu wywołaniu myśleć, aby zaplanować</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>Gdy włączone, pierwsze wywołanie modelu agenta głównego, to które pisze plan, używa trybu rozumowania na poziomie wysiłku ustawionym dla agentów, a żadne następne go nie używa. To eksperyment, który ma pokazać, czy jednorazowe myślenie na początku utrzymuje turę na torze taniej niż myślenie przez cały czas. Domyślnie wyłączone.</value>
+    </data>
 </root>

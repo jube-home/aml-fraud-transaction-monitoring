@@ -263,7 +263,16 @@
     "conversationLog": "Konversation",
     "forceStop": "Tvinga stopp",
     "stopRequested": "Stoppar: Jooby avslutar med det den har. Tryck på Stoppa igen för att tvinga fram det.",
-    "stopForced": "Tvingar fram stoppet."
+    "stopForced": "Tvingar fram stoppet.",
+    "planTitle": "Plan",
+    "planProgress": "{done} av {total} steg klara",
+    "planRevision": "Version {revision}",
+    "planReason": "Varför den ändrades: {reason}",
+    "planPending": "Ej påbörjad",
+    "planInProgress": "Pågår",
+    "planDone": "Klar",
+    "planBlocked": "Blockerad",
+    "planSkipped": "Hoppades över"
   },
   "notifications": {
     "label": "Aviseringar",
@@ -6093,7 +6102,12 @@
       "step": "steg {number}",
       "status": {
         "Delegated": "överlämnad",
-        "NoEvidence": "inga belägg"
+        "NoEvidence": "inga belägg",
+        "Pending": "ej påbörjad",
+        "InProgress": "pågår",
+        "Done": "klar",
+        "Blocked": "blockerad",
+        "Skipped": "hoppades över"
       },
       "reasons": {
         "UnplannedSpecialist": "planen nämnde den inte",
@@ -6102,9 +6116,16 @@
       "kinds": {
         "Plan": "Plan",
         "ToolCall": "Verktyg",
-        "Delegation": "Specialist"
+        "Delegation": "Specialist",
+        "Refusal": "Avvisad"
       },
-      "flowLane": "Planer och verktygsanrop"
+      "flowLane": "Planer och verktygsanrop",
+      "refusals": {
+        "ReplanCap": "Planändring avvisad",
+        "PlanRequired": "Avvisad tills en plan finns"
+      },
+      "revisions": "Planversioner",
+      "replanned": "stegen ändrades"
     },
     "events": {
       "none": "Inget gjordes utifrån med den här turen medan den kördes.",

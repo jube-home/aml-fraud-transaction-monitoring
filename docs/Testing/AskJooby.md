@@ -1153,19 +1153,27 @@ Unit.
 
 ### PlanToolTests
 
-`Jube.Test.AskJooby.PlanToolTests` — 9 tests. Category: AskJooby.
+`Jube.Test.AskJooby.PlanToolTests` — 17 tests. Category: AskJooby.
 
-| Test                                                        | Kind | Verifies                                                              |
-|-------------------------------------------------------------|------|-----------------------------------------------------------------------|
-| `WritePlanRecordsTheRenderedPlanOnTheTurn`                  | Fact | Write plan records the rendered plan on the turn.                     |
-| `WritePlanRejectsAnEmptyPlan`                               | Fact | Write plan rejects an empty plan.                                     |
-| `WritePlanRejectsAPlanLongerThanTheCeiling`                 | Fact | Write plan rejects a plan longer than the ceiling.                    |
-| `WritePlanRejectsAStepWithNoCheck`                          | Fact | Write plan rejects a step with no check.                              |
-| `WritePlanFillsTheStableFromTheSpecialistAndRecordsIt`      | Fact | Write plan fills the stable from the specialist and records it.       |
-| `WritePlanRefusesAStableThatDoesNotOwnTheSpecialist`        | Fact | Write plan refuses a stable that does not own the specialist.         |
-| `AStablePlanIsRecordedAgainstThatStableAndNotTheRootPlan`   | Fact | A stable plan is recorded against that stable and not the root plan.  |
-| `AStablePlanRefusesASpecialistThatBelongsToAnotherStable`   | Fact | A stable plan refuses a specialist that belongs to another stable.    |
-| `WritePlanRefusesAnUnknownStableForASpecialistWithNoStable` | Fact | Write plan refuses an unknown stable for a specialist with no stable. |
+| Test | Kind | Verifies |
+|------|------|----------|
+| `WritePlanRecordsTheRenderedPlanOnTheTurnAsync` | Fact | Write plan records the rendered plan on the turn. |
+| `WritePlanRejectsAnEmptyPlanAsync` | Fact | Write plan rejects an empty plan. |
+| `WritePlanRejectsAPlanLongerThanTheCeilingAsync` | Fact | Write plan rejects a plan longer than the ceiling. |
+| `ThePlanCeilingFollowsTheSettingAsync` | Fact | The plan ceiling follows the setting. |
+| `WritePlanRejectsAStepWithNoCheckAsync` | Fact | Write plan rejects a step with no check. |
+| `WritePlanRejectsAStatusItDoesNotKnowAsync` | Fact | Write plan rejects a status it does not know. |
+| `WritePlanFillsTheStableFromTheSpecialistAndRecordsItAsync` | Fact | Write plan fills the stable from the specialist and records it. |
+| `WritePlanRefusesAStableThatDoesNotOwnTheSpecialistAsync` | Fact | Write plan refuses a stable that does not own the specialist. |
+| `AStablePlanIsRecordedAgainstThatStableAndNotTheRootPlanAsync` | Fact | A stable plan is recorded against that stable and not the root plan. |
+| `AStablePlanRefusesASpecialistThatBelongsToAnotherStableAsync` | Fact | A stable plan refuses a specialist that belongs to another stable. |
+| `WritePlanRefusesAnUnknownStableForASpecialistWithNoStableAsync` | Fact | Write plan refuses an unknown stable for a specialist with no stable. |
+| `AStatusOnlyUpdateMovesTheMarksWithoutCountingAsAReplanAsync` | Fact | A status only update moves the marks without counting as a replan. |
+| `AnOutOfOrderEditIsAcceptedNotThrownAtAsync` | Fact | An out of order edit is accepted not thrown at. |
+| `AReplanBeyondTheCapIsRefusedNamingTheCurrentStepAndLeavesThePlanUnchangedAsync` | Fact | A replan beyond the cap is refused naming the current step and leaves the plan unchanged. |
+| `StatusUpdatesAreStillAcceptedOnceTheReplanCapIsReachedAsync` | Fact | Status updates are still accepted once the replan cap is reached. |
+| `EachCallWritesAnEventAndStreamsAPlanItemAndTheReasonIsStoredAsync` | Fact | Each call writes an event and streams a plan item and the reason is stored. |
+| `ARefusedReplanIsRecordedAsARefusalEventAsync` | Fact | A refused replan is recorded as a refusal event. |
 
 ### PlatformOpsWorkflowCoverageTests
 
@@ -2069,7 +2077,7 @@ Category: Unit.
 
 ### AskJoobyRunPathBuilderTests
 
-`Jube.Test.AskJooby.RunMonitor.AskJoobyRunPathBuilderTests` — 8 tests. Category: Unit.
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunPathBuilderTests` — 10 tests. Category: Unit.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2081,6 +2089,8 @@ Category: Unit.
 | `AHandBackPlanWithNoSpecialistLeavesItsStepWithNoEvidenceAndDeepRunsAreCounted` | Fact | A hand back plan with no specialist leaves its step with no evidence and deep runs are counted. |
 | `AStepIsDelegatedWhenItsSpecialistRanBeneathAStableTheTurnSentOut` | Fact | A step is delegated when its specialist ran beneath a stable the turn sent out. |
 | `MalformedPlanArgumentsNeverThrowAndYieldARefusedRevision` | Fact | Malformed plan arguments never throw and yield a refused revision. |
+| `WhenThePlanWasRecordedAsEventsEachStepShowsTheStatusTheAgentGaveItAndEachRevisionKeepsItsReason` | Fact | When the plan was recorded as events each step shows the status the agent gave it and each revision keeps its reason. |
+| `ARefusalEventAppearsAsItsOwnItemAndWithoutEventsTheStatusIsStillReconstructed` | Fact | A refusal event appears as its own item and without events the status is still reconstructed. |
 
 ### AskJoobyRunMonitorServiceTests
 
@@ -2210,3 +2220,68 @@ Category: Unit.
 |------|------|----------|
 | `TheEnglishFileHoldsALabelAndADescriptionForEveryCatalogueSettingAndNothingElse` | Fact | The english file holds a label and a description for every catalogue setting and nothing else. |
 | `EveryLanguageHasExactlyTheSameKeysAsEnglishAndIsTranslatedNotCopied` | Theory | Every language has exactly the same keys as english and is translated not copied. |
+
+### AskJoobyTurnPlanScenarioTests
+
+`Jube.Test.AskJooby.Planning.AskJoobyTurnPlanScenarioTests` — 11 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheAnchorIsInTheModelsMessagesAtCallsTwoFiveAndNineAndNeverInTheSavedHistoryAsync` | Fact | The anchor is in the models messages at calls two five and nine and never in the saved history. |
+| `TheAnchorCadenceFollowsTheSettingAsync` | Fact | The anchor cadence follows the setting. |
+| `AnchorModeOffAddsNothingAsync` | Fact | Anchor mode off adds nothing. |
+| `AnchorModeOnDelegationAnchorsOnlyAfterASpecialistReportsAsync` | Fact | Anchor mode on delegation anchors only after a specialist reports. |
+| `ASpecialistsFirstMessageCarriesTheVerbatimAskAndTheParentsSliceAsync` | Fact | A specialists first message carries the verbatim ask and the parents slice. |
+| `TheAskPassedToASpecialistIsCutAtTheSettingAsync` | Fact | The ask passed to a specialist is cut at the setting. |
+| `APlanUpdateMovesTheMarksAndAReplanBeyondTheCapIsRefusedLeavingThePlanAndStoringTheReasonAsync` | Fact | A plan update moves the marks and a replan beyond the cap is refused leaving the plan and storing the reason. |
+| `RequiredModeRefusesTheFirstSpawnOnceAndAcceptsItAfterAPlanAsync` | Fact | Required mode refuses the first spawn once and accepts it after a plan. |
+| `RequiredModeNeverRefusesTwiceAndTheThirdToolCallIsAlsoCoveredAsync` | Fact | Required mode never refuses twice and the third tool call is also covered. |
+| `AdvisoryModeOnlyCountsAnUnplannedSpawnAsync` | Fact | Advisory mode only counts an unplanned spawn. |
+| `AOneCallTurnAndAPlanlessTurnCarryNoAnchorAndTheAnchorStaysBoundedAsync` | Fact | A one call turn and a planless turn carry no anchor and the anchor stays bounded. |
+
+### TurnAnchorChatClientTests
+
+`Jube.Test.AskJooby.Planning.TurnAnchorChatClientTests` — 8 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `NothingIsAddedWhenThereIsNoPlanAsync` | Fact | Nothing is added when there is no plan. |
+| `NothingIsAddedOnTheFirstCallEvenWithAPlanAsync` | Fact | Nothing is added on the first call even with a plan. |
+| `TheAnchorIsAppendedAtTheTailAndTheCallersListIsLeftAloneAsync` | Fact | The anchor is appended at the tail and the callers list is left alone. |
+| `ASteerIsKeptLastAndTheAnchorGoesJustBeforeItAsync` | Fact | A steer is kept last and the anchor goes just before it. |
+| `ADelegationResultAnchorsEvenOffTheScheduleAsync` | Fact | A delegation result anchors even off the schedule. |
+| `AnOverlongAskIsCutAtTheSettingAsync` | Fact | An overlong ask is cut at the setting. |
+| `ASpecialistsAnchorSaysItIsItsAssignmentAndUsesItsStablesPlanAsync` | Fact | A specialists anchor says it is its assignment and uses its stables plan. |
+| `ModeOffAddsNothingAsync` | Fact | Mode off adds nothing. |
+
+### PlanRequiringAiFunctionTests
+
+`Jube.Test.AskJooby.Planning.PlanRequiringAiFunctionTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheFirstSpawnWithoutAPlanIsRefusedOnceAndThenTheClaimIsGoneAsync` | Fact | The first spawn without a plan is refused once and then the claim is gone. |
+| `TheThirdOtherToolCallWithoutAPlanIsRefusedButTheFirstTwoAreNotAsync` | Fact | The third other tool call without a plan is refused but the first two are not. |
+| `APlanTurnsTheRefusalOffAndWritingThePlanIsNeverRefusedAsync` | Fact | A plan turns the refusal off and writing the plan is never refused. |
+
+### PlanningThinkingAndChildAskTests
+
+`Jube.Test.AskJooby.Planning.PlanningThinkingAndChildAskTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OnlyTheFirstCallIsGivenTheThinkingOptionsAndTheCallersOptionsAreNotChangedAsync` | Fact | Only the first call is given the thinking options and the callers options are not changed. |
+| `TheChildIsGivenTheAskVerbatimAboveItsSliceAndTheReportShape` | Fact | The child is given the ask verbatim above its slice and the report shape. |
+| `TheAskIsCutAtTheLimitAndNothingIsWrappedWhenThereIsNoAsk` | Fact | The ask is cut at the limit and nothing is wrapped when there is no ask. |
+
+### PlanningContractTests
+
+`Jube.Test.AskJooby.Planning.PlanningContractTests` — 4 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheEventKindsTheAgentWritesAreTheKindsTheTableHolds` | Fact | The event kinds the agent writes are the kinds the table holds. |
+| `TheDefaultsInTheOptionsRecordAreTheDefaultsInTheCatalogue` | Fact | The defaults in the options record are the defaults in the catalogue. |
+| `AnEnvironmentValueIsReadThroughTheSettingsIntoTheOptions` | Fact | An environment value is read through the settings into the options. |
+| `TheModeSettingsCannotHoldAValueTheEnumDoesNotKnow` | Theory | The mode settings cannot hold a value the enum does not know. |
+

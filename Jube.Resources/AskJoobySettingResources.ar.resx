@@ -564,4 +564,52 @@
     <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
         <value>العنوان الأساسي لـ خدمة سجل الشركات.</value>
     </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>ما إذا كان على الدور كتابة خطة أولاً</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 معطل، 1 استشاري، 2 إلزامي. الوضع الاستشاري يطلب من الوكيل الرئيسي كتابة خطة قصيرة قبل دور سيجري عدة استدعاءات أو يسلّم العمل لغيره، ويكتفي بعدّ الأدوار التي لم يفعل فيها ذلك. الوضع الإلزامي يرفض أول تسليم أو الاستدعاء الثالث للأداة إلى أن توجد خطة، مرة واحدة في كل دور. التعطيل يوقف طلب الخطة والتذكير بها؛ أما إرسال متخصصين إلى عدة مجموعات في آن واحد فيظل يتطلب خطة.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>عدد مرات تغيير الخطة في كل دور</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>كم مرة يجوز للوكيل الرئيسي أن يغيّر خطوات خطته خلال دور واحد. وضع علامة الإنجاز على الخطوات لا يُحسب؛ أما إضافة الخطوات أو حذفها أو إعادة صياغتها فيُحسب. يُرفض أي تغيير يتجاوز هذا الحد مع تذكير بالخطوة التي يعمل عليها الوكيل، فلا يستطيع الدور أن يواصل إعادة كتابة هدفه.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>عدد الخطوات المسموح بها في الخطة</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>أقصى عدد من الخطوات يجوز أن تضمه الخطة. الخطة الطويلة علامة على تقسيم السؤال إلى أجزاء دقيقة أكثر من اللازم؛ وثماني خطوات تكفي لكل دور عادي.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>تذكير الوكيل بالطلب أثناء الدور</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 معطل، 1 بعد تقرير أي متخصص فقط، 2 وفق الجدول أدناه أيضاً. يُضاف التذكير إلى نهاية ما يقرؤه النموذج في ذلك الاستدعاء وحده، ولا يُحفظ أبداً، ولا يمس الجزء الأول المخزّن مؤقتاً من الموجّه. وهو يعيد ذكر الطلب والخطة مع تعليم كل خطوة وعدد الاستدعاءات المستخدمة حتى الآن. ولا يُضاف أبداً لوكيل بلا خطة أو لدور لا يحتاج إلا إلى استدعاء واحد.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>عدد استدعاءات النموذج بين التذكيرات</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>بعد وجود الخطة يُضاف التذكير بعد أولى نتائج الأدوات، وبعد تقرير كل متخصص، وبعد وصول التوجيه مباشرة، ثم مرة كل هذا العدد من استدعاءات النموذج. الأرقام الأصغر تبقي الطلب حاضراً أكثر وتكلّف رموزاً إضافية قليلة.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>أطول طلب يُقتبس في التذكير</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>يُقتبس طلب المستخدم حرفياً في كل تذكير حتى هذا العدد من الأحرف ثم يُقطع. الاقتباسات الأطول تكلّف أكثر في كل مرة يُضاف فيها تذكير.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>أطول طلب يُمرَّر إلى المتخصص</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>عندما يرسل الوكيل الرئيسي متخصصاً يُمرَّر إليه طلب المستخدم الأصلي حرفياً، حتى هذا العدد من الأحرف، قبل الجزء من العمل المسند إليه. وهذا يمنع ضياع قيد مثل نطاق التواريخ أو النموذج أثناء إعادة الصياغة.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>السماح بالتفكير في الاستدعاء الأول للتخطيط</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>عند التفعيل يستخدم أول استدعاء للنموذج من الوكيل الرئيسي، وهو الذي يكتب الخطة، وضع الاستدلال بالمستوى المحدد للوكلاء، ولا تستخدمه الاستدعاءات اللاحقة. وهي تجربة لمعرفة ما إذا كان التفكير مرة واحدة في البداية يُبقي الدور على المسار بكلفة أقل من التفكير طوال الوقت. معطل افتراضياً.</value>
+    </data>
 </root>

@@ -14,6 +14,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Planning;
 
 namespace Jube.AskJooby.Observability
 {
@@ -24,9 +25,10 @@ namespace Jube.AskJooby.Observability
         private int toolCalls;
         private int unrequestedReasoning;
         private int unplannedHandovers;
-        private string? plan;
-        private HashSet<string>? plannedStables;
-        private readonly ConcurrentDictionary<string, string> stablePlans = new(StringComparer.OrdinalIgnoreCase);
+        private int evidenceItems;
+        private int planRefusalClaimed;
+        private readonly TurnPlan rootPlan = new();
+        private readonly ConcurrentDictionary<string, TurnPlan> stablePlans = new(StringComparer.OrdinalIgnoreCase);
         private static readonly IReadOnlySet<string> emptyStables = new HashSet<string>();
         public int AgentCalls => Volatile.Read(ref agentCalls);
         public int ToolCalls => Volatile.Read(ref toolCalls);
@@ -49,23 +51,34 @@ namespace Jube.AskJooby.Observability
         }
 
         public int UnrequestedReasoningUpdates => Volatile.Read(ref unrequestedReasoning);
-        public bool HasPlan => Volatile.Read(ref plan) is not null;
-        public IReadOnlySet<string> PlannedStables => Volatile.Read(ref plannedStables) ?? emptyStables;
+        public bool HasPlan => rootPlan.Current is not null;
+
+        public IReadOnlySet<string> PlannedStables =>
+            rootPlan.Current is { } current
+                ? new HashSet<string>(current.Steps.Where(step => step.Stable is not null).Select(step => step.Stable!),
+                    StringComparer.OrdinalIgnoreCase)
+                : emptyStables;
 
         public bool HasStablePlan(string stable)
         {
-            return stablePlans.ContainsKey(stable);
+            return stablePlans.TryGetValue(stable, out var found) && found.Current is not null;
         }
 
-        public void RecordStablePlan(string stable, string stablePlan)
+        public TurnPlan PlanOf(string? ownerStable)
         {
-            stablePlans[stable] = stablePlan;
+            return ownerStable is null ? rootPlan : stablePlans.GetOrAdd(ownerStable, _ => new TurnPlan());
         }
 
-        public void RecordPlan(string newPlan, IReadOnlySet<string> stables)
+        public bool TryClaimPlanRefusal()
         {
-            Volatile.Write(ref plannedStables, new HashSet<string>(stables, StringComparer.OrdinalIgnoreCase));
-            Volatile.Write(ref plan, newPlan);
+            return Interlocked.CompareExchange(ref planRefusalClaimed, 1, 0) == 0;
+        }
+
+        public int EvidenceItems => Volatile.Read(ref evidenceItems);
+
+        public void RecordEvidence()
+        {
+            Interlocked.Increment(ref evidenceItems);
         }
 
         public int UnplannedHandovers => Volatile.Read(ref unplannedHandovers);

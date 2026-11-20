@@ -22,6 +22,8 @@ using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Delegation.Models;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Planning;
+using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Tools.History.Interfaces;
 using Jube.AskJooby.Tools.Memory.Interfaces;
@@ -257,6 +259,8 @@ namespace Jube.AskJooby.Tools.Delegation
 
             var handBack = new HandBackSignal();
             context = context with { HandBack = handBack };
+
+            task = ChildAsk.Wrap(context.TurnAsk, task, (context.Planning ?? PlanningOptions.Default).ChildAskCharacters);
 
             var runnable = await RunnableFactory
                 .CreateAsync(agentType, chatClient, ragClient, memoryClient, historyClient, task, depth + 1, context,

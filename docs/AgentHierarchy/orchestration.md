@@ -23,7 +23,8 @@ There is no elective reasoner tool and no `AskJoobyEnablePlanning` switch in the
 and graph-directed workflows are what the hierarchy leans on in preference to a reasoning tier.
 
 Thinking is off by default (`AskJoobyEnableThinking` is False) and is not a substitute for a plan. The orchestrator
-writes a plan before any handover to a specialist, and the code refuses a handover without one; leaf specialists do not
+writes a plan for any turn that will use more than two tool calls or any delegation, and in required mode
+(`AskJoobyPlanMode` 2) the code refuses the first handover without one, once; leaf specialists do not
 plan. `WritePlan` (`Jube.AskJooby/Tools/Delegation/PlanTool.cs`) is offered to the orchestrator beside its spawn tools
 and records the plan on the turn; `SpawnAgent`/`SpawnAgents` refuse at depth 0 until a plan exists, fail closed when the
 turn has no ledger, and count each refusal in `UnplannedHandovers`. See `docs/AskJooby/OrchestrationTools.md` for the

@@ -38,5 +38,13 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("The steps as written.")]
         [Key(3)]
         public List<AskJoobyRunMonitorPathStepDto> Steps { get; set; } = [];
+
+        [Description("The reason the main agent gave when it changed the steps or the status, or null.")]
+        [Key(4)]
+        public string? Reason { get; set; }
+
+        [Description("True when this revision replaced the steps rather than only moving their status.")]
+        [Key(5)]
+        public bool Replan { get; set; }
     }
 }

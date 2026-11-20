@@ -13,7 +13,7 @@
 
 import {escapeHtml, formatStatParts, formatTimestamp} from './format'
 import {toolIconSvg} from './toolIcons'
-import type {ActivityKind, Attachment, MessageStats} from './types'
+import type {ActivityKind, Attachment, MessageStats, PlanStepStatus, PlanView} from './types'
 
 const glyph = (body: string): string =>
   `<svg class="jooby-banner-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`
@@ -62,6 +62,7 @@ export const activityRoles: Record<ActivityKind, string> = {
   Validation: 'banner',
   Revision: 'banner',
   Guard: 'guard',
+  Plan: 'plan',
   Error: 'failure',
 }
 
@@ -81,6 +82,88 @@ export function activityHtml(
   return detail
     ? `<details class="${className}"><summary>${summary}</summary><pre class="jooby-detail">${escapeHtml(detail)}</pre></details>`
     : `<div class="${className}">${summary}</div>`
+}
+
+export interface PlanLabels {
+  title: string
+  progress: (done: number, total: number) => string
+  revision: (revision: number) => string
+  reason: (reason: string) => string
+  status: Record<PlanStepStatus, string>
+}
+
+export const defaultPlanLabels: PlanLabels = {
+  title: 'Plan',
+  progress: (done, total) => `${done} of ${total} steps done`,
+  revision: (revision) => `Revision ${revision}`,
+  reason: (reason) => `Why it changed: ${reason}`,
+  status: {
+    pending: 'Not started',
+    in_progress: 'In progress',
+    done: 'Done',
+    blocked: 'Blocked',
+    skipped: 'Skipped',
+  },
+}
+
+const planMarks: Record<PlanStepStatus, string> = {
+  pending: '\u25CB',
+  in_progress: '\u25B6',
+  done: '\u2713',
+  blocked: '\u2715',
+  skipped: '\u2013',
+}
+
+const planStatuses: PlanStepStatus[] = ['pending', 'in_progress', 'done', 'blocked', 'skipped']
+
+export function parsePlan(detail: string | null | undefined): PlanView | undefined {
+  if (!detail) return undefined
+
+  try {
+    const raw = JSON.parse(detail) as {
+      revision?: unknown
+      reason?: unknown
+      steps?: { step?: unknown; status?: unknown; specialist?: unknown }[]
+    }
+
+    if (!Array.isArray(raw.steps) || raw.steps.length === 0) return undefined
+
+    return {
+      revision: typeof raw.revision === 'number' ? raw.revision : 1,
+      reason: typeof raw.reason === 'string' && raw.reason ? raw.reason : null,
+      steps: raw.steps.map((step) => ({
+        step: typeof step.step === 'string' ? step.step : '',
+        status: planStatuses.includes(step.status as PlanStepStatus)
+          ? (step.status as PlanStepStatus)
+          : 'pending',
+        specialist: typeof step.specialist === 'string' && step.specialist ? step.specialist : null,
+      })),
+    }
+  } catch {
+    return undefined
+  }
+}
+
+export function planHtml(
+  detail: string | null | undefined,
+  labels: PlanLabels = defaultPlanLabels,
+): string | undefined {
+  const plan = parsePlan(detail)
+
+  if (!plan) return undefined
+
+  const done = plan.steps.filter((s) => s.status === 'done' || s.status === 'skipped').length
+  const items = plan.steps
+    .map(
+      (step) =>
+        `<li class="jooby-plan-step jooby-plan-step-${step.status}"><span class="jooby-plan-mark" role="img" aria-label="${escapeHtml(labels.status[step.status])}">${planMarks[step.status]}</span><span class="jooby-plan-text">${escapeHtml(step.step)}</span>${step.specialist ? `<span class="jooby-pill">${escapeHtml(step.specialist)}</span>` : ''}</li>`,
+    )
+    .join('')
+  const reason = plan.reason
+    ? `<p class="jooby-plan-reason">${escapeHtml(labels.reason(plan.reason))}</p>`
+    : ''
+
+  return `<div class="jooby-plan"><div class="jooby-plan-head"><span class="jooby-plan-title">${escapeHtml(labels.title)}</span><span class="jooby-pill">${escapeHtml(labels.progress(done, plan.steps.length))}</span><span class="jooby-pill jooby-stamp">${escapeHtml(labels.revision(plan.revision))}</span></div><ol class="jooby-plan-steps">${items}</ol>${reason}</div>`
 }
 
 export function metaHtml(options: {

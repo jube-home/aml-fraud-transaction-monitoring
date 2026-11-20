@@ -42,5 +42,10 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("Where the turn left the plan, or null when it never did.")]
         [Key(4)]
         public AskJoobyRunMonitorPathMarkerDto? Marker { get; set; }
+
+        [Description("True when each step's status is the status the main agent recorded in the plan, written as " +
+                     "the turn ran, and false when it was reconstructed afterwards from the delegations.")]
+        [Key(5)]
+        public bool StepStatusFromEvents { get; set; }
     }
 }
