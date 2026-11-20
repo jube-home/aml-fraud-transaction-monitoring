@@ -33,6 +33,14 @@ The server keeps the files of earlier builds in its shared store so that a tab o
 
 The worker is registered only in a production build, only in a secure context (HTTPS or localhost) and only where the browser supports service workers. Over plain HTTP the application behaves exactly as it did before the worker existed: nothing is registered, and the HTTP cache is the only cache. If registration fails the application starts normally.
 
+## Compressed once on the server
+
+The first visit, and any visit after a new build, still has to download the entry bundle, which is several megabytes. Compressing it on every request would cost the server time on every first load, so Jube compresses each file under `/assets` (scripts, stylesheets, SVG, JSON, text, source maps and similar, at least 1 KiB) once, to both brotli and gzip at the smallest size, in a background task after the application starts. Fonts and images that are already compressed are not touched. From then on a request is answered from the stored copy by content negotiation on `Accept-Encoding`: brotli when the browser accepts it, gzip otherwise, and the original bytes for a client that accepts neither. A brotli client receives about a third less than the gzip it used to get.
+
+Each stored variant carries its own `ETag`, an exact `Content-Length`, `Vary: Accept-Encoding` and the one year immutable cache control of a hashed file, so a conditional request is answered `304` with no body. A request for a range, and a request that arrives before the background task has produced the variant, fall back to the ordinary path, which still decodes to the same bytes. Nothing is stored when `WireHttpCompression` is `None`. API responses are not part of this: they are still compressed as they are produced. The wire format of the data, including `WireMessagePackCompression`, is unchanged.
+
+To see it, open the Network tab, reload with the cache disabled, select the entry script under `/assets` and read the response headers: `Content-Encoding: br` in a current Chrome or Firefox, a `Content-Length` equal to the transferred size, and an `ETag` ending in `-br`. Reload again with the cache enabled and the service worker running and the same file shows `(ServiceWorker)` instead, as described below.
+
 ## Checking it in the browser
 
 Open the developer tools of the browser and go to the Application tab.

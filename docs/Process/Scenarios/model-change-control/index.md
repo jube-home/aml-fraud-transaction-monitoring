@@ -63,6 +63,8 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
+![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-model-change-control-needs-action.png)
+
 What you will see: The two tasks arrive one after the other on the Models page. The tool step *Approve the change* passes *Reviewers needed* of 2 to the approval service, so the maker and a single reviewer are still refused.
 
 ## What to look at afterwards
@@ -77,6 +79,8 @@ What you will see: The two tasks arrive one after the other on the Models page. 
      state=the Models page with the Waiting for you panel listing the review of a change to the demonstration model with who made it and a Review button
      conveys=an approval handled by a process waits for the reviewer in one panel on the Models page
      alt=The Waiting for you panel on the Models page listing the review of a change to a model with a Review button{% endcomment %}
+
+![The Waiting for you panel on the Models page listing the review of a change to a model with a Review button](scenario-model-change-control-waiting.png)
 
 ## How to reset
 

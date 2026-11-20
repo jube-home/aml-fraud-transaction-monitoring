@@ -252,6 +252,16 @@ it is stuck, ask an administrator of process incidents to cancel it.
 
 A case cannot be closed, or moved to another status, while a process still has a next step open on it, even one that someone else holds. The Close confirmation and the Status lightbox show the same banner as for open checklist items, listing each step with its process and, where somebody has taken it, who. Choose **Open next step** to finish the step, if it is yours to finish. If the case must move regardless, a supervisor who may override the gate can allow it once, with a reason, which covers open items and open steps together. Steps that only wait for a timer or a message do not hold the case, and finishing the step lifts the hold at once. If Jube cannot reach the process engine it says so and the case stays as it is until you try again.
 
+{% comment %}SHOT id=process-gate-banner
+     route=/cases
+     steps=open-demo-case, open-decide-tile:Close
+     frame=dialog
+     state=the Close dialog of a case that has a process step still open, showing the banner that names the open step with its process and who holds it, and the Open next step action
+     conveys=a case cannot be closed past an unfinished step, and the dialog says which step and what to do
+     alt=The Close dialog of a case with an open process step, with a banner naming the step and its process and an Open next step action{% endcomment %}
+
+![The Close dialog of a case with an open process step, with a banner naming the step and its process and an Open next step action](process-gate-banner.png)
+
 ### Seeing the decisions on a case
 
 The **Decisions on this case** list, under Messages on the case page, shows every request made on the case, waiting or
@@ -288,7 +298,7 @@ The **What to do** text is the instruction the process designer wrote on that st
 
 ## Trying it with the demonstration data
 
-The demonstration data is prepared so that you can see a review from start to finish with nothing to switch on. Sign in as `Administrator`, open the Cases page and search by case key for `PRC-CLOSE-1`, an open and unassigned case in the *Detailed Account Financial Transactions Cases* workflow that carries no checklist items, so nothing stops it being closed. Move the case to a closed status such as *Reported*. The close is not applied; a banner on the case says that the request is held for review. Sign out and sign in as `Reviewer`, whose password is `Reviewer` and which you must change when you first sign in. Open the Cases page, find the review of `PRC-CLOSE-1` in *Needs your action*, open the case and choose *Approve* under Decide, Next step. Open the case again and it is closed. The cases `PRC-CLOSE-2` to `PRC-CLOSE-4` are there to repeat the exercise, for example to reject a request instead. The closed cases `PRC-REOPEN-1` and `PRC-REOPEN-2` can be reopened through a review in the same way, but only after the reopen binding of the workflow has been switched on, because it is installed switched off. The [Scenarios](../Scenarios/index.md) section turns this and every other seeded case into a worked walkthrough, with a page for each, and switches the reopen binding on for you.
+The demonstration data is prepared so that you can see a review from start to finish with nothing to switch on. Sign in as `Administrator`, open the Cases page and search by case key for `PRC-CLOSE-1`, an open and unassigned case in the *Detailed Account Financial Transactions Cases* workflow that carries no checklist items, so nothing stops it being closed. Under **Decide** choose **Close**, choose a reason and press **Close case**. The close is not applied; a banner on the case says that the request is held for review. Sign out and sign in as `Reviewer`, whose password is `Reviewer` and which you must change when you first sign in. Open the Cases page, find the review of `PRC-CLOSE-1` in *Needs your action*, open the case and choose *Approve* under Decide, Next step. Open the case again and it is closed. The cases `PRC-CLOSE-2` to `PRC-CLOSE-4` are there to repeat the exercise, for example to reject a request instead. The closed cases `PRC-REOPEN-1` and `PRC-REOPEN-2` can be reopened through a review in the same way, but only after the reopen binding of the workflow has been switched on, because it is installed switched off. The [Scenarios](../Scenarios/index.md) section turns this and every other seeded case into a worked walkthrough, with a page for each, and switches the reopen binding on for you.
 
 ## Things that behave differently on purpose
 

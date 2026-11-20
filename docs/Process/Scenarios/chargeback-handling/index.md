@@ -69,6 +69,8 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
+![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-chargeback-handling-needs-action.png)
+
 What you will see: Accepting the chargeback ends the process at once as *Chargeback accepted*. Fourteen days with no response ends as *No response, treated as lost*.
 
 ## What to look at afterwards
@@ -82,6 +84,8 @@ What you will see: Accepting the chargeback ends the process at once as *Chargeb
      state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
      conveys=every instance of the scenario is found, and its progress read, on the Process instances page
      alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+![The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on](scenario-chargeback-handling-instances.png)
 
 ## How to reset
 

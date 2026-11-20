@@ -59,6 +59,8 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
+![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-model-change-approval-needs-action.png)
+
 What you will see: The Waiting for you panel shows what is being approved in place of a case number, with the due time of the review. Approving as the maker is refused, as is approving a version that has been edited since it was sent.
 
 ## What to look at afterwards
@@ -73,6 +75,8 @@ What you will see: The Waiting for you panel shows what is being approved in pla
      state=the Models page with the Waiting for you panel listing the review of a change to the demonstration model with who made it and a Review button
      conveys=an approval handled by a process waits for the reviewer in one panel on the Models page
      alt=The Waiting for you panel on the Models page listing the review of a change to a model with a Review button{% endcomment %}
+
+![The Waiting for you panel on the Models page listing the review of a change to a model with a Review button](scenario-model-change-approval-waiting.png)
 
 ## How to reset
 

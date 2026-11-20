@@ -7,6 +7,8 @@ has_children: true
 
 # Testing
 
+To test the platform by hand, start with the [Manual Testing Guide](ManualTestingGuide.md): how to rebuild and start, who to sign in as, and an ordered checklist with the expected result of each step.
+
 A catalogue of the automated test suite, grouped by platform area. Each page covers one area, with a table per test
 class listing every test and what it verifies. The catalogue is a statement of behaviour as much as of coverage: a test
 named here is a guarantee the platform makes, so the tables double as a fine-grained functional specification of the

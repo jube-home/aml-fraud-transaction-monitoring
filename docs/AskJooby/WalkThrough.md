@@ -64,11 +64,13 @@ The process ends at *No action needed*, *Acknowledged*, *False alarm*, *Escalate
 
 {% comment %}SHOT id=askjooby-walkthrough-next-step-card
      route=/cases
-     steps=none
-     frame=page
+     steps=open-demo-case, open-decide-tile:Next step
+     frame=dialog
      state=a case with a Platform health review waiting at Review the platform summary, with the Next step dialog open showing What Ask Jooby found
      conveys=the reviewer reads the agent's answer in the Next step dialog and can open the run
      alt=The Next step dialog of Review the platform summary with the agent's verdict and summary above the outcomes{% endcomment %}
+
+![The Next step dialog of Review the platform summary with the agent's verdict and summary above the outcomes](askjooby-walkthrough-next-step-card.png)
 
 {% comment %}SHOT id=askjooby-walkthrough-runs-monitor
      route=/administration/ask-jooby/runs
@@ -77,3 +79,5 @@ The process ends at *No action needed*, *Acknowledged*, *False alarm*, *Escalate
      state=the Ask Jooby runs monitor with the turn started by a process step, its link back to the process instance and its On track grade
      conveys=a turn started by a process is found on the runs monitor with a link back to the instance
      alt=The Ask Jooby runs monitor listing a turn with the text Started by process instance and an On track chip{% endcomment %}
+
+![The Ask Jooby runs monitor listing a turn with the text Started by process instance and an On track chip](askjooby-walkthrough-runs-monitor.png)

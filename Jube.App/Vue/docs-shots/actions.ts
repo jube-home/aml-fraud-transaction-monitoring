@@ -35,6 +35,7 @@ const reads = [
   /^\/api\/Erasure\/Preview$/,
   /^\/api\/Chart\//,
   /^\/api\/Parser$/,
+  /^\/api\/ProcessMap\/CaseStates$/,
 ]
 
 const anchors = new WeakMap<Page, Locator>()

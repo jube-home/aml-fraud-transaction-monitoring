@@ -69,6 +69,8 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
+![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-payment-hold-decision-needs-action.png)
+
 What happens when a hook does have an address: refusing or releasing calls it, and a call that fails leaves the payment held and the request *Failed*, with the reason the page reports. The message *The release hook was not called because its address is refused by the outbound host policy* means the address is not on the allowed list: an internal receiver must be named in `JUBE_HOOK_ALLOWED_HOSTS` or `JUBE_HOOK_ALLOWED_CIDRS`. Any other failure message names the status the receiver returned or that it could not be reached.
 
 What you will see: The first tool step *List the held payments* has run by itself before the first review, so both reviewers see the same facts. Approval by both reviewers applies the refusal; a rejection at either step leaves the payment held; eight hours without a review expires the request and leaves it held.
@@ -85,6 +87,8 @@ What you will see: The first tool step *List the held payments* has run by itsel
      state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
      conveys=every instance of the scenario is found, and its progress read, on the Process instances page
      alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+![The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on](scenario-payment-hold-decision-instances.png)
 
 ## How to reset
 

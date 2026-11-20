@@ -54,6 +54,8 @@ scale. It is a highly available, quorum-based Docker Swarm cluster: multiple Jub
 PostgreSQL under Patroni and Redis under Sentinel, failing over automatically. Add capacity as volume grows, update
 online one member at a time, and recover to any point in time from continuous WAL archiving.
 
+**Testing it by hand?** The [Manual Testing Guide](Testing/ManualTestingGuide.md) takes you from a rebuild to an ordered checklist of what to click and what to expect.
+
 ## Licence
 
 [AGPLv3](https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/LICENSE).

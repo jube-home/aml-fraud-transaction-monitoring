@@ -88,20 +88,24 @@ The list on the [runs monitor](RunMonitor.html) has a Turn health column with th
 
 {% comment %}SHOT id=ask-jooby-run-turn-health
      route=/administration/ask-jooby/runs
-     steps=wait-for:Tell me everything the platform can say about structuring
+     steps=click:Older, wait-for:Tell me everything the platform can say about structuring
      frame=page
      state=the runs list with the demonstration turns, among them one graded Watching with Extreme effort and one Watching with Heavy effort, and the turns that moved away from the request graded Off track
      conveys=the list grades every turn, so a turn that was right but extravagant is as easy to find as one that wandered
      alt=The runs list with a Turn health column showing On track, Watching with Heavy effort, Watching with Extreme effort and Off track turns{% endcomment %}
 
+![The runs list with a Turn health column showing On track, Watching with Heavy effort, Watching with Extreme effort and Off track turns](ask-jooby-run-turn-health.png)
+
 
 {% comment %}SHOT id=ask-jooby-run-turn-health-detail
      route=/administration/ask-jooby/runs
-     steps=click:Tell me everything the platform can say about structuring
+     steps=click:Older, click:Tell me everything the platform can say about structuring
      frame=page
      state=the page of the extravagant turn, with its summary and the turn health panel listing the documentation searches, the specialists and the tool calls that made it Extreme, with the meters
      conveys=the panel says in plain words which measures made the effort Extreme and how much of each limit was used
      alt=The page of a turn with a turn health panel showing Watching and Extreme effort, the reasons that name fourteen documentation searches and nine specialists, and the meters beneath{% endcomment %}
+
+![The page of a turn with a turn health panel showing Watching and Extreme effort, the reasons that name fourteen documentation searches and nine specialists, and the meters beneath](ask-jooby-run-turn-health-detail.png)
 
 
 The latest level and effort, and the worst of each reached while the turn ran, are also stored on the turn (`HealthLevelId`, `HealthEffortId`, `PeakHealthLevelId` and `PeakHealthEffortId` on the top level run), so that tuning can count them in a query without working them out again.

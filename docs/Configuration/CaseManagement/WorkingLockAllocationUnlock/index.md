@@ -56,6 +56,17 @@ Take and Release act at once, without asking for confirmation, and are confirmed
 
 A user holding permission 18, Read Write Case Workflow, who can see an open case held by someone else may take it over from the Decide pane, either with Take over beside the holder or by selecting any tile that changes the case materially, each of which presents Held by, followed by the holder, and opens the same dialog. Take over is also an action of the Stuck locks grid of the Supervision tab, described in [Working Case Supervision](../WorkingCaseSupervision/index.html). The dialog names the case and the holder, states that process steps assigned to the holder stay assigned to them, and asks for a Reason of up to 500 characters, which is required, the Take over button remaining disabled until one has been typed.
 
+{% comment %}SHOT id=case-take-over-dialog
+     route=/cases
+     steps=open-demo-case, open-decide-tile:Take over
+     frame=dialog
+     state=the Take over dialog of a case held by another user, naming the case and the holder, saying that process steps assigned to the holder stay assigned to them, with the Reason box empty and the Take over button disabled
+     conveys=taking a held case over needs a stated reason and shows who it is being taken from
+     alt=The Take over dialog for a case held by another user with a required Reason box and the Take over button disabled{% endcomment %}
+
+![The Take over dialog for a case held by another user with a required Reason box and the Take over button disabled](case-take-over-dialog.png)
+
+
 Taking over is one conditional update on the present holder: the case passes straight from the holder to the user, with no moment in which it is free, and if two users take over at once exactly one succeeds and the other is refused with a conflict. A closed case cannot be taken over, nor one nobody holds, nor one the user already holds. A Case taken over event is written to the events of the case in the name of the user, with the previous holder as Before and the reason as After, and the previous holder is sent a notification naming the user and the reason. It is recorded apart from Lock broken, which continues to count only the locks a supervisor released, so the Locks broken measure of the executive dashboard is unchanged by it, whereas the Taken column of the workload grid counts it. Process steps claimed by the previous holder are left as they are, and the Next step tile of the case shows who each is assigned to.
 
 A user without permission 18 sees Take over disabled, with the permission named beside it, rather than hidden.

@@ -58,6 +58,8 @@ The decision table *Review routing* (`review_routing`) is a decision table, not 
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
+![The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time](scenario-triage-with-a-decision-table-needs-action.png)
+
 What you will see: The case carries a *Senior review* task because the priority is 5. With a priority below 4 the same process would have produced *Review*, due in a day.
 
 ## What to look at afterwards
@@ -72,6 +74,8 @@ What you will see: The case carries a *Senior review* task because the priority 
      state=the Process instances page filtered to the process of this scenario, listing its instance with the case key, state, step, who it waits on, age and due time
      conveys=every instance of the scenario is found, and its progress read, on the Process instances page
      alt=The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on{% endcomment %}
+
+![The Process instances page listing the instance of this scenario with its case key, state, current step and who it waits on](scenario-triage-with-a-decision-table-instances.png)
 
 ## How to reset
 

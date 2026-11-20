@@ -304,6 +304,12 @@ Shown with their source so an administrator can see what the service is running,
 | `AskJoobyWebSearchApiEndpoint` | https://api.tavily.com/search | Set in the environment | Environment only | **Web search endpoint.** The address of the web search provider. |
 | `AskJoobyOpenCorporatesApiKey` | not set | Set in the environment | Environment only | **Company registry key.** The key for the company registry service. Never shown. |
 | `AskJoobyOpenCorporatesApiEndpoint` | https://api.opencorporates.com/v0.4 | Set in the environment | Environment only | **Company registry endpoint.** The address of the company registry service. |
+### Pricing the calls
+
+The cost of a turn on the runs monitor and in the chat is worked out from rates held in the database, not in the environment. Chat calls are priced from rows of `AskJoobyEndpointFee` with an `EndpointKindId` of 1, embedding calls from rows with an `EndpointKindId` of 2, and each row gives the days of the week and the time of day it applies to and a rate per million input, cached input and output tokens. A turn's total cost is shown only when every call in it found a rate, so one missing band makes the total empty rather than a confident partial figure.
+
+A fresh installation seeds an all week embedding band at a **placeholder of 0.01 per million input tokens**. It is a stand in so that turns which search the documentation have a total at all, and it is not the provider's price. Set it from the provider's price list before relying on a cost figure: update the `RateInputPerMillionTokens` of the row whose `EndpointKindId` is 2 (the chat rows are seeded as time of day bands for the default model and need the same check if another model is used). The change is live for the next turn; turns already recorded keep the cost they were given. The embedding calls the router makes to choose a specialist are not recorded as embedding calls, so they are not priced.
+
 ## Keeping a turn on trail
 
 Ask Jooby is built to work through a question with tools, and where it needs to it hands part of the question to a specialist, which is a separate conversation with the model with its own tools. A turn that goes well is a handful of model calls. A turn that goes badly looks plausible for a long time: it searches again for what it has already found, sends out a specialist whose answer the question did not need, hands the question back and forth, or keeps gathering when it could answer. The limits above are the trail markers, and the following is how to read the symptom and choose the setting.
