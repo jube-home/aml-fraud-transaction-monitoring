@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Health.Models;
 using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
 using Jube.Service.AskJoobyConversation.Models;
 
@@ -25,5 +26,6 @@ namespace Jube.Service.AskJoobyRunMonitor.Models
         AskJoobyRunPathResult Path,
         RunHealthReport Health,
         AskJoobyRunHealthFlag Flags,
-        IReadOnlyList<AskJoobyRunMonitorTurnEventDto> Events);
+        IReadOnlyList<AskJoobyRunMonitorTurnEventDto> Events,
+        TurnHealthReport TurnHealth);
 }

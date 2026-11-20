@@ -19,7 +19,11 @@ using Jube.AskJooby.Drift;
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health;
+using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Planning;
+using Jube.AskJooby.Planning.Models;
 
 namespace Jube.AskJooby.Governance
 {
@@ -45,6 +49,9 @@ namespace Jube.AskJooby.Governance
         private readonly DriftDetector? detector = options.Drift is { Mode: not DriftMode.Off } drift
             ? new DriftDetector(drift)
             : null;
+        private readonly DriftDetector healthDetector =
+            new((options.Drift ?? DriftOptions.Default) with { Mode = DriftMode.Observe });
+        private readonly TurnHealthTracker health = new();
 
         public TurnGovernorOptions Options { get; } = options;
         public int ModelCalls => Volatile.Read(ref modelCalls);
@@ -192,6 +199,65 @@ namespace Jube.AskJooby.Governance
         public void RecordToolOutcome(string toolName, bool spawn, string? resultText, bool failed)
         {
             novelty.Record(spawn, resultText, failed);
+            health.NoteTool(toolName);
+            health.NoteEvidence(novelty.Novel, novelty.Outcomes,
+                (Options.Health ?? TurnHealthThresholds.Default).EvidenceSufficientItems);
+        }
+
+        public bool HealthEnabled => (Options.Health ?? TurnHealthThresholds.Default).Enabled;
+        public TurnHealthLevel PeakHealthLevel => health.PeakLevel;
+        public TurnEffortGrade PeakHealthEffort => health.PeakEffort;
+
+        public void NoteDepth(int depth)
+        {
+            health.NoteDepth(depth);
+        }
+
+        public TurnHealthReport Health()
+        {
+            var plan = activity.PlanOf(null);
+            var snapshot = plan.Current;
+            var drift = Options.Drift ?? DriftOptions.Default;
+
+            var verdict = healthDetector.Evaluate(Observe(drift, plan, snapshot));
+
+            var repeated = signatures.Values.Where(count => count > 1).Sum(count => count - 1);
+            var loopThreshold = Options.LoopRepeatThreshold > 0 ? Options.LoopRepeatThreshold : 3;
+
+            var input = new TurnHealthInput(
+                ModelCalls,
+                activity.ToolCalls,
+                health.RagSearches,
+                activity.AgentCalls,
+                health.Depth,
+                budget?.Spent ?? 0,
+                clock.GetElapsedTime(startedAt).TotalSeconds,
+                new TurnHealthLimits(Options.MaxModelCalls, Options.MaxToolCalls, Options.MaxRagSearches,
+                    Options.MaxAgentsSpawned, Options.MaxSpawnDepth, budget?.Limit ?? 0,
+                    Options.RootWallClockSeconds),
+                verdict.Signals,
+                MostRepeated() >= loopThreshold ? (int)TurnHealthRunFlag.RetryLoop : 0,
+                repeated,
+                Math.Max(0, novelty.Outcomes - novelty.Novel),
+                snapshot is not null,
+                snapshot?.Steps.Count(step => !string.IsNullOrWhiteSpace(step.Specialist)) ?? 0,
+                novelty.Novel,
+                health.CallsAfterEvidence(novelty.Outcomes),
+                HardReason is TurnStopReason.Drift or TurnStopReason.LoopDetected,
+                Volatile.Read(ref driftExempt) == 1);
+
+            var report = TurnHealthEvaluator.Evaluate(input, Options.Health);
+
+            health.Observe(report);
+
+            return report;
+        }
+
+        public bool TryTakeHealthChange(out TurnHealthReport report)
+        {
+            report = Health();
+
+            return health.Changed(report);
         }
 
         public async Task EmitAsync(DriftEventKind kind, string detailJson)
@@ -214,22 +280,7 @@ namespace Jube.AskJooby.Governance
             var plan = activity.PlanOf(null);
             var snapshot = plan.Current;
 
-            var observation = new DriftObservation(
-                ModelCalls,
-                snapshot is not null,
-                snapshot is null
-                    ? string.Empty
-                    : string.Join(',', snapshot.Steps.Select(step => (int)step.Status)),
-                snapshot is { Reason: { Length: > 0 } },
-                plan.Replans,
-                Volatile.Read(ref offPlanSpawns),
-                Volatile.Read(ref alignedSpawns),
-                novelty.Novel,
-                novelty.Streak,
-                novelty.Outcomes,
-                detector.Options.PlanExpected
-                && (novelty.Outcomes > detector.Options.PlanDueToolCalls || activity.AgentCalls > 0),
-                Volatile.Read(ref driftExempt) == 1);
+            var observation = Observe(detector.Options, plan, snapshot);
 
             var verdict = detector.Evaluate(observation);
 
@@ -271,6 +322,26 @@ namespace Jube.AskJooby.Governance
             }
 
             return verdict;
+        }
+
+        private DriftObservation Observe(DriftOptions drift, TurnPlan plan, PlanSnapshot? snapshot)
+        {
+            return new DriftObservation(
+                ModelCalls,
+                snapshot is not null,
+                snapshot is null
+                    ? string.Empty
+                    : string.Join(',', snapshot.Steps.Select(step => (int)step.Status)),
+                snapshot is { Reason: { Length: > 0 } },
+                plan.Replans,
+                Volatile.Read(ref offPlanSpawns),
+                Volatile.Read(ref alignedSpawns),
+                novelty.Novel,
+                novelty.Streak,
+                novelty.Outcomes,
+                drift.PlanExpected
+                && (novelty.Outcomes > drift.PlanDueToolCalls || activity.AgentCalls > 0),
+                Volatile.Read(ref driftExempt) == 1);
         }
 
         private TurnStopReason? FindHard()

@@ -67,7 +67,8 @@ namespace Jube.AskJooby.Agents
                 ["RenderChart"] = AgentToolIcon.ChartLine,
                 ["SpawnAgent"] = AgentToolIcon.UsersRound,
                 ["SpawnAgents"] = AgentToolIcon.UsersRound,
-                ["WritePlan"] = AgentToolIcon.ClipboardList
+                ["WritePlan"] = AgentToolIcon.ClipboardList,
+                ["CheckTurnHealth"] = AgentToolIcon.Gauge
             };
 
         private static readonly ConcurrentDictionary<string, AgentToolIcon> registered = new(StringComparer.Ordinal);

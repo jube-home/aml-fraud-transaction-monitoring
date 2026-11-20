@@ -169,6 +169,11 @@ describe('locale files', () => {
       'askJoobyRuns.path.kinds.',
       'askJoobyRuns.events.',
       'askJoobyRuns.control.result.',
+      'turnHealth.levels.',
+      'turnHealth.efforts.',
+      'turnHealth.advice.',
+      'turnHealth.meters.',
+      'turnHealth.reasons.',
     ]
 
     const unused = english.keys.filter(

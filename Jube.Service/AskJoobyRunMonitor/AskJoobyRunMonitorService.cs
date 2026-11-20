@@ -20,6 +20,7 @@ using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.AskJoobyRunMonitor;
+using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation.Models;
 using Jube.Service.AskJoobyRunMonitor.Models;
 using Jube.Service.Exceptions.AskJoobyRunMonitor;
@@ -285,6 +286,9 @@ namespace Jube.Service.AskJoobyRunMonitor
                     RuleName = s.RuleName, Pipeline = s.PipelineName, CreatedDate = s.CreatedDate
                 })],
                 Path = turn.Path.Path,
+                TurnHealth = AskJoobyTurnHealthMapper.ToDto(turn.TurnHealth,
+                    AskJoobyRunMonitorTurnBuilder.Peak(turn.TurnHealth.Level, turn.Root.PeakHealthLevelId),
+                    AskJoobyRunMonitorTurnBuilder.Peak(turn.TurnHealth.Effort, turn.Root.PeakHealthEffortId)),
                 Events = [.. turn.Events.Select(s => new AskJoobyRunMonitorEventDto
                 {
                     Id = s.Id,

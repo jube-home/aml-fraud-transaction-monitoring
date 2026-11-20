@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '8D036FFE87F0931B'
+export const typesHash = '501078F09094FDEA'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -914,6 +914,46 @@ function d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto(value: unknown): 
     approvalId: a[17] ?? null,
     replace: a[18] ?? null,
     resumeFromRunId: a[19] ?? null,
+    health: d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthDto(a[20] ?? null),
+  }
+}
+
+function d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    level: a[0] ?? null,
+    effort: a[1] ?? null,
+    advice: a[2] ?? null,
+    summary: a[3] ?? null,
+    reasons: ((v) => many(v, d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthReasonDto))(a[4] ?? null),
+    meters: ((v) => many(v, d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthMeterDto))(a[5] ?? null),
+    peakLevel: a[6] ?? null,
+    peakEffort: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthMeterDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    used: a[1] ?? null,
+    limit: a[2] ?? null,
+    percent: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthReasonDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    code: a[0] ?? null,
+    severity: a[1] ?? null,
+    value: a[2] ?? null,
+    limit: a[3] ?? null,
+    text: a[4] ?? null,
+    subject: a[5] ?? null,
   }
 }
 
@@ -972,6 +1012,7 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorDetailDto(value: unknow
     guardRejections: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorGuardRejectionDto))(a[7] ?? null),
     path: d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorPathDto(a[8] ?? null),
     events: ((v) => many(v, d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorEventDto))(a[9] ?? null),
+    turnHealth: d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthDto(a[10] ?? null),
   }
 }
 
@@ -1160,6 +1201,10 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto(value: unknown):
     health: a[23] ?? null,
     settingsStamp: a[24] ?? null,
     stopRequestedDate: a[25] ?? null,
+    healthLevel: a[26] ?? null,
+    healthEffort: a[27] ?? null,
+    peakHealthLevel: a[28] ?? null,
+    peakHealthEffort: a[29] ?? null,
   }
 }
 
@@ -11836,6 +11881,9 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.AskJoobyConversation.AskJoobySendMessageRequestDto': d_Jube_Dto_AskJoobyConversation_AskJoobySendMessageRequestDto,
   'Jube.Dto.AskJoobyConversation.AskJoobyStartConversationRequestDto': d_Jube_Dto_AskJoobyConversation_AskJoobyStartConversationRequestDto,
   'Jube.Dto.AskJoobyConversation.AskJoobyStreamItemDto': d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto,
+  'Jube.Dto.AskJoobyConversation.AskJoobyTurnHealthDto': d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthDto,
+  'Jube.Dto.AskJoobyConversation.AskJoobyTurnHealthMeterDto': d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthMeterDto,
+  'Jube.Dto.AskJoobyConversation.AskJoobyTurnHealthReasonDto': d_Jube_Dto_AskJoobyConversation_AskJoobyTurnHealthReasonDto,
   'Jube.Dto.AskJoobyMemory.AskJoobyMemoryDto': d_Jube_Dto_AskJoobyMemory_AskJoobyMemoryDto,
   'Jube.Dto.AskJoobyRagChunk.AskJoobyRagChunkDto': d_Jube_Dto_AskJoobyRagChunk_AskJoobyRagChunkDto,
   'Jube.Dto.AskJoobyRunMonitor.AskJoobyRunMonitorControlResultDto': d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorControlResultDto,

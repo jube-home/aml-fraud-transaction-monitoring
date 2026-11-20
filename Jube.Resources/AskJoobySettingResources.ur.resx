@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>وقت سے پہلے ختم ہونے والے ٹرن کے ساتھ محفوظ اور اسے جاری رکھنے والے ٹرن کو دیے جانے والے ثبوتی خلاصے کے زیادہ سے زیادہ حروف۔ خلاصہ ٹرن کے ریکارڈ سے کوڈ بناتا ہے، ماڈل نہیں لکھتا۔ لمبا خلاصہ زیادہ دریافتیں رکھتا ہے مگر جاری رکھے گئے ٹرن کی پہلی ماڈل کال میں دوبارہ بھیجا جاتا ہے۔</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>ٹرن کی صحت دکھائیں</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>True ہونے پر ہر ٹرن کو درست راستے پر، نگرانی میں یا راستے سے باہر کے طور پر جانچا جاتا ہے، ساتھ کوشش کا درجہ متناسب، بھاری یا انتہائی، جو چیٹ کے ساتھ اور رن مانیٹر پر دکھتا ہے اور Ask Jooby کو ٹول کے طور پر دستیاب ہے۔ یہ صرف اطلاع دیتا ہے: یہ کبھی ٹرن کو روکتا یا موڑتا نہیں، یہ صرف ڈرفٹ موڈ طے کرتا ہے۔</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>حد کا وہ حصہ جہاں ٹرن نگرانی میں آتا ہے</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>جب ٹرن کی کوئی بھی حد، خواہ ماڈل کالز، ٹول کالز، تلاشیں، ماہرین، ٹوکن یا وقت، اس فیصد تک استعمال ہو جائے تو ٹرن کو نگرانی میں جانچا جاتا ہے۔</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>حد کا وہ حصہ جہاں ٹرن راستے سے باہر ہوتا ہے</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>جب ٹرن کی کوئی بھی حد اس فیصد تک استعمال ہو جائے تو ٹرن کو راستے سے باہر جانچا جاتا ہے اور مشورہ ہوتا ہے کہ جو ملا ہے اسی سے ابھی جواب دیں۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>دستاویزی تلاشیں جو ٹرن کو بھاری بناتی ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>ایک ٹرن میں کتنی دستاویزی تلاشیں بھاری کوشش شمار ہوتی ہیں۔ بطور ڈیفالٹ ان کی دگنی تعداد انتہائی شمار ہوتی ہے۔ جس سوال کا جواب معلوم ہو اسے زیادہ سے زیادہ ایک درکار ہے۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>ٹول کالز جو ٹرن کو بھاری بناتی ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>ایک ٹرن میں کتنی ٹول کالز بھاری کوشش شمار ہوتی ہیں۔ ان کرایہ داروں کے لیے بڑھائیں جن کے سوالات کو جائز طور پر طویل تفتیش درکار ہو۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>ماہرین جو ٹرن کو بھاری بناتے ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>ایک ٹرن میں کتنے ماہرین بھیجے جائیں تو وہ بھاری کوشش شمار ہوتی ہے۔ زیادہ تر سوالات کو صفر سے تین درکار ہیں۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>ضائع کالز جو ٹرن کو بھاری بناتی ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>کتنی ٹول کالز جنہوں نے پچھلی کال دہرائی یا کچھ نیا نہ دیا، بھاری کوشش شمار ہوتی ہیں۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>کافی ثبوت کے بعد کی کالز جو ٹرن کو بھاری بناتی ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>ٹرن کے پاس جواب دینے جتنا ثبوت آ جانے کے بعد کی گئی کتنی کالز بھاری کوشش شمار ہوتی ہیں۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>فی ثبوت ٹوکن جو ٹرن کو بھاری بناتے ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>ملنے والے ہر ثبوت پر کتنے ٹوکن خرچ ہوں تو وہ بھاری کوشش شمار ہوتی ہے۔ ثبوت وہ ٹول نتیجہ ہے جس نے کچھ نیا دیا۔</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>منصوبے سے زائد ماہرین جو ٹرن کو بھاری بناتے ہیں</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>منصوبے کے مراحل سے کتنے زیادہ ماہرین بھاری کوشش شمار ہوتے ہیں۔ یہ صرف تب لاگو ہوتا ہے جب ٹرن نے منصوبہ لکھا ہو۔</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>بھاری حد کا ضرب جو ٹرن کو انتہائی بناتا ہے</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>ٹرن کو انتہائی جانچا جاتا ہے جب کوئی کوشش پیمانہ اپنی بھاری حد کے اس ضرب تک پہنچے، یا جب تین پیمانے ایک ساتھ بھاری ہوں۔</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>جواب کے لیے کافی ثبوت کی تعداد</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>ٹرن کو کتنے نئے ثبوت درکار ہیں، اس کے بعد کی کالز کافی ثبوت کے بعد کی گئی شمار ہوتی ہیں۔</value>
+    </data>
 </root>

@@ -281,6 +281,66 @@
     "planSkipped": "Pominięto",
     "planReturned": "Zgłoszono, do sprawdzenia"
   },
+  "turnHealth": {
+    "title": "Kondycja tury",
+    "chipLabel": "Kondycja tury: otwórz szczegóły",
+    "levels": {
+      "OnTrack": "Na właściwym torze",
+      "Watching": "Pod obserwacją",
+      "OffTrack": "Poza torem"
+    },
+    "efforts": {
+      "Proportionate": "Wysiłek współmierny",
+      "Heavy": "Duży wysiłek",
+      "Extreme": "Skrajny wysiłek"
+    },
+    "advice": {
+      "Continue": "Kontynuuj.",
+      "AnswerNow": "Odpowiedz teraz na podstawie znalezionych danych.",
+      "Narrow": "Zawęź pytanie i przestań poszerzać wyszukiwanie.",
+      "StopDelegating": "Przestań wysyłać specjalistów i wykorzystaj to, co zwrócili."
+    },
+    "quiet": "Nic do zgłoszenia. Ta tura jest na właściwym torze, a jej wysiłek jest współmierny.",
+    "peak": "Najgorzej dotąd: {level}, {effort}.",
+    "peakLevel": "Szczyt: {level}",
+    "metersTitle": "Jaka część każdego limitu jest wykorzystana",
+    "meters": {
+      "ModelCalls": "Wywołania modelu",
+      "ToolCalls": "Wywołania narzędzi",
+      "RagSearches": "Wyszukiwania w dokumentacji",
+      "Delegations": "Wysłani specjaliści",
+      "Depth": "Głębokość delegowania",
+      "Tokens": "Tokeny",
+      "Elapsed": "Czas"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter}: {percent}% limitu ({value} z {limit}).",
+      "OffPlanSpawns": "Wysłano specjalistę, o którego plan nie prosił.",
+      "PlanStalled": "Plan przestał postępować.",
+      "NoNewEvidence": "Kilka wywołań narzędzi z rzędu nie wniosło nic nowego.",
+      "NoPlan": "Praca urosła bez napisania planu.",
+      "RetryLoop": "To samo narzędzie wywoływano wielokrotnie z identycznymi argumentami.",
+      "FanOut": "Jeden agent wysłał wielu specjalistów.",
+      "Bounce": "Praca została przekazana dalej i wróciła do tego samego rodzaju agenta.",
+      "GuardBlock": "Strażnik kilka razy zablokował to samo.",
+      "AnomalousFinish": "Wywołanie modelu zakończyło się limitem tokenów lub filtrem bezpieczeństwa.",
+      "OffAsk": "Sprawdzona odpowiedź dotyczyła tylko części prośby.",
+      "NotWhatIAsked": "Ktoś napisał, że odpowiedź nie jest tym, o co prosił.",
+      "DriftRecorded": "Turę zapisano jako oddalającą się od prośby.",
+      "EndedOffTrack": "Turę zakończono, bo oddaliła się od prośby.",
+      "EffortRagSearches": "{value} wyszukiwań w dokumentacji, gdy {limit} to już dużo.",
+      "EffortToolCalls": "{value} wywołań narzędzi, gdy {limit} to już dużo.",
+      "EffortDelegations": "{value} wysłanych specjalistów, gdy {limit} to już dużo.",
+      "EffortWastedCalls": "{value} wywołań powtórzyło wcześniejsze lub nic nie wniosło.",
+      "EffortCallsAfterEvidence": "{value} wywołań wykonano, gdy dowodów do odpowiedzi było już dość.",
+      "EffortTokensPerEvidence": "{value} tokenów wydano na każdy znaleziony dowód.",
+      "EffortSpawnsOverPlan": "Wysłano o {value} specjalistów więcej, niż plan ma kroków."
+    },
+    "observeOnly": "To tylko informuje. Nie zatrzymuje ani nie koryguje tury.",
+    "steerLabel": "Wskazówka dla Jooby",
+    "steerPlaceholder": "Powiedz Jooby, co zrobić zamiast tego",
+    "steer": "Koryguj"
+  },
   "notifications": {
     "label": "Powiadomienia",
     "labelUnread": "brak powiadomień | jedno nieprzeczytane powiadomienie | {count} nieprzeczytane powiadomienia | {count} nieprzeczytanych powiadomień | {count} nieprzeczytanego powiadomienia",
@@ -6073,7 +6133,8 @@
       "cost": "Koszt",
       "plan": "Plan",
       "health": "Kondycja",
-      "work": "Agenci / narzędzia"
+      "work": "Agenci / narzędzia",
+      "turnHealth": "Kondycja tury"
     },
     "states": {
       "Live": "W toku",

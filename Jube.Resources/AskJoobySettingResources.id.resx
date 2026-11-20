@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>Jumlah karakter terbanyak ringkasan bukti yang disimpan bersama giliran yang berakhir lebih awal dan diberikan kepada giliran yang melanjutkannya. Ringkasan dibuat oleh kode dari catatan giliran, bukan ditulis model. Lebih panjang menyimpan lebih banyak temuan tetapi dikirim ulang pada panggilan model pertama giliran lanjutan.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Tampilkan kesehatan giliran</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>Jika True, setiap giliran dinilai Di jalur, Diawasi, atau Keluar jalur, dengan tingkat upaya Proporsional, Berat, atau Ekstrem, ditampilkan di samping obrolan dan di pemantau eksekusi serta tersedia bagi Ask Jooby sebagai alat. Ini hanya memberi informasi: tidak pernah menghentikan atau mengarahkan giliran, yang hanya ditentukan oleh mode penyimpangan.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Porsi batas saat giliran diawasi</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>Saat batas giliran mana pun, baik panggilan model, panggilan alat, pencarian, spesialis, token, maupun waktu, terpakai hingga persen ini, giliran dinilai Diawasi.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Porsi batas saat giliran keluar jalur</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>Saat batas giliran mana pun terpakai hingga persen ini, giliran dinilai Keluar jalur dan sarannya adalah menjawab sekarang dengan yang sudah ditemukan.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Pencarian dokumentasi yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Berapa banyak pencarian dokumentasi dalam satu giliran yang dihitung sebagai upaya berat. Secara bawaan dua kali lipatnya dihitung ekstrem. Pertanyaan yang jawabannya sudah diketahui butuh paling banyak satu.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Panggilan alat yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan alat dalam satu giliran yang dihitung sebagai upaya berat. Naikkan untuk penyewa yang pertanyaannya wajar memerlukan penyelidikan panjang.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Spesialis yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis yang dikirim dalam satu giliran yang dihitung sebagai upaya berat. Kebanyakan pertanyaan butuh nol sampai tiga.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Panggilan sia-sia yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan alat yang mengulang panggilan sebelumnya atau tidak membawa hal baru yang dihitung sebagai upaya berat.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Panggilan setelah bukti cukup yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Berapa banyak panggilan yang dilakukan setelah giliran sudah memiliki bukti cukup untuk menjawab yang dihitung sebagai upaya berat.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Token per bukti yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Berapa banyak token yang dihabiskan untuk setiap bukti yang ditemukan yang dihitung sebagai upaya berat. Bukti adalah hasil alat yang membawa hal baru.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Spesialis di luar rencana yang membuat giliran berat</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis lebih banyak daripada langkah rencana yang dihitung sebagai upaya berat. Hanya berlaku bila giliran menulis rencana.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Kelipatan ambang berat yang membuat giliran ekstrem</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>Giliran dinilai Ekstrem saat ukuran upaya mana pun mencapai kelipatan ini dari ambang beratnya, atau saat tiga ukuran berat sekaligus.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Jumlah bukti yang cukup untuk menjawab</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Berapa banyak bukti baru yang dibutuhkan giliran sebelum panggilan berikutnya dihitung sebagai dilakukan setelah bukti cukup.</value>
+    </data>
 </root>

@@ -281,6 +281,66 @@
     "planSkipped": "تم تخطيها",
     "planReturned": "تم التقرير، بانتظار التحقق"
   },
+  "turnHealth": {
+    "title": "صحة الدور",
+    "chipLabel": "صحة الدور: افتح التفاصيل",
+    "levels": {
+      "OnTrack": "على المسار",
+      "Watching": "تحت المراقبة",
+      "OffTrack": "خارج المسار"
+    },
+    "efforts": {
+      "Proportionate": "جهد متناسب",
+      "Heavy": "جهد ثقيل",
+      "Extreme": "جهد مفرط"
+    },
+    "advice": {
+      "Continue": "تابع.",
+      "AnswerNow": "أجب الآن بما وُجد.",
+      "Narrow": "ضيّق السؤال وتوقف عن توسيع البحث.",
+      "StopDelegating": "توقف عن إرسال المتخصصين واستخدم ما أعادوه."
+    },
+    "quiet": "لا شيء للإبلاغ عنه. هذا الدور على المسار وجهده متناسب.",
+    "peak": "الأسوأ حتى الآن: {level}، {effort}.",
+    "peakLevel": "بلغ ذروته عند {level}",
+    "metersTitle": "كم استُهلك من كل حد",
+    "meters": {
+      "ModelCalls": "استدعاءات النموذج",
+      "ToolCalls": "استدعاءات الأدوات",
+      "RagSearches": "عمليات بحث التوثيق",
+      "Delegations": "المتخصصون المرسَلون",
+      "Depth": "عمق التفويض",
+      "Tokens": "الرموز",
+      "Elapsed": "الوقت"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter} عند {percent}% من حده ({value} من {limit}).",
+      "OffPlanSpawns": "أُرسل متخصص لم تطلبه الخطة.",
+      "PlanStalled": "توقفت الخطة عن التقدم.",
+      "NoNewEvidence": "عدة استدعاءات أدوات متتالية لم تأتِ بجديد.",
+      "NoPlan": "نما العمل دون كتابة خطة.",
+      "RetryLoop": "استُدعيت الأداة نفسها مرارًا بوسائط متطابقة.",
+      "FanOut": "أرسل وكيل واحد متخصصين كثيرين.",
+      "Bounce": "سُلّم العمل ثم عاد إلى النوع نفسه من الوكلاء.",
+      "GuardBlock": "حجب الحارس الشيء نفسه عدة مرات.",
+      "AnomalousFinish": "انتهى استدعاء نموذج عند حد الرموز أو مرشح الأمان.",
+      "OffAsk": "الإجابة المفحوصة تناولت جزءًا فقط من الطلب.",
+      "NotWhatIAsked": "قال أحدهم إن الإجابة ليست ما سأل عنه.",
+      "DriftRecorded": "سُجّل الدور بأنه ابتعد عن الطلب.",
+      "EndedOffTrack": "أُنهي الدور لأنه ابتعد عن الطلب.",
+      "EffortRagSearches": "{value} عملية بحث في التوثيق، علمًا أن {limit} ثقيل أصلًا.",
+      "EffortToolCalls": "{value} استدعاء أداة، علمًا أن {limit} ثقيل أصلًا.",
+      "EffortDelegations": "{value} متخصصًا أُرسلوا، علمًا أن {limit} ثقيل أصلًا.",
+      "EffortWastedCalls": "{value} استدعاء كرر استدعاءً سابقًا أو لم يأتِ بجديد.",
+      "EffortCallsAfterEvidence": "أُجري {value} استدعاء بعد أن توفرت أدلة تكفي للإجابة.",
+      "EffortTokensPerEvidence": "أُنفق {value} رمزًا على كل دليل عُثر عليه.",
+      "EffortSpawnsOverPlan": "أُرسل {value} متخصصًا أكثر مما في الخطة من خطوات."
+    },
+    "observeOnly": "هذا للإعلام فقط. لا يوقف الدور ولا يوجهه.",
+    "steerLabel": "توجيه إلى Jooby",
+    "steerPlaceholder": "أخبر Jooby بما يفعله بدلًا من ذلك",
+    "steer": "وجّه"
+  },
   "notifications": {
     "label": "الإشعارات",
     "labelUnread": "لا إشعارات | إشعار واحد غير مقروء | إشعاران غير مقروءين | {count} إشعارات غير مقروءة | {count} إشعاراً غير مقروء | {count} إشعار غير مقروء",
@@ -6073,7 +6133,8 @@
       "cost": "التكلفة",
       "plan": "الخطة",
       "health": "السلامة",
-      "work": "الوكلاء / الأدوات"
+      "work": "الوكلاء / الأدوات",
+      "turnHealth": "صحة الدور"
     },
     "states": {
       "Live": "جارٍ",

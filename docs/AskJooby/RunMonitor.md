@@ -116,6 +116,8 @@ A badge is raised by rules over the recorded runs, tool calls and model calls of
 
 The Off ask badge and the Not what I asked badge are explained in [Relevance and Continue](RelevanceAndResume.html): the first is a verdict by the validation pass and the second is a flag by the person who asked. The Drift badge appears on a turn the drift detector saw move away from the request, whether it only recorded the fact, reminded the turn or ended it. [Staying on trail](StayingOnTrail.html) explains the signals behind it. The badges Steered and Stopped by user are live too: Steered appears on a turn that was sent guidance while it ran, and Stopped by user on a turn that someone stopped.
 
+Beside the badges, every turn carries a grade for whether it is going the right way (On track, Watching or Off track) and for whether its effort is in proportion (Proportionate, Heavy or Extreme), in a Turn health column on the list and in a panel with its reasons and meters on the page of a turn. It is the same grade the chat shows while the turn runs, and it only informs. [Turn health](TurnHealth.html) explains how it is worked out.
+
 ## One turn
 
 {% comment %}SHOT id=ask-jooby-run-path

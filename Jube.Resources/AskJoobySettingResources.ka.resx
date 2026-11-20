@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>ადრე დასრულებულ სვლასთან შენახული და მის გამგრძელებელ სვლას გადაცემული მტკიცებულებების შეჯამების სიმბოლოების მაქსიმუმი. შეჯამებას კოდი აგებს სვლის ჩანაწერიდან, მოდელი არ წერს. უფრო გრძელი მეტ ნაპოვნს ინახავს, მაგრამ გაგრძელებული სვლის პირველ მოდელის გამოძახებაში ხელახლა იგზავნება.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>ბრუნვის ჯანმრთელობის ჩვენება</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>როცა True, ყოველი ბრუნვა ფასდება როგორც სწორ გზაზე, მეთვალყურეობის ქვეშ ან გზიდან გადასული, ძალისხმევის შეფასებით: თანაზომადი, მძიმე ან უკიდურესი. ეს ჩანს ჩატის გვერდით და გაშვებების მონიტორზე და Ask Jooby-ისთვის ხელმისაწვდომია ხელსაწყოდ. ის მხოლოდ აცნობებს: არასოდეს აჩერებს და არ წარმართავს ბრუნვას, რასაც მხოლოდ გადახრის რეჟიმი წყვეტს.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>ლიმიტის წილი, როცა ბრუნვა მეთვალყურეობის ქვეშაა</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>როცა ბრუნვის რომელიმე ლიმიტი, იქნება ეს მოდელის გამოძახება, ხელსაწყოს გამოძახება, ძიება, სპეციალისტი, ტოკენი თუ დრო, ამ პროცენტამდეა გამოყენებული, ბრუნვა ფასდება როგორც მეთვალყურეობის ქვეშ.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>ლიმიტის წილი, როცა ბრუნვა გზიდან გადასულია</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>როცა ბრუნვის რომელიმე ლიმიტი ამ პროცენტამდეა გამოყენებული, ბრუნვა ფასდება როგორც გზიდან გადასული და რჩევაა: უპასუხე ახლავე ნაპოვნით.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>დოკუმენტაციის ძიებები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>დოკუმენტაციის რამდენი ძიება ერთ ბრუნვაში ითვლება მძიმე ძალისხმევად. ნაგულისხმევად ორჯერ მეტი უკიდურესად ითვლება. კითხვას ცნობილი პასუხით მაქსიმუმ ერთი სჭირდება.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>ხელსაწყოს გამოძახებები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>ხელსაწყოს რამდენი გამოძახება ერთ ბრუნვაში ითვლება მძიმე ძალისხმევად. გაზარდეთ იმ მოიჯარეებისთვის, რომელთა კითხვებიც კანონზომიერად საჭიროებს ხანგრძლივ კვლევას.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>სპეციალისტები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>რამდენი სპეციალისტის გაგზავნა ერთ ბრუნვაში ითვლება მძიმე ძალისხმევად. კითხვების უმეტესობას სჭირდება ნულიდან სამამდე.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>ფუჭი გამოძახებები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>ხელსაწყოს რამდენი გამოძახება, რომელმაც წინა გამოძახება გაიმეორა ან ახალი არაფერი მოიტანა, ითვლება მძიმე ძალისხმევად.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>საკმარისი მტკიცებულების შემდგომი გამოძახებები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>რამდენი გამოძახება, შესრულებული მაშინ, როცა ბრუნვას უკვე ჰქონდა პასუხისთვის საკმარისი მტკიცებულება, ითვლება მძიმე ძალისხმევად.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>ტოკენები თითო მტკიცებულებაზე, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>რამდენი ტოკენის დახარჯვა ნაპოვნი თითო მტკიცებულებაზე ითვლება მძიმე ძალისხმევად. მტკიცებულება არის ხელსაწყოს შედეგი, რომელმაც ახალი რამ მოიტანა.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>გეგმის გარეთ სპეციალისტები, რომლებიც ბრუნვას მძიმეს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>რამდენით მეტი სპეციალისტი, ვიდრე გეგმის ნაბიჯებია, ითვლება მძიმე ძალისხმევად. მოქმედებს მხოლოდ მაშინ, როცა ბრუნვამ გეგმა დაწერა.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>მძიმე ზღვრის ჯერადი, რომელიც ბრუნვას უკიდურესს ხდის</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>ბრუნვა ფასდება როგორც უკიდურესი, როცა ძალისხმევის რომელიმე საზომი თავისი მძიმე ზღვრის ამ ჯერადს აღწევს ან როცა სამი საზომი ერთდროულად მძიმეა.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>პასუხისთვის საკმარისი მტკიცებულებების რაოდენობა</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>რამდენი ახალი მტკიცებულება სჭირდება ბრუნვას, სანამ შემდგომი გამოძახებები ჩაითვლება საკმარისი მტკიცებულების შემდეგ შესრულებულად.</value>
+    </data>
 </root>

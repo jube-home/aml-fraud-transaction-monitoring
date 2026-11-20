@@ -17,6 +17,7 @@
 // ReSharper disable RedundantAttributeUsageProperty
 
 using Jube.AskJooby.Drift.Models;
+using Jube.AskJooby.Health.Models;
 
 namespace Jube.AskJooby.Governance.Models
 {
@@ -30,7 +31,10 @@ namespace Jube.AskJooby.Governance.Models
         double SoftFraction = 0.7,
         int LoopRepeatThreshold = 3,
         bool SteerBeforeFirstSpawnWhenRetrieved = true,
-        DriftOptions? Drift = null)
+        DriftOptions? Drift = null,
+        TurnHealthThresholds? Health = null,
+        int MaxRagSearches = 64,
+        int MaxSpawnDepth = 4)
     {
         public static readonly TurnGovernorOptions Default = new();
     }

@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Dto.AskJoobyConversation;
 using MessagePack;
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -62,5 +63,9 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("What was done to the turn from outside while it ran, in order: stops, steers and wrap ups.")]
         [Key(9)]
         public List<AskJoobyRunMonitorEventDto> Events { get; set; } = [];
+
+        [Description("How well the turn is going, or went, with the reasons and how much of each limit it used. The same grade the chat shows.")]
+        [Key(10)]
+        public AskJoobyTurnHealthDto TurnHealth { get; set; } = new();
     }
 }

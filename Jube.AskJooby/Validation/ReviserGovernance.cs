@@ -13,6 +13,7 @@
 
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Observability.Interfaces;
 
@@ -31,7 +32,8 @@ namespace Jube.AskJooby.Validation
                 RootWallClockSeconds: wallClockSeconds,
                 RootIdleSeconds: wallClockSeconds,
                 MaxModelCalls: maxIterations,
-                MaxToolCalls: maxIterations * ToolCallsPerIteration);
+                MaxToolCalls: maxIterations * ToolCallsPerIteration,
+                Health: new TurnHealthThresholds(Enabled: false));
 
             return (new TurnGovernor(options, activity, budget, clock), activity);
         }

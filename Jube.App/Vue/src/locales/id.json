@@ -281,6 +281,66 @@
     "planSkipped": "Dilewati",
     "planReturned": "Sudah melapor, perlu diperiksa"
   },
+  "turnHealth": {
+    "title": "Kesehatan giliran",
+    "chipLabel": "Kesehatan giliran: buka rincian",
+    "levels": {
+      "OnTrack": "Di jalur",
+      "Watching": "Diawasi",
+      "OffTrack": "Keluar jalur"
+    },
+    "efforts": {
+      "Proportionate": "Upaya proporsional",
+      "Heavy": "Upaya berat",
+      "Extreme": "Upaya ekstrem"
+    },
+    "advice": {
+      "Continue": "Lanjutkan.",
+      "AnswerNow": "Jawab sekarang dengan yang sudah ditemukan.",
+      "Narrow": "Persempit pertanyaan dan berhenti memperluas pencarian.",
+      "StopDelegating": "Berhenti mengirim spesialis dan gunakan yang sudah mereka kembalikan."
+    },
+    "quiet": "Tidak ada yang perlu dilaporkan. Giliran ini di jalur dan upayanya proporsional.",
+    "peak": "Terburuk sejauh ini: {level}, {effort}.",
+    "peakLevel": "Puncak: {level}",
+    "metersTitle": "Seberapa banyak tiap batas terpakai",
+    "meters": {
+      "ModelCalls": "Panggilan model",
+      "ToolCalls": "Panggilan alat",
+      "RagSearches": "Pencarian dokumentasi",
+      "Delegations": "Spesialis yang dikirim",
+      "Depth": "Kedalaman delegasi",
+      "Tokens": "Token",
+      "Elapsed": "Waktu"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter} mencapai {percent}% dari batasnya ({value} dari {limit}).",
+      "OffPlanSpawns": "Seorang spesialis dikirim padahal tidak diminta rencana.",
+      "PlanStalled": "Rencana berhenti bergerak.",
+      "NoNewEvidence": "Beberapa panggilan alat berturut-turut tidak membawa hal baru.",
+      "NoPlan": "Pekerjaan membesar tanpa ditulisnya rencana.",
+      "RetryLoop": "Alat yang sama dipanggil berulang kali dengan argumen identik.",
+      "FanOut": "Satu agen mengirim banyak spesialis.",
+      "Bounce": "Pekerjaan diteruskan lalu kembali ke jenis agen yang sama.",
+      "GuardBlock": "Penjaga memblokir hal yang sama beberapa kali.",
+      "AnomalousFinish": "Panggilan model berakhir karena batas token atau filter keamanan.",
+      "OffAsk": "Jawaban yang diperiksa hanya menjawab sebagian permintaan.",
+      "NotWhatIAsked": "Seseorang berkata jawabannya bukan yang ia minta.",
+      "DriftRecorded": "Giliran tercatat menjauh dari permintaan.",
+      "EndedOffTrack": "Giliran dihentikan karena menjauh dari permintaan.",
+      "EffortRagSearches": "{value} pencarian dokumentasi, padahal {limit} sudah berat.",
+      "EffortToolCalls": "{value} panggilan alat, padahal {limit} sudah berat.",
+      "EffortDelegations": "{value} spesialis dikirim, padahal {limit} sudah berat.",
+      "EffortWastedCalls": "{value} panggilan mengulang yang sebelumnya atau tidak membawa apa pun.",
+      "EffortCallsAfterEvidence": "{value} panggilan dilakukan setelah bukti cukup untuk menjawab.",
+      "EffortTokensPerEvidence": "{value} token dihabiskan untuk setiap bukti yang ditemukan.",
+      "EffortSpawnsOverPlan": "{value} spesialis lebih banyak dikirim daripada langkah dalam rencana."
+    },
+    "observeOnly": "Ini hanya memberi informasi. Tidak menghentikan atau mengarahkan giliran.",
+    "steerLabel": "Arahan untuk Jooby",
+    "steerPlaceholder": "Beri tahu Jooby apa yang harus dilakukan",
+    "steer": "Arahkan"
+  },
   "notifications": {
     "label": "Notifikasi",
     "labelUnread": "tidak ada notifikasi | {count} notifikasi belum dibaca",
@@ -6073,7 +6133,8 @@
       "cost": "Biaya",
       "plan": "Rencana",
       "health": "Kesehatan",
-      "work": "Agen / alat"
+      "work": "Agen / alat",
+      "turnHealth": "Kesehatan giliran"
     },
     "states": {
       "Live": "Berjalan",

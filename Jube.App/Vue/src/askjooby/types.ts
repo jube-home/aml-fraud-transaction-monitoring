@@ -77,6 +77,8 @@ export type TranscriptEntry =
   createdDate: string
 }
 
+import type {TurnHealth} from './turnHealth'
+
 export type StreamItem =
   | { kind: 'Title' }
   | { kind: 'Text'; text?: string; messageId?: number; attachments?: Attachment[]; replace?: boolean }
@@ -94,6 +96,7 @@ export type StreamItem =
   | ({ kind: 'Stats' } & Partial<MessageStats>)
   | { kind: 'Suggestions'; suggestions: string[] }
   | { kind: 'Resume'; resumeFromRunId: number }
+  | { kind: 'Health'; health: TurnHealth }
   | { kind: 'Clarification'; options: string[]; allowFreeText: boolean }
   | { kind: 'Approval'; approvalId: string; text: string; agentLabel?: string; detail?: string }
   | { kind: 'Error'; text: string }

@@ -79,6 +79,10 @@ function row(patch: Partial<RunRow> = {}): RunRow {
     health: [],
     settingsStamp: 'ab12cd34',
     stopRequestedDate: null,
+    healthLevel: 'OnTrack',
+    healthEffort: 'Proportionate',
+    peakHealthLevel: 'OnTrack',
+    peakHealthEffort: 'Proportionate',
     ...patch,
   }
 }
@@ -145,6 +149,19 @@ function detail(patch: Partial<RunDetail> = {}): RunDetail {
     guardRejections: [],
     path,
     events: [],
+    turnHealth: {
+      level: 'Watching',
+      effort: 'Heavy',
+      advice: 'StopDelegating',
+      summary: 'Watching, effort Heavy.',
+      reasons: [
+        {code: 'OffPlanSpawns', severity: 'Watching', value: 1, limit: 0, text: '', subject: ''},
+        {code: 'EffortRagSearches', severity: 'Watching', value: 7, limit: 6, text: '', subject: ''},
+      ],
+      meters: [{key: 'RagSearches', used: 7, limit: 64, percent: 10}],
+      peakLevel: 'OffTrack',
+      peakEffort: 'Heavy',
+    },
     ...patch,
   }
 }
@@ -633,5 +650,45 @@ describe('RunDetailPage', () => {
     harness = await mountWith(RunDetailPage, {}, [], [await routerAt('/administration/ask-jooby/runs/11')])
 
     expect(harness.byTestId('run-failed')).not.toBeNull()
+  })
+})
+
+describe('turn health on the runs monitor', () => {
+  it('shows the level and the effort of each turn in the list, and the peak when it was worse', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(
+      listRoutes(
+        list([
+          row({rootRunId: 21}),
+          row({rootRunId: 22, healthLevel: 'Watching', healthEffort: 'Extreme', peakHealthLevel: 'OffTrack', peakHealthEffort: 'Extreme'}),
+        ]),
+      ),
+    )
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    const quiet = harness.byTestId('runs-turn-health-21')?.textContent ?? ''
+    const loud = harness.byTestId('runs-turn-health-22')?.textContent ?? ''
+
+    expect(quiet).toContain('On track')
+    expect(quiet).not.toContain('effort')
+    expect(loud).toContain('Watching')
+    expect(loud).toContain('Extreme effort')
+    expect(harness.byTestId('runs-row-22')?.textContent).toContain('Peaked at Off track')
+    expect(harness.byTestId('runs-row-21')?.textContent).not.toContain('Peaked')
+  })
+
+  it('shows the same grade with its reasons and meters on the turn detail', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11(\?.*)?$/, () => ({status: 200, body: detail()})]])
+    harness = await mountWith(RunDetailPage, {}, [], [await routerAt('/administration/ask-jooby/runs/11')])
+
+    const panel = harness.byTestId('run-turn-health')?.textContent ?? ''
+
+    expect(panel).toContain('Watching')
+    expect(panel).toContain('Heavy effort')
+    expect(panel).toContain('A specialist was sent out that the plan did not ask for.')
+    expect(panel).toContain('7 documentation searches, where 6 is already heavy.')
+    expect(panel).toContain('Worst so far: Off track, Heavy effort.')
+    expect(harness.byTestId('turn-health-meters')?.textContent).toContain('Documentation searches')
   })
 })

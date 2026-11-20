@@ -23,6 +23,7 @@ using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Dto.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobySetting;
 using Jube.Service.Reactivity;
@@ -233,6 +234,7 @@ namespace Jube.Test.AskJooby.Scenario
             var steps = new List<string>();
             var text = new List<string>();
             var planDetails = new List<string>();
+            var health = new List<AskJoobyTurnHealthDto>();
 
             int? resumeOffered = null;
 
@@ -244,6 +246,11 @@ namespace Jube.Test.AskJooby.Scenario
                 if (item.Kind == "Resume")
                 {
                     resumeOffered = item.ResumeFromRunId;
+                }
+
+                if (item.Kind == "Health" && item.Health is not null)
+                {
+                    health.Add(item.Health);
                 }
 
                 if (item.Kind == "Step")
@@ -281,7 +288,7 @@ namespace Jube.Test.AskJooby.Scenario
             return new TurnScenarioResult(kinds, steps, string.Join("\n", text) + "\n" + saved,
                 rootRun?.StopReasonId, rootRun?.SettingsStamp, rootRun?.Id,
                 replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails,
-                conversationId, resumeOffered, latestRoot);
+                conversationId, resumeOffered, latestRoot, health);
         }
 
         public async Task<string> FlagAsync(string userName, int conversationId, int messageId)

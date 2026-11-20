@@ -115,6 +115,18 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task UpdateTurnHealthAsync(int id, byte level, byte effort, byte peakLevel, byte peakEffort,
+            CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null)
+                .Set(s => s.HealthLevelId, level)
+                .Set(s => s.HealthEffortId, effort)
+                .Set(s => s.PeakHealthLevelId, peakLevel)
+                .Set(s => s.PeakHealthEffortId, peakEffort)
+                .UpdateAsync(token);
+        }
+
         public Task UpdateResumeStateAsync(int id, string planJson, string digest, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun

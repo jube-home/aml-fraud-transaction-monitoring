@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>Högsta antal tecken i bevissammanfattningen som lagras med en tur som avslutats i förtid och ges till turen som fortsätter den. Sammanfattningen byggs av kod från turens logg, inte skriven av modellen. Längre behåller mer av det som hittats men skickas om i den fortsatta turens första modellanrop.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Visa turens hälsa</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>När True graderas varje tur som På rätt spår, Bevakas eller Utanför spåret, med en insatsgrad Proportionerlig, Tung eller Extrem, som visas vid chatten och i körningsövervakningen och finns för Ask Jooby som verktyg. Det informerar bara: det stoppar eller styr aldrig en tur, vilket enbart driftläget avgör.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Andel av en gräns där en tur bevakas</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>När någon turgräns, oavsett om det gäller modellanrop, verktygsanrop, sökningar, specialister, token eller tid, är förbrukad till denna procent graderas turen som Bevakas.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Andel av en gräns där en tur är utanför spåret</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>När någon turgräns är förbrukad till denna procent graderas turen som Utanför spåret och rådet är att svara nu med det som hittats.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Dokumentationssökningar som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Hur många dokumentationssökningar i en tur som räknas som tung insats. Som standard räknas dubbelt så många som extrem. En fråga med känt svar behöver högst en.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Verktygsanrop som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Hur många verktygsanrop i en tur som räknas som tung insats. Höj för hyresgäster vars frågor legitimt kräver långa utredningar.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Specialister som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Hur många specialister som skickas ut i en tur som räknas som tung insats. De flesta frågor behöver noll till tre.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Bortkastade anrop som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Hur många verktygsanrop som upprepade ett tidigare anrop eller inte gav något nytt som räknas som tung insats.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Anrop efter tillräckligt underlag som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Hur många anrop som gjordes sedan turen redan hade tillräckligt underlag för att svara som räknas som tung insats.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Token per belägg som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Hur många token som förbrukas per funnet belägg som räknas som tung insats. Ett belägg är ett verktygsresultat som gav något nytt.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Specialister utöver planen som gör en tur tung</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>Hur många fler specialister än planen har steg för som räknas som tung insats. Gäller bara när turen skrev en plan.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Multipel av tungt tröskelvärde som gör en tur extrem</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>En tur graderas som Extrem när något insatsmått når denna multipel av sitt tröskelvärde för tung, eller när tre mått är tunga samtidigt.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Belägg som räcker för att svara</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Hur många nya belägg en tur behöver innan ytterligare anrop räknas som gjorda efter att underlaget räckte.</value>
+    </data>
 </root>

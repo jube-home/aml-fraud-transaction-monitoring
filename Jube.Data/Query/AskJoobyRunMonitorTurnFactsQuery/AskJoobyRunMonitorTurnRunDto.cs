@@ -84,5 +84,11 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
         [Key(19)]
         public int? PlanStepNumber { get; set; }
+
+        [Key(20)]
+        public byte? PeakHealthLevelId { get; set; }
+
+        [Key(21)]
+        public byte? PeakHealthEffortId { get; set; }
     }
 }

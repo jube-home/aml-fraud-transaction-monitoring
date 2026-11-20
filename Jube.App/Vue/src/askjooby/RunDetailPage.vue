@@ -21,6 +21,7 @@ import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
 import RunPathView from './RunPathView.vue'
+import TurnHealthPanel from './TurnHealthPanel.vue'
 import {
   alignmentClass,
   buildTree,
@@ -255,6 +256,10 @@ function when(value: string | null): string {
           </div>
         </dl>
         <p class="text-sm">{{ detail.summary.ask }}</p>
+        <section class="border-base-300 flex flex-col gap-1 rounded border p-2" data-testid="run-turn-health" :aria-label="t('turnHealth.title')">
+          <h2 class="text-sm font-semibold">{{ t('turnHealth.title') }}</h2>
+          <TurnHealthPanel :health="detail.turnHealth"/>
+        </section>
         <ul v-if="detail.summary.health.length > 0" class="flex flex-col gap-1" data-testid="run-health">
           <li v-for="flag in detail.summary.health" :key="flag" class="flex flex-wrap items-center gap-2 text-sm">
             <span class="badge badge-sm" :class="healthClass(flag)">{{ t(`askJoobyRuns.health.${flag}`) }}</span>

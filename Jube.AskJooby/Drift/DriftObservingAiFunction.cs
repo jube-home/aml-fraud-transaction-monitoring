@@ -14,6 +14,7 @@
 using System.Text.Json;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Tools.Delegation;
+using Jube.AskJooby.Tools.Health;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Drift
@@ -36,7 +37,7 @@ namespace Jube.AskJooby.Drift
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (Name == PlanTool.ToolName)
+            if (Name == PlanTool.ToolName || Name == CheckTurnHealthTool.ToolName)
             {
                 return await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false);
             }

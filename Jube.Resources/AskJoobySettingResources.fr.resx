@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>Nombre maximal de caractères du condensé de preuves stocké avec un tour interrompu et transmis au tour qui le poursuit. Le condensé est construit par le code à partir de l’enregistrement du tour, pas écrit par le modèle. Plus long conserve plus de découvertes mais est renvoyé au premier appel de modèle du tour poursuivi.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Afficher la santé du tour</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>Si True, chaque tour est classé Sur la bonne voie, Sous surveillance ou Hors piste, avec une note d'effort Proportionné, Lourd ou Extrême, affichée près du chat et sur le moniteur d'exécutions et proposée à Ask Jooby comme outil. Cela informe seulement : jamais un tour n'est arrêté ni réorienté, ce que décide seul le mode de dérive.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Part d'une limite où un tour est sous surveillance</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>Quand une limite du tour, qu'il s'agisse d'appels au modèle, d'appels d'outils, de recherches, de spécialistes, de jetons ou de temps, est consommée à ce pourcentage, le tour est classé Sous surveillance.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Part d'une limite où un tour est hors piste</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>Quand une limite du tour est consommée à ce pourcentage, le tour est classé Hors piste et le conseil est de répondre maintenant avec ce qui a été trouvé.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Recherches documentaires qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Nombre de recherches documentaires dans un tour qui comptent comme un effort lourd. Par défaut, le double compte comme extrême. Une question dont la réponse est connue en demande au plus une.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Appels d'outils qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Nombre d'appels d'outils dans un tour qui comptent comme un effort lourd. Augmentez-le pour les locataires dont les questions exigent légitimement de longues investigations.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Spécialistes qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Nombre de spécialistes envoyés dans un tour qui comptent comme un effort lourd. La plupart des questions en demandent de zéro à trois.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Appels inutiles qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Nombre d'appels d'outils répétant un appel précédent ou n'apportant rien de nouveau qui comptent comme un effort lourd.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Appels après preuves suffisantes qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Nombre d'appels effectués alors que le tour détenait déjà assez de preuves pour répondre, qui comptent comme un effort lourd.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Jetons par élément de preuve qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Nombre de jetons dépensés par élément de preuve trouvé qui comptent comme un effort lourd. Un élément de preuve est un résultat d'outil qui a apporté du nouveau.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Spécialistes au-delà du plan qui rendent un tour lourd</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>Nombre de spécialistes de plus que d'étapes du plan qui comptent comme un effort lourd. Cela ne s'applique que si le tour a écrit un plan.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Multiple d'un seuil lourd qui rend un tour extrême</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>Un tour est classé Extrême quand une mesure d'effort atteint ce multiple de son seuil lourd, ou quand trois mesures sont lourdes en même temps.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Éléments de preuve suffisants pour répondre</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Nombre d'éléments de preuve nouveaux qu'un tour doit réunir avant que les appels suivants soient comptés comme effectués après des preuves suffisantes.</value>
+    </data>
 </root>

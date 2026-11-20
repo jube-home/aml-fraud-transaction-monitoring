@@ -2648,3 +2648,151 @@ The Not what I asked button, through the service.
 | `AnotherUserCannotFlagSomeoneElsesAnswerAsync` | Theory | A user without the permission, a user in another tenant and a landlord are each refused for an answer in someone else's conversation, and nothing is recorded. |
 | `TheOwnerFlagsOnceAndAReplayRecordsNothingMoreAsync` | Fact | The owner can flag their own answer, and flagging it again succeeds without recording a second event. |
 | `AMessageIdFromAnotherConversationOrAnUnknownIdIsRefusedAsync` | Fact | A message id that belongs to another conversation, and one that does not exist, both answer 404 and record nothing. |
+
+### TurnHealthEvaluatorTests
+
+`Jube.Test.AskJooby.Health.TurnHealthEvaluatorTests` — 32 tests. Category: Unit.
+
+The pure evaluator that grades a turn, tested per signal and per level edge with no model and no database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ANormalShortTurnIsOnTrackAndProportionateWithNothingToSay` | Fact | A normal short turn is on track and proportionate with nothing to say. |
+| `ATurnWithNothingYetHasSevenMeters` | Fact | A turn with nothing yet has seven meters. |
+| `AnyLimitIsWatchedAtSixtyPercentAndOffTrackAtNinety` | Theory | Any limit is watched at sixty percent and off track at ninety. |
+| `TheThresholdsComeFromTheSettingsNotFromTheCode` | Fact | The thresholds come from the settings not from the code. |
+| `ReachingTheDepthCeilingIsNotByItselfAGradeBecauseSpecialistsOfSpecialistsAreNormal` | Fact | Reaching the depth ceiling is not by itself agrade because specialists of specialists are normal. |
+| `AMeterWithNoLimitNeverGrades` | Fact | A meter with no limit never grades. |
+| `OneDriftSignalIsWatchingAndNamesItsReason` | Theory | One drift signal is watching and names its reason. |
+| `TwoDriftSignalsTogetherAreOffTrackAndTheAdviceIsToAnswer` | Fact | Two drift signals together are off track and the advice is to answer. |
+| `ARepeatedSignalCountsOnce` | Fact | A repeated signal counts once. |
+| `AnExemptTurnIgnoresDriftSignalsAndEffort` | Fact | An exempt turn ignores drift signals and effort. |
+| `EachHealthBadgeOfTheRunMakesTheTurnWatchedWithItsOwnReason` | Theory | Each health badge of the run makes the turn watched with its own reason. |
+| `TheDriftBadgeAddsNothingWhenTheSignalsThemselvesAreKnown` | Fact | The drift badge adds nothing when the signals themselves are known. |
+| `ATurnEndedForMovingAwayIsOffTrack` | Fact | A turn ended for moving away is off track. |
+| `EachEffortSignalIsHeavyAtItsThresholdAndExtremeAtTwiceIt` | Theory | Each effort signal is heavy at its threshold and extreme at twice it. |
+| `RepeatedCallsAndResultsThatAddedNothingAreTheSameWasteAndTheLargerCounts` | Fact | Repeated calls and results that added nothing are the same waste and the larger counts. |
+| `TokensForEachPieceOfEvidenceAreGradedOnceThereHasBeenEnoughOfTheTurnToJudge` | Theory | Tokens for each piece of evidence are graded once there has been enough of the turn to judge. |
+| `TokensAreNotJudgedBeforeThirdModelCallAndNoEvidenceCountsAsOne` | Fact | Tokens are not judged before third model call and no evidence counts as one. |
+| `SpawnsBeyondThePlanAreOnlyJudgedWhenThereIsAPlan` | Fact | Spawns beyond the plan are only judged when there is aplan. |
+| `ThreeHeavySignalsAtOnceMakeTheTurnExtremeEvenIfNoneIsExtremeOnItsOwn` | Fact | Three heavy signals at once make the turn extreme even if none is extreme on its own. |
+| `TwoHeavySignalsStayHeavy` | Fact | Two heavy signals stay heavy. |
+| `TheExtremeMultipleIsASetting` | Fact | The extreme multiple is asetting. |
+| `AMultipleBelowOneIsReadAsOneSoAHeavyTurnIsAlsoExtreme` | Fact | A multiple below one is read as one so aheavy turn is also extreme. |
+| `HeavyEffortAloneMakesATurnWatchedNotOffTrackAndAnExtremeTurnThatAnswersIsStillOnlyWatched` | Fact | Heavy effort alone makes aturn watched not off track and an extreme turn that answers is still only watched. |
+| `ExtremeEffortWithAnyDriftSignalIsOffTrack` | Fact | Extreme effort with any drift signal is off track. |
+| `AnOnTrackProportionateTurnIsToldToCarryOn` | Fact | An on track proportionate turn is told to carry on. |
+| `TooManySpecialistsAreToldToStopDelegating` | Fact | Too many specialists are told to stop delegating. |
+| `WideSearchingIsToldToNarrow` | Fact | Wide searching is told to narrow. |
+| `ANearlyUsedUpLimitIsToldToAnswerNow` | Fact | Anearly used up limit is told to answer now. |
+| `TheSummaryNamesTheLevelTheEffortAndWhatToDo` | Fact | The summary names the level the effort and what to do. |
+| `ReasonsComeMostSeriousFirst` | Fact | Reasons come most serious first. |
+| `ThePeakKeepsTheWorseOfTwoGrades` | Fact | The peak keeps the worse of two grades. |
+| `TheSameInputAlwaysGivesTheSameReport` | Fact | The same input always gives the same report. |
+
+### TurnHealthContractTests
+
+`Jube.Test.AskJooby.Health.TurnHealthContractTests` — 4 tests. Category: Unit.
+
+The contracts the grade shares with the settings catalogue and the run health badges.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryRunFlagTheEvaluatorReadsHasTheSameValueAsTheRunHealthFlagItMirrors` | Fact | Every run flag the evaluator reads has the same value as the run health flag it mirrors. |
+| `TheSettingsDefaultsAreTheDefaultsOfTheThresholdsRecord` | Fact | The settings defaults are the defaults of the thresholds record. |
+| `EveryThresholdSettingIsInTheStayingOnTrailGroupWithADescription` | Fact | Every threshold setting is in the staying on trail group with adescription. |
+| `TheWatchPercentCanNeverBeSetAboveTheOffTrackPercentByTheRangesAlone` | Fact | The watch percent can never be set above the off track percent by the ranges alone. |
+
+### TurnGovernorHealthTests
+
+`Jube.Test.AskJooby.Health.TurnGovernorHealthTests` — 14 tests. Category: AskJooby.
+
+The live counts the governor feeds the evaluator.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATurnThatHasDoneNothingIsOnTrackWithAllItsMetersAtZero` | Fact | A turn that has done nothing is on track with all its meters at zero. |
+| `DocumentationSearchesAreCountedByNameAndNothingElseIs` | Fact | Documentation searches are counted by name and nothing else is. |
+| `ARepeatedCallWithIdenticalArgumentsIsWasteAndAThirdOneIsARetryLoop` | Fact | A repeated call with identical arguments is waste and athird one is aretry loop. |
+| `ResultsThatAddNothingAreWastedCallsAndEvenOneOfEachIsNotYetHeavy` | Fact | Results that add nothing are wasted calls and even one of each is not yet heavy. |
+| `CallsMadeAfterThereWasEnoughEvidenceAreCountedFromTheEighthNewResult` | Fact | Calls made after there was enough evidence are counted from the eighth new result. |
+| `SpecialistsAndTheDepthTheyReachedAreMeteredAgainstTheLimits` | Fact | Specialists and the depth they reached are metered against the limits. |
+| `AnOffPlanSpecialistMakesTheTurnWatchedWhateverTheDriftModeIs` | Fact | An off plan specialist makes the turn watched whatever the drift mode is. |
+| `ATurnThatNamesATrainingSpecialistIsExemptSoItsLongRunIsNotGradedAsEffort` | Fact | A turn that names atraining specialist is exempt so its long run is not graded as effort. |
+| `ATurnEndedBecauseItDriftedIsOffTrack` | Fact | A turn ended because it drifted is off track. |
+| `ElapsedTimeIsMeteredAgainstTheWallClock` | Fact | Elapsed time is metered against the wall clock. |
+| `HealthIsOnByDefaultAndTheSettingCanSwitchItOff` | Fact | Health is on by default and the setting can switch it off. |
+| `AChangeIsReportedOnceAndAnUnchangedGradeIsNotReportedAgain` | Fact | A change is reported once and an unchanged grade is not reported again. |
+| `ThePeakIsTheWorstGradeSeenEvenAfterTheTurnRecovers` | Fact | The peak is the worst grade seen even after the turn recovers. |
+| `ReadingHealthNeverChangesWhatTheTurnDoesOrIsAllowedToDo` | Fact | Reading health never changes what the turn does or is allowed to do. |
+
+### CheckTurnHealthToolTests
+
+`Jube.Test.AskJooby.Health.CheckTurnHealthToolTests` — 8 tests. Category: AskJooby.
+
+The CheckTurnHealth tool every agent can call.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AHealthyTurnGetsAShortCarryOnAnswer` | Fact | Ahealthy turn gets ashort carry on answer. |
+| `AnExtravagantTurnIsToldWhyAndWhatToDoInOneCompactResult` | Fact | An extravagant turn is told why and what to do in one compact result. |
+| `ItListsOnlyTheMetersThatHaveALimitAndHaveBeenUsed` | Fact | It lists only the meters that have alimit and have been used. |
+| `EachAdviceReadsAsOneInstruction` | Theory | Each advice reads as one instruction. |
+| `TheToolHasNoParametersAndIsReadOnlyByHavingNothingToWrite` | Fact | The tool has no parameters and is read only by having nothing to write. |
+| `CallingItDoesNotChangeTheTurnItIsAbout` | Fact | Calling it does not change the turn it is about. |
+| `ItHasItsOwnIconAndIsNamedLikeNoOtherTool` | Fact | It has its own icon and is named like no other tool. |
+| `ItReportsTheSameGradeTheChatStreamCarries` | Fact | It reports the same grade the chat stream carries. |
+
+### GovernedChatClientHealthTests
+
+`Jube.Test.AskJooby.Health.GovernedChatClientHealthTests` — 5 tests. Category: AskJooby.
+
+The Health item put on the chat stream, coalesced.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakes` | Fact | A quiet turn puts nothing on the stream however many model calls it makes. |
+| `ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterIt` | Fact | A turn that turns heavy puts one health item on the stream and not one for every call after it. |
+| `AWorseningTurnPutsAFurtherItemOnTheStream` | Fact | A worsening turn puts afurther item on the stream. |
+| `HealthSwitchedOffByTheSettingPutsNothingOnTheStream` | Fact | Health switched off by the setting puts nothing on the stream. |
+| `AClientWithNoTranscriptNeverFailsBecauseOfHealthAsync` | Fact | A client with no transcript never fails because of health. |
+
+### AskJoobyRunMonitorTurnHealthTests
+
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunMonitorTurnHealthTests` — 15 tests. Category: Unit.
+
+The same grade worked out from the recorded rows of a turn for the runs monitor.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AShortTurnWithOneQueryIsOnTrackAndProportionate` | Fact | A short turn with one query is on track and proportionate. |
+| `ATurnThatSearchedTheDocumentationThirteenTimesIsExtremeEvenThoughItCompleted` | Fact | A turn that searched the documentation thirteen times is extreme even though it completed. |
+| `ThePlanToolIsNotAToolCallAndTheGradeMatchesWhatTheGovernorCounts` | Fact | The plan tool is not atool call and the grade matches what the governor counts. |
+| `SpecialistsAndTheDepthTheyReachedComeFromTheRunTree` | Fact | Specialists and the depth they reached come from the run tree. |
+| `IdenticalCallsAndResultsThatAddedNothingAreWaste` | Fact | Identical calls and results that added nothing are waste. |
+| `AFailedCallIsAWastedCallEvenWithAFreshResult` | Fact | A failed call is awasted call even with afresh result. |
+| `DriftSignalsComeFromTheRecordedDetectionEvents` | Fact | Drift signals come from the recorded detection events. |
+| `ABrokenEventPayloadIsIgnoredNotFatal` | Fact | A broken event payload is ignored not fatal. |
+| `ATurnEndedForDriftIsOffTrack` | Fact | A turn ended for drift is off track. |
+| `TheHealthBadgesOfTheRunReachTheGrade` | Fact | The health badges of the run reach the grade. |
+| `ATrainingTurnIsExemptFromEffortAndDrift` | Fact | A training turn is exempt from effort and drift. |
+| `TheWorkflowToolsExemptATurnThatFollowsAGraph` | Fact | The workflow tools exempt aturn that follows agraph. |
+| `TheTokensAreTheInputAndOutputOfEveryModelCall` | Fact | The tokens are the input and output of every model call. |
+| `ALiveTurnMeasuresItsTimeFromNowAndAFinishedOneFromItsDuration` | Fact | Alive turn measures its time from now and afinished one from its duration. |
+| `AStoredPeakOnlyEverRaisesTheComputedPeak` | Fact | A stored peak only ever raises the computed peak. |
+
+### AskJoobyTurnHealthScenarioTests
+
+`Jube.Test.AskJooby.Health.AskJoobyTurnHealthScenarioTests` — 7 tests. Category: AskJooby. Collection: Database.
+
+Whole turns through the service with a scripted model: good short, known answer, wandering, extravagant.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `S0GoodShortTurnIsOnTrackAndProportionateAndTheChatIsToldNothingAsync` | Fact | S0 Good Short Turn Is On Track And Proportionate And The Chat Is Told Nothing. |
+| `S0KnownAnswerQuestionUsesNoDelegationAndAtMostOneRetrievalAsync` | Fact | S0 Known Answer Question Uses No Delegation And At Most One Retrieval. |
+| `S0WanderingTurnIsWatchedFirstAndThenOffTrackAndStillAnswersInObserveModeAsync` | Fact | S0 Wandering Turn Is Watched First And Then Off Track And Still Answers In Observe Mode. |
+| `S0ExtravagantTurnIsGradedExtremeEvenThoughItEventuallyAnswersAsync` | Fact | S0 Extravagant Turn Is Graded Extreme Even Though It Eventually Answers. |
+| `TheTurnCanAskForItsOwnHealthAndItIsNotCountedAsAToolCallOrAsEvidenceAsync` | Fact | The turn can ask for its own health and it is not counted as atool call or as evidence. |
+| `SwitchingHealthOffSilencesTheStreamAndLeavesTheColumnsEmptyAsync` | Fact | Switching health off silences the stream and leaves the columns empty. |
+| `TheGradeIsTheSameWhateverTheDriftModeIsBecauseTheDriftModeOnlyGovernsActionAsync` | Fact | The grade is the same whatever the drift mode is because the drift mode only governs action. |

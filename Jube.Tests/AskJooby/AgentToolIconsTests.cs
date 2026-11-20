@@ -38,7 +38,7 @@ namespace Jube.Test.AskJooby
             "RecordWorkflowStep", "HandBack", "Remember", "Recall", "SearchHistory", "SearchCompactedHistory",
             "ListQueryableTables", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery", "InspectTableStatistics",
             "AnalyseQueryHistory", "InspectDataSchema", "PreviewDataRows", "QueryCachedData", "ExportCachedTableToCsv",
-            "GetDemoDataset", "RenderChart", "SpawnAgent", "SpawnAgents", "WritePlan"
+            "GetDemoDataset", "RenderChart", "SpawnAgent", "SpawnAgents", "WritePlan", "CheckTurnHealth"
         ];
 
         [Fact]

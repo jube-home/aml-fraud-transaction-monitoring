@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using Jube.Dto.AskJoobyConversation;
 
 namespace Jube.Test.AskJooby.Scenario
 {
@@ -26,7 +27,8 @@ namespace Jube.Test.AskJooby.Scenario
         IReadOnlyList<string>? PlanDetails = null,
         int? ConversationId = null,
         int? ResumeOffered = null,
-        int? LatestRootRunId = null)
+        int? LatestRootRunId = null,
+        IReadOnlyList<AskJoobyTurnHealthDto>? Health = null)
     {
         public string Describe()
         {

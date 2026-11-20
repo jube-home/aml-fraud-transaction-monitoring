@@ -13,6 +13,7 @@ using System.Text.Json;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Tools.Delegation;
+using Jube.AskJooby.Tools.Health;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Planning
@@ -38,7 +39,7 @@ namespace Jube.AskJooby.Planning
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (!ledger.HasPlan && Name != PlanTool.ToolName && DueForPlan() && ledger.TryClaimPlanRefusal())
+            if (!ledger.HasPlan && Name != PlanTool.ToolName && Name != CheckTurnHealthTool.ToolName && DueForPlan() && ledger.TryClaimPlanRefusal())
             {
                 if (recorder is not null && runId is not null)
                 {

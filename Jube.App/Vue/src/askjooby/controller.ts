@@ -32,6 +32,7 @@ import {
 } from './render'
 import type {PlanLabels} from './render'
 import type {JoobyApi} from './api'
+import type {TurnHealth} from './turnHealth'
 import type {
   ActivityKind,
   ConversationSummary,
@@ -80,6 +81,7 @@ export interface JoobyState {
   pending: PendingAttachment[]
   approvals: PendingApproval[]
   resume: { runId: number } | null
+  health: TurnHealth | null
   hasExchange: boolean
   empty: boolean
   startedAt: string | null
@@ -128,6 +130,7 @@ export function createJoobyController(options: JoobyOptions) {
     pending: [],
     approvals: [],
     resume: null,
+    health: null,
     hasExchange: false,
     empty: false,
     startedAt: null,
@@ -317,6 +320,7 @@ export function createJoobyController(options: JoobyOptions) {
     state.selected = []
     state.approvals = []
     state.resume = null
+    state.health = null
     state.startedAt = entries[0]?.createdDate ?? null
     state.updatedAt = entries.at(-1)?.createdDate ?? null
     planIndex = null
@@ -493,6 +497,9 @@ export function createJoobyController(options: JoobyOptions) {
       case 'Resume':
         state.resume = {runId: item.resumeFromRunId}
         break
+      case 'Health':
+        state.health = item.health
+        break
       case 'Clarification':
         showSelection(
           item.options,
@@ -530,6 +537,9 @@ export function createJoobyController(options: JoobyOptions) {
     const abort = new AbortController()
 
     planIndex = null
+
+    if (current(conversationId)) state.health = null
+
     const context: ReplyContext = {
       isGreeting,
       assistantIndex: null,

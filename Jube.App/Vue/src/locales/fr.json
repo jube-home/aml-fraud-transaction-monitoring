@@ -281,6 +281,66 @@
     "planSkipped": "Ignorée",
     "planReturned": "Rapporté, à vérifier"
   },
+  "turnHealth": {
+    "title": "Santé du tour",
+    "chipLabel": "Santé du tour : ouvrir le détail",
+    "levels": {
+      "OnTrack": "Sur la bonne voie",
+      "Watching": "Sous surveillance",
+      "OffTrack": "Hors piste"
+    },
+    "efforts": {
+      "Proportionate": "Effort proportionné",
+      "Heavy": "Effort lourd",
+      "Extreme": "Effort extrême"
+    },
+    "advice": {
+      "Continue": "Poursuivez.",
+      "AnswerNow": "Répondez maintenant avec ce qui a été trouvé.",
+      "Narrow": "Resserrez la question et cessez d'élargir la recherche.",
+      "StopDelegating": "Cessez d'envoyer des spécialistes et utilisez ce qu'ils ont rapporté."
+    },
+    "quiet": "Rien à signaler. Ce tour est sur la bonne voie et son effort est proportionné.",
+    "peak": "Pire jusqu'ici : {level}, {effort}.",
+    "peakLevel": "Pic : {level}",
+    "metersTitle": "Part de chaque limite utilisée",
+    "meters": {
+      "ModelCalls": "Appels au modèle",
+      "ToolCalls": "Appels d'outils",
+      "RagSearches": "Recherches documentaires",
+      "Delegations": "Spécialistes envoyés",
+      "Depth": "Profondeur de délégation",
+      "Tokens": "Jetons",
+      "Elapsed": "Temps"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter} est à {percent} % de sa limite ({value} sur {limit}).",
+      "OffPlanSpawns": "Un spécialiste a été envoyé alors que le plan ne le demandait pas.",
+      "PlanStalled": "Le plan ne progresse plus.",
+      "NoNewEvidence": "Plusieurs appels d'outils de suite n'ont rien apporté de nouveau.",
+      "NoPlan": "Le travail a grandi sans qu'un plan soit écrit.",
+      "RetryLoop": "Le même outil a été appelé encore et encore avec des arguments identiques.",
+      "FanOut": "Un agent a envoyé de nombreux spécialistes.",
+      "Bounce": "Le travail a été transmis puis est revenu au même type d'agent.",
+      "GuardBlock": "Le garde a bloqué plusieurs fois le même type de chose.",
+      "AnomalousFinish": "Un appel au modèle s'est terminé sur une limite de jetons ou un filtre de sécurité.",
+      "OffAsk": "La réponse vérifiée ne traitait qu'une partie de la demande.",
+      "NotWhatIAsked": "Quelqu'un a dit que la réponse n'était pas ce qu'il avait demandé.",
+      "DriftRecorded": "Le tour a été enregistré comme s'écartant de la demande.",
+      "EndedOffTrack": "Le tour a été arrêté parce qu'il s'écartait de la demande.",
+      "EffortRagSearches": "{value} recherches documentaires, alors que {limit} est déjà lourd.",
+      "EffortToolCalls": "{value} appels d'outils, alors que {limit} est déjà lourd.",
+      "EffortDelegations": "{value} spécialistes envoyés, alors que {limit} est déjà lourd.",
+      "EffortWastedCalls": "{value} appels ont répété un appel précédent ou n'ont rien apporté.",
+      "EffortCallsAfterEvidence": "{value} appels ont été faits alors que les preuves suffisaient pour répondre.",
+      "EffortTokensPerEvidence": "{value} jetons ont été dépensés pour chaque élément de preuve trouvé.",
+      "EffortSpawnsOverPlan": "{value} spécialistes de plus ont été envoyés que le plan n'a d'étapes."
+    },
+    "observeOnly": "Ceci informe seulement. Cela n'arrête ni ne réoriente le tour.",
+    "steerLabel": "Consigne pour Jooby",
+    "steerPlaceholder": "Dites à Jooby quoi faire à la place",
+    "steer": "Réorienter"
+  },
   "notifications": {
     "label": "Notifications",
     "labelUnread": "aucune notification | une notification non lue | {count} notifications non lues | {count} de notifications non lues",
@@ -6073,7 +6133,8 @@
       "cost": "Coût",
       "plan": "Plan",
       "health": "Santé",
-      "work": "Agents / outils"
+      "work": "Agents / outils",
+      "turnHealth": "Santé du tour"
     },
     "states": {
       "Live": "En cours",

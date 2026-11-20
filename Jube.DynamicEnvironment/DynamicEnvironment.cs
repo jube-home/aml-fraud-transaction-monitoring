@@ -1552,6 +1552,42 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyResumeDigestCharacters", "2400"
                 },
                 {
+                    "AskJoobyHealthEnabled", "True"
+                },
+                {
+                    "AskJoobyHealthWatchPercent", "60"
+                },
+                {
+                    "AskJoobyHealthOffTrackPercent", "90"
+                },
+                {
+                    "AskJoobyEffortHeavyRagSearches", "6"
+                },
+                {
+                    "AskJoobyEffortHeavyToolCalls", "15"
+                },
+                {
+                    "AskJoobyEffortHeavyDelegations", "4"
+                },
+                {
+                    "AskJoobyEffortHeavyWastedCalls", "4"
+                },
+                {
+                    "AskJoobyEffortHeavyCallsAfterEvidence", "6"
+                },
+                {
+                    "AskJoobyEffortHeavyTokensPerEvidence", "40000"
+                },
+                {
+                    "AskJoobyEffortHeavySpawnsOverPlan", "2"
+                },
+                {
+                    "AskJoobyEffortExtremeMultiplier", "2.0"
+                },
+                {
+                    "AskJoobyEvidenceSufficientItems", "8"
+                },
+                {
                     "AskJoobyOnTaskCheck", "True"
                 },
                 {

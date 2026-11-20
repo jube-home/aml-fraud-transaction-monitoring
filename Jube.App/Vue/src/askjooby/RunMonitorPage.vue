@@ -19,6 +19,7 @@ import {useQuery} from '@tanstack/vue-query'
 import {ListTree} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
+import {effortClass, levelClass} from './turnHealth'
 import {
   duration,
   emptyFilter,
@@ -175,6 +176,7 @@ function when(value: string | null): string {
               <th>{{ t('askJoobyRuns.col.cost') }}</th>
               <th class="max-w-24 whitespace-normal">{{ t('askJoobyRuns.col.work') }}</th>
               <th>{{ t('askJoobyRuns.col.plan') }}</th>
+              <th>{{ t('askJoobyRuns.col.turnHealth') }}</th>
               <th>{{ t('askJoobyRuns.col.health') }}</th>
             </tr>
             </thead>
@@ -212,6 +214,17 @@ function when(value: string | null): string {
               <td class="whitespace-nowrap">
                 {{ planProgress(row) }}
                 <span v-if="row.offPlan > 0" class="text-error block text-xs">{{ t('askJoobyRuns.offPlan', {count: row.offPlan}) }}</span>
+              </td>
+              <td>
+                <div class="flex flex-wrap gap-1" :data-testid="`runs-turn-health-${row.rootRunId}`">
+                  <span class="badge badge-sm whitespace-nowrap" :class="levelClass(row.healthLevel)">{{ t(`turnHealth.levels.${row.healthLevel}`) }}</span>
+                  <span v-if="row.healthEffort !== 'Proportionate'" class="badge badge-sm whitespace-nowrap" :class="effortClass(row.healthEffort)">
+                    {{ t(`turnHealth.efforts.${row.healthEffort}`) }}
+                  </span>
+                </div>
+                <span v-if="row.peakHealthLevel !== row.healthLevel" class="text-base-content/70 block text-xs">
+                  {{ t('turnHealth.peakLevel', {level: t(`turnHealth.levels.${row.peakHealthLevel}`)}) }}
+                </span>
               </td>
               <td>
                 <div class="flex flex-wrap gap-1">

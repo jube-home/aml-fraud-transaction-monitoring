@@ -141,8 +141,10 @@ namespace Jube.Test.AskJooby
                 items.Add(item);
             }
 
-            items.Should().ContainSingle();
-            items[0].Text.Should().Contain("Wrapping up").And.Contain("[Jooby]");
+            var steps = items.Where(i => i.Kind == AgentStreamItemKind.Step).ToList();
+
+            steps.Should().ContainSingle();
+            steps[0].Text.Should().Contain("Wrapping up").And.Contain("[Jooby]");
         }
 
         [Fact]

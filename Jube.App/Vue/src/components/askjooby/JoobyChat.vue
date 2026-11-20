@@ -30,6 +30,7 @@ import {
 import {createDeepChatSurface} from '../../askjooby/deepChatSurface'
 import {highlightCodeBlocks} from '../../askjooby/highlight'
 import {renderTaskLists} from '../../askjooby/taskLists'
+import JoobyHealthChip from './JoobyHealthChip.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -219,6 +220,8 @@ function onFilesChosen(event: Event): void {
         </p>
       </div>
     </div>
+
+    <JoobyHealthChip :controller="props.controller"/>
 
     <div
       v-if="state.thinking"

@@ -34,6 +34,8 @@ using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health;
+using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Memory;
 using Jube.AskJooby.Observability;
@@ -415,7 +417,10 @@ namespace Jube.Service.AskJoobyConversation
                 settings.Int32("AskJoobyTurnSoftLimitPercent") / 100.0,
                 settings.Int32("AskJoobyLoopRepeatThreshold"),
                 settings.Flag("AskJoobySteerBeforeFirstSpawn"),
-                DriftOptionsFactory.From(settings));
+                DriftOptionsFactory.From(settings),
+                TurnHealthThresholdsFactory.From(settings),
+                settings.Int32("AskJoobyMaxSearchesPerTurn"),
+                MaxSpawnDepth);
 
         private int ValidationThinkingEffort => settings.Int32("AskJoobyValidationThinkingEffort");
 
@@ -1593,6 +1598,25 @@ namespace Jube.Service.AskJoobyConversation
                     break;
                 }
 
+                if (item.Kind == AgentStreamItemKind.Health)
+                {
+                    if (item.Health is { } liveHealth)
+                    {
+                        await PersistTurnHealthBestEffortAsync(
+                            int.Parse(runnable!.RunId, CultureInfo.InvariantCulture), liveHealth, governor, token)
+                            .ConfigureAwait(false);
+
+                        yield return new AskJoobyStreamItemDto
+                        {
+                            Kind = "Health",
+                            Health = AskJoobyTurnHealthMapper.ToDto(liveHealth, governor.PeakHealthLevel,
+                                governor.PeakHealthEffort)
+                        };
+                    }
+
+                    continue;
+                }
+
                 if (item.Kind == AgentStreamItemKind.Text)
                 {
                     replyBuilder.Append(item.Text);
@@ -1766,6 +1790,23 @@ namespace Jube.Service.AskJoobyConversation
                 .ConfigureAwait(false);
 
             await WriteHealthFlagsBestEffortAsync(rootRunId, stopReason, token).ConfigureAwait(false);
+
+            if (governor.HealthEnabled)
+            {
+                var announce = governor.TryTakeHealthChange(out var finalHealth);
+
+                await PersistTurnHealthBestEffortAsync(rootRunId, finalHealth, governor, token).ConfigureAwait(false);
+
+                if (announce)
+                {
+                    yield return new AskJoobyStreamItemDto
+                    {
+                        Kind = "Health",
+                        Health = AskJoobyTurnHealthMapper.ToDto(finalHealth, governor.PeakHealthLevel,
+                            governor.PeakHealthEffort)
+                    };
+                }
+            }
 
             var resumeStored = stopReason is { } endedEarly && endedEarly != TurnStopReason.Completed
                                                               && ResumeEnabled
@@ -2942,6 +2983,20 @@ namespace Jube.Service.AskJoobyConversation
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Warn($"AskJoobyConversation: could not record the wrap up event runId={rootRunId}", ex);
+            }
+        }
+
+        private async Task PersistTurnHealthBestEffortAsync(int rootRunId, TurnHealthReport report,
+            ITurnGovernor governor, CancellationToken token)
+        {
+            try
+            {
+                await runRepository.UpdateTurnHealthAsync(rootRunId, (byte)report.Level, (byte)report.Effort,
+                    (byte)governor.PeakHealthLevel, (byte)governor.PeakHealthEffort, token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"AskJoobyConversation: could not record the turn health runId={rootRunId}", ex);
             }
         }
 

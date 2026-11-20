@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>The most characters of evidence digest stored with a turn that ended early and handed to the turn that continues it. The digest is built by code from the record of the turn, not written by the model. Longer keeps more of what was found but is resent on the first model call of the continued turn.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Show turn health</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>When True each turn is graded On track, Watching or Off track, with an effort grade of Proportionate, Heavy or Extreme, shown beside the chat and on the runs monitor and available to Ask Jooby as a tool. It only informs: it never stops or steers a turn, which the drift mode alone decides.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Share of a limit at which a turn is Watching</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>When any turn limit, whether model calls, tool calls, searches, specialists, tokens or time, is used up to this percent, the turn is graded Watching.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Share of a limit at which a turn is Off track</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>When any turn limit is used up to this percent, the turn is graded Off track and the advice is to answer now with what has been found.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Documentation searches that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>How many documentation searches in one turn count as heavy effort. By default twice as many count as extreme. A question whose answer is already known needs at most one.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Tool calls that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>How many tool calls in one turn count as heavy effort. Raise it for tenants whose questions legitimately need long investigations.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Specialists that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>How many specialists sent out in one turn count as heavy effort. Most questions need none to three.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Wasted calls that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>How many tool calls that repeated an earlier call or brought nothing new count as heavy effort.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Calls after enough evidence that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>How many calls made after the turn already held enough evidence to answer count as heavy effort.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Tokens per piece of evidence that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>How many tokens spent for each piece of evidence found count as heavy effort. A piece of evidence is a tool result that brought something new.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Specialists beyond the plan that make a turn heavy</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>How many more specialists than the plan has steps for count as heavy effort. It applies only when the turn wrote a plan.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Multiple of a heavy threshold that makes a turn extreme</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>A turn is graded Extreme when any effort measure reaches this multiple of its heavy threshold, or when three measures are heavy at once.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Evidence items that are enough to answer</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>How many pieces of new evidence a turn needs before any further calls are counted as made after there was enough evidence.</value>
+    </data>
 </root>

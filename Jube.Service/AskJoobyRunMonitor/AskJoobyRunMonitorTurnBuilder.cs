@@ -12,6 +12,8 @@
  */
 
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health;
+using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Observability.Models;
 using Jube.Data.Poco;
 using Jube.Data.Query.AskJoobyRunMonitorListQuery;
@@ -121,8 +123,11 @@ namespace Jube.Service.AskJoobyRunMonitor
                 flags |= AskJoobyRunHealthFlag.OffAsk;
             }
 
+            var turnHealth = AskJoobyRunMonitorTurnHealth.Evaluate(root, runs, toolCalls, modelCalls, events, path,
+                flags, DateTime.UtcNow);
+
             return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags,
-                events);
+                events, turnHealth);
         }
 
         public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn, AskJoobyRunMonitorTurnFactsDto facts,
@@ -172,8 +177,26 @@ namespace Jube.Service.AskJoobyRunMonitor
                 OffPlan = turn.Path.OffPlan,
                 Health = Badges(turn.Flags),
                 SettingsStamp = root.SettingsStamp,
-                StopRequestedDate = root.StopRequestedDate
+                StopRequestedDate = root.StopRequestedDate,
+                HealthLevel = turn.TurnHealth.Level.ToString(),
+                HealthEffort = turn.TurnHealth.Effort.ToString(),
+                PeakHealthLevel = Peak(turn.TurnHealth.Level, root.PeakHealthLevelId).ToString(),
+                PeakHealthEffort = Peak(turn.TurnHealth.Effort, root.PeakHealthEffortId).ToString()
             };
+        }
+
+        public static TurnHealthLevel Peak(TurnHealthLevel computed, byte? stored)
+        {
+            return stored is { } id && Enum.IsDefined((TurnHealthLevel)id)
+                ? TurnHealthEvaluator.Peak(computed, (TurnHealthLevel)id)
+                : computed;
+        }
+
+        public static TurnEffortGrade Peak(TurnEffortGrade computed, byte? stored)
+        {
+            return stored is { } id && Enum.IsDefined((TurnEffortGrade)id)
+                ? TurnHealthEvaluator.Peak(computed, (TurnEffortGrade)id)
+                : computed;
         }
 
         public static List<string> Badges(AskJoobyRunHealthFlag flags)

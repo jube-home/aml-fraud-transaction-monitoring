@@ -12,6 +12,7 @@
  */
 
 import {useApi} from '../api/useApi'
+import type {EffortGrade, HealthLevel, TurnHealth} from './turnHealth'
 
 export const readRunsPermission = 89
 export const controlRunsPermission = 90
@@ -103,6 +104,10 @@ export interface RunRow {
   health: HealthFlag[]
   settingsStamp: string | null
   stopRequestedDate: string | null
+  healthLevel: HealthLevel
+  healthEffort: EffortGrade
+  peakHealthLevel: HealthLevel
+  peakHealthEffort: EffortGrade
 }
 
 export interface RunList {
@@ -246,6 +251,7 @@ export interface RunDetail {
   guardRejections: RunGuardRejection[]
   path: RunPath
   events: RunEvent[]
+  turnHealth: TurnHealth
 }
 
 export interface RunFilter {

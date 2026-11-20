@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>Największa liczba znaków streszczenia dowodów zapisywanego przy turze zakończonej wcześniej i przekazywanego turze, która ją kontynuuje. Streszczenie budowane jest przez kod z zapisu tury, a nie pisane przez model. Dłuższe zachowuje więcej ustaleń, ale jest wysyłane ponownie w pierwszym wywołaniu modelu kontynuowanej tury.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Pokazuj kondycję tury</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>Gdy True, każda tura jest oceniana jako Na właściwym torze, Pod obserwacją lub Poza torem, z oceną wysiłku Współmierny, Duży lub Skrajny, pokazywaną obok czatu i w monitorze uruchomień oraz dostępną dla Ask Jooby jako narzędzie. Tylko informuje: nigdy nie zatrzymuje ani nie koryguje tury, o czym decyduje wyłącznie tryb dryfu.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Udział limitu, od którego tura jest pod obserwacją</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>Gdy którykolwiek limit tury, czy to wywołań modelu, narzędzi, wyszukiwań, specjalistów, tokenów czy czasu, jest wykorzystany w tym procencie, tura jest oceniana jako Pod obserwacją.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Udział limitu, od którego tura jest poza torem</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>Gdy którykolwiek limit tury jest wykorzystany w tym procencie, tura jest oceniana jako Poza torem, a zalecenie brzmi: odpowiedz teraz na podstawie znalezionych danych.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Wyszukiwania w dokumentacji, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Ile wyszukiwań w dokumentacji w jednej turze to duży wysiłek. Domyślnie dwukrotność to wysiłek skrajny. Pytanie ze znaną odpowiedzią potrzebuje najwyżej jednego.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Wywołania narzędzi, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Ile wywołań narzędzi w jednej turze to duży wysiłek. Zwiększ dla najemców, których pytania zasadnie wymagają długich analiz.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Specjaliści, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Ilu specjalistów wysłanych w jednej turze to duży wysiłek. Większość pytań wymaga od zera do trzech.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Zmarnowane wywołania, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Ile wywołań narzędzi, które powtórzyły wcześniejsze lub nie wniosły nic nowego, to duży wysiłek.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Wywołania po zebraniu dowodów, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Ile wywołań wykonanych, gdy tura miała już dość dowodów do odpowiedzi, to duży wysiłek.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Tokeny na dowód, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Ile tokenów wydanych na jeden znaleziony dowód to duży wysiłek. Dowodem jest wynik narzędzia, który wniósł coś nowego.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Specjaliści ponad plan, od których tura jest duża</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>O ile więcej specjalistów niż kroków planu to duży wysiłek. Dotyczy tylko tury, która napisała plan.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Krotność progu dużego, od której tura jest skrajna</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>Tura jest oceniana jako Skrajna, gdy dowolna miara wysiłku osiąga tę krotność swojego progu dużego lub gdy trzy miary są jednocześnie duże.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Liczba dowodów wystarczająca do odpowiedzi</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Ile nowych dowodów musi zebrać tura, zanim kolejne wywołania będą liczone jako wykonane po zebraniu wystarczających dowodów.</value>
+    </data>
 </root>

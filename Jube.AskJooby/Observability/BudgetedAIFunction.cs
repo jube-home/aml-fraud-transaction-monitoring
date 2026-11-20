@@ -17,6 +17,7 @@ using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Tools.Delegation;
+using Jube.AskJooby.Tools.Health;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Observability
@@ -49,6 +50,11 @@ namespace Jube.AskJooby.Observability
                     + "caller what you have established so far, name the one thing you were about to do "
                     + "next, and ask whether you are on the right lines -- so that a yes is all it takes "
                     + "to carry on. Say plainly what is still outstanding.";
+            }
+
+            if (Name == CheckTurnHealthTool.ToolName)
+            {
+                return await inner.InvokeAsync(arguments, cancellationToken);
             }
 
             activity?.RecordToolCall();

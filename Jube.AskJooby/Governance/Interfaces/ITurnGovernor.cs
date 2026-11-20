@@ -14,6 +14,7 @@
 using Jube.AskJooby.Delegation.Models;
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health.Models;
 
 namespace Jube.AskJooby.Governance.Interfaces
 {
@@ -37,5 +38,11 @@ namespace Jube.AskJooby.Governance.Interfaces
         void RecordToolOutcome(string toolName, bool spawn, string? resultText, bool failed);
         Task<DriftVerdict> EvaluateDriftAsync();
         Task EmitAsync(DriftEventKind kind, string detailJson);
+        TurnHealthReport Health();
+        bool TryTakeHealthChange(out TurnHealthReport report);
+        TurnHealthLevel PeakHealthLevel { get; }
+        TurnEffortGrade PeakHealthEffort { get; }
+        bool HealthEnabled { get; }
+        void NoteDepth(int depth);
     }
 }

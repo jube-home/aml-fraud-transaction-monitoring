@@ -56,6 +56,8 @@ How a search stops returning passages that do not answer the question, how an an
 
 How a turn that has moved away from what was asked is noticed, reminded of the request and, only if you choose, ended, and how to move that from observing to enforcing safely, is in [Staying on trail](StayingOnTrail.html).
 
+How a turn is graded while it runs, for whether it is going the right way and whether its effort is in proportion to what it found, shown beside the chat, on the runs monitor and to Ask Jooby itself through a tool, is in [Turn health](TurnHealth.html).
+
 What each turn actually did, across every user and session, is seen under Administration, then Governance, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).
 
 ## Sandboxed R

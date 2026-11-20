@@ -74,6 +74,8 @@ On the [runs monitor](RunMonitor.html) a turn that the detector saw carries the 
 
 A second kind of event is recorded on every turn whatever the drift mode: a turn that is told once that it is close to a limit, which is the nudge to answer with what it has, now appears as an event naming the limit.
 
+The signals described here also feed the grade that the chat and the runs monitor show for every turn, whatever the mode, as described in [Turn health](TurnHealth.html). The grade only informs, so it does not depend on the mode and does not change what a turn does.
+
 ## Moving up the ladder
 
 The default is Observe, and it should stay there for as long as it takes to learn what the detector says about real use. Steer and Enforce change what a turn does, so each is a decision to be made on evidence, not on a hunch that the detector seems sensible.

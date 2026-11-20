@@ -126,5 +126,21 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("When someone asked for the turn to be stopped, in UTC, or null when nobody has.")]
         [Key(25)]
         public DateTime? StopRequestedDate { get; set; }
+
+        [Description("OnTrack, Watching or OffTrack: how well the turn is going, or went at its end.")]
+        [Key(26)]
+        public string HealthLevel { get; set; } = "OnTrack";
+
+        [Description("Proportionate, Heavy or Extreme: how proportionate the effort of the turn is, or was.")]
+        [Key(27)]
+        public string HealthEffort { get; set; } = "Proportionate";
+
+        [Description("The worst level the turn reached at any point while it ran.")]
+        [Key(28)]
+        public string PeakHealthLevel { get; set; } = "OnTrack";
+
+        [Description("The heaviest effort the turn reached at any point while it ran.")]
+        [Key(29)]
+        public string PeakHealthEffort { get; set; } = "Proportionate";
     }
 }

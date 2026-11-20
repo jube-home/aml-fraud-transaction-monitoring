@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>أكبر عدد من الأحرف لملخص الأدلة المخزَّن مع دور انتهى مبكرًا والمسلَّم إلى الدور الذي يتابعه. يبني الشيفرة الملخص من سجل الدور ولا يكتبه النموذج. الأطول يحفظ مزيدًا مما وُجد لكنه يُعاد إرساله في أول استدعاء نموذج للدور المتابَع.</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>إظهار صحة الدور</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>عند True يُقيَّم كل دور بأنه على المسار أو تحت المراقبة أو خارج المسار، مع درجة جهد متناسب أو ثقيل أو مفرط، تظهر بجانب المحادثة وفي مراقب التشغيلات وتتاح لـ Ask Jooby كأداة. هي للإعلام فقط: لا توقف دورًا ولا توجهه أبدًا، وهذا يقرره وضع الانحراف وحده.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>نسبة الحد التي يكون عندها الدور تحت المراقبة</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>عندما يُستهلك أي حد للدور، سواء استدعاءات النموذج أو الأدوات أو عمليات البحث أو المتخصصون أو الرموز أو الوقت، حتى هذه النسبة المئوية، يُقيَّم الدور بأنه تحت المراقبة.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>نسبة الحد التي يكون عندها الدور خارج المسار</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>عندما يُستهلك أي حد للدور حتى هذه النسبة المئوية، يُقيَّم الدور بأنه خارج المسار وتكون النصيحة أن يجيب الآن بما وُجد.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>عمليات بحث التوثيق التي تجعل الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>كم عملية بحث في التوثيق ضمن دور واحد تُعد جهدًا ثقيلًا. افتراضيًا يُعد ضعف ذلك مفرطًا. السؤال المعروف جوابه يحتاج إلى واحدة على الأكثر.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>استدعاءات الأدوات التي تجعل الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>كم استدعاء أداة ضمن دور واحد يُعد جهدًا ثقيلًا. ارفعه للمستأجرين الذين تحتاج أسئلتهم مشروعًا إلى تحقيقات طويلة.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>المتخصصون الذين يجعلون الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>كم متخصصًا يُرسل ضمن دور واحد يُعد جهدًا ثقيلًا. تحتاج معظم الأسئلة من صفر إلى ثلاثة.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>الاستدعاءات المهدرة التي تجعل الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>كم استدعاء أداة كرر استدعاءً سابقًا أو لم يأتِ بجديد يُعد جهدًا ثقيلًا.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>الاستدعاءات بعد كفاية الأدلة التي تجعل الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>كم استدعاءً أُجري بعد أن صار لدى الدور أدلة تكفي للإجابة يُعد جهدًا ثقيلًا.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>الرموز لكل دليل التي تجعل الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>كم رمزًا يُنفق على كل دليل يُعثر عليه يُعد جهدًا ثقيلًا. الدليل هو نتيجة أداة جاءت بجديد.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>المتخصصون الزائدون عن الخطة الذين يجعلون الدور ثقيلًا</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>كم متخصصًا أكثر من خطوات الخطة يُعد جهدًا ثقيلًا. ينطبق فقط إذا كتب الدور خطة.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>مضاعف الحد الثقيل الذي يجعل الدور مفرطًا</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>يُقيَّم الدور بأنه مفرط عندما يبلغ أي مقياس جهد هذا المضاعف من حده الثقيل، أو عندما تكون ثلاثة مقاييس ثقيلة معًا.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>عدد الأدلة الكافية للإجابة</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>كم دليلًا جديدًا يحتاجه الدور قبل أن تُحتسب الاستدعاءات التالية على أنها بعد كفاية الأدلة.</value>
+    </data>
 </root>

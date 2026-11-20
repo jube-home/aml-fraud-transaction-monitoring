@@ -281,6 +281,66 @@
     "planSkipped": "Hoppades över",
     "planReturned": "Rapporterat, ska kontrolleras"
   },
+  "turnHealth": {
+    "title": "Turens hälsa",
+    "chipLabel": "Turens hälsa: öppna detaljer",
+    "levels": {
+      "OnTrack": "På rätt spår",
+      "Watching": "Bevakas",
+      "OffTrack": "Utanför spåret"
+    },
+    "efforts": {
+      "Proportionate": "Proportionerlig insats",
+      "Heavy": "Tung insats",
+      "Extreme": "Extrem insats"
+    },
+    "advice": {
+      "Continue": "Fortsätt.",
+      "AnswerNow": "Svara nu med det som hittats.",
+      "Narrow": "Avgränsa frågan och sluta vidga sökningen.",
+      "StopDelegating": "Sluta skicka ut specialister och använd det de lämnat."
+    },
+    "quiet": "Inget att rapportera. Turen är på rätt spår och insatsen står i proportion.",
+    "peak": "Värst hittills: {level}, {effort}.",
+    "peakLevel": "Toppade vid {level}",
+    "metersTitle": "Hur mycket av varje gräns som är använd",
+    "meters": {
+      "ModelCalls": "Modellanrop",
+      "ToolCalls": "Verktygsanrop",
+      "RagSearches": "Dokumentationssökningar",
+      "Delegations": "Utskickade specialister",
+      "Depth": "Delegeringsdjup",
+      "Tokens": "Token",
+      "Elapsed": "Tid"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter} är på {percent} % av sin gräns ({value} av {limit}).",
+      "OffPlanSpawns": "En specialist skickades ut som planen inte bad om.",
+      "PlanStalled": "Planen har slutat röra sig.",
+      "NoNewEvidence": "Flera verktygsanrop i rad gav inget nytt.",
+      "NoPlan": "Arbetet har vuxit utan att en plan skrivits.",
+      "RetryLoop": "Samma verktyg anropades om och om igen med identiska argument.",
+      "FanOut": "En agent skickade ut många specialister.",
+      "Bounce": "Arbetet lämnades vidare och kom tillbaka till samma sorts agent.",
+      "GuardBlock": "Vakten blockerade samma sak flera gånger.",
+      "AnomalousFinish": "Ett modellanrop slutade på en tokengräns eller ett säkerhetsfilter.",
+      "OffAsk": "Det granskade svaret behandlade bara en del av begäran.",
+      "NotWhatIAsked": "Någon sa att svaret inte var det som efterfrågades.",
+      "DriftRecorded": "Turen registrerades som att den rört sig bort från begäran.",
+      "EndedOffTrack": "Turen avslutades eftersom den rörde sig bort från begäran.",
+      "EffortRagSearches": "{value} dokumentationssökningar, där {limit} redan är tungt.",
+      "EffortToolCalls": "{value} verktygsanrop, där {limit} redan är tungt.",
+      "EffortDelegations": "{value} specialister skickades ut, där {limit} redan är tungt.",
+      "EffortWastedCalls": "{value} anrop upprepade ett tidigare eller gav inget nytt.",
+      "EffortCallsAfterEvidence": "{value} anrop gjordes när underlaget redan räckte för att svara.",
+      "EffortTokensPerEvidence": "{value} token gick åt för varje funnet belägg.",
+      "EffortSpawnsOverPlan": "{value} fler specialister skickades ut än planen har steg för."
+    },
+    "observeOnly": "Detta informerar bara. Det stoppar eller styr inte turen.",
+    "steerLabel": "Vägledning till Jooby",
+    "steerPlaceholder": "Säg till Jooby vad den ska göra i stället",
+    "steer": "Styr"
+  },
   "notifications": {
     "label": "Aviseringar",
     "labelUnread": "inga aviseringar | en oläst avisering | {count} olästa aviseringar",
@@ -6073,7 +6133,8 @@
       "cost": "Kostnad",
       "plan": "Plan",
       "health": "Hälsa",
-      "work": "Agenter / verktyg"
+      "work": "Agenter / verktyg",
+      "turnHealth": "Turens hälsa"
     },
     "states": {
       "Live": "Pågår",

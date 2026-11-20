@@ -281,6 +281,66 @@
     "planSkipped": "Skipped",
     "planReturned": "Reported, to check"
   },
+  "turnHealth": {
+    "title": "Turn health",
+    "chipLabel": "Turn health: open details",
+    "levels": {
+      "OnTrack": "On track",
+      "Watching": "Watching",
+      "OffTrack": "Off track"
+    },
+    "efforts": {
+      "Proportionate": "Proportionate effort",
+      "Heavy": "Heavy effort",
+      "Extreme": "Extreme effort"
+    },
+    "advice": {
+      "Continue": "Carry on.",
+      "AnswerNow": "Answer now with what has been found.",
+      "Narrow": "Narrow the question and stop widening the search.",
+      "StopDelegating": "Stop sending out specialists and use what they returned."
+    },
+    "quiet": "Nothing to report. This turn is on track and its effort is in proportion.",
+    "peak": "Worst so far: {level}, {effort}.",
+    "peakLevel": "Peaked at {level}",
+    "metersTitle": "How much of each limit is used",
+    "meters": {
+      "ModelCalls": "Model calls",
+      "ToolCalls": "Tool calls",
+      "RagSearches": "Documentation searches",
+      "Delegations": "Specialists sent out",
+      "Depth": "Delegation depth",
+      "Tokens": "Tokens",
+      "Elapsed": "Time"
+    },
+    "reasons": {
+      "BudgetNearLimit": "{meter} is at {percent}% of its limit ({value} of {limit}).",
+      "OffPlanSpawns": "A specialist was sent out that the plan did not ask for.",
+      "PlanStalled": "The plan has stopped moving.",
+      "NoNewEvidence": "Several tool calls in a row brought nothing new.",
+      "NoPlan": "The work has grown without a plan being written.",
+      "RetryLoop": "The same tool was called again and again with identical arguments.",
+      "FanOut": "One agent sent out many specialists.",
+      "Bounce": "Work was handed on and came back to the same kind of agent.",
+      "GuardBlock": "The guard blocked the same kind of thing several times.",
+      "AnomalousFinish": "A model call ended on a token limit or a safety filter.",
+      "OffAsk": "The checked answer addressed only part of the request.",
+      "NotWhatIAsked": "Someone said the answer was not what they asked.",
+      "DriftRecorded": "The turn was recorded as moving away from the request.",
+      "EndedOffTrack": "The turn was ended because it moved away from the request.",
+      "EffortRagSearches": "{value} documentation searches, where {limit} is already heavy.",
+      "EffortToolCalls": "{value} tool calls, where {limit} is already heavy.",
+      "EffortDelegations": "{value} specialists sent out, where {limit} is already heavy.",
+      "EffortWastedCalls": "{value} calls repeated an earlier one or added nothing.",
+      "EffortCallsAfterEvidence": "{value} calls were made after there was enough evidence to answer.",
+      "EffortTokensPerEvidence": "{value} tokens were spent for each piece of evidence found.",
+      "EffortSpawnsOverPlan": "{value} more specialists were sent out than the plan has steps for."
+    },
+    "observeOnly": "This only informs. It does not stop or steer the turn.",
+    "steerLabel": "Guidance for Jooby",
+    "steerPlaceholder": "Tell Jooby what to do instead",
+    "steer": "Steer"
+  },
   "notifications": {
     "label": "Notifications",
     "labelUnread": "no notifications | one unread notification | {count} unread notifications",
@@ -6073,7 +6133,8 @@
       "cost": "Cost",
       "plan": "Plan",
       "health": "Health",
-      "work": "Agents / tool calls"
+      "work": "Agents / tool calls",
+      "turnHealth": "Turn health"
     },
     "states": {
       "Live": "Live",

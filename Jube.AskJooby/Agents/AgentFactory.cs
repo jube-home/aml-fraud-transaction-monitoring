@@ -28,6 +28,7 @@ using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Tools.Cache;
 using Jube.AskJooby.Tools.Delegation;
+using Jube.AskJooby.Tools.Health;
 using Jube.AskJooby.Tools.History.Interfaces;
 using Jube.AskJooby.Tools.Memory.Interfaces;
 using Jube.AskJooby.Tools.Rag.Interfaces;
@@ -126,6 +127,12 @@ namespace Jube.AskJooby.Agents
 
             toolDefinitions.Add(new AgentToolDefinition(
                 AIFunctionFactory.Create(systemContextTool.DescribeSystemContext), []));
+
+            if (context.Governor is { HealthEnabled: true } healthGovernor)
+            {
+                toolDefinitions.Add(new AgentToolDefinition(
+                    AIFunctionFactory.Create(new CheckTurnHealthTool(healthGovernor).CheckTurnHealth), []));
+            }
 
             loggedChatClient = new ToolCallAndResultGuardChatClient(
                 loggedChatClient, context.GuardRejectionLedger, context.IsLandlord, context.AgentGuardRules);

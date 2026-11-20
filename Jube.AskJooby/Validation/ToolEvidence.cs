@@ -19,7 +19,8 @@ namespace Jube.AskJooby.Validation
     {
         private static readonly HashSet<string> excludedToolNames = new(StringComparer.OrdinalIgnoreCase)
         {
-            "SearchRag", "AskClarifyingQuestion", "WritePlan", "SpawnAgent", "SpawnAgents", "HandBack", "Remember"
+            "SearchRag", "AskClarifyingQuestion", "WritePlan", "SpawnAgent", "SpawnAgents", "HandBack", "Remember",
+            "CheckTurnHealth"
         };
 
         public static string Compact(

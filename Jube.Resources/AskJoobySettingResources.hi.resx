@@ -732,4 +732,76 @@
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
         <value>समय से पहले समाप्त टर्न के साथ संग्रहीत और उसे जारी रखने वाले टर्न को दिए जाने वाले सबूत-सार के अधिकतम अक्षर। सार टर्न के रिकॉर्ड से कोड द्वारा बनाया जाता है, मॉडल द्वारा नहीं लिखा जाता। लंबा सार अधिक निष्कर्ष रखता है पर जारी रखे गए टर्न के पहले मॉडल कॉल में फिर से भेजा जाता है।</value>
     </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>टर्न की सेहत दिखाएँ</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>True होने पर हर टर्न को सही राह पर, निगरानी में या राह से बाहर के रूप में आँका जाता है, साथ में प्रयास का ग्रेड अनुपातिक, भारी या अत्यधिक, जो चैट के पास और रन मॉनिटर पर दिखता है और Ask Jooby को टूल के रूप में उपलब्ध है। यह केवल सूचित करता है: यह कभी टर्न को रोकता या मोड़ता नहीं, यह केवल ड्रिफ्ट मोड तय करता है।</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>सीमा का वह हिस्सा जहाँ टर्न निगरानी में आता है</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>जब टर्न की कोई भी सीमा, चाहे मॉडल कॉल, टूल कॉल, खोज, विशेषज्ञ, टोकन या समय, इस प्रतिशत तक उपयोग हो जाए, तो टर्न को निगरानी में आँका जाता है।</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>सीमा का वह हिस्सा जहाँ टर्न राह से बाहर होता है</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>जब टर्न की कोई भी सीमा इस प्रतिशत तक उपयोग हो जाए, तो टर्न को राह से बाहर आँका जाता है और सलाह होती है कि जो मिला है उसी से अभी उत्तर दें।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>दस्तावेज़ खोजें जो टर्न को भारी बनाती हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>एक टर्न में कितनी दस्तावेज़ खोजें भारी प्रयास गिनी जाती हैं। डिफ़ॉल्ट रूप से इसके दोगुने अत्यधिक गिने जाते हैं। जिस प्रश्न का उत्तर ज्ञात है उसे अधिकतम एक चाहिए।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>टूल कॉल जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>एक टर्न में कितने टूल कॉल भारी प्रयास गिने जाते हैं। उन टेनेंट के लिए बढ़ाएँ जिनके प्रश्नों को वैध रूप से लंबी जाँच चाहिए।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>विशेषज्ञ जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>एक टर्न में कितने विशेषज्ञ भेजे जाएँ तो वह भारी प्रयास गिना जाता है। अधिकांश प्रश्नों को शून्य से तीन चाहिए।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>व्यर्थ कॉल जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>कितने टूल कॉल, जिन्होंने पहले के कॉल को दोहराया या कुछ नया नहीं दिया, भारी प्रयास गिने जाते हैं।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>पर्याप्त प्रमाण के बाद के कॉल जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>टर्न के पास उत्तर देने भर प्रमाण होने के बाद किए गए कितने कॉल भारी प्रयास गिने जाते हैं।</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>प्रति प्रमाण टोकन जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>मिले प्रत्येक प्रमाण पर कितने टोकन खर्च हों तो वह भारी प्रयास गिना जाता है। प्रमाण वह टूल परिणाम है जिसने कुछ नया दिया।</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>योजना से अधिक विशेषज्ञ जो टर्न को भारी बनाते हैं</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>योजना के चरणों से कितने अधिक विशेषज्ञ भारी प्रयास गिने जाते हैं। यह केवल तब लागू होता है जब टर्न ने योजना लिखी हो।</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>भारी सीमा का गुणज जो टर्न को अत्यधिक बनाता है</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>टर्न को अत्यधिक आँका जाता है जब कोई प्रयास माप अपनी भारी सीमा के इस गुणज तक पहुँचे, या जब तीन माप एक साथ भारी हों।</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>उत्तर देने के लिए पर्याप्त प्रमाण की संख्या</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>टर्न को कितने नए प्रमाण चाहिए, उसके बाद के कॉल पर्याप्त प्रमाण के बाद किए गए गिने जाते हैं।</value>
+    </data>
 </root>

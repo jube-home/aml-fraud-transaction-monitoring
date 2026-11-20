@@ -61,6 +61,8 @@ namespace Jube.AskJooby.Governance
 
             await governor.EvaluateDriftAsync().ConfigureAwait(false);
 
+            await AnnounceHealthAsync().ConfigureAwait(false);
+
             var assessment = governor.Assess();
 
             if (assessment is { Level: TurnLevel.Hard, Reason: { } reason })
@@ -93,6 +95,17 @@ namespace Jube.AskJooby.Governance
             }
 
             return (messages, options);
+        }
+
+        private async Task AnnounceHealthAsync()
+        {
+            if (transcript is null || !governor.HealthEnabled || !governor.TryTakeHealthChange(out var report))
+            {
+                return;
+            }
+
+            await transcript.WriteAsync(new AgentStreamItem(AgentStreamItemKind.Health, report.Summary,
+                Health: report)).ConfigureAwait(false);
         }
 
         private async Task AnnounceAsync(string text)

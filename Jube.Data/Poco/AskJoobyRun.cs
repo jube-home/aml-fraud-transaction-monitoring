@@ -50,5 +50,9 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(21)] public string ResumePlanJson { get; set; }
         [Column] [Nullable] [Key(22)] public string ResumeDigest { get; set; }
         [Column] [Nullable] [Key(23)] public int? ResumeFromRunId { get; set; }
+        [Column] [Nullable] [Key(24)] public byte? HealthLevelId { get; set; }
+        [Column] [Nullable] [Key(25)] public byte? HealthEffortId { get; set; }
+        [Column] [Nullable] [Key(26)] public byte? PeakHealthLevelId { get; set; }
+        [Column] [Nullable] [Key(27)] public byte? PeakHealthEffortId { get; set; }
     }
 }

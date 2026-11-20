@@ -259,6 +259,11 @@ namespace Jube.AskJooby.Tools.Delegation
 
             childContext.Governor?.RecordSpawn(agentType, decision.Alignment, decision.Admitted);
 
+            if (decision.Admitted)
+            {
+                childContext.Governor?.NoteDepth(depth + 1);
+            }
+
             if (!decision.Admitted)
             {
                 await RecordRefusalAsync(decision, agentType, token).ConfigureAwait(false);
