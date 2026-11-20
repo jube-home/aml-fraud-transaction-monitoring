@@ -1123,6 +1123,18 @@ Collection: Database.
 | `ApiCallsAndWritesAreNeverServedFromTheStore`            | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
 | `ABadCookieIsIgnored`                                    | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
 
+### FirstLoadConventionTests
+
+`Jube.Test.Code.FirstLoadConventionTests` — 5 tests. Category: Unit.
+
+| Test                                                                       | Kind | Verifies                                                                                                                                                         |
+|----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheBuildIdentifierIsReadFromDiskOnceHoweverManyRequestsAskForIt`          | Fact | Reading the build identifier fifty times through one file provider looks the file up a single time, so the page shell never touches the disk to find its build.   |
+| `PublishingTheBuildToTheSharedStoreRunsOffTheStartupThread`                | Fact | The hosted service that copies the static files into the shared store hands the work to a background task and returns at once, so startup does not wait for it.   |
+| `TheBuildAssetMiddlewareDoesNoFileWorkOfItsOwnOnTheRequestPath`            | Fact | The middleware that serves an older build's files reads from the store only and contains no file system calls of its own.                                          |
+| `TheBrowserBundleStaysOneFileThatIsNotPreloadedChunkByChunk`               | Fact | The client build configuration keeps the single self contained bundle and turns off chunk preloading, so a browser never holds chunks from two different builds.   |
+| `TheTableAnalyserRunsOnceAfterTheMigrationsAndNeverFromARequestHandler`    | Fact | The only caller of the unanalysed table analyser in the application is the startup migration step, never an endpoint or middleware.                                |
+
 ## Svirfd
 
 Tests of the Svirfd IP intelligence client: the member catalogue, Directory and Remote hosts, drift, geo extensions,
