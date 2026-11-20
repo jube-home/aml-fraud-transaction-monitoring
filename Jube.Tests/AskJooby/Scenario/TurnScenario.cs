@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Routing;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Settings;
@@ -183,7 +184,7 @@ namespace Jube.Test.AskJooby.Scenario
             IReadOnlyDictionary<string, string> environment, string ask = DefaultAsk, int? tenantId = null,
             string? userName = null, IAskJoobySettings? resolver = null,
             IEmbeddingGenerator<string, Embedding<float>>? embedder = null, int? existingConversationId = null,
-            ExemplarEmbeddingCache? exemplarCache = null)
+            ExemplarEmbeddingCache? exemplarCache = null, bool withGuidanceExchange = true)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -204,7 +205,8 @@ namespace Jube.Test.AskJooby.Scenario
             var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), client, embedder,
                 connectionString: connectionString,
-                dynamicEnvironment: dynamicEnvironment, settings: settings);
+                dynamicEnvironment: dynamicEnvironment, settings: settings,
+                guidanceExchange: withGuidanceExchange ? new AgentGuidanceExchange() : null);
 
             service.ExemplarCache = exemplarCache ?? new ExemplarEmbeddingCache();
 

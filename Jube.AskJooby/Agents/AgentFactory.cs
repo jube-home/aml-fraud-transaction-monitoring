@@ -16,6 +16,7 @@ using Jube.AskJooby.Agents.Basic.Models;
 using Jube.AskJooby.Agents.Exceptions;
 using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.DataCache.Interfaces;
+using Jube.AskJooby.Drift;
 using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Guidance;
@@ -236,6 +237,13 @@ namespace Jube.AskJooby.Agents
                 tools = tools.Select(tool =>
                         (AIFunction)new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
                     .ToList();
+            }
+
+            if (context.Governor is not null)
+            {
+                var observed = context.Governor;
+
+                tools = tools.Select(tool => (AIFunction)new DriftObservingAiFunction(tool, observed)).ToList();
             }
 
             tools = tools.Select(tool => (AIFunction)new SurfacedFailureAiFunction(tool)).ToList();

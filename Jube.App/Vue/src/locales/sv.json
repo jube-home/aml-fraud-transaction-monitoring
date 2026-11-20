@@ -5910,6 +5910,7 @@
       "TurnLimits": "Turgränser",
       "Retrieval": "Sökning",
       "RoutingAndContext": "Dirigering och sammanhang",
+      "StayingOnTrail": "Hålla sig på spåret",
       "Validation": "Validering och förslag",
       "ModelBehaviour": "Modellens beteende",
       "RateLimits": "Hastighetsgränser",
@@ -6020,7 +6021,8 @@
       "Cancelled": "Avbruten",
       "Completed": "Slutförd",
       "UserStopped": "Stoppad på begäran",
-      "Abandoned": "Övergiven"
+      "Abandoned": "Övergiven",
+      "Drift": "Gled bort från begäran"
     },
     "stages": {
       "Pattern": "mönster",
@@ -6050,7 +6052,7 @@
       "FanOut": "En körning skickade ut fler än fem specialister: kontrollera om delegeringen skenat.",
       "Bounce": "Kontrollen kom tillbaka till samma agent två nivåer upp i stället för att gå framåt.",
       "OffPlan": "En specialist som planen inte nämnde skickades ut, eller en tidigare uppgift upprepades.",
-      "Drift": "Turen rörde sig bort från begäran. Reserverat: höjs av avdriftsdetektorn när den är byggd.",
+      "Drift": "Turen gled bort från begäran: specialister som planen inte nämnde, inga framsteg i planen, inget nytt lärt, eller ingen plan där en behövdes. I läge observera registreras detta bara; i läge styr och genomdriv fick turen också en påminnelse om begäran, och i läge genomdriv avslutades den om den inte kom tillbaka.",
       "WrapUp": "Turen avbröts av en gräns och svarade utifrån de belägg som samlats hittills.",
       "GuardBlock": "En vaktregel utlöstes tre gånger eller fler i samtalet medan turen pågick.",
       "EffortNoOutput": "En körning gjorde tre eller fler modellanrop och gav inget resultat.",
@@ -6148,7 +6150,27 @@
         "Timeout": "Sammanfattningen tog längre tid än de tillåtna {seconds} sekunderna, så konversationen lämnades som den var.",
         "Error": "Sammanfattningen kunde inte skrivas eller sparas, så konversationen lämnades som den var.",
         "EmptySummary": "Modellen gav ingen sammanfattning, så konversationen lämnades som den var."
-      }
+      },
+      "SoftSteer": "Fick veta att en gräns närmade sig",
+      "DriftDetected": "Gled bort från begäran",
+      "DriftSteer": "Påmind om begäran",
+      "driftSignals": {
+        "OffPlanSpawns": "en specialist som planen inte nämnde",
+        "PlanStalled": "planen rör sig inte",
+        "NoNewEvidence": "inget nytt lärt",
+        "NoPlan": "ingen plan skriven"
+      },
+      "driftNote": "Signaler: {signals}. {action}",
+      "driftActions": {
+        "Observed": "Bara registrerat.",
+        "Steer": "Turen påmindes om begäran.",
+        "Stop": "Turen avslutades och svarade utifrån det den hade."
+      },
+      "softSteerNote": "Nära: {reason}.",
+      "PlanWritten": "Plan skriven",
+      "PlanUpdated": "Plan uppdaterad",
+      "Anchored": "Begäran återupprepad",
+      "Refusal": "Nekad"
     },
     "control": {
       "stop": "Stoppa",

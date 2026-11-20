@@ -25,6 +25,7 @@ namespace Jube.Data.Query.AskJoobyRunMonitorListQuery
         public const byte ErrorStop = 13;
         public const byte CancelledStop = 14;
         public const byte UserStoppedStop = 15;
+        public const byte DriftStop = 16;
         public const byte AbandonedStop = 17;
 
         public static AskJoobyRunMonitorState Of(byte? statusId, byte? stopReasonId, DateTime? activityDate,

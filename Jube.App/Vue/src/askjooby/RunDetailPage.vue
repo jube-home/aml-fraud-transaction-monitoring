@@ -121,10 +121,35 @@ function shown(call: RunToolCall): RunToolCall {
 }
 
 function eventNote(event: RunEvent): string {
-  if (event.kind !== 'Compacted' && event.kind !== 'CompactionFailed') return ''
-
   try {
-    const detail = JSON.parse(event.detail ?? '{}') as {reason?: string; messages?: number; kept?: number; timeoutSeconds?: number}
+    const detail = JSON.parse(event.detail ?? '{}') as {
+      reason?: string
+      messages?: number
+      kept?: number
+      timeoutSeconds?: number
+      signals?: string[]
+      action?: string
+    }
+
+    if (event.kind === 'SoftSteer') {
+      return detail.reason
+        ? t('askJoobyRuns.events.softSteerNote', {reason: t(`askJoobyRuns.stopReasons.${detail.reason}`).toLowerCase()})
+        : ''
+    }
+
+    if (event.kind === 'DriftDetected') {
+      const signals = (detail.signals ?? []).map((signal) => t(`askJoobyRuns.events.driftSignals.${signal}`)).join(', ')
+
+      return t('askJoobyRuns.events.driftNote', {signals, action: t(`askJoobyRuns.events.driftActions.${detail.action ?? 'Observed'}`)})
+    }
+
+    if (event.kind === 'DriftSteer') {
+      const signals = (detail.signals ?? []).map((signal) => t(`askJoobyRuns.events.driftSignals.${signal}`)).join(', ')
+
+      return t('askJoobyRuns.events.driftNote', {signals, action: t('askJoobyRuns.events.driftActions.Steer')})
+    }
+
+    if (event.kind !== 'Compacted' && event.kind !== 'CompactionFailed') return ''
 
     return event.kind === 'Compacted'
       ? t('askJoobyRuns.events.compactedNote', {messages: detail.messages ?? 0, kept: detail.kept ?? 0})

@@ -660,4 +660,34 @@
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
         <value>The longest the model may take to write the summary of an old conversation. If it takes longer, or fails, the conversation is left as it was, the failure is logged, and a Summary failed event is recorded against the turn that triggered it, so it shows on the runs monitor instead of being skipped silently. The next turn tries again.</value>
     </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>What happens when a turn moves away from the request</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 off, 1 observe, 2 steer, 3 enforce. Observe only records that a turn moved away from the request, as events and a Drift badge on the runs monitor, and never changes what the turn does. Steer also sends the main agent one reminder of the request and the step it is on, and gives it a short window to get back on track. Enforce additionally ends a turn that was reminded and did not get back, answering from the evidence it has with the reason Drift. Move from observe to steer, and from steer to enforce, only once the recorded detections have been checked against turns that really did wander.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Off plan specialists that count as moving away</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>How many specialists the main agent may send out that the plan did not name, after the one it is held back from once, before the turn counts as having moved away from the plan. A repeat of an earlier task is not counted here. Raise it for tenants whose questions legitimately change shape part way through.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Model calls with no progress on the plan</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>When a plan exists, how many model calls may pass with no step changing status and no specialist sent out for a step before the turn counts as stalled. Ordinary turns that use a plan change a step every few calls, so a long run without one means the work is going round without reaching the next step.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Tool calls in a row that bring nothing new</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>How many tool calls in a row may return nothing new before the turn counts as having stopped learning. A call brings nothing new when it fails, when its result is identical to an earlier result in the turn, when a documentation search finds only Bites already given, or when the report came from a specialist the plan did not name.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Model calls allowed to recover after a reminder</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>After a reminder in steer or enforce mode, how many model calls the turn has to show it is back on track: a plan step changing status, a specialist sent out for a step, or something new learned. A turn that updates its plan with a stated reason is also treated as back on track. In enforce mode a turn that has not recovered by the end of the window is ended and answered from the evidence it has.</value>
+    </data>
 </root>

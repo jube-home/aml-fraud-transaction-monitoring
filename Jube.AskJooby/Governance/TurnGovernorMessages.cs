@@ -38,6 +38,7 @@ namespace Jube.AskJooby.Governance
                 TurnStopReason.HandBackCap => "work being handed back too many times",
                 TurnStopReason.Error => "an error part-way through",
                 TurnStopReason.UserStopped => "a request to stop",
+                TurnStopReason.Drift => "a point where the turn had moved away from the request and not come back",
                 TurnStopReason.Cancelled => "the turn being cancelled",
                 TurnStopReason.Abandoned => "the server running it going away",
                 _ => "a limit on this turn"
@@ -63,6 +64,15 @@ namespace Jube.AskJooby.Governance
                        + "already retrieved and been told in this conversation, say what is established, what "
                        + "you could not verify, and the one thing you would have done next. Keep it short, do "
                        + "not ask the user to wait and do not attempt to call a tool.";
+            }
+
+            if (reason == TurnStopReason.Drift)
+            {
+                return "This turn moved away from what was asked and did not come back, so no more tools are "
+                       + "available. Using only what you have already retrieved and been told in this "
+                       + "conversation, answer the original request as well as you can. Be explicit about what "
+                       + "is established, what you could not verify, and the one thing you would have done "
+                       + "next. Do not ask the user to wait and do not attempt to call a tool.";
             }
 
             return "This turn has reached " + Describe(reason) + ", so no more tools are available. Using "
@@ -92,6 +102,12 @@ namespace Jube.AskJooby.Governance
             {
                 return "Stopped on request. Answered from the evidence gathered so far. "
                        + "Ask Jooby to carry on if you want it taken further.";
+            }
+
+            if (reason == TurnStopReason.Drift)
+            {
+                return "Answered from the evidence gathered so far because the turn moved away from the request "
+                       + "and did not come back. Ask Jooby to carry on if you want it taken further.";
             }
 
             return "Answered from the evidence gathered so far because of " + Describe(reason) + ". "

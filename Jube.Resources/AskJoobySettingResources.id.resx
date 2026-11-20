@@ -660,4 +660,34 @@
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
         <value>Waktu terlama bagi model untuk menulis ringkasan percakapan lama. Jika lebih lama, atau gagal, percakapan dibiarkan seperti semula, kegagalan dicatat di log, dan peristiwa Ringkasan gagal direkam pada giliran yang memicunya, sehingga tampil di monitor eksekusi alih-alih dilewati diam-diam. Giliran berikutnya mencoba lagi.</value>
     </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Apa yang terjadi saat sebuah giliran menjauh dari permintaan</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 mati, 1 amati, 2 arahkan, 3 paksakan. Amati hanya mencatat bahwa sebuah giliran menjauh dari permintaan, sebagai peristiwa dan lencana Drift pada monitor eksekusi, dan tidak pernah mengubah apa yang dilakukan giliran itu. Arahkan juga mengirim satu pengingat kepada agen utama tentang permintaan dan langkah yang sedang dijalani, dan memberinya jendela singkat untuk kembali ke jalur. Paksakan juga mengakhiri giliran yang sudah diingatkan tetapi tidak kembali, dengan menjawab dari bukti yang terkumpul dan alasan Drift. Pindah dari amati ke arahkan, dan dari arahkan ke paksakan, hanya setelah deteksi yang tercatat dibandingkan dengan giliran yang benar-benar tersesat.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Spesialis di luar rencana yang dihitung sebagai menjauh</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis di luar rencana yang boleh dikirim agen utama, setelah satu yang ditahan sekali, sebelum giliran dianggap menjauh dari rencana. Pengulangan tugas sebelumnya tidak dihitung di sini. Naikkan untuk penyewa yang pertanyaannya wajar berubah bentuk di tengah jalan.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Panggilan model tanpa kemajuan pada rencana</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>Saat rencana ada, berapa panggilan model yang boleh berlalu tanpa langkah yang berubah status dan tanpa spesialis dikirim untuk sebuah langkah sebelum giliran dianggap macet. Giliran biasa yang memakai rencana mengubah satu langkah setiap beberapa panggilan, jadi rangkaian panjang tanpa perubahan berarti pekerjaan berputar-putar tanpa mencapai langkah berikutnya.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Panggilan alat berturut-turut yang tidak membawa hal baru</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Berapa panggilan alat berturut-turut yang boleh tidak membawa hal baru sebelum giliran dianggap berhenti belajar. Sebuah panggilan tidak membawa hal baru bila gagal, bila hasilnya identik dengan hasil sebelumnya dalam giliran, bila pencarian dokumentasi hanya menemukan potongan yang sudah diberikan, atau bila laporan berasal dari spesialis yang tidak disebut rencana.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Panggilan model untuk pulih setelah pengingat</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Setelah pengingat pada mode arahkan atau paksakan, berapa panggilan model yang dimiliki giliran untuk menunjukkan bahwa ia kembali ke jalur: langkah rencana yang berubah status, spesialis yang dikirim untuk sebuah langkah, atau sesuatu yang baru diketahui. Giliran yang memperbarui rencananya dengan alasan yang dinyatakan juga dianggap kembali ke jalur. Pada mode paksakan, giliran yang belum pulih di akhir jendela diakhiri dan menjawab dari bukti yang terkumpul.</value>
+    </data>
 </root>

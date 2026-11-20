@@ -91,6 +91,13 @@ namespace Jube.Service.AskJoobyRunMonitor
                 flags |= AskJoobyRunHealthFlag.WrapUp;
             }
 
+            if (events.Any(a => a.KindId is (short)AskJoobyTurnEventKind.DriftDetected
+                    or (short)AskJoobyTurnEventKind.DriftSteer)
+                || root.StopReasonId == AskJoobyRunMonitorStates.DriftStop)
+            {
+                flags |= AskJoobyRunHealthFlag.Drift;
+            }
+
             if (events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserSteer))
             {
                 flags |= AskJoobyRunHealthFlag.Steered;

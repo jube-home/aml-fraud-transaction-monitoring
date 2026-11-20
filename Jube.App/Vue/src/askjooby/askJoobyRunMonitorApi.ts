@@ -43,6 +43,7 @@ export const filterableHealthFlags: HealthFlag[] = [
   'FanOut',
   'Bounce',
   'OffPlan',
+  'Drift',
   'WrapUp',
   'GuardBlock',
   'EffortNoOutput',
@@ -65,6 +66,7 @@ export const stopReasons = [
   'Error',
   'Cancelled',
   'UserStopped',
+  'Drift',
   'Abandoned',
 ] as const
 
@@ -216,7 +218,7 @@ export interface RunPath {
 
 export interface RunEvent {
   id: number
-  kind: 'UserStop' | 'UserSteer' | 'WrapUp' | 'Compacted' | 'CompactionFailed'
+  kind: 'UserStop' | 'UserSteer' | 'WrapUp' | 'Compacted' | 'CompactionFailed' | 'SoftSteer' | 'DriftDetected' | 'DriftSteer' | 'PlanWritten' | 'PlanUpdated' | 'Anchored' | 'Refusal'
   detail: string | null
   createdUser: string | null
   createdDate: string | null

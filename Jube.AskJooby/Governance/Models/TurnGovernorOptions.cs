@@ -16,6 +16,8 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using Jube.AskJooby.Drift.Models;
+
 namespace Jube.AskJooby.Governance.Models
 {
     public sealed record TurnGovernorOptions(
@@ -27,7 +29,8 @@ namespace Jube.AskJooby.Governance.Models
         int MaxHandBacks = 6,
         double SoftFraction = 0.7,
         int LoopRepeatThreshold = 3,
-        bool SteerBeforeFirstSpawnWhenRetrieved = true)
+        bool SteerBeforeFirstSpawnWhenRetrieved = true,
+        DriftOptions? Drift = null)
     {
         public static readonly TurnGovernorOptions Default = new();
     }

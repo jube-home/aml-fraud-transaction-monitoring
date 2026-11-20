@@ -23,6 +23,7 @@ namespace Jube.AskJooby.Settings.Models
         Tools = 6,
         ChatAudit = 7,
         Infrastructure = 8,
-        RoutingAndContext = 9
+        RoutingAndContext = 9,
+        StayingOnTrail = 10
     }
 }

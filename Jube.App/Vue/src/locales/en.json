@@ -5910,6 +5910,7 @@
       "TurnLimits": "Turn limits",
       "Retrieval": "Retrieval",
       "RoutingAndContext": "Routing and context",
+      "StayingOnTrail": "Staying on trail",
       "Validation": "Validation and suggestions",
       "ModelBehaviour": "Model behaviour",
       "RateLimits": "Rate limits",
@@ -6020,7 +6021,8 @@
       "Cancelled": "Cancelled",
       "Completed": "Completed",
       "UserStopped": "Stopped by request",
-      "Abandoned": "Abandoned"
+      "Abandoned": "Abandoned",
+      "Drift": "Moved away from the request"
     },
     "stages": {
       "Pattern": "pattern",
@@ -6050,7 +6052,7 @@
       "FanOut": "One run sent out more than five specialists: check for runaway delegation.",
       "Bounce": "Control came back to the same agent it started with, two levels up, instead of moving forward.",
       "OffPlan": "A specialist was sent out that the plan did not name, or an earlier task was repeated.",
-      "Drift": "The turn moved away from the request. Reserved: raised by the drift detector once it is built.",
+      "Drift": "The turn moved away from the request: specialists the plan did not name, no progress on the plan, nothing new learned, or no plan where one was due. In observe mode this is only recorded; in steer and enforce mode the turn was also reminded of the request, and in enforce mode it was ended if it did not recover.",
       "WrapUp": "The turn was cut short by a limit and answered from the evidence gathered so far.",
       "GuardBlock": "One guard rule fired three or more times on the conversation while the turn ran.",
       "EffortNoOutput": "A run made three or more model calls and produced no result.",
@@ -6148,7 +6150,27 @@
         "Timeout": "The summary took longer than the {seconds} seconds allowed, so the conversation was left as it was.",
         "Error": "The summary could not be written or saved, so the conversation was left as it was.",
         "EmptySummary": "The model returned no summary, so the conversation was left as it was."
-      }
+      },
+      "SoftSteer": "Told it was nearing a limit",
+      "DriftDetected": "Moved away from the request",
+      "DriftSteer": "Reminded of the request",
+      "driftSignals": {
+        "OffPlanSpawns": "a specialist the plan did not name",
+        "PlanStalled": "the plan not moving",
+        "NoNewEvidence": "nothing new learned",
+        "NoPlan": "no plan written"
+      },
+      "driftNote": "Signals: {signals}. {action}",
+      "driftActions": {
+        "Observed": "Recorded only.",
+        "Steer": "The turn was reminded of the request.",
+        "Stop": "The turn was ended and answered from the evidence it had."
+      },
+      "softSteerNote": "Close to: {reason}.",
+      "PlanWritten": "Plan written",
+      "PlanUpdated": "Plan updated",
+      "Anchored": "Request restated",
+      "Refusal": "Refused"
     },
     "control": {
       "stop": "Stop",

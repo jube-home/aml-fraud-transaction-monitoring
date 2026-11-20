@@ -5910,6 +5910,7 @@
       "TurnLimits": "Limites de tour",
       "Retrieval": "Recherche documentaire",
       "RoutingAndContext": "Acheminement et contexte",
+      "StayingOnTrail": "Rester sur la bonne voie",
       "Validation": "Validation et suggestions",
       "ModelBehaviour": "Comportement du modèle",
       "RateLimits": "Limites de débit",
@@ -6020,7 +6021,8 @@
       "Cancelled": "Annulé",
       "Completed": "Terminé",
       "UserStopped": "Arrêté sur demande",
-      "Abandoned": "Abandonné"
+      "Abandoned": "Abandonné",
+      "Drift": "Éloigné de la demande"
     },
     "stages": {
       "Pattern": "motif",
@@ -6050,7 +6052,7 @@
       "FanOut": "Une exécution a envoyé plus de cinq spécialistes : vérifiez une délégation incontrôlée.",
       "Bounce": "Le contrôle est revenu au même agent de départ, deux niveaux plus haut, au lieu d'avancer.",
       "OffPlan": "Un spécialiste non prévu par le plan a été envoyé, ou une tâche précédente a été répétée.",
-      "Drift": "Le tour s'est éloigné de la demande. Réservé : levé par le détecteur de dérive quand il sera construit.",
+      "Drift": "Le tour s'est éloigné de la demande : spécialistes que le plan ne nommait pas, aucun progrès sur le plan, rien de nouveau appris, ou pas de plan alors qu'il en fallait un. En mode observer, cela est seulement enregistré ; en mode réorienter et imposer, le tour a aussi reçu un rappel de la demande, et en mode imposer il a été terminé s'il ne s'est pas rétabli.",
       "WrapUp": "Le tour a été interrompu par une limite et a répondu d'après les éléments réunis jusque-là.",
       "GuardBlock": "Une règle de garde s'est déclenchée trois fois ou plus sur la conversation pendant le tour.",
       "EffortNoOutput": "Une exécution a fait trois appels de modèle ou plus sans produire de résultat.",
@@ -6148,7 +6150,27 @@
         "Timeout": "Le résumé a dépassé les {seconds} secondes accordées, la conversation est donc restée telle quelle.",
         "Error": "Le résumé n'a pas pu être écrit ou enregistré, la conversation est donc restée telle quelle.",
         "EmptySummary": "Le modèle n'a renvoyé aucun résumé, la conversation est donc restée telle quelle."
-      }
+      },
+      "SoftSteer": "Prévenu qu'il approchait d'une limite",
+      "DriftDetected": "S'est éloigné de la demande",
+      "DriftSteer": "Rappel de la demande",
+      "driftSignals": {
+        "OffPlanSpawns": "un spécialiste que le plan ne nommait pas",
+        "PlanStalled": "le plan n'avance pas",
+        "NoNewEvidence": "rien de nouveau appris",
+        "NoPlan": "aucun plan écrit"
+      },
+      "driftNote": "Signaux : {signals}. {action}",
+      "driftActions": {
+        "Observed": "Enregistré seulement.",
+        "Steer": "Le tour a reçu un rappel de la demande.",
+        "Stop": "Le tour a été terminé et a répondu avec les éléments réunis."
+      },
+      "softSteerNote": "Proche de : {reason}.",
+      "PlanWritten": "Plan écrit",
+      "PlanUpdated": "Plan mis à jour",
+      "Anchored": "Demande rappelée",
+      "Refusal": "Refusé"
     },
     "control": {
       "stop": "Arrêter",

@@ -30,6 +30,7 @@ namespace Jube.AskJooby.Governance.Models
         Error = 13,
         Cancelled = 14,
         UserStopped = 15,
+        Drift = 16,
         Abandoned = 17
     }
 }

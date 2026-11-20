@@ -5910,6 +5910,7 @@
       "TurnLimits": "Batas giliran",
       "Retrieval": "Pencarian",
       "RoutingAndContext": "Pengarahan dan konteks",
+      "StayingOnTrail": "Tetap di jalur",
       "Validation": "Validasi dan saran",
       "ModelBehaviour": "Perilaku model",
       "RateLimits": "Batas laju",
@@ -6020,7 +6021,8 @@
       "Cancelled": "Dibatalkan",
       "Completed": "Selesai",
       "UserStopped": "Dihentikan atas permintaan",
-      "Abandoned": "Ditinggalkan"
+      "Abandoned": "Ditinggalkan",
+      "Drift": "Menjauh dari permintaan"
     },
     "stages": {
       "Pattern": "pola",
@@ -6050,7 +6052,7 @@
       "FanOut": "Satu eksekusi mengirim lebih dari lima spesialis: periksa delegasi yang tak terkendali.",
       "Bounce": "Kendali kembali ke agen yang sama dua tingkat di atas, alih-alih maju.",
       "OffPlan": "Spesialis yang tidak disebut rencana dikirim, atau tugas sebelumnya diulang.",
-      "Drift": "Giliran menjauh dari permintaan. Dicadangkan: akan dimunculkan pendeteksi penyimpangan setelah dibangun.",
+      "Drift": "Giliran menjauh dari permintaan: spesialis yang tidak disebut rencana, tidak ada kemajuan pada rencana, tidak ada hal baru yang dipelajari, atau tidak ada rencana padahal seharusnya ada. Pada mode amati ini hanya dicatat; pada mode arahkan dan paksakan giliran juga diingatkan tentang permintaan, dan pada mode paksakan giliran diakhiri jika tidak pulih.",
       "WrapUp": "Giliran dipotong oleh batas dan dijawab dari bukti yang terkumpul sejauh ini.",
       "GuardBlock": "Satu aturan penjaga aktif tiga kali atau lebih pada percakapan selama giliran berjalan.",
       "EffortNoOutput": "Satu eksekusi melakukan tiga panggilan model atau lebih tanpa menghasilkan hasil.",
@@ -6148,7 +6150,27 @@
         "Timeout": "Ringkasan memakan waktu lebih dari {seconds} detik yang diizinkan, sehingga percakapan dibiarkan seperti semula.",
         "Error": "Ringkasan tidak dapat ditulis atau disimpan, sehingga percakapan dibiarkan seperti semula.",
         "EmptySummary": "Model tidak mengembalikan ringkasan, sehingga percakapan dibiarkan seperti semula."
-      }
+      },
+      "SoftSteer": "Diberi tahu mendekati batas",
+      "DriftDetected": "Menjauh dari permintaan",
+      "DriftSteer": "Diingatkan tentang permintaan",
+      "driftSignals": {
+        "OffPlanSpawns": "spesialis yang tidak disebut rencana",
+        "PlanStalled": "rencana tidak bergerak",
+        "NoNewEvidence": "tidak ada hal baru yang dipelajari",
+        "NoPlan": "tidak ada rencana yang ditulis"
+      },
+      "driftNote": "Sinyal: {signals}. {action}",
+      "driftActions": {
+        "Observed": "Hanya dicatat.",
+        "Steer": "Giliran diingatkan tentang permintaan.",
+        "Stop": "Giliran diakhiri dan menjawab dari bukti yang ada."
+      },
+      "softSteerNote": "Dekat dengan: {reason}.",
+      "PlanWritten": "Rencana ditulis",
+      "PlanUpdated": "Rencana diperbarui",
+      "Anchored": "Permintaan diulang",
+      "Refusal": "Ditolak"
     },
     "control": {
       "stop": "Hentikan",

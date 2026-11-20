@@ -660,4 +660,34 @@
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
         <value>Le temps maximal dont le modèle dispose pour écrire le résumé d'une ancienne conversation. S'il est dépassé, ou en cas d'échec, la conversation reste telle quelle, l'échec est journalisé et un événement Résumé en échec est enregistré sur le tour qui l'a déclenché, de sorte qu'il apparaît dans le moniteur d'exécutions au lieu d'être ignoré en silence. Le tour suivant réessaie.</value>
     </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Ce qui se passe quand un tour s'éloigne de la demande</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 désactivé, 1 observer, 2 réorienter, 3 imposer. Observer enregistre seulement qu'un tour s'est éloigné de la demande, sous forme d'événements et d'un badge Dérive dans le moniteur des exécutions, sans jamais changer ce que fait le tour. Réorienter envoie en plus à l'agent principal un seul rappel de la demande et de l'étape en cours, et lui laisse une courte fenêtre pour revenir sur la bonne voie. Imposer termine en plus un tour qui a reçu le rappel sans revenir, en répondant avec les éléments réunis et le motif Dérive. Ne passez d'observer à réorienter, puis de réorienter à imposer, qu'après avoir comparé les détections enregistrées à des tours qui se sont vraiment égarés.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Spécialistes hors plan qui comptent comme un éloignement</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Nombre de spécialistes que l'agent principal peut envoyer sans que le plan les nomme, après celui qui est retenu une première fois, avant que le tour ne soit considéré comme éloigné du plan. La répétition d'une tâche antérieure n'est pas comptée ici. Augmentez-le pour les locataires dont les questions changent légitimement de forme en cours de route.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Appels au modèle sans progrès sur le plan</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>Quand un plan existe, nombre d'appels au modèle pouvant s'écouler sans qu'aucune étape ne change d'état et sans qu'un spécialiste soit envoyé pour une étape avant que le tour soit considéré comme bloqué. Les tours ordinaires qui utilisent un plan changent une étape tous les quelques appels ; une longue série sans changement signifie que le travail tourne en rond sans atteindre l'étape suivante.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Appels d'outils d'affilée qui n'apportent rien de nouveau</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Nombre d'appels d'outils d'affilée pouvant ne rien rapporter de nouveau avant que le tour soit considéré comme ayant cessé d'apprendre. Un appel n'apporte rien de nouveau quand il échoue, quand son résultat est identique à un résultat antérieur du tour, quand une recherche documentaire ne trouve que des extraits déjà donnés, ou quand le rapport vient d'un spécialiste que le plan ne nommait pas.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Appels au modèle pour se rétablir après un rappel</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Après un rappel en mode réorienter ou imposer, nombre d'appels au modèle dont le tour dispose pour montrer qu'il est revenu sur la bonne voie : une étape du plan qui change d'état, un spécialiste envoyé pour une étape, ou quelque chose de nouveau appris. Un tour qui met son plan à jour avec une raison indiquée est aussi considéré comme revenu sur la bonne voie. En mode imposer, un tour qui ne s'est pas rétabli à la fin de la fenêtre est terminé et répond avec les éléments réunis.</value>
+    </data>
 </root>

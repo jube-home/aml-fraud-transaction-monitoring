@@ -257,6 +257,8 @@ namespace Jube.AskJooby.Tools.Delegation
 
             var decision = policy.Admit(childContext.ParentRunId ?? string.Empty, depth, agentType, task, plan);
 
+            childContext.Governor?.RecordSpawn(agentType, decision.Alignment, decision.Admitted);
+
             if (!decision.Admitted)
             {
                 await RecordRefusalAsync(decision, agentType, token).ConfigureAwait(false);

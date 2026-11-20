@@ -12,8 +12,10 @@
  */
 
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Threading.Channels;
 using Jube.AskJooby.Agents.Models;
+using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
 using Microsoft.Extensions.AI;
@@ -57,6 +59,8 @@ namespace Jube.AskJooby.Governance
         {
             governor.RecordModelCall();
 
+            await governor.EvaluateDriftAsync().ConfigureAwait(false);
+
             var assessment = governor.Assess();
 
             if (assessment is { Level: TurnLevel.Hard, Reason: { } reason })
@@ -79,6 +83,11 @@ namespace Jube.AskJooby.Governance
             if (governor.TryClaimSoftSteer(out var steer))
             {
                 await AnnounceAsync("Nudged to answer with what it has.").ConfigureAwait(false);
+
+                await governor.EmitAsync(DriftEventKind.SoftSteer, JsonSerializer.Serialize(new
+                {
+                    reason = governor.LastSoftReason?.ToString()
+                })).ConfigureAwait(false);
 
                 return (messages.Append(new ChatMessage(ChatRole.User, steer)), options);
             }

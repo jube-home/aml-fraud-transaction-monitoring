@@ -660,4 +660,34 @@
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
         <value>Najdłuższy czas, jaki model ma na napisanie streszczenia starej rozmowy. Jeśli trwa dłużej lub się nie uda, rozmowa zostaje jak była, błąd jest zapisywany w dzienniku, a przy turze, która to wywołała, zapisywane jest zdarzenie Streszczenie nie powiodło się, więc widać je w monitorze uruchomień zamiast po cichu je pomijać. Następna tura próbuje ponownie.</value>
     </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Co się dzieje, gdy tura odchodzi od prośby</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 wyłączone, 1 obserwuj, 2 koryguj, 3 wymuszaj. Obserwowanie tylko zapisuje, że tura odeszła od prośby, jako zdarzenia i plakietkę Dryf w monitorze uruchomień, i nigdy nie zmienia tego, co tura robi. Korygowanie dodatkowo wysyła głównemu agentowi jedno przypomnienie o prośbie i o kroku, na którym jest, i daje mu krótkie okno na powrót na właściwe tory. Wymuszanie dodatkowo kończy turę, która dostała przypomnienie i nie wróciła, odpowiadając na podstawie zebranych dowodów z powodem Dryf. Przechodź z obserwowania do korygowania, a z korygowania do wymuszania, dopiero gdy zapisane wykrycia zostaną porównane z turami, które rzeczywiście zbłądziły.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Specjaliści spoza planu, którzy liczą się jako odejście</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Ilu specjalistów główny agent może wysłać, choć plan ich nie wymienia, po tym, który jest raz wstrzymywany, zanim tura zostanie uznana za odchodzącą od planu. Powtórzenie wcześniejszego zadania nie jest tu liczone. Zwiększ tę wartość dla najemców, których pytania zasadnie zmieniają kształt w trakcie.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Wywołania modelu bez postępu w planie</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>Gdy istnieje plan, ile wywołań modelu może upłynąć bez zmiany stanu żadnego kroku i bez wysłania specjalisty do kroku, zanim tura zostanie uznana za zablokowaną. Zwykłe tury z planem zmieniają krok co kilka wywołań, więc długa seria bez zmiany oznacza, że praca kręci się w kółko i nie dociera do następnego kroku.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Kolejne wywołania narzędzi, które nie wnoszą nic nowego</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Ile wywołań narzędzi z rzędu może nie wnieść nic nowego, zanim tura zostanie uznana za taką, która przestała się uczyć. Wywołanie nie wnosi nic nowego, gdy się nie powiedzie, gdy jego wynik jest identyczny z wcześniejszym wynikiem w turze, gdy wyszukiwanie w dokumentacji znajduje tylko fragmenty już podane albo gdy raport pochodzi od specjalisty, którego plan nie wymieniał.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Wywołania modelu na powrót po przypomnieniu</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Po przypomnieniu w trybie koryguj lub wymuszaj, ile wywołań modelu ma tura, by pokazać, że wróciła na właściwe tory: zmiana stanu kroku planu, wysłanie specjalisty do kroku albo dowiedzenie się czegoś nowego. Za powrót uznaje się też aktualizację planu z podanym powodem. W trybie wymuszaj tura, która nie wróciła do końca okna, jest kończona i odpowiada na podstawie zebranych dowodów.</value>
+    </data>
 </root>

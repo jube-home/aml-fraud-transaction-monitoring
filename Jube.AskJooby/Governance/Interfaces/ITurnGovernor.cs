@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.AskJooby.Delegation.Models;
+using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance.Models;
 
 namespace Jube.AskJooby.Governance.Interfaces
@@ -28,5 +30,12 @@ namespace Jube.AskJooby.Governance.Interfaces
         bool TryClaimSoftSteer(out string message);
         bool TryClaimRetrievalSteer(bool retrievedAnything, int agentsSpawned);
         void ForceStop(TurnStopReason reason);
+        TurnStopReason? LastSoftReason { get; }
+        void AttachSink(TurnEventSink sink);
+        void ExemptFromDrift();
+        void RecordSpawn(string agentType, SpawnAlignment alignment, bool admitted);
+        void RecordToolOutcome(string toolName, bool spawn, string? resultText, bool failed);
+        Task<DriftVerdict> EvaluateDriftAsync();
+        Task EmitAsync(DriftEventKind kind, string detailJson);
     }
 }

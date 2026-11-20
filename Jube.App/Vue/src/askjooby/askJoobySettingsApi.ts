@@ -21,6 +21,7 @@ export const settingCategories = [
   'TurnLimits',
   'Retrieval',
   'RoutingAndContext',
+  'StayingOnTrail',
   'Validation',
   'ModelBehaviour',
   'RateLimits',

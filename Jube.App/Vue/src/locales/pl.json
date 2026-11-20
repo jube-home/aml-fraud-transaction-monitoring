@@ -5910,6 +5910,7 @@
       "TurnLimits": "Limity tury",
       "Retrieval": "Wyszukiwanie",
       "RoutingAndContext": "Kierowanie i kontekst",
+      "StayingOnTrail": "Trzymanie się celu",
       "Validation": "Walidacja i podpowiedzi",
       "ModelBehaviour": "Zachowanie modelu",
       "RateLimits": "Limity częstotliwości",
@@ -6020,7 +6021,8 @@
       "Cancelled": "Anulowana",
       "Completed": "Zakończona",
       "UserStopped": "Zatrzymano na żądanie",
-      "Abandoned": "Porzucona"
+      "Abandoned": "Porzucona",
+      "Drift": "Odszedł od prośby"
     },
     "stages": {
       "Pattern": "wzorzec",
@@ -6050,7 +6052,7 @@
       "FanOut": "Jeden przebieg wysłał więcej niż pięciu specjalistów: sprawdź, czy delegowanie nie wymknęło się spod kontroli.",
       "Bounce": "Sterowanie wróciło do tego samego agenta dwa poziomy wyżej zamiast iść naprzód.",
       "OffPlan": "Wysłano specjalistę, którego plan nie wymieniał, albo powtórzono wcześniejsze zadanie.",
-      "Drift": "Tura oddaliła się od prośby. Zarezerwowane: zgłosi to detektor dryfu po jego zbudowaniu.",
+      "Drift": "Tura odeszła od prośby: specjaliści, których plan nie wymieniał, brak postępu w planie, nic nowego się nie dowiedziano albo brak planu tam, gdzie był potrzebny. W trybie obserwuj jest to tylko zapisywane; w trybie koryguj i wymuszaj tura dostała też przypomnienie o prośbie, a w trybie wymuszaj została zakończona, jeśli nie wróciła na tory.",
       "WrapUp": "Tura została przerwana przez limit i odpowiedziała na podstawie zebranych dotąd dowodów.",
       "GuardBlock": "Jedna reguła straży zadziałała trzy lub więcej razy w rozmowie podczas tury.",
       "EffortNoOutput": "Jeden przebieg wykonał trzy lub więcej wywołań modelu i nie dał wyniku.",
@@ -6148,7 +6150,27 @@
         "Timeout": "Streszczenie trwało dłużej niż dozwolone {seconds} s, więc rozmowa została bez zmian.",
         "Error": "Nie udało się napisać lub zapisać streszczenia, więc rozmowa została bez zmian.",
         "EmptySummary": "Model nie zwrócił streszczenia, więc rozmowa została bez zmian."
-      }
+      },
+      "SoftSteer": "Poinformowana, że zbliża się do limitu",
+      "DriftDetected": "Odeszła od prośby",
+      "DriftSteer": "Przypomniano o prośbie",
+      "driftSignals": {
+        "OffPlanSpawns": "specjalista spoza planu",
+        "PlanStalled": "plan stoi w miejscu",
+        "NoNewEvidence": "nic nowego się nie dowiedziano",
+        "NoPlan": "nie napisano planu"
+      },
+      "driftNote": "Sygnały: {signals}. {action}",
+      "driftActions": {
+        "Observed": "Tylko zapisano.",
+        "Steer": "Turze przypomniano o prośbie.",
+        "Stop": "Turę zakończono i odpowiedziano na podstawie zebranych dowodów."
+      },
+      "softSteerNote": "Blisko: {reason}.",
+      "PlanWritten": "Plan napisany",
+      "PlanUpdated": "Plan zaktualizowany",
+      "Anchored": "Prośba przypomniana",
+      "Refusal": "Odmówiono"
     },
     "control": {
       "stop": "Zatrzymaj",

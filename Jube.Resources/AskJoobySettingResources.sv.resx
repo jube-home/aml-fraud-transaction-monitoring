@@ -660,4 +660,34 @@
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
         <value>Längsta tid modellen får på sig att skriva sammanfattningen av en gammal konversation. Tar det längre tid, eller misslyckas det, lämnas konversationen som den var, felet loggas och en händelse Sammanfattning misslyckades registreras på turen som utlöste den, så att den syns i körningsmonitorn i stället för att tyst hoppas över. Nästa tur försöker igen.</value>
     </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Vad som händer när en tur glider bort från begäran</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 av, 1 observera, 2 styr, 3 genomdriv. Observera registrerar bara att en tur har glidit bort från begäran, som händelser och ett Drift-märke i körningsmonitorn, och ändrar aldrig vad turen gör. Styr skickar dessutom huvudagenten en enda påminnelse om begäran och om steget den är på, och ger den ett kort fönster att komma tillbaka. Genomdriv avslutar dessutom en tur som fått påminnelsen och inte kommit tillbaka, och svarar utifrån den dokumentation som samlats in med orsaken Drift. Gå från observera till styr, och från styr till genomdriv, först när de registrerade upptäckterna har jämförts med turer som verkligen irrat bort sig.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Specialister utanför planen som räknas som avvikelse</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Hur många specialister huvudagenten får skicka ut som planen inte nämnde, efter den som hålls tillbaka en gång, innan turen räknas som avvikande från planen. En upprepning av en tidigare uppgift räknas inte här. Höj värdet för hyresgäster vars frågor legitimt ändrar form halvvägs.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Modellanrop utan framsteg i planen</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>När en plan finns: hur många modellanrop som får passera utan att något steg byter status och utan att en specialist skickas ut för ett steg innan turen räknas som fastnad. Vanliga turer med plan byter steg med några anrop emellan, så en lång följd utan byte betyder att arbetet går runt i cirklar utan att nå nästa steg.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Verktygsanrop i följd som inte ger något nytt</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Hur många verktygsanrop i följd som får sakna nytt resultat innan turen räknas som att den slutat lära sig. Ett anrop ger inget nytt när det misslyckas, när resultatet är identiskt med ett tidigare resultat i turen, när en dokumentationssökning bara hittar bitar som redan getts, eller när rapporten kommer från en specialist som planen inte nämnde.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Modellanrop för att återhämta sig efter en påminnelse</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Efter en påminnelse i läge styr eller genomdriv: hur många modellanrop turen har på sig att visa att den är tillbaka på rätt spår, genom att ett plansteg byter status, en specialist skickas ut för ett steg eller något nytt blir känt. En tur som uppdaterar sin plan med angiven orsak räknas också som tillbaka på rätt spår. I läge genomdriv avslutas en tur som inte återhämtat sig när fönstret är slut och svarar utifrån det den har.</value>
+    </data>
 </root>

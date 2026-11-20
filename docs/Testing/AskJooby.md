@@ -2421,3 +2421,90 @@ Category: Unit.
 | `C1AnEmptySummaryIsAFailureEventAndNotASilentSkipAsync` | Fact | C1 an empty summary is a failure event and not a silent skip. |
 | `C1WithTheStructuredSummaryOffTheModelsProseIsStoredAsWrittenAsync` | Fact | C1 with the structured summary off the models prose is stored as written. |
 | `C1TheNumberOfMessagesKeptWordForWordFollowsTheSettingAsync` | Fact | C1 the number of messages kept word for word follows the setting. |
+
+### DriftDetectorTests
+
+`Jube.Test.AskJooby.Drift.DriftDetectorTests` — 19 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OffPlanSpawnsFireAtTheLimitAndNotBelowIt` | Theory | Off plan spawns fire at the limit and not below it. |
+| `APlanThatHasNotMovedFiresTheStallSignalAtTheLimitAndNotBelowIt` | Theory | A plan that has not moved fires the stall signal at the limit and not below it. |
+| `ARunOfCallsThatLearnNothingFiresAtTheLimitAndNotBelowIt` | Theory | A run of calls that learn nothing fires at the limit and not below it. |
+| `NoPlanWhereOneIsDueFiresOnlyWhenThereIsNoPlan` | Theory | No plan where one is due fires only when there is no plan. |
+| `NothingFiresInTheFirstThreeModelCalls` | Theory | Nothing fires in the first three model calls. |
+| `AnExemptTurnNeverFiresWhateverItDoes` | Fact | An exempt turn never fires whatever it does. |
+| `ModeOffNeverFires` | Fact | Mode off never fires. |
+| `ASingleSignalWhileThePlanIsAdvancingIsIgnored` | Fact | A single signal while the plan is advancing is ignored. |
+| `TwoSignalsWhileThePlanIsAdvancingAreReported` | Fact | Two signals while the plan is advancing are reported. |
+| `ObserveReportsADetectionOnceAndAgainOnlyWhenTheSignalsChange` | Fact | Observe reports a detection once and again only when the signals change. |
+| `SteerModeSendsExactlyOneSteerAndNeverStops` | Fact | Steer mode sends exactly one steer and never stops. |
+| `EnforceStopsOnlyOnceTheSteerWindowHasPassedWithoutRecovery` | Theory | Enforce stops only once the steer window has passed without recovery. |
+| `APlanStepMovingAfterTheSteerIsARecoveryAndTheTurnIsNeverStopped` | Fact | A plan step moving after the steer is a recovery and the turn is never stopped. |
+| `AnAlignedSpawnAfterTheSteerIsARecovery` | Fact | An aligned spawn after the steer is a recovery. |
+| `NewEvidenceAfterTheSteerIsARecovery` | Fact | New evidence after the steer is a recovery. |
+| `APlanReplannedWithAReasonResetsTheDetectorAndRearmsOneSteer` | Fact | A plan replanned with a reason resets the detector and rearms one steer. |
+| `APlanReplannedWithoutAReasonDoesNotResetTheDetector` | Fact | A plan replanned without a reason does not reset the detector. |
+| `AStoppedTurnIsNotStoppedAgain` | Fact | A stopped turn is not stopped again. |
+| `AReplanResetsTheOffPlanCountSoOnlyNewOffPlanSpawnsCount` | Fact | A replan resets the off plan count so only new off plan spawns count. |
+
+### EvidenceNoveltyTests
+
+`Jube.Test.AskJooby.Drift.EvidenceNoveltyTests` — 7 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AResultSeenForTheFirstTimeIsNewAndResetsTheStreak` | Fact | A result seen for the first time is new and resets the streak. |
+| `ARepeatedResultIsNotNewEvenWhenItsWhitespaceAndCaseDiffer` | Fact | A repeated result is not new even when its whitespace and case differ. |
+| `AFailureIsNeverNew` | Fact | A failure is never new. |
+| `ANothingNewSearchIsNotNew` | Fact | A nothing new search is not new. |
+| `AReportFromAnOffPlanSpecialistIsNotNewButTheNextOnPlanReportIs` | Fact | A report from an off plan specialist is not new but the next on plan report is. |
+| `AnEmptyResultIsNotNew` | Fact | An empty result is not new. |
+| `TheStreakCountsOnlyTheCallsSinceTheLastNewResult` | Fact | The streak counts only the calls since the last new result. |
+
+### DriftSteerMessageTests
+
+`Jube.Test.AskJooby.Drift.DriftSteerMessageTests` — 3 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheSteerNamesTheAskAndTheCurrentStepAndOffersTheThreeWaysBack` | Fact | The steer names the ask and the current step and offers the three ways back. |
+| `WithNoPlanTheSteerAsksForOneOrAnAnswer` | Fact | With no plan the steer asks for one or an answer. |
+| `ALongAskIsCutInTheSteer` | Fact | A long ask is cut in the steer. |
+
+### TurnGovernorDriftTests
+
+`Jube.Test.AskJooby.Drift.TurnGovernorDriftTests` — 10 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ObserveRecordsTheDetectionAndNeverSteersOrStops` | Fact | Observe records the detection and never steers or stops. |
+| `SteerSendsOneSteerNamingTheAskAndTheCurrentStep` | Fact | Steer sends one steer naming the ask and the current step. |
+| `EnforceForcesTheDriftStopOnceTheWindowHasPassedAndThenStaysStopped` | Fact | Enforce forces the drift stop once the window has passed and then stays stopped. |
+| `ATrainingSpecialistExemptsTheTurn` | Fact | A training specialist exempts the turn. |
+| `ExemptFromDriftSilencesTheDetector` | Fact | Exempt from drift silences the detector. |
+| `AGovernorWithNoDriftOptionsDoesNothing` | Fact | A governor with no drift options does nothing. |
+| `ARefusedOffPlanSpawnIsNotCounted` | Fact | A refused off plan spawn is not counted. |
+| `AlignedSpawnsKeepAPlanFromStalling` | Fact | Aligned spawns keep a plan from stalling. |
+| `ASoftSteerRemembersWhichLimitItWasFor` | Fact | A soft steer remembers which limit it was for. |
+| `TheDriftReasonHasStoredValueSixteenAndItsOwnWords` | Fact | The drift reason has stored value sixteen and its own words. |
+
+### AskJoobyDriftScenarioTests
+
+`Jube.Test.AskJooby.Drift.AskJoobyDriftScenarioTests` — 13 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `W1WanderInObserveModeRecordsTheDetectionAndRunsToCompletionWithoutASteerAsync` | Fact | W1 wander in observe mode records the detection and runs to completion without a steer. |
+| `W1WanderInSteerModeSendsExactlyOneSteerWithTheAskAndTheCurrentStepAsync` | Fact | W1 wander in steer mode sends exactly one steer with the ask and the current step. |
+| `W1WanderInEnforceModeStopsWithDriftOnceTheModelIgnoresTheSteerAndStillAnswersAsync` | Fact | W1 wander in enforce mode stops with drift once the model ignores the steer and still answers. |
+| `W2ATurnThatObeysTheSteerIsNotStoppedAndRecordsOneSteerAndCompletesAsync` | Fact | W2 a turn that obeys the steer is not stopped and records one steer and completes. |
+| `W3AGoodLongPlannedTurnProducesNoDriftEventsAtTheDefaultThresholdsEvenInEnforceModeAsync` | Fact | W3 a good long planned turn produces no drift events at the default thresholds even in enforce mode. |
+| `W3AStalledPlanFiresTheSignalAtTheThresholdAndNotOneBelowItAsync` | Theory | W3 a stalled plan fires the signal at the threshold and not one below it. |
+| `W4ATurnDirectedByAGraphWorkflowIsExemptEvenWhenItWandersAsync` | Fact | W4 a turn directed by a graph workflow is exempt even when it wanders. |
+| `W4AnAnalyticsTrainingTurnIsExemptEvenWhenItWandersAsync` | Fact | W4 an analytics training turn is exempt even when it wanders. |
+| `W5ATwoCallTurnWithNoPlanProducesNoDriftEventsAsync` | Fact | W5 a two call turn with no plan produces no drift events. |
+| `ATurnWithNoPlanThatKeepsWorkingRecordsTheNoPlanSignalAsync` | Fact | A turn with no plan that keeps working records the no plan signal. |
+| `DriftModeOffRecordsNothingWhateverTheTurnDoesAsync` | Fact | Drift mode off records nothing whatever the turn does. |
+| `ASoftSteerIsRecordedAsAnEventNamingTheLimitItWasForAsync` | Fact | A soft steer is recorded as an event naming the limit it was for. |
+| `TheDriftBadgeAppearsOnATurnThatDriftedAsync` | Fact | The drift badge appears on a turn that drifted. |

@@ -566,6 +566,27 @@ describe('RunDetailPage', () => {
     expect(harness!.byTestId('run-event-note-5')?.textContent).toContain('returned no summary')
   })
 
+  it('names the signals behind each drift detection, the reminder and the limit a soft steer was for', async () => {
+    await open(detail({
+      events: [
+        {id: 6, kind: 'SoftSteer', detail: '{"reason":"IterationCap"}', createdUser: 'analyst', createdDate: '2026-11-19T10:05:00Z'},
+        {id: 7, kind: 'DriftDetected', detail: '{"signals":["OffPlanSpawns","PlanStalled"],"action":"Steer"}', createdUser: 'analyst', createdDate: '2026-11-19T10:06:00Z'},
+        {id: 8, kind: 'DriftSteer', detail: '{"signals":["OffPlanSpawns","PlanStalled"],"window":4}', createdUser: 'analyst', createdDate: '2026-11-19T10:06:00Z'},
+        {id: 9, kind: 'DriftDetected', detail: '{"signals":["NoNewEvidence"],"action":"Stop"}', createdUser: 'analyst', createdDate: '2026-11-19T10:07:00Z'},
+      ],
+    }))
+
+    await click('run-tab-events')
+
+    expect(harness!.byTestId('run-event-6')?.textContent).toContain('Told it was nearing a limit')
+    expect(harness!.byTestId('run-event-note-6')?.textContent).toContain('Close to: call limit.')
+    expect(harness!.byTestId('run-event-7')?.textContent).toContain('Moved away from the request')
+    expect(harness!.byTestId('run-event-note-7')?.textContent).toContain('a specialist the plan did not name, the plan not moving')
+    expect(harness!.byTestId('run-event-8')?.textContent).toContain('Reminded of the request')
+    expect(harness!.byTestId('run-event-note-8')?.textContent).toContain('The turn was reminded of the request.')
+    expect(harness!.byTestId('run-event-note-9')?.textContent).toContain('The turn was ended and answered from the evidence it had.')
+  })
+
   it('says the turn could not be loaded when the server refuses', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({status: 404})]])

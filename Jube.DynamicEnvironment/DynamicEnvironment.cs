@@ -1528,6 +1528,21 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyCompactionTimeoutSeconds", "60"
                 },
                 {
+                    "AskJoobyDriftMode", "1"
+                },
+                {
+                    "AskJoobyDriftOffPlanSpawns", "1"
+                },
+                {
+                    "AskJoobyDriftStallModelCalls", "8"
+                },
+                {
+                    "AskJoobyDriftNoEvidenceCalls", "6"
+                },
+                {
+                    "AskJoobyDriftSteerWindowCalls", "4"
+                },
+                {
                     "AskJoobyPlanningCallThinking", "False"
                 },
                 {

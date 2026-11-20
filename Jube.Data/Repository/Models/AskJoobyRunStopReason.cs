@@ -30,6 +30,7 @@ namespace Jube.Data.Repository.Models
         Error = 13,
         Cancelled = 14,
         UserStopped = 15,
+        Drift = 16,
         Abandoned = 17
     }
 }

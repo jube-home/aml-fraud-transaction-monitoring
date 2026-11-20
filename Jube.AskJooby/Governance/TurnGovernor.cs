@@ -12,6 +12,11 @@
  */
 
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.Text.Json;
+using Jube.AskJooby.Delegation.Models;
+using Jube.AskJooby.Drift;
+using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Observability.Interfaces;
@@ -31,9 +36,29 @@ namespace Jube.AskJooby.Governance
         private int hardReason;
         private int modelCalls;
         private int retrievalSteerClaimed;
+        private int lastSoftReason;
+        private int driftExempt;
+        private int alignedSpawns;
+        private int offPlanSpawns;
+        private TurnEventSink? sink;
+        private readonly EvidenceNovelty novelty = new();
+        private readonly DriftDetector? detector = options.Drift is { Mode: not DriftMode.Off } drift
+            ? new DriftDetector(drift)
+            : null;
 
         public TurnGovernorOptions Options { get; } = options;
         public int ModelCalls => Volatile.Read(ref modelCalls);
+
+        public TurnStopReason? LastSoftReason
+        {
+            get
+            {
+                var value = Volatile.Read(ref lastSoftReason);
+
+                return value == 0 ? null : (TurnStopReason)value;
+            }
+        }
+
         public CancellationToken UserStopToken => userStop.Token;
 
         public TurnStopReason? HardReason
@@ -109,6 +134,7 @@ namespace Jube.AskJooby.Governance
 
             if (assessment is { Level: TurnLevel.Soft, Reason: { } reason } && softClaimed.TryAdd(reason, 0))
             {
+                Volatile.Write(ref lastSoftReason, (int)reason);
                 message = TurnGovernorMessages.Steer(reason);
 
                 return true;
@@ -125,6 +151,126 @@ namespace Jube.AskJooby.Governance
                    && retrievedAnything
                    && agentsSpawned == 0
                    && Interlocked.CompareExchange(ref retrievalSteerClaimed, 1, 0) == 0;
+        }
+
+        public void AttachSink(TurnEventSink eventSink)
+        {
+            Volatile.Write(ref sink, eventSink);
+        }
+
+        public void ExemptFromDrift()
+        {
+            Interlocked.Exchange(ref driftExempt, 1);
+        }
+
+        public void RecordSpawn(string agentType, SpawnAlignment alignment, bool admitted)
+        {
+            if (DriftExemptions.IsTrainingAgent(agentType))
+            {
+                ExemptFromDrift();
+            }
+
+            if (!admitted)
+            {
+                return;
+            }
+
+            switch (alignment)
+            {
+                case SpawnAlignment.OnPlan:
+                    Interlocked.Increment(ref alignedSpawns);
+
+                    break;
+                case SpawnAlignment.OffPlan:
+                    Interlocked.Increment(ref offPlanSpawns);
+                    novelty.NoteOffPlanSpawn();
+
+                    break;
+            }
+        }
+
+        public void RecordToolOutcome(string toolName, bool spawn, string? resultText, bool failed)
+        {
+            novelty.Record(spawn, resultText, failed);
+        }
+
+        public async Task EmitAsync(DriftEventKind kind, string detailJson)
+        {
+            if (Volatile.Read(ref sink) is not { } current)
+            {
+                return;
+            }
+
+            await current.Record(kind, detailJson).ConfigureAwait(false);
+        }
+
+        public async Task<DriftVerdict> EvaluateDriftAsync()
+        {
+            if (detector is null || HardReason is not null)
+            {
+                return DriftVerdict.None;
+            }
+
+            var plan = activity.PlanOf(null);
+            var snapshot = plan.Current;
+
+            var observation = new DriftObservation(
+                ModelCalls,
+                snapshot is not null,
+                snapshot is null
+                    ? string.Empty
+                    : string.Join(',', snapshot.Steps.Select(step => (int)step.Status)),
+                snapshot is { Reason: { Length: > 0 } },
+                plan.Replans,
+                Volatile.Read(ref offPlanSpawns),
+                Volatile.Read(ref alignedSpawns),
+                novelty.Novel,
+                novelty.Streak,
+                novelty.Outcomes,
+                detector.Options.PlanExpected
+                && (novelty.Outcomes > detector.Options.PlanDueToolCalls || activity.AgentCalls > 0),
+                Volatile.Read(ref driftExempt) == 1);
+
+            var verdict = detector.Evaluate(observation);
+
+            if (verdict.Action == DriftAction.None)
+            {
+                return verdict;
+            }
+
+            var current = Volatile.Read(ref sink);
+
+            if (verdict.Raised)
+            {
+                await EmitAsync(DriftEventKind.DriftDetected, JsonSerializer.Serialize(new
+                {
+                    signals = verdict.Signals.Select(s => s.ToString()).ToArray(),
+                    action = verdict.Action.ToString(),
+                    mode = detector.Options.Mode.ToString(),
+                    modelCalls = ModelCalls.ToString(CultureInfo.InvariantCulture),
+                    step = snapshot?.Current?.Number
+                })).ConfigureAwait(false);
+            }
+
+            if (verdict.Action == DriftAction.Steer)
+            {
+                await EmitAsync(DriftEventKind.DriftSteer, JsonSerializer.Serialize(new
+                {
+                    signals = verdict.Signals.Select(s => s.ToString()).ToArray(),
+                    window = detector.Options.SteerWindowCalls,
+                    modelCalls = ModelCalls.ToString(CultureInfo.InvariantCulture),
+                    step = snapshot?.Current?.Number
+                })).ConfigureAwait(false);
+
+                current?.Steer(DriftSteerMessage.Build(current.Ask, snapshot));
+            }
+
+            if (verdict.Action == DriftAction.Stop)
+            {
+                ForceStop(TurnStopReason.Drift);
+            }
+
+            return verdict;
         }
 
         private TurnStopReason? FindHard()

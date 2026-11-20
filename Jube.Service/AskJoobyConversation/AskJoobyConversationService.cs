@@ -29,6 +29,8 @@ using Jube.AskJooby.DataCache.Interfaces;
 using Jube.AskJooby.DataCache.Models;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Control.Interfaces;
+using Jube.AskJooby.Drift;
+using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
@@ -410,7 +412,8 @@ namespace Jube.Service.AskJoobyConversation
                 settings.Int32("AskJoobyMaxHandBacksPerTurn"),
                 settings.Int32("AskJoobyTurnSoftLimitPercent") / 100.0,
                 settings.Int32("AskJoobyLoopRepeatThreshold"),
-                settings.Flag("AskJoobySteerBeforeFirstSpawn"));
+                settings.Flag("AskJoobySteerBeforeFirstSpawn"),
+                DriftOptionsFactory.From(settings));
 
         private int ValidationThinkingEffort => settings.Int32("AskJoobyValidationThinkingEffort");
 
@@ -1276,6 +1279,11 @@ namespace Jube.Service.AskJoobyConversation
                 routedAgentType = agentType;
                 routedDecision = persistedRouting.Decision;
 
+                if (routedDecision?.Stage == AgentRoutingStage.Continuity || DriftExemptions.IsTrainingAgent(agentType))
+                {
+                    governor.ExemptFromDrift();
+                }
+
                 if (persistedRouting.RoutingId is { } routingId)
                 {
                     topLevelRecorder.AttachRouting(routingId);
@@ -1376,6 +1384,12 @@ namespace Jube.Service.AskJoobyConversation
             {
                 supervisor?.Attach(liveTurn);
             }
+
+            var driftWriter = new AskJoobyDriftEventWriter(connectionString, dbContext, log, tenantRegistryId,
+                int.Parse(runnable!.RunId, CultureInfo.InvariantCulture), userName);
+
+            governor.AttachSink(new TurnEventSink(text, driftWriter.RecordAsync,
+                guidance => PushGuidanceBestEffort(conversationKey, guidance)));
 
             await using var enumerator = MergeDelegatedStreamAsync(runnable!, chatHistory, delegationChannel,
                     runCancellation.Token)
