@@ -612,4 +612,16 @@
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
         <value>Jika Benar, panggilan model pertama dari agen utama, yang menulis rencana, memakai mode penalaran model pada tingkat upaya yang ditetapkan untuk agen, dan tidak ada panggilan berikutnya yang memakainya. Ini percobaan untuk melihat apakah berpikir sekali di awal menjaga giliran tetap di jalur dengan biaya lebih murah daripada berpikir sepanjang waktu. Mati secara bawaan.</value>
     </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Spesialis yang boleh dikirim satu agen per giliran</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Berapa banyak spesialis yang boleh dimulai oleh satu agen, agen utama atau spesialis itu sendiri, dalam satu giliran. Permintaan di atas batas ini ditolak dengan pengingat untuk menjawab dari laporan yang sudah diterima, dan giliran tetap berlanjut. Ini padanan per agen dari batas seluruh giliran di atas, dan mencegah satu agen mengirim spesialis demi spesialis padahal beberapa jawaban pertama sudah cukup.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Seberapa mirip dua tugas agar dianggap sama</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Sebelum spesialis dikirim, tugasnya dibandingkan dengan tugas yang sudah diberikan kepada jenis spesialis yang sama pada giliran ini, kata demi kata setelah diubah ke huruf kecil dan tanda baca dibuang, sebagai porsi kata yang sama dari semua kata yang dipakai keduanya. Pada atau di atas porsi ini spesialis tidak dikirim lagi: pemanggil diberi tahu bahwa ia sudah melapor dan diperlihatkan awal laporannya. 1 berarti hanya kata-kata yang identik yang dihitung; nilai lebih rendah menangkap penyusunan ulang yang lebih longgar dan berisiko menolak tugas yang memang berbeda.</value>
+    </data>
 </root>

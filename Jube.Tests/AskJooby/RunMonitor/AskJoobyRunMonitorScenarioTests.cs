@@ -207,7 +207,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             delegation.Alignment.Should().Be("OnPlan");
             delegation.PlanStepNumber.Should().Be(1);
             detail.Path.StepStatusFromEvents.Should().BeTrue("the plan was recorded as it ran");
-            detail.Path.Steps[0].Status.Should().Be("Pending", "the scripted model never marked the step");
+            detail.Path.Steps[0].Status.Should().Be("Returned", "the specialist reported and the scripted model never checked the step");
             detail.Path.Steps[0].Delegations.Should().BeGreaterThan(0);
             detail.Path.Steps[1].Status.Should().Be("Pending");
             detail.Nodes.Should().HaveCount(2);

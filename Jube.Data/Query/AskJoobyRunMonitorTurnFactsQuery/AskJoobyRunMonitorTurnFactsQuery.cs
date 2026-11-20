@@ -164,6 +164,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     SettingsStamp = s.SettingsStamp,
                     LastActivityDate = s.LastActivityDate,
                     StopRequestedDate = s.StopRequestedDate,
+                    PlanAlignmentId = s.PlanAlignmentId,
+                    PlanStepNumber = s.PlanStepNumber,
                     Task = s.Task,
                     Result = s.Result
                 }).ToListAsync(token).ConfigureAwait(false)
@@ -184,6 +186,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     SettingsStamp = s.SettingsStamp,
                     LastActivityDate = s.LastActivityDate,
                     StopRequestedDate = s.StopRequestedDate,
+                    PlanAlignmentId = s.PlanAlignmentId,
+                    PlanStepNumber = s.PlanStepNumber,
                     Task = Sql.Left(s.Task, ExcerptCharacters),
                     Result = Sql.Left(s.Result, ExcerptCharacters)
                 }).ToListAsync(token).ConfigureAwait(false);

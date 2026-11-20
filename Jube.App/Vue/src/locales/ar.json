@@ -272,7 +272,8 @@
     "planInProgress": "قيد التنفيذ",
     "planDone": "تمت",
     "planBlocked": "معطّلة",
-    "planSkipped": "تم تخطيها"
+    "planSkipped": "تم تخطيها",
+    "planReturned": "تم التقرير، بانتظار التحقق"
   },
   "notifications": {
     "label": "الإشعارات",
@@ -6107,7 +6108,8 @@
         "InProgress": "قيد التنفيذ",
         "Done": "تمت",
         "Blocked": "معطّلة",
-        "Skipped": "تم تخطيها"
+        "Skipped": "تم تخطيها",
+        "Returned": "تم التقرير، للتحقق"
       },
       "reasons": {
         "UnplannedSpecialist": "لم تذكره الخطة",
@@ -6117,12 +6119,16 @@
         "Plan": "خطة",
         "ToolCall": "أداة",
         "Delegation": "متخصص",
-        "Refusal": "مرفوض"
+        "Refusal": "مرفوض",
+        "SpawnRefusal": "متخصص مرفوض"
       },
       "flowLane": "الخطط واستدعاءات الأدوات",
       "refusals": {
         "ReplanCap": "رُفض تغيير الخطة",
-        "PlanRequired": "مرفوض حتى توجد خطة"
+        "PlanRequired": "مرفوض حتى توجد خطة",
+        "DuplicateSpawn": "مهمة مكررة، لم تُرسل مجدداً",
+        "SpawnCap": "متخصصون كثيرون من وكيل واحد",
+        "OffPlanSpawn": "خارج الخطة، أُوقف مرة واحدة"
       },
       "revisions": "مراجعات الخطة",
       "replanned": "تغيّرت الخطوات"

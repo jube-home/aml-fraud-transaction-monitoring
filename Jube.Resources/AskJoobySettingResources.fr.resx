@@ -612,4 +612,16 @@
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
         <value>Si activé, le premier appel au modèle de l'agent principal, celui qui écrit le plan, utilise le mode de raisonnement au niveau d'effort réglé pour les agents, et aucun appel suivant ne le fait. C'est une expérience pour voir si réfléchir une fois au début garde un tour sur la bonne voie pour moins cher que réfléchir tout du long. Désactivé par défaut.</value>
     </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Spécialistes qu'un agent peut envoyer par tour</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Combien de spécialistes un même agent, l'agent principal ou un spécialiste lui-même, peut lancer pendant un tour. Une demande au-delà est refusée avec un rappel de répondre à partir des rapports déjà reçus, et le tour continue. C'est l'équivalent par agent de la limite de tour ci-dessus, et cela empêche un seul agent d'envoyer spécialiste après spécialiste alors que les premières réponses suffisaient.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Degré de ressemblance pour que deux tâches comptent comme identiques</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Avant l'envoi d'un spécialiste, sa tâche est comparée aux tâches déjà confiées au même type de spécialiste pendant ce tour, mot à mot après mise en minuscules et suppression de la ponctuation, comme la part de mots communs parmi tous les mots employés par l'une ou l'autre. À partir de cette part, le spécialiste n'est pas renvoyé : on indique qu'il a déjà rendu son rapport et on en montre le début. 1 signifie que seule une formulation identique compte ; des valeurs plus basses détectent des reformulations plus libres et risquent de refuser une tâche réellement différente.</value>
+    </data>
 </root>

@@ -2077,7 +2077,7 @@ Category: Unit.
 
 ### AskJoobyRunPathBuilderTests
 
-`Jube.Test.AskJooby.RunMonitor.AskJoobyRunPathBuilderTests` — 10 tests. Category: Unit.
+`Jube.Test.AskJooby.RunMonitor.AskJoobyRunPathBuilderTests` — 13 tests. Category: Unit.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -2091,6 +2091,9 @@ Category: Unit.
 | `MalformedPlanArgumentsNeverThrowAndYieldARefusedRevision` | Fact | Malformed plan arguments never throw and yield a refused revision. |
 | `WhenThePlanWasRecordedAsEventsEachStepShowsTheStatusTheAgentGaveItAndEachRevisionKeepsItsReason` | Fact | When the plan was recorded as events each step shows the status the agent gave it and each revision keeps its reason. |
 | `ARefusalEventAppearsAsItsOwnItemAndWithoutEventsTheStatusIsStillReconstructed` | Fact | A refusal event appears as its own item and without events the status is still reconstructed. |
+| `AStoredAlignmentOnAChildRunWinsOverTheOneWorkedOutFromThePlan` | Fact | A stored alignment on a child run wins over the one worked out from the plan. |
+| `ASpawnRefusalIsShownAsItsOwnItemNamedForTheSpecialistAndADuplicateCountsAsOffPlanAndMarksTheTurn` | Fact | A spawn refusal is shown as its own item named for the specialist and a duplicate counts as off plan and marks the turn. |
+| `AReturnedStepShowsAsReturnedInThePathSteps` | Fact | A returned step shows as returned in the path steps. |
 
 ### AskJoobyRunMonitorServiceTests
 
@@ -2285,3 +2288,49 @@ Category: Unit.
 | `AnEnvironmentValueIsReadThroughTheSettingsIntoTheOptions` | Fact | An environment value is read through the settings into the options. |
 | `TheModeSettingsCannotHoldAValueTheEnumDoesNotKnow` | Theory | The mode settings cannot hold a value the enum does not know. |
 
+### DelegationPolicyTests
+
+`Jube.Test.AskJooby.Delegation.DelegationPolicyTests` — 21 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TaskTokenOverlapIsTheShareOfWordsTheTwoTasksHaveInCommon` | Theory | Task token overlap is the share of words the two tasks have in common. |
+| `ASecondSpawnOfTheSameSpecialistOnANearIdenticalTaskIsADuplicateThatShowsTheEarlierReport` | Fact | A second spawn of the same specialist on a near identical task is a duplicate that shows the earlier report. |
+| `ADifferentSpecialistOrADifferentTaskIsNotADuplicate` | Fact | A different specialist or a different task is not a duplicate. |
+| `TheOverlapThresholdIsTheSettingAndAnOverlapJustBelowItIsAllowed` | Fact | The overlap threshold is the setting and an overlap just below it is allowed. |
+| `ADuplicateStillReportsWhenTheEarlierReportIsNotBackYet` | Fact | A duplicate still reports when the earlier report is not back yet. |
+| `TheSeventhSpawnFromOneAgentIsRefusedWhileAnotherAgentStillHasItsOwnAllowance` | Fact | The seventh spawn from one agent is refused while another agent still has its own allowance. |
+| `ARefusedSpawnDoesNotUseUpTheAllowance` | Fact | A refused spawn does not use up the allowance. |
+| `ARootSpawnThatMatchesAnOpenStepByStableIsOnPlanAndCarriesTheStepNumber` | Fact | A root spawn that matches an open step by stable is on plan and carries the step number. |
+| `AnExactSpecialistMatchBeatsAStableMatchAndAnInProgressStepBeatsAPendingOne` | Fact | An exact specialist match beats a stable match and an in progress step beats a pending one. |
+| `ASpawnWithNoOpenMatchingStepIsRefusedOnceThenAllowedAndMarkedOffPlan` | Fact | A spawn with no open matching step is refused once then allowed and marked off plan. |
+| `ARepeatOfAnOffPlanSpawnIsStillCaughtAsADuplicate` | Fact | A repeat of an off plan spawn is still caught as a duplicate. |
+| `WithNoPlanOrBelowTheRootNothingIsRefusedForBeingOffPlan` | Theory | With no plan or below the root nothing is refused for being off plan. |
+| `TheReportExcerptKeepsThreeLinesAndDropsTheTurnTally` | Fact | The report excerpt keeps three lines and drops the turn tally. |
+| `TheOptionsComeFromTheSettingsSnapshotWithTheDocumentedDefaults` | Fact | The options come from the settings snapshot with the documented defaults. |
+| `TheGeneralPromptIsSplitIntoLabelledParagraphsInAFixedOrder` | Fact | The general prompt is split into labelled paragraphs in a fixed order. |
+| `TheGeneralPromptSaysToDelegateForLiveDataOrChangeAndNoLongerHandsOverBeforeAnySearching` | Fact | The general prompt says to delegate for live data or change and no longer hands over before any searching. |
+
+### AskJoobyDelegationScenarioTests
+
+`Jube.Test.AskJooby.Delegation.AskJoobyDelegationScenarioTests` — 6 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OverDelegationSpawningTheSameSpecialistThreeTimesStartsOneChildAndTheOthersReturnTheEarlierReportAsync` | Fact | Over delegation spawning the same specialist three times starts one child and the others return the earlier report. |
+| `TheSeventhSpawnFromOneAgentIsRefusedWithTheStandardMessageAndTheTurnStillCompletesAsync` | Fact | The seventh spawn from one agent is refused with the standard message and the turn still completes. |
+| `ADepthZeroOffPlanSpawnIsRefusedOnceThenAllowedAndMarkedOffPlanOnTheChildRunAsync` | Fact | A depth zero off plan spawn is refused once then allowed and marked off plan on the child run. |
+| `AnAlignedSpawnMovesTheStepToInProgressAndOnReturnToReturnedAndTheAnchorShowsItAsync` | Fact | An aligned spawn moves the step to in progress and on return to returned and the anchor shows it. |
+| `ATurnWithNoPlanSpawnsAsBeforeAndRecordsNoAlignmentAsync` | Fact | A turn with no plan spawns as before and records no alignment. |
+| `TheOverlapThresholdIsReadFromTheSettingsAsync` | Fact | The overlap threshold is read from the settings. |
+
+### TurnPlanMoveTests
+
+`Jube.Test.AskJooby.Planning.TurnPlanMoveTests` — 6 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `MovingAStepFromAnAllowedStatusMakesANewRevisionWithOneChange` | Fact | Moving a step from an allowed status makes a new revision with one change. |
+| `AStepThatIsSettledIsNotMovedBackToReturned` | Theory | A step that is settled is not moved back to returned. |
+| `AMoveToTheStatusTheStepAlreadyHasOrOutsideThePlanDoesNothing` | Fact | A move to the status the step already has or outside the plan does nothing. |
+| `AReturnedStepIsTheCurrentOneUntilItIsCheckedButNeverCountsAsDone` | Fact | A returned step is the current one until it is checked but never counts as done. |

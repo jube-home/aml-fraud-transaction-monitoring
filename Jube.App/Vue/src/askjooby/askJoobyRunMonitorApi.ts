@@ -171,7 +171,7 @@ export interface PathStep {
   specialist: string | null
   stable: string | null
   check: string | null
-  status: 'Delegated' | 'NoEvidence' | 'Pending' | 'InProgress' | 'Done' | 'Blocked' | 'Skipped'
+  status: 'Delegated' | 'NoEvidence' | 'Pending' | 'InProgress' | 'Done' | 'Blocked' | 'Skipped' | 'Returned'
   delegations: number
 }
 
@@ -186,7 +186,7 @@ export interface PathRevision {
 
 export interface PathItem {
   sequence: number
-  kind: 'Plan' | 'ToolCall' | 'Delegation' | 'Refusal'
+  kind: 'Plan' | 'ToolCall' | 'Delegation' | 'Refusal' | 'SpawnRefusal'
   name: string | null
   runId: number | null
   toolCallId: number | null

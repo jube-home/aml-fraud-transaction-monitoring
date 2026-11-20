@@ -220,7 +220,20 @@ const planDetail = JSON.stringify({
   ],
 })
 
+const returnedDetail = JSON.stringify({
+  revision: 2,
+  steps: [{number: 1, step: 'Look it up', status: 'returned', specialist: 'model-risk'}],
+})
+
 describe('planHtml', () => {
+  it('draws a returned step with its own mark and does not count it as done', () => {
+    const html = planHtml(returnedDetail)!
+
+    expect(html).toContain('jooby-plan-step-returned')
+    expect(html).toContain('aria-label="Reported, to check"')
+    expect(html).toContain('0 of 1 steps done')
+  })
+
   it('draws each step with the mark of its status and counts done and skipped as progress', () => {
     const html = planHtml(planDetail)!
 
@@ -254,6 +267,7 @@ describe('planHtml', () => {
         done: 'Terminée',
         blocked: 'Bloquée',
         skipped: 'Ignorée',
+        returned: 'Rapportée',
       },
     })!
 

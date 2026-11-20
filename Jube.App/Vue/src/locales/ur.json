@@ -272,7 +272,8 @@
     "planInProgress": "جاری ہے",
     "planDone": "مکمل",
     "planBlocked": "رکا ہوا",
-    "planSkipped": "چھوڑ دیا گیا"
+    "planSkipped": "چھوڑ دیا گیا",
+    "planReturned": "رپورٹ آئی، جانچ باقی"
   },
   "notifications": {
     "label": "اطلاعات",
@@ -6107,7 +6108,8 @@
         "InProgress": "جاری ہے",
         "Done": "مکمل",
         "Blocked": "رکا ہوا",
-        "Skipped": "چھوڑ دیا گیا"
+        "Skipped": "چھوڑ دیا گیا",
+        "Returned": "رپورٹ آئی، جانچنا ہے"
       },
       "reasons": {
         "UnplannedSpecialist": "منصوبے میں اس کا نام نہیں تھا",
@@ -6117,12 +6119,16 @@
         "Plan": "منصوبہ",
         "ToolCall": "ٹول",
         "Delegation": "ماہر",
-        "Refusal": "مسترد"
+        "Refusal": "مسترد",
+        "SpawnRefusal": "ماہر مسترد"
       },
       "flowLane": "منصوبے اور ٹول کالز",
       "refusals": {
         "ReplanCap": "منصوبے کی تبدیلی مسترد",
-        "PlanRequired": "منصوبہ بننے تک مسترد"
+        "PlanRequired": "منصوبہ بننے تک مسترد",
+        "DuplicateSpawn": "دہرایا گیا کام، دوبارہ نہیں بھیجا",
+        "SpawnCap": "ایک ایجنٹ سے بہت زیادہ ماہرین",
+        "OffPlanSpawn": "منصوبے میں نہیں، ایک بار روکا گیا"
       },
       "revisions": "منصوبے کی نظرثانیاں",
       "replanned": "مراحل بدل گئے"

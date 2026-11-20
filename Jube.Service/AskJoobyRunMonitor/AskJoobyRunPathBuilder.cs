@@ -35,6 +35,8 @@ namespace Jube.Service.AskJoobyRunMonitor
         public const string StepDone = "Done";
         public const string StepBlocked = "Blocked";
         public const string StepSkipped = "Skipped";
+        public const string StepReturned = "Returned";
+        public const string SpawnRefusalKind = "SpawnRefusal";
 
         private static readonly string[] spawnTools = ["SpawnAgent", "SpawnAgents"];
 
@@ -72,7 +74,9 @@ namespace Jube.Service.AskJoobyRunMonitor
                 var plan = accepted.LastOrDefault(w => (w.CreatedDate ?? DateTime.MinValue)
                                                        <= (child.CreatedDate ?? DateTime.MinValue));
 
-                delegations.Add(Align(child, plan, delegations));
+                delegations.Add(child.PlanAlignmentId is { } stored
+                    ? new Delegation(child, plan, StoredAlignment(stored), child.PlanStepNumber)
+                    : Align(child, plan, delegations));
             }
 
             var alignments = delegations.ToDictionary(k => k.Run.Id,
@@ -102,8 +106,11 @@ namespace Jube.Service.AskJoobyRunMonitor
                     }
             };
 
+            var repeatRefusals = items.Count(c => c.Kind == SpawnRefusalKind && c.Alignment == AlignmentRepeat);
+
             return new AskJoobyRunPathResult(path, alignments,
-                delegations.Count(c => c.Alignment is AlignmentOffPlan or AlignmentRepeat), steps.Count,
+                delegations.Count(c => c.Alignment is AlignmentOffPlan or AlignmentRepeat) + repeatRefusals,
+                steps.Count,
                 steps.Count(c => c.Delegations > 0));
         }
 
@@ -178,6 +185,17 @@ namespace Jube.Service.AskJoobyRunMonitor
             return revisions;
         }
 
+        private static string StoredAlignment(byte stored)
+        {
+            return stored switch
+            {
+                1 => AlignmentOnPlan,
+                2 => AlignmentOffPlan,
+                3 => AlignmentRepeat,
+                _ => AlignmentNone
+            };
+        }
+
         private static string StatusName(string? status)
         {
             return status switch
@@ -186,6 +204,7 @@ namespace Jube.Service.AskJoobyRunMonitor
                 "done" => StepDone,
                 "blocked" => StepBlocked,
                 "skipped" => StepSkipped,
+                "returned" => StepReturned,
                 _ => StepPending
             };
         }
@@ -389,10 +408,32 @@ namespace Jube.Service.AskJoobyRunMonitor
 
             foreach (var refusal in events.Where(w => w.KindId == (short)AskJoobyTurnEventKind.Refusal))
             {
+                var reason = RefusalReason(refusal.DetailJson);
+
+                if (reason is "DuplicateSpawn" or "SpawnCap" or "OffPlanSpawn")
+                {
+                    items.Add((refusal.CreatedDate ?? DateTime.MinValue, 2, refusal.Id,
+                        new AskJoobyRunMonitorPathItemDto
+                        {
+                            Kind = SpawnRefusalKind,
+                            Name = RefusalAgent(refusal.DetailJson),
+                            Status = reason,
+                            StartedDate = refusal.CreatedDate,
+                            Alignment = reason switch
+                            {
+                                "DuplicateSpawn" => AlignmentRepeat,
+                                "OffPlanSpawn" => AlignmentOffPlan,
+                                _ => AlignmentNone
+                            }
+                        }));
+
+                    continue;
+                }
+
                 items.Add((refusal.CreatedDate ?? DateTime.MinValue, 0, refusal.Id, new AskJoobyRunMonitorPathItemDto
                 {
                     Kind = "Refusal",
-                    Name = RefusalReason(refusal.DetailJson),
+                    Name = reason,
                     Status = "Refused",
                     StartedDate = refusal.CreatedDate,
                     Alignment = AlignmentNone
@@ -452,6 +493,20 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
 
             return ordered;
+        }
+
+        private static string? RefusalAgent(string? detailJson)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(detailJson ?? "{}");
+
+                return Text(document.RootElement, "agent");
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
         }
 
         private static string RefusalReason(string? detailJson)

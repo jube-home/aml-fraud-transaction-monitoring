@@ -26,6 +26,7 @@ namespace Jube.AskJooby.Planning
                 PlanStepStatus.Done => "done",
                 PlanStepStatus.Blocked => "blocked",
                 PlanStepStatus.Skipped => "skipped",
+                PlanStepStatus.Returned => "returned",
                 _ => "pending"
             };
         }
@@ -60,6 +61,11 @@ namespace Jube.AskJooby.Planning
                     status = PlanStepStatus.Blocked;
 
                     return true;
+                case "returned":
+                case "done_pending_check":
+                    status = PlanStepStatus.Returned;
+
+                    return true;
                 case "skipped":
                 case "skip":
                     status = PlanStepStatus.Skipped;
@@ -80,6 +86,7 @@ namespace Jube.AskJooby.Planning
                 PlanStepStatus.Done => "[x]",
                 PlanStepStatus.Blocked => "[!]",
                 PlanStepStatus.Skipped => "[-]",
+                PlanStepStatus.Returned => "[~]",
                 _ => "[ ]"
             };
         }
@@ -124,12 +131,13 @@ namespace Jube.AskJooby.Planning
         }
 
         public static string ToJson(PlanSnapshot plan, string? reason = null, IReadOnlyList<PlanChange>? changes = null,
-            bool replan = false)
+            bool replan = false, bool automatic = false)
         {
             return JsonSerializer.Serialize(new
             {
                 revision = plan.Revision,
                 replan,
+                auto = automatic,
                 current = plan.Current?.Number,
                 reason = reason ?? plan.Reason,
                 steps = plan.Steps.Select(step => new

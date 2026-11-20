@@ -45,5 +45,7 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(16)] public DateTime? StopRequestedDate { get; set; }
         [Column] [Nullable] [Key(17)] public string StopRequestedUser { get; set; }
         [Column] [Nullable] [Key(18)] public int? HealthFlags { get; set; }
+        [Column] [Nullable] [Key(19)] public byte? PlanAlignmentId { get; set; }
+        [Column] [Nullable] [Key(20)] public int? PlanStepNumber { get; set; }
     }
 }

@@ -357,6 +357,29 @@ describe('RunPathView', () => {
     expect(harness.byTestId('path-items')?.textContent).toContain('Plan change refused')
   })
 
+  it('shows a returned step, and a refused repeat and a held back specialist named for the specialist with the reason', async () => {
+    const recorded: RunPath = {
+      ...path,
+      stepStatusFromEvents: true,
+      revisions: [],
+      steps: [
+        {number: 1, step: 'Find it', specialist: 'case-analyst', stable: null, check: 'n', status: 'Returned', delegations: 1},
+      ],
+      items: [
+        {sequence: 1, kind: 'SpawnRefusal', name: 'case-analyst', runId: null, toolCallId: null, status: 'DuplicateSpawn', durationMs: null, startedDate: '2026-11-19T10:00:10Z', alignment: 'Repeat', planStepNumber: null, descendants: 0},
+        {sequence: 2, kind: 'SpawnRefusal', name: 'web-researcher', runId: null, toolCallId: null, status: 'OffPlanSpawn', durationMs: null, startedDate: '2026-11-19T10:00:20Z', alignment: 'OffPlan', planStepNumber: null, descendants: 0},
+      ],
+    }
+
+    harness = await mountWith(RunPathView, {path: recorded})
+
+    expect(harness.byTestId('path-step-1')?.textContent).toContain('reported, to check')
+    expect(harness.byTestId('path-items')?.textContent).toContain('case-analyst')
+    expect(harness.byTestId('path-items')?.textContent).toContain('Repeat task, not sent again')
+    expect(harness.byTestId('path-items')?.textContent).toContain('web-researcher')
+    expect(harness.byTestId('path-items')?.textContent).toContain('Not in the plan, held back once')
+  })
+
   it('shows no revision list when the steps were reconstructed rather than recorded', async () => {
     harness = await mountWith(RunPathView, {path})
 

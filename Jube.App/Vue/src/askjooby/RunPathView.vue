@@ -43,6 +43,7 @@ function fill(status: string): string {
       Delegated: 'var(--color-success)',
       Done: 'var(--color-success)',
       InProgress: 'var(--color-info)',
+      Returned: 'var(--color-warning)',
       Blocked: 'var(--color-error)',
     }[status] ?? 'var(--color-base-300)'
   )
@@ -133,7 +134,9 @@ function dot(alignment: string): string {
         <span class="text-base-content/60 w-6 text-end font-mono text-xs">{{ item.sequence }}</span>
         <span class="badge badge-sm badge-outline">{{ t(`askJoobyRuns.path.kinds.${item.kind}`) }}</span>
         <span>{{ itemName(item) }}</span>
-        <span class="text-base-content/70 text-xs">{{ item.status }}</span>
+        <span class="text-base-content/70 text-xs">{{
+          item.kind === 'SpawnRefusal' ? t(`askJoobyRuns.path.refusals.${item.status}`) : item.status
+        }}</span>
         <span v-if="item.planStepNumber !== null" class="text-xs">{{ t('askJoobyRuns.path.step', {number: item.planStepNumber}) }}</span>
         <span v-if="item.alignment === 'OffPlan' || item.alignment === 'Repeat'" class="badge badge-sm badge-error">
           {{ t(`askJoobyRuns.alignment.${item.alignment}`) }}

@@ -78,5 +78,11 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
         [Key(17)]
         public DateTime? StopRequestedDate { get; set; }
+
+        [Key(18)]
+        public byte? PlanAlignmentId { get; set; }
+
+        [Key(19)]
+        public int? PlanStepNumber { get; set; }
     }
 }

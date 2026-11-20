@@ -147,21 +147,8 @@ namespace Jube.AskJooby.Tools.Delegation
                 return;
             }
 
-            var json = PlanText.ToJson(result.Snapshot, reason, result.Changes,
-                result.Outcome == PlanApplyOutcome.Replanned);
-
-            await RecordEventAsync(
-                result.Outcome == PlanApplyOutcome.Created ? PlanEventKind.PlanWritten : PlanEventKind.PlanUpdated,
-                json, token).ConfigureAwait(false);
-
-            if (channel is not null)
-            {
-                await channel.WriteAsync(new AgentStreamItem(
-                    AgentStreamItemKind.Plan,
-                    $"Plan: {result.Snapshot.DoneCount.ToString(CultureInfo.InvariantCulture)} of "
-                    + $"{result.Snapshot.Steps.Count.ToString(CultureInfo.InvariantCulture)} steps done",
-                    Detail: json), token).ConfigureAwait(false);
-            }
+            await PlanProgress.AnnounceAsync(result, reason, false, recorder, runId, channel, token)
+                .ConfigureAwait(false);
         }
 
         private async Task RecordEventAsync(PlanEventKind kind, string json, CancellationToken token)

@@ -84,6 +84,13 @@ namespace Jube.Service.AskJoobyConversation
                 (byte)stopReasonId, token);
         }
 
+        public Task RecordPlanAlignmentAsync(string runId, int planAlignmentId, int? planStepNumber,
+            CancellationToken token = default)
+        {
+            return runRepository.UpdatePlanAlignmentAsync(int.Parse(runId, CultureInfo.InvariantCulture),
+                (byte)planAlignmentId, planStepNumber, token);
+        }
+
         public async Task<int?> StartToolCallAsync(string runId, string toolName, string? argumentsJson,
             CancellationToken token = default)
         {

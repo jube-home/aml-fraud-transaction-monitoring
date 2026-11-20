@@ -612,4 +612,16 @@
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
         <value>När det är på använder huvudagentens första modellanrop, det som skriver planen, modellens resonemangsläge på den ansträngningsnivå som satts för agenter, och inget senare anrop gör det. Det är ett experiment för att se om det håller en tur på banan billigare att tänka en gång i början än att tänka hela tiden. Av som standard.</value>
     </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Specialister som en agent får skicka ut per tur</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Hur många specialister en enskild agent, huvudagenten eller en specialist själv, får starta under en tur. En begäran utöver detta nekas med en påminnelse om att svara utifrån de rapporter som redan kommit, och turen fortsätter. Det är motsvarigheten per agent till gränsen för hela turen ovan, och den hindrar en enskild agent från att skicka ut specialist efter specialist när de första svaren räckte.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Hur lika två uppgifter måste vara för att räknas som samma</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Innan en specialist skickas ut jämförs dess uppgift med de uppgifter som redan getts till samma sorts specialist under turen, ord för ord efter omvandling till gemener och borttagning av skiljetecken, som andelen gemensamma ord av alla ord som någon av dem använder. Vid eller över denna andel skickas specialisten inte igen: den som anropar får veta att den redan har rapporterat och får se början på rapporten. 1 betyder att bara identisk formulering räknas; lägre värden fångar friare omformuleringar och riskerar att neka en uppgift som verkligen är en annan.</value>
+    </data>
 </root>

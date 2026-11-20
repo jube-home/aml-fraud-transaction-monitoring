@@ -76,6 +76,33 @@ namespace Jube.AskJooby.Planning
             }
         }
 
+        public PlanApplyResult? Move(int number, PlanStepStatus to, params PlanStepStatus[] onlyFrom)
+        {
+            lock (gate)
+            {
+                if (snapshot is null || number < 1 || number > snapshot.Steps.Count)
+                {
+                    return null;
+                }
+
+                var existing = snapshot.Steps[number - 1];
+
+                if (existing.Status == to || !onlyFrom.Contains(existing.Status))
+                {
+                    return null;
+                }
+
+                var steps = snapshot.Steps
+                    .Select(step => step.Number == number ? step with { Status = to } : step)
+                    .ToList();
+
+                snapshot = new PlanSnapshot(snapshot.Revision + 1, steps, snapshot.Reason);
+
+                return new PlanApplyResult(PlanApplyOutcome.Updated, snapshot,
+                    [new PlanChange(number, existing.Status, to)], replans);
+            }
+        }
+
         private static bool SameStructure(IReadOnlyList<PlanStepState> before, IReadOnlyList<PlanStepState> after)
         {
             if (before.Count != after.Count)

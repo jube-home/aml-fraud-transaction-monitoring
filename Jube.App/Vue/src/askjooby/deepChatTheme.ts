@@ -147,6 +147,7 @@ export const auxiliaryStyle = `
   .jooby-plan-step-done .jooby-plan-text, .jooby-plan-step-skipped .jooby-plan-text { color: var(--color-secondary); }
   .jooby-plan-step-skipped .jooby-plan-text { text-decoration: line-through; }
   .jooby-plan-step-blocked .jooby-plan-mark { color: var(--color-error); }
+  .jooby-plan-step-returned .jooby-plan-mark { color: var(--color-warning); }
   .jooby-plan-reason { margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--color-secondary); unicode-bidi: plaintext; }
   .jooby-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
   .jooby-feedback { display: inline-flex; padding: 0.25rem; border-radius: var(--radius-field); border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; }

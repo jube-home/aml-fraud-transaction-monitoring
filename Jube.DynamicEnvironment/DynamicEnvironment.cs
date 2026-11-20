@@ -1495,6 +1495,12 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyAnchorMode", "2"
                 },
                 {
+                    "AskJoobyMaxSpawnsPerAgent", "6"
+                },
+                {
+                    "AskJoobyDuplicateSpawnOverlap", "0.8"
+                },
+                {
                     "AskJoobyAnchorEveryModelCalls", "4"
                 },
                 {

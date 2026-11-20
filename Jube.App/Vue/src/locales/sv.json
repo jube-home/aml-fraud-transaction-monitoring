@@ -272,7 +272,8 @@
     "planInProgress": "Pågår",
     "planDone": "Klar",
     "planBlocked": "Blockerad",
-    "planSkipped": "Hoppades över"
+    "planSkipped": "Hoppades över",
+    "planReturned": "Rapporterat, ska kontrolleras"
   },
   "notifications": {
     "label": "Aviseringar",
@@ -6107,7 +6108,8 @@
         "InProgress": "pågår",
         "Done": "klar",
         "Blocked": "blockerad",
-        "Skipped": "hoppades över"
+        "Skipped": "hoppades över",
+        "Returned": "rapporterat, ska kontrolleras"
       },
       "reasons": {
         "UnplannedSpecialist": "planen nämnde den inte",
@@ -6117,12 +6119,16 @@
         "Plan": "Plan",
         "ToolCall": "Verktyg",
         "Delegation": "Specialist",
-        "Refusal": "Avvisad"
+        "Refusal": "Avvisad",
+        "SpawnRefusal": "Specialist nekad"
       },
       "flowLane": "Planer och verktygsanrop",
       "refusals": {
         "ReplanCap": "Planändring avvisad",
-        "PlanRequired": "Avvisad tills en plan finns"
+        "PlanRequired": "Avvisad tills en plan finns",
+        "DuplicateSpawn": "Upprepad uppgift, skickades inte igen",
+        "SpawnCap": "För många specialister från en agent",
+        "OffPlanSpawn": "Utanför planen, hölls tillbaka en gång"
       },
       "revisions": "Planversioner",
       "replanned": "stegen ändrades"

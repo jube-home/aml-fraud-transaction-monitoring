@@ -20,6 +20,7 @@ namespace Jube.AskJooby.Planning.Models
     {
         public PlanStepState? Current =>
             Steps.FirstOrDefault(step => step.Status == PlanStepStatus.InProgress)
+            ?? Steps.FirstOrDefault(step => step.Status == PlanStepStatus.Returned)
             ?? Steps.FirstOrDefault(step => step.Status == PlanStepStatus.Pending);
 
         public int DoneCount => Steps.Count(step => step.Status is PlanStepStatus.Done or PlanStepStatus.Skipped);

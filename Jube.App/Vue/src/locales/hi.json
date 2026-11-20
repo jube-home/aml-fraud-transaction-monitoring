@@ -272,7 +272,8 @@
     "planInProgress": "जारी है",
     "planDone": "पूर्ण",
     "planBlocked": "अवरुद्ध",
-    "planSkipped": "छोड़ा गया"
+    "planSkipped": "छोड़ा गया",
+    "planReturned": "रिपोर्ट आई, जाँच बाकी"
   },
   "notifications": {
     "label": "सूचनाएँ",
@@ -6107,7 +6108,8 @@
         "InProgress": "जारी है",
         "Done": "पूर्ण",
         "Blocked": "अवरुद्ध",
-        "Skipped": "छोड़ा गया"
+        "Skipped": "छोड़ा गया",
+        "Returned": "रिपोर्ट आई, जाँचना है"
       },
       "reasons": {
         "UnplannedSpecialist": "योजना में इसका नाम नहीं था",
@@ -6117,12 +6119,16 @@
         "Plan": "योजना",
         "ToolCall": "टूल",
         "Delegation": "विशेषज्ञ",
-        "Refusal": "अस्वीकृत"
+        "Refusal": "अस्वीकृत",
+        "SpawnRefusal": "विशेषज्ञ अस्वीकृत"
       },
       "flowLane": "योजनाएँ और टूल कॉल",
       "refusals": {
         "ReplanCap": "योजना में बदलाव अस्वीकृत",
-        "PlanRequired": "योजना बनने तक अस्वीकृत"
+        "PlanRequired": "योजना बनने तक अस्वीकृत",
+        "DuplicateSpawn": "दोहराया कार्य, दोबारा नहीं भेजा",
+        "SpawnCap": "एक एजेंट से बहुत अधिक विशेषज्ञ",
+        "OffPlanSpawn": "योजना में नहीं, एक बार रोका गया"
       },
       "revisions": "योजना के संशोधन",
       "replanned": "चरण बदले"

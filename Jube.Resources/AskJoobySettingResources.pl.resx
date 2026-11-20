@@ -612,4 +612,16 @@
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
         <value>Gdy włączone, pierwsze wywołanie modelu agenta głównego, to które pisze plan, używa trybu rozumowania na poziomie wysiłku ustawionym dla agentów, a żadne następne go nie używa. To eksperyment, który ma pokazać, czy jednorazowe myślenie na początku utrzymuje turę na torze taniej niż myślenie przez cały czas. Domyślnie wyłączone.</value>
     </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Specjaliści, których jeden agent może wysłać w jednej turze</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Ilu specjalistów może uruchomić dowolny agent, agent główny lub sam specjalista, w trakcie jednej tury. Prośba ponad ten limit jest odrzucana z przypomnieniem, by odpowiedzieć na podstawie już otrzymanych raportów, a tura trwa dalej. To odpowiednik limitu całej tury z góry, liczony na agenta, który powstrzymuje pojedynczego agenta przed wysyłaniem specjalisty za specjalistą, gdy wystarczyło kilka pierwszych odpowiedzi.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Jak podobne muszą być dwa zadania, by uznać je za to samo</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Przed wysłaniem specjalisty jego zadanie jest porównywane z zadaniami już przekazanymi temu samemu rodzajowi specjalisty w tej turze, słowo po słowie po zamianie na małe litery i usunięciu interpunkcji, jako udział słów wspólnych we wszystkich słowach użytych przez któreś z nich. Przy tym udziale lub powyżej specjalista nie jest wysyłany ponownie: wywołujący dowiaduje się, że już złożył raport, i widzi jego początek. 1 oznacza, że liczy się tylko identyczne brzmienie; niższe wartości wychwytują luźniejsze przeformułowania i ryzykują odrzucenie zadania naprawdę innego.</value>
+    </data>
 </root>

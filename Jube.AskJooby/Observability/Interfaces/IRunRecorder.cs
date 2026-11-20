@@ -33,6 +33,12 @@ namespace Jube.AskJooby.Observability.Interfaces
             return Task.CompletedTask;
         }
 
+        Task RecordPlanAlignmentAsync(string runId, int planAlignmentId, int? planStepNumber,
+            CancellationToken token = default)
+        {
+            return Task.CompletedTask;
+        }
+
         Task<int?> StartToolCallAsync(string runId, string toolName, string? argumentsJson,
             CancellationToken token = default)
         {

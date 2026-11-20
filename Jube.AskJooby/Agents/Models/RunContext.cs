@@ -21,6 +21,7 @@ using Jube.AskJooby.Tools.Export.Interfaces;
 using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Guidance.Interfaces;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Prompts.Models;
 using Jube.AskJooby.Security.Interfaces;
@@ -91,7 +92,8 @@ namespace Jube.AskJooby.Agents.Models
         ITurnGovernor? Governor = null,
         int? MaxIterationsPerChildRequest = null,
         PlanningOptions? Planning = null,
-        string? TurnAsk = null)
+        string? TurnAsk = null,
+        DelegationPolicy? Delegation = null)
     {
         public static readonly RunContext None = new(null, null, null, _ => false);
 

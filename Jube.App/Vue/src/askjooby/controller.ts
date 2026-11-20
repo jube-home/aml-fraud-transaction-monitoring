@@ -210,6 +210,7 @@ export function createJoobyController(options: JoobyOptions) {
         done: say('planDone', defaultPlanLabels.status.done),
         blocked: say('planBlocked', defaultPlanLabels.status.blocked),
         skipped: say('planSkipped', defaultPlanLabels.status.skipped),
+        returned: say('planReturned', defaultPlanLabels.status.returned),
       },
     }
   }

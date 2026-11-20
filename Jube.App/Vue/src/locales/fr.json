@@ -272,7 +272,8 @@
     "planInProgress": "En cours",
     "planDone": "Terminée",
     "planBlocked": "Bloquée",
-    "planSkipped": "Ignorée"
+    "planSkipped": "Ignorée",
+    "planReturned": "Rapporté, à vérifier"
   },
   "notifications": {
     "label": "Notifications",
@@ -6107,7 +6108,8 @@
         "InProgress": "en cours",
         "Done": "terminée",
         "Blocked": "bloquée",
-        "Skipped": "ignorée"
+        "Skipped": "ignorée",
+        "Returned": "rapporté, à vérifier"
       },
       "reasons": {
         "UnplannedSpecialist": "le plan ne le nommait pas",
@@ -6117,12 +6119,16 @@
         "Plan": "Plan",
         "ToolCall": "Outil",
         "Delegation": "Spécialiste",
-        "Refusal": "Refusé"
+        "Refusal": "Refusé",
+        "SpawnRefusal": "Spécialiste refusé"
       },
       "flowLane": "Plans et appels d'outils",
       "refusals": {
         "ReplanCap": "Modification du plan refusée",
-        "PlanRequired": "Refusé tant qu'aucun plan n'existe"
+        "PlanRequired": "Refusé tant qu'aucun plan n'existe",
+        "DuplicateSpawn": "Tâche répétée, non renvoyée",
+        "SpawnCap": "Trop de spécialistes pour un seul agent",
+        "OffPlanSpawn": "Hors plan, retenu une fois"
       },
       "revisions": "Révisions du plan",
       "replanned": "étapes modifiées"

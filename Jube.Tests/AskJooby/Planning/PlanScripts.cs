@@ -39,7 +39,7 @@ namespace Jube.Test.AskJooby.Planning
                 ["steps"] = steps.Select(s => new Dictionary<string, object?>
                 {
                     ["step"] = s.Step, ["check"] = "The result comes back", ["status"] = s.Status,
-                    ["stable"] = stable
+                    ["stable"] = stable, ["specialist"] = stable
                 }).ToList()
             };
 
@@ -47,6 +47,20 @@ namespace Jube.Test.AskJooby.Planning
             {
                 arguments["reason"] = reason;
             }
+
+            return new ScriptStep.ToolCall("WritePlan", arguments);
+        }
+
+        public static ScriptStep.ToolCall WritePlanMixed(params (string Step, string Status, string? Specialist)[] steps)
+        {
+            var arguments = new Dictionary<string, object?>
+            {
+                ["steps"] = steps.Select(s => new Dictionary<string, object?>
+                {
+                    ["step"] = s.Step, ["check"] = "The result comes back", ["status"] = s.Status,
+                    ["specialist"] = s.Specialist
+                }).ToList()
+            };
 
             return new ScriptStep.ToolCall("WritePlan", arguments);
         }

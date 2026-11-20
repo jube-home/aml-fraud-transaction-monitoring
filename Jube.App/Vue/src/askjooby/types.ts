@@ -42,7 +42,7 @@ export type ActivityKind =
   | 'Plan'
   | 'Error'
 
-export type PlanStepStatus = 'pending' | 'in_progress' | 'done' | 'blocked' | 'skipped'
+export type PlanStepStatus = 'pending' | 'in_progress' | 'done' | 'blocked' | 'skipped' | 'returned'
 
 export interface PlanView {
   revision: number

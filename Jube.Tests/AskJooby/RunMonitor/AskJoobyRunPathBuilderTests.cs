@@ -312,5 +312,77 @@ namespace Jube.Test.AskJooby.RunMonitor
             without.Path.StepStatusFromEvents.Should().BeFalse();
             without.Path.Steps.Single().Status.Should().Be("NoEvidence");
         }
+
+        [Fact]
+        public void AStoredAlignmentOnAChildRunWinsOverTheOneWorkedOutFromThePlan()
+        {
+            var runs = new[]
+            {
+                Root(),
+                new AskJoobyRunMonitorTurnRunDto
+                {
+                    Id = 2, RootRunId = 1, ParentRunId = 1, AgentType = Summary, Depth = 1,
+                    CreatedDate = start.AddSeconds(10), Task = "count", StatusId = (byte)AskJoobyRunStatus.Completed,
+                    PlanAlignmentId = 2, PlanStepNumber = null
+                },
+                new AskJoobyRunMonitorTurnRunDto
+                {
+                    Id = 3, RootRunId = 1, ParentRunId = 1, AgentType = Trend, Depth = 1,
+                    CreatedDate = start.AddSeconds(20), Task = "trend", StatusId = (byte)AskJoobyRunStatus.Completed,
+                    PlanAlignmentId = 1, PlanStepNumber = 2
+                }
+            };
+
+            var calls = new[] { Call(1, "WritePlan", 1, Plan(("Count cases", Summary), ("Trend", Trend))) };
+
+            var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed");
+
+            result.Alignments[2].Alignment.Should().Be("OffPlan");
+            result.Alignments[3].Should().Be(new Jube.Service.AskJoobyRunMonitor.Models.AskJoobyRunPathAlignment("OnPlan", 2));
+            result.OffPlan.Should().Be(1);
+        }
+
+        [Fact]
+        public void ASpawnRefusalIsShownAsItsOwnItemNamedForTheSpecialistAndADuplicateCountsAsOffPlanAndMarksTheTurn()
+        {
+            var runs = new[] { Root() };
+            var calls = new[] { Call(1, "WritePlan", 1, Plan(("Count cases", Summary))) };
+
+            var events = new[]
+            {
+                PlanEvent(1, AskJoobyTurnEventKind.PlanWritten, 1, PlanJson(1, false, null, ("Count cases", Summary, "pending"))),
+                PlanEvent(2, AskJoobyTurnEventKind.Refusal, 5,
+                    "{\"reason\":\"DuplicateSpawn\",\"agent\":\"" + Summary + "\",\"alignment\":3}"),
+                PlanEvent(3, AskJoobyTurnEventKind.Refusal, 6,
+                    "{\"reason\":\"SpawnCap\",\"agent\":\"" + Trend + "\",\"alignment\":0}")
+            };
+
+            var result = AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events);
+
+            var refusals = result.Path.Items.Where(i => i.Kind == "SpawnRefusal").ToList();
+
+            refusals.Select(r => r.Name).Should().Equal(Summary, Trend);
+            refusals.Select(r => r.Status).Should().Equal("DuplicateSpawn", "SpawnCap");
+            refusals.Select(r => r.Alignment).Should().Equal("Repeat", "None");
+            result.OffPlan.Should().Be(1);
+            result.Path.Marker.Should().NotBeNull();
+            result.Path.Marker!.Reason.Should().Be("DuplicateDelegation");
+            result.Path.Marker.Subject.Should().Be(Summary);
+        }
+
+        [Fact]
+        public void AReturnedStepShowsAsReturnedInThePathSteps()
+        {
+            var runs = new[] { Root() };
+            var calls = new[] { Call(1, "WritePlan", 1, Plan(("Count cases", Summary))) };
+
+            var events = new[]
+            {
+                PlanEvent(1, AskJoobyTurnEventKind.PlanWritten, 1, PlanJson(1, false, null, ("Count cases", Summary, "returned")))
+            };
+
+            AskJoobyRunPathBuilder.Build(runs[0], runs, calls, "Completed", events).Path.Steps.Single().Status
+                .Should().Be("Returned");
+        }
     }
 }

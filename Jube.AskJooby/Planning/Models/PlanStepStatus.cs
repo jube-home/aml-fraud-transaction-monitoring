@@ -17,6 +17,7 @@ namespace Jube.AskJooby.Planning.Models
         InProgress = 1,
         Done = 2,
         Blocked = 3,
-        Skipped = 4
+        Skipped = 4,
+        Returned = 5
     }
 }

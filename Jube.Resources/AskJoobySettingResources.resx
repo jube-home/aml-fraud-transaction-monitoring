@@ -612,4 +612,16 @@
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
         <value>When True the main agent's first model call, the one that writes the plan, uses the model's reasoning mode at the effort set for agents, and every later call does not. It is an experiment to see whether thinking once at the start keeps a turn on trail for less than thinking throughout. Off by default.</value>
     </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Specialists one agent may send out per turn</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>How many specialists any one agent, the main agent or a specialist itself, may start during one turn. A request beyond this is refused with a reminder to answer from the reports already received, and the turn carries on. It is the per agent counterpart of the whole turn limit above, and it stops a single agent from sending out specialist after specialist when the first few answers were enough.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>How alike two tasks must be to count as the same</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Before a specialist is sent out, its task is compared with the tasks already given to the same kind of specialist this turn, word by word after lower casing and dropping punctuation, as the share of words the two have in common out of all the words either uses. At or above this share the specialist is not sent again: the caller is told it already reported, and shown the start of that report. 1 means only identical wording counts; lower values catch looser rewordings and risk refusing a genuinely different task.</value>
+    </data>
 </root>

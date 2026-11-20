@@ -103,6 +103,7 @@ export const defaultPlanLabels: PlanLabels = {
     done: 'Done',
     blocked: 'Blocked',
     skipped: 'Skipped',
+    returned: 'Reported, to check',
   },
 }
 
@@ -112,9 +113,10 @@ const planMarks: Record<PlanStepStatus, string> = {
   done: '\u2713',
   blocked: '\u2715',
   skipped: '\u2013',
+  returned: '\u223C',
 }
 
-const planStatuses: PlanStepStatus[] = ['pending', 'in_progress', 'done', 'blocked', 'skipped']
+const planStatuses: PlanStepStatus[] = ['pending', 'in_progress', 'done', 'blocked', 'skipped', 'returned']
 
 export function parsePlan(detail: string | null | undefined): PlanView | undefined {
   if (!detail) return undefined

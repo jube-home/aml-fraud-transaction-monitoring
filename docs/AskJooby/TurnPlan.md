@@ -11,7 +11,7 @@ A question that needs several calls, or that is handed to a specialist, is easy 
 
 ## The plan
 
-For any turn that will use more than two tool calls, or any delegation, Jooby writes a plan first, with two to six steps. Each step says what it does, which specialist it is handed to (or none, if Jooby answers it), how Jooby will know it worked, and where it stands: not started, in progress, done, blocked or skipped. If one search or one call answers the question, Jooby answers directly and writes no plan.
+For any turn that will use more than two tool calls, or any delegation, Jooby writes a plan first, with two to six steps. Each step says what it does, which specialist it is handed to (or none, if Jooby answers it), how Jooby will know it worked, and where it stands: not started, in progress, done, blocked or skipped. A sixth status, reported to check, is set by the platform rather than by Jooby, when a specialist has answered a step but Jooby has not yet checked it; see [Sending specialists out](Delegation.html#what-the-plan-does-when-a-specialist-is-sent). If one search or one call answers the question, Jooby answers directly and writes no plan.
 
 There is one tool for this, `WritePlan`. The first call writes the plan. Every later call sends the whole list again with the statuses brought up to date, in the manner of a to do list, so the plan is never out of step with what has been done. Marking a step in progress, then done when its check passes, is the ordinary use, and it is never refused and never counted against the limits below.
 

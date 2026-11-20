@@ -272,7 +272,8 @@
     "planInProgress": "In progress",
     "planDone": "Done",
     "planBlocked": "Blocked",
-    "planSkipped": "Skipped"
+    "planSkipped": "Skipped",
+    "planReturned": "Reported, to check"
   },
   "notifications": {
     "label": "Notifications",
@@ -6107,7 +6108,8 @@
         "InProgress": "in progress",
         "Done": "done",
         "Blocked": "blocked",
-        "Skipped": "skipped"
+        "Skipped": "skipped",
+        "Returned": "reported, to check"
       },
       "reasons": {
         "UnplannedSpecialist": "the plan did not name it",
@@ -6117,12 +6119,16 @@
         "Plan": "Plan",
         "ToolCall": "Tool",
         "Delegation": "Specialist",
-        "Refusal": "Refused"
+        "Refusal": "Refused",
+        "SpawnRefusal": "Specialist refused"
       },
       "flowLane": "Plans and tool calls",
       "refusals": {
         "ReplanCap": "Plan change refused",
-        "PlanRequired": "Refused until a plan exists"
+        "PlanRequired": "Refused until a plan exists",
+        "DuplicateSpawn": "Repeat task, not sent again",
+        "SpawnCap": "Too many specialists from one agent",
+        "OffPlanSpawn": "Not in the plan, held back once"
       },
       "revisions": "Plan revisions",
       "replanned": "steps changed"

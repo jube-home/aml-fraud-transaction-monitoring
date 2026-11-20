@@ -272,7 +272,8 @@
     "planInProgress": "Sedang berjalan",
     "planDone": "Selesai",
     "planBlocked": "Terhambat",
-    "planSkipped": "Dilewati"
+    "planSkipped": "Dilewati",
+    "planReturned": "Sudah melapor, perlu diperiksa"
   },
   "notifications": {
     "label": "Notifikasi",
@@ -6107,7 +6108,8 @@
         "InProgress": "sedang berjalan",
         "Done": "selesai",
         "Blocked": "terhambat",
-        "Skipped": "dilewati"
+        "Skipped": "dilewati",
+        "Returned": "sudah melapor, perlu diperiksa"
       },
       "reasons": {
         "UnplannedSpecialist": "rencana tidak menyebutnya",
@@ -6117,12 +6119,16 @@
         "Plan": "Rencana",
         "ToolCall": "Alat",
         "Delegation": "Spesialis",
-        "Refusal": "Ditolak"
+        "Refusal": "Ditolak",
+        "SpawnRefusal": "Spesialis ditolak"
       },
       "flowLane": "Rencana dan panggilan alat",
       "refusals": {
         "ReplanCap": "Perubahan rencana ditolak",
-        "PlanRequired": "Ditolak sampai ada rencana"
+        "PlanRequired": "Ditolak sampai ada rencana",
+        "DuplicateSpawn": "Tugas berulang, tidak dikirim lagi",
+        "SpawnCap": "Terlalu banyak spesialis dari satu agen",
+        "OffPlanSpawn": "Di luar rencana, ditahan sekali"
       },
       "revisions": "Revisi rencana",
       "replanned": "langkah diubah"

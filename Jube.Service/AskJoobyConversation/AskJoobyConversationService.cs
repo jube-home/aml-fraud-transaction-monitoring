@@ -37,6 +37,7 @@ using Jube.AskJooby.Memory;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Observability.Models;
+using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Planning;
 using Jube.AskJooby.Prompts.Models;
 using Jube.AskJooby.Rag;
@@ -1242,6 +1243,7 @@ namespace Jube.Service.AskJoobyConversation
                     MaxIterationsPerChildRequest: MaxIterationsPerChildRequest,
                     Governor: governor,
                     Planning: PlanningOptionsFactory.From(settings),
+                    Delegation: new DelegationPolicy(DelegationOptionsFactory.From(settings)),
                     TurnAsk: text,
                     LoggerFactory: loggerFactory,
                     GuardRejectionLedger: topLevelScope?.GuardRejectionLedger
