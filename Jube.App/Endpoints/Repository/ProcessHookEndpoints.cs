@@ -82,6 +82,27 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessHookSave");
 
+            group.MapPut("", ([FromBody] ProcessHookDto request, HttpContext context, ILog log,
+                    DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+                    CancellationToken token) =>
+                    ExecuteAsync("PUT", Base, context, log, environment, bus,
+                        async service =>
+                        {
+                            if (request.Id == 0)
+                            {
+                                throw new ValidationException("An update names the hook it changes.");
+                            }
+
+                            return TypedResults.Ok(await service.SaveAsync(request, token));
+                        }, token))
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<ProcessHookDto>()
+                .Produces((int)HttpStatusCode.Conflict)
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessHookUpdate");
+
             group.MapDelete("{id:int}", (int id, HttpContext context, ILog log,
                     DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus, CancellationToken token) =>
                     ExecuteAsync("DELETE", $"{Base}/{id}", context, log, environment, bus,

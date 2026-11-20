@@ -727,4 +727,91 @@
         <value>الأيقونة التي تُعرض على الرابط نفسه في الرسم البياني وفي مفتاح الرسم، وتُختار من مجموعة Lucide. اتركها فارغة لعرض الرابط كخط عادي.</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>الحدث</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>لهذا المعرّف من سير العمل فقط (فارغ للجميع)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>يفعل</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>رسالة للربط</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>المتغيرات الممررة إلى العملية</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>التفاعل مع أحداث سببتها خطوة في عملية (قد يدور في حلقة)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>نسخة واحدة لكل مفتاح عمل</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>عمليات البدء في الدقيقة</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>النُسخ في آن واحد</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>تُدار بواسطة ربط</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>أثناء تشغيل العملية</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>الهوية</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>المُشغِّل</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>الحدود</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>الاسم</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>الحدث</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>يفعل</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>العملية</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>مفعّل</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>تُدار بواسطة ربط</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>سير العمل</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>يبدأ عملية</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>يرسل رسالة إلى عملية منتظرة</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>لا شيء</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>لا يمكن إغلاق الحالة</value>
+    </data>
 </root>

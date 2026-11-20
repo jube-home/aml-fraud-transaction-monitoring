@@ -195,21 +195,48 @@ without a modelled path would otherwise stop the instance with an incident nobod
 ## Starting a process: hooks
 
 A **hook** is the only thing that connects a case event to a process. It needs the *Administer Process Hooks*
-permission (85).
+permission (85). Choose Administration, then Processes, then Process hooks.
 
-| Field                    | Meaning                                                                                                                              |
-|--------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Event                    | One of the fifteen declared events (below)                                                                                             |
-| Scope                    | Optional. Narrows the hook to one scope of the event, such as one Case Workflow. Empty matches all.                                      |
-| Mode                     | **Start** creates a new instance. **Correlate** sends a message into the instance already waiting for the same business key.         |
-| Process                  | The process to start, picked by its name from the approved BPMN processes (the key is saved and shown as a tooltip). For Correlate it names the process the message is for. |
-| Message name             | The message to send (Correlate only)                                                                                                 |
-| Variable mapping         | Maps process variable names to event variable names. Only variables the event declares can be mapped.                                |
-| Allow re-entry           | Off by default. An event caused by a process step does not start another instance, which prevents loops. Turn on only for a deliberate cycle. |
-| Enabled                  | A paused hook does not queue events for later; events arriving meanwhile are not delivered to it.                                    |
-| One instance per key     | On: one instance per business key however often the event arrives (the usual choice)                                                 |
-| Start rate               | Most instances the hook may start in a minute                                                                                        |
-| Concurrency              | Most instances of the process that may run at once                                                                                   |
+{% comment %}SHOT id=process-hooks-page
+     route=/administration/processes/hooks
+     steps=none
+     frame=page
+     state=the Process hooks page listing the hooks with their name, event, workflow, what each does, the process it starts, whether it is enabled and whether a binding manages it
+     conveys=every hook is one row of an ordinary list, and the ones a binding manages are marked
+     alt=The Process hooks page listing hooks with event, process, enabled and managed by a binding columns{% endcomment %}
+
+![The Process hooks page listing hooks with event, process, enabled and managed by a binding columns](process-hooks-page.png)
+
+The page is the same list and form as every other record in Jube (see [Child objects](../../Navigation/ChildObjects/index.md)): the list shows each hook with its event, the workflow it is limited to, what it does, the process and whether it is enabled; **New** opens an empty form and choosing a row opens that hook. A hook that a binding manages (see below) is listed with *Managed by a binding* switched on and opens read-only, with a **Locked** badge and neither **Save** nor **Delete**. Change the binding instead.
+
+{% comment %}SHOT id=process-hook-form
+     route=/administration/processes/hooks
+     steps=open-first-row, scroll-to:Trigger
+     frame=page
+     state=a hook opened in the form with the Identity, Trigger and Process groups, the process chosen by name from a list, the variables passed to the process as rows of a process variable and an event variable, and the collapsed Limits group
+     conveys=a hook is one form: when it fires, what it starts, which event variables it hands over and how fast it may run
+     alt=A process hook open in its form with the event, the process picked by name, the variable mapping rows and the limits group{% endcomment %}
+
+![A process hook open in its form with the event, the process picked by name, the variable mapping rows and the limits group](process-hook-form.png)
+
+| Field                                    | Group    | Meaning                                                                                                                              |
+|------------------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Name                                     | Identity | A name to recognise the hook by, up to 100 characters. Required.                                                                     |
+| Enabled                                  | Identity | A paused hook does not queue events for later; events arriving meanwhile are not delivered to it. On for a new hook.                  |
+| Managed by a binding                     | Identity | Read-only. On when a process binding on a form, macro or status maintains the hook.                                                    |
+| Event                                    | Trigger  | One of the sixteen declared events (below), chosen from a list.                                                                       |
+| Only for this workflow id (empty for all) | Trigger  | Optional. Narrows the hook to one scope of the event, such as the id of one Case Workflow. Empty matches all.                           |
+| Does                                     | Process  | **Starts a process** creates a new instance. **Sends a message to a waiting process** sends a message into the instance already waiting for the same business key. |
+| Process                                  | Process  | The process to start, picked by its name from the approved BPMN processes (the key is saved and shown as a tooltip). For a message it names the process the message is for. Required. |
+| Message to correlate                     | Process  | The message to send. Shown, and required, only when the hook sends a message; up to 100 characters.                                    |
+| Variables passed to the process          | Process  | Rows of a process variable name and the event variable it receives. Only variables the chosen event declares can be chosen. With no rows, every variable the event exposes is handed over under its own name. |
+| While the process runs                   | Limits   | Shown only when the hook starts a process. **Nothing** or **The case cannot be closed** while an instance this hook started for the case is running. |
+| React to events caused by a process step (can loop) | Limits | Off by default. An event caused by a process step does not start another instance, which prevents loops. Turn on only for a deliberate cycle. |
+| One instance per business key            | Limits   | On: one instance per business key however often the event arrives (the usual choice). On for a new hook.                               |
+| Starts per minute                        | Limits   | Most instances the hook may start in a minute, from 1 to 10000. 60 for a new hook.                                                      |
+| Instances at once                        | Limits   | Most instances of the process that may run at once, from 1 to 100000. 100 for a new hook.                                               |
+
+The Limits group opens collapsed. A hook that does not start a process cannot hold a case, so *While the process runs* is hidden for one that sends a message.
 
 ### Events and the variables they expose
 
@@ -232,6 +259,7 @@ A hook can map only these. Nothing else about a case is offered, so a diagram ne
 | 13 Case override requested | caseId, caseWorkflowId, caseKeyValue, overrideId, overrideKey                                             |
 | 14 Case reopened        | caseId, caseWorkflowId, caseKeyValue, priority, status, previousStatus                                       |
 | 15 Case override decided | caseId, caseWorkflowId, caseKeyValue, overrideId, decision (approved or rejected)                           |
+| 16 Process task overdue | caseId, caseWorkflowId, caseKeyValue, taskName, taskKey, dueDate, processKey                                |
 
 (`caseWorkflowId` is the id of the case's Case Workflow.)
 
@@ -271,7 +299,7 @@ process** panel below its settings (it needs permission 85, *Administer Process 
   with the process feature off the panel does not appear.
 
 Underneath, a binding maintains one hook that does the starting. That hook appears on the hooks page marked *Managed by a
-binding*, and can be changed only by changing the binding. Ordinary hooks, which start a process from any of the fifteen
+binding*, opens read-only, and can be changed only by changing the binding. Ordinary hooks, which start a process from any of the sixteen
 events regardless of which form, macro or status was involved, still exist for cases a binding does not fit.
 
 A **model** takes one binding, for approving a change to the model (see *Approving a model's changes with a process*

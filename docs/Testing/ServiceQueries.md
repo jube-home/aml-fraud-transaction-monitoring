@@ -1877,7 +1877,7 @@ Category: Service. Collection: Database.
 
 ### FormModelRegistryTests
 
-`Jube.Test.Service.Query.FormModel.FormModelRegistryTests` — 21 tests. Category: Unit.
+`Jube.Test.Service.Query.FormModel.FormModelRegistryTests` — 28 tests. Category: Unit.
 
 | Test                                                                       | Kind   | Verifies                                                                                    |
 |----------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
@@ -1902,6 +1902,13 @@ Category: Service. Collection: Database.
 | `NoRadioSetOffersMoreThanFourChoicesAndEverySpanIsOneOrTwo`                | Theory | No radio set offers more than four choices and every span is one or two.                    |
 | `ARadioSetWithMoreThanFourChoicesIsDrawnAsASelectAndFourOrFewerStayRadios` | Fact   | A radio set with more than four choices is drawn as a select and four or fewer stay radios. |
 | `AFieldAskingForTwoColumnsKeepsThemAndTheDefaultIsOne`                     | Fact   | A field asking for two columns keeps them and the default is one.                           |
+| `AProcessHookIsATenantLevelFormAreaLockedWhenABindingManagesIt` | Fact | A process hook is a tenant level form area locked when a binding manages it. |
+| `AProcessHookOffersEveryEventTheCatalogueDeclaresUnderTheCatalogueName` | Fact | A process hook offers every event the catalogue declares under the catalogue name. |
+| `AProcessHookOffersTwoModesAndOnlyTheCompletionPoliciesAUserMayChoose` | Fact | A process hook offers two modes and only the completion policies a user may choose. |
+| `AProcessHookTakesItsRangesAndRequiredRulesFromItsValidator` | Fact | A process hook takes its ranges and required rules from its validator. |
+| `AProcessHookNeedsAMessageNameOnlyWhenItCorrelatesAndOnlyAHookThatStartsHoldsACase` | Fact | A process hook needs a message name only when it correlates and only a hook that starts holds a case. |
+| `AProcessHookKeepsItsVariableMappingAsAFieldThePageDrawsItself` | Fact | A process hook keeps its variable mapping as a field the page draws itself. |
+| `AProcessHookListShowsNameEventWorkflowDoesProcessEnabledAndWhetherABindingManagesIt` | Fact | A process hook list shows name event workflow does process enabled and whether a binding manages it. |
 
 ### FormModelRouteTests
 

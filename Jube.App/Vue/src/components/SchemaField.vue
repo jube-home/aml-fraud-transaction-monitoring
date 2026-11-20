@@ -16,6 +16,7 @@ import {computed, inject, ref} from 'vue'
 import {CircleAlert} from 'lucide-vue-next'
 import {useI18n} from 'vue-i18n'
 import {changedFieldsKey} from '../formModel/changedKey'
+import {fieldControlsKey} from '../formModel/fieldControlsKey'
 import {fieldState} from '../formModel/conditions'
 import type {FormField, RecordValues} from '../formModel/types'
 import {fromInput, toInput} from '../formModel/values'
@@ -54,6 +55,8 @@ const inputId = computed(() => props.field.name)
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
 const changedNames = inject(changedFieldsKey, ref<string[]>([]))
 const isChanged = computed(() => changedNames.value.includes(props.field.name))
+const controls = inject(fieldControlsKey, {})
+const control = computed(() => controls[props.field.name])
 const readOnly = computed(() => props.field.readOnly || props.lockField === true)
 const inactive = computed(
   () => props.disabled === true || props.locked === true || !state.value.enabled,
@@ -224,6 +227,15 @@ function toggled(event: Event): void {
       >{{ shown }}
       </output
       >
+
+      <component
+        :is="control"
+        v-else-if="control"
+        :field="field"
+        :values="values"
+        :disabled="inactive"
+        @change="(name: string, next: unknown) => emit('change', name, next)"
+      />
 
       <fieldset
         v-else-if="asRadio"

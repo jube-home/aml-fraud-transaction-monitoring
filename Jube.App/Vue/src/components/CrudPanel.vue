@@ -38,6 +38,7 @@ import {deniedOperations, operationPermitted} from '../permissions/areaOperation
 import {onServiceChange} from '../events/appEvents'
 import {useJoobyPageContext} from '../composables/useJoobyPageContext'
 import {changedFieldsKey} from '../formModel/changedKey'
+import {fieldControlsKey, type FieldControls} from '../formModel/fieldControlsKey'
 import {editorSettleKey, editorValidityKey} from '../formModel/editorValidityKey'
 import {recordName, type OpenedRecord} from '../formModel/hierarchy'
 import {extraFor} from '../formModel/recordExtras'
@@ -72,6 +73,7 @@ const props = defineProps<{
   formOnly?: boolean
   externalNew?: boolean
   backLabel?: string
+  fieldControls?: FieldControls
 }>()
 
 const emit = defineEmits<{
@@ -215,6 +217,7 @@ useJoobyPageContext(() => {
 
 const me = useQuery(meQueryOptions)
 
+provide(fieldControlsKey, props.fieldControls ?? {})
 provide(editorValidityKey, (editor, valid) => form.reportEditor(editor, valid))
 provide(editorSettleKey, (changes) => form.settleValues(changes))
 

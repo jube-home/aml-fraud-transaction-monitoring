@@ -727,4 +727,91 @@
         <value>Icône affichée sur le lien lui-même dans le graphe et dans la légende, choisie dans l'ensemble Lucide. Laissez vide pour afficher le lien comme une simple ligne.</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>Nom</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>Événement</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>Uniquement pour cet identifiant de workflow (vide pour tous)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>Action</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>Processus</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>Message à corréler</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>Variables transmises au processus</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>Réagir aux événements causés par une étape de processus (risque de boucle)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>Activé</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>Une instance par clé métier</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>Démarrages par minute</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>Instances simultanées</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>Géré par une liaison</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>Pendant l'exécution du processus</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>Identité</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>Déclencheur</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>Processus</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>Limites</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>Nom</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>Événement</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>Action</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>Processus</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>Activé</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>Géré par une liaison</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>Workflow</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>Démarre un processus</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>Envoie un message à un processus en attente</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>Rien</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>Le dossier ne peut pas être clôturé</value>
+    </data>
 </root>

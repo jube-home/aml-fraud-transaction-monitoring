@@ -18,6 +18,7 @@ using System.Reflection;
 using FluentAssertions;
 using Jube.Dto.Forms;
 using Jube.Dto.Query.FormModel;
+using Jube.Process.Abstractions;
 using Jube.Service.Query.FormModel;
 using Jube.Validations.EntityAnalysisModelTag;
 using Xunit;
@@ -310,6 +311,98 @@ namespace Jube.Test.Service.Query.FormModel
 
             model!.Fields.Single(field => field.Name == "notificationTypeId").Span.Should().Be(2);
             model.Fields.Single(field => field.Name == "name").Span.Should().Be(1);
+        }
+
+        private static FormModelDto Hook()
+        {
+            Registry.TryGet("ProcessHook", out var model).Should().BeTrue();
+
+            return model!;
+        }
+
+        [Fact]
+        public void AProcessHookIsATenantLevelFormAreaLockedWhenABindingManagesIt()
+        {
+            var model = Hook();
+
+            model.Endpoint.Should().Be("/api/ProcessHook");
+            model.Keys.Id.Should().Be("id");
+            model.Keys.Parent.Should().BeNull();
+            model.Keys.NaturalKey.Should().Be("name");
+            model.LockFields.Should().Equal("managedByBinding");
+            model.Operations.Should().Equal("list", "read", "create", "update", "delete");
+            model.Groups.Select(group => group.Path).Should().Equal("Identity", "Trigger", "Process", "Limits");
+            model.Groups.Single(group => group.Path == "Limits").Collapsed.Should().BeTrue();
+        }
+
+        [Fact]
+        public void AProcessHookOffersEveryEventTheCatalogueDeclaresUnderTheCatalogueName()
+        {
+            var options = Hook().Fields.Single(field => field.Name == "eventKind").Options;
+
+            options.Select(option => Convert.ToInt32(option.Value)).Should()
+                .Equal(ProcessEventCatalogue.Kinds.Select(kind => (int)kind));
+            options.Select(option => option.Label).Should()
+                .Equal(ProcessEventCatalogue.Kinds.Select(ProcessEventCatalogue.Name));
+        }
+
+        [Fact]
+        public void AProcessHookOffersTwoModesAndOnlyTheCompletionPoliciesAUserMayChoose()
+        {
+            var fields = Hook().Fields;
+
+            fields.Single(field => field.Name == "mode").Options.Select(option => Convert.ToInt32(option.Value))
+                .Should().Equal(1, 2);
+            fields.Single(field => field.Name == "completionPolicy").Options
+                .Select(option => Convert.ToInt32(option.Value)).Should().Equal(0, 1);
+        }
+
+        [Fact]
+        public void AProcessHookTakesItsRangesAndRequiredRulesFromItsValidator()
+        {
+            var fields = Hook().Fields.ToDictionary(field => field.Name);
+
+            fields["name"].Required.Should().BeTrue();
+            fields["name"].MaxLength.Should().Be(100);
+            fields["definitionKey"].Required.Should().BeTrue();
+            fields["maxStartsPerMinute"].Min.Should().Be(1);
+            fields["maxStartsPerMinute"].Max.Should().Be(10000);
+            fields["maxConcurrentInstances"].Min.Should().Be(1);
+            fields["maxConcurrentInstances"].Max.Should().Be(100000);
+            fields["messageName"].MaxLength.Should().Be(100);
+        }
+
+        [Fact]
+        public void AProcessHookNeedsAMessageNameOnlyWhenItCorrelatesAndOnlyAHookThatStartsHoldsACase()
+        {
+            var fields = Hook().Fields.ToDictionary(field => field.Name);
+
+            fields["messageName"].Required.Should().BeFalse();
+            fields["messageName"].RequiredWhen.Should().ContainSingle()
+                .Which.Should().Match<FormConditionDto>(condition =>
+                    condition.Property == "mode" && condition.Values.Single()!.ToString() == "2");
+            fields["messageName"].VisibleWhen.Should().ContainSingle()
+                .Which.Property.Should().Be("mode");
+            fields["completionPolicy"].VisibleWhen.Should().ContainSingle()
+                .Which.Values.Single()!.ToString().Should().Be("1");
+        }
+
+        [Fact]
+        public void AProcessHookKeepsItsVariableMappingAsAFieldThePageDrawsItself()
+        {
+            var mapping = Hook().Fields.Single(field => field.Name == "variableMapping");
+
+            mapping.Type.Should().Be("json");
+            mapping.NewDefault.Should().BeOfType<Dictionary<string, object?>>().Which.Should().BeEmpty();
+            mapping.Group.Should().Be("Process");
+            Hook().Fields.Single(field => field.Name == "managedByBinding").ReadOnly.Should().BeTrue();
+        }
+
+        [Fact]
+        public void AProcessHookListShowsNameEventWorkflowDoesProcessEnabledAndWhetherABindingManagesIt()
+        {
+            Hook().ListColumns.Select(column => column.Field).Should().Equal(
+                "name", "eventKind", "scopeId", "mode", "definitionKey", "enabled", "managedByBinding");
         }
     }
 }

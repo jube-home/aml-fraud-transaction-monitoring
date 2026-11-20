@@ -727,4 +727,91 @@
         <value>Ikon som visas på själva länken i grafen och i förklaringen, vald ur Lucide-uppsättningen. Lämna tomt för att visa länken som en vanlig linje.</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>Händelse</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>Endast för detta arbetsflödes-id (tomt för alla)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>Gör</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>Meddelande att korrelera</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>Variabler som skickas till processen</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>Reagera på händelser som orsakats av ett processteg (kan loopa)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>En instans per affärsnyckel</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>Starter per minut</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>Instanser samtidigt</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>Hanteras av en koppling</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>Medan processen körs</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>Identitet</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>Utlösare</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>Gränser</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>Namn</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>Händelse</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>Gör</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>Hanteras av en koppling</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>Arbetsflöde</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>Startar en process</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>Skickar ett meddelande till en väntande process</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>Ingenting</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>Ärendet kan inte stängas</value>
+    </data>
 </root>

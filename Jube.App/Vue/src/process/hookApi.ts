@@ -56,28 +56,6 @@ export const eventsKey = [...hookKey, 'events'] as const
 export const hookApi = {
   list: () => useApi<Hook[]>(base),
   events: () => useApi<EventKind[]>(`${base}/Events`),
-  save: (hook: Hook) => useApi<Hook>(base, {method: 'POST', body: hook}),
-  remove: (id: number) => useApi<void>(`${base}/${id}`, {method: 'DELETE'}),
-}
-
-export function blankHook(): Hook {
-  return {
-    id: 0,
-    name: '',
-    eventKind: 1,
-    scopeId: null,
-    mode: modeStart,
-    definitionKey: '',
-    messageName: null,
-    variableMapping: {},
-    reEntrant: false,
-    enabled: true,
-    dedupePerBusinessKey: true,
-    maxStartsPerMinute: 60,
-    maxConcurrentInstances: 100,
-    managedByBinding: false,
-    completionPolicy: 0,
-  }
 }
 
 export function toRows(mapping: Record<string, string>): MappingRow[] {
@@ -92,18 +70,4 @@ export function toMapping(rows: MappingRow[]): Record<string, string> {
   }
 
   return mapping
-}
-
-export function hookIssues(hook: Hook): string[] {
-  const issues: string[] = []
-
-  if (!hook.name.trim()) issues.push('name')
-  if (!hook.definitionKey.trim()) issues.push('definitionKey')
-  if (hook.mode === modeCorrelate && !(hook.messageName ?? '').trim()) issues.push('messageName')
-  if (!Number.isInteger(hook.maxStartsPerMinute) || hook.maxStartsPerMinute < 1 || hook.maxStartsPerMinute > 10_000)
-    issues.push('maxStartsPerMinute')
-  if (!Number.isInteger(hook.maxConcurrentInstances) || hook.maxConcurrentInstances < 1 || hook.maxConcurrentInstances > 100_000)
-    issues.push('maxConcurrentInstances')
-
-  return issues
 }

@@ -727,4 +727,91 @@
         <value>Ikon yang ditampilkan pada tautan itu sendiri di grafik dan dalam legenda, dipilih dari set Lucide. Biarkan kosong untuk menampilkan tautan sebagai garis biasa.</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>Nama</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>Peristiwa</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>Hanya untuk id alur kerja ini (kosong untuk semua)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>Melakukan</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>Proses</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>Pesan untuk dikorelasikan</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>Variabel yang diteruskan ke proses</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>Bereaksi pada peristiwa yang disebabkan langkah proses (bisa berputar)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>Aktif</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>Satu instans per kunci bisnis</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>Mulai per menit</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>Instans sekaligus</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>Dikelola oleh pengikatan</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>Selama proses berjalan</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>Identitas</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>Pemicu</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>Proses</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>Batas</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>Nama</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>Peristiwa</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>Melakukan</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>Proses</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>Aktif</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>Dikelola oleh pengikatan</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>Alur kerja</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>Memulai proses</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>Mengirim pesan ke proses yang menunggu</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>Tidak ada</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>Kasus tidak dapat ditutup</value>
+    </data>
 </root>

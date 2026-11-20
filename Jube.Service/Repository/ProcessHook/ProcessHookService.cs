@@ -26,6 +26,7 @@ using Jube.Service.Observability;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Validations.ProcessHook;
 using log4net;
 using HookRow = Jube.Data.Poco.ProcessHook;
 
@@ -34,7 +35,7 @@ namespace Jube.Service.Repository.ProcessHook
     public sealed class ProcessHookService
     {
         public const int AdministerPermission = 85;
-        public const int MaximumNameCharacters = 100;
+        public const int MaximumNameCharacters = ProcessHookDtoValidator.MaximumNameCharacters;
 
         private static readonly int[] administerPermissions = [AdministerPermission];
         private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
@@ -211,19 +212,19 @@ namespace Jube.Service.Repository.ProcessHook
             }
 
             if (request.Mode == (int)ProcessHookMode.Correlate
-                && (string.IsNullOrWhiteSpace(request.MessageName) || request.MessageName.Trim().Length > 100))
+                && (string.IsNullOrWhiteSpace(request.MessageName) || request.MessageName.Trim().Length > ProcessHookDtoValidator.MaximumMessageNameCharacters))
             {
-                throw new ValidationException("A correlating hook needs a MessageName of up to 100 characters.");
+                throw new ValidationException($"A correlating hook needs a MessageName of up to {ProcessHookDtoValidator.MaximumMessageNameCharacters} characters.");
             }
 
-            if (request.MaxStartsPerMinute is < 1 or > 10_000)
+            if (request.MaxStartsPerMinute is < 1 or > ProcessHookDtoValidator.MaximumStartsPerMinute)
             {
-                throw new ValidationException("MaxStartsPerMinute must be from 1 to 10000.");
+                throw new ValidationException($"MaxStartsPerMinute must be from 1 to {ProcessHookDtoValidator.MaximumStartsPerMinute}.");
             }
 
-            if (request.MaxConcurrentInstances is < 1 or > 100_000)
+            if (request.MaxConcurrentInstances is < 1 or > ProcessHookDtoValidator.MaximumConcurrentInstances)
             {
-                throw new ValidationException("MaxConcurrentInstances must be from 1 to 100000.");
+                throw new ValidationException($"MaxConcurrentInstances must be from 1 to {ProcessHookDtoValidator.MaximumConcurrentInstances}.");
             }
 
             if (request.CompletionPolicy is not (0 or 1))

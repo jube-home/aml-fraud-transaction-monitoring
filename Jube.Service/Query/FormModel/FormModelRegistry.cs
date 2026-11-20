@@ -421,7 +421,13 @@ namespace Jube.Service.Query.FormModel
                         AllowEmpty = lookup.AllowEmpty,
                         UpperField = lookup.UpperField
                     },
-                NewDefault = property.GetCustomAttribute<NewDefaultAttribute>()?.Value,
+                NewDefault = property.GetCustomAttribute<NewDefaultAttribute>()?.Value
+                             ?? (typeof(System.Collections.IDictionary).IsAssignableFrom(property.PropertyType) ||
+                                 property.PropertyType.GetInterfaces().Any(contract =>
+                                     contract.IsGenericType &&
+                                     contract.GetGenericTypeDefinition() == typeof(IDictionary<,>))
+                                 ? new Dictionary<string, object?>()
+                                 : null),
                 VisibleWhen =
                 [
                     .. property.GetCustomAttributes<VisibleWhenAttribute>()

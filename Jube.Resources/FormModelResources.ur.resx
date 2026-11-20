@@ -727,4 +727,91 @@
         <value>وہ آئیکن جو گراف میں خود لنک پر اور لیجنڈ میں دکھایا جاتا ہے، Lucide سیٹ سے منتخب کیا جاتا ہے۔ خالی چھوڑیں تو لنک سادہ لکیر کے طور پر دکھایا جاتا ہے۔</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>واقعہ</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>صرف اس ورک فلو آئی ڈی کے لیے (سب کے لیے خالی)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>کرتا ہے</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>ملانے کا پیغام</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>عمل کو دیے جانے والے متغیرات</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>عمل کے مرحلے سے ہونے والے واقعات پر ردعمل (چکر بن سکتا ہے)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>ہر کاروباری کلید پر ایک نمونہ</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>فی منٹ آغاز</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>بیک وقت نمونے</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>بائنڈنگ کے زیرِ انتظام</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>عمل کے چلنے کے دوران</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>شناخت کاری</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>ٹرگر</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>حدود</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>نام</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>واقعہ</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>کرتا ہے</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>بائنڈنگ کے زیرِ انتظام</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>ورک فلو</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>عمل شروع کرتا ہے</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>منتظر عمل کو پیغام بھیجتا ہے</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>کچھ نہیں</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>کیس بند نہیں ہو سکتا</value>
+    </data>
 </root>

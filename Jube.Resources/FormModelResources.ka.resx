@@ -727,4 +727,91 @@
         <value>ხატულა, რომელიც გრაფში თვით ბმულზე და ლეგენდაში ჩანს, არჩეული Lucide-ის ნაკრებიდან. დატოვეთ ცარიელი, რომ ბმული ჩვეულებრივ ხაზად გამოჩნდეს.</value>
         <comment>87dc8e7d</comment>
     </data>
+    <data name="ProcessHook.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="ProcessHook.eventKind" xml:space="preserve">
+        <value>მოვლენა</value>
+    </data>
+    <data name="ProcessHook.scopeId" xml:space="preserve">
+        <value>მხოლოდ ამ სამუშაო პროცესის ID-სთვის (ცარიელი ყველასთვის)</value>
+    </data>
+    <data name="ProcessHook.mode" xml:space="preserve">
+        <value>აკეთებს</value>
+    </data>
+    <data name="ProcessHook.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.messageName" xml:space="preserve">
+        <value>დასაკავშირებელი შეტყობინება</value>
+    </data>
+    <data name="ProcessHook.variableMapping" xml:space="preserve">
+        <value>პროცესზე გადასაცემი ცვლადები</value>
+    </data>
+    <data name="ProcessHook.reEntrant" xml:space="preserve">
+        <value>რეაგირება პროცესის საფეხურით გამოწვეულ მოვლენებზე (შეიძლება ციკლი)</value>
+    </data>
+    <data name="ProcessHook.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
+        <value>ერთი ეგზემპლარი ბიზნეს გასაღებზე</value>
+    </data>
+    <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
+        <value>გაშვებები წუთში</value>
+    </data>
+    <data name="ProcessHook.maxConcurrentInstances" xml:space="preserve">
+        <value>ეგზემპლარები ერთდროულად</value>
+    </data>
+    <data name="ProcessHook.managedByBinding" xml:space="preserve">
+        <value>იმართება კავშირით</value>
+    </data>
+    <data name="ProcessHook.completionPolicy" xml:space="preserve">
+        <value>სანამ პროცესი მუშაობს</value>
+    </data>
+    <data name="ProcessHook.group.Identity" xml:space="preserve">
+        <value>იდენტობა</value>
+    </data>
+    <data name="ProcessHook.group.Trigger" xml:space="preserve">
+        <value>ტრიგერი</value>
+    </data>
+    <data name="ProcessHook.group.Process" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.group.Limits" xml:space="preserve">
+        <value>ლიმიტები</value>
+    </data>
+    <data name="ProcessHook.column.name" xml:space="preserve">
+        <value>სახელი</value>
+    </data>
+    <data name="ProcessHook.column.eventKind" xml:space="preserve">
+        <value>მოვლენა</value>
+    </data>
+    <data name="ProcessHook.column.mode" xml:space="preserve">
+        <value>აკეთებს</value>
+    </data>
+    <data name="ProcessHook.column.definitionKey" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ProcessHook.column.enabled" xml:space="preserve">
+        <value>ჩართული</value>
+    </data>
+    <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
+        <value>იმართება კავშირით</value>
+    </data>
+    <data name="ProcessHook.column.scopeId" xml:space="preserve">
+        <value>სამუშაო პროცესი</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
+        <value>იწყებს პროცესს</value>
+    </data>
+    <data name="option.ProcessHookModeChoice.Correlate" xml:space="preserve">
+        <value>აგზავნის შეტყობინებას მოლოდინში მყოფ პროცესზე</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.None" xml:space="preserve">
+        <value>არაფერი</value>
+    </data>
+    <data name="option.ProcessHookCompletionPolicy.NoClose" xml:space="preserve">
+        <value>საქმე ვერ დაიხურება</value>
+    </data>
 </root>
