@@ -1167,6 +1167,8 @@
 .jc:where(.jc-sankey):has(.lk.l99:hover,.lk.l99:focus-visible) .lk.k99 .lkp {fill-opacity:.62}
 .jc:where(.jc-diagram) .nb {fill:var(--jc-surface);stroke:var(--sc,var(--jc-axis));stroke-width:2}
 .jc:where(.jc-diagram) .nt {fill:var(--sc,var(--jc-muted));fill-opacity:.2;stroke:none}
+.jc:where(.jc-diagram) .ic {fill:none;stroke:var(--sc,var(--jc-text2));stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.jc:where(.jc-diagram) .ic * {vector-effect:non-scaling-stroke}
 .jc:where(.jc-diagram) .nb.dash {stroke-dasharray:4 3}
 .jc:where(.jc-diagram) .nd,.jc:where(.jc-diagram) .eg,.jc:where(.jc-diagram) .pn {transition:opacity .15s ease}
 .jc:where(.jc-diagram) .mk:hover .nb,.jc:where(.jc-diagram) .mk:focus-visible .nb {stroke:var(--jc-text);stroke-width:3.5}

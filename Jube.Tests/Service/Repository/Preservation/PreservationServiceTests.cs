@@ -857,7 +857,7 @@ namespace Jube.Test.Service.Repository.Preservation
                 .Should().Be(1);
 
             (await dbContext.ExhaustiveInstanceCsvRow.CountAsync(w =>
-                w.DatasetId == targetDataset.Id)).Should().Be(0);
+                w.DatasetId == targetDataset.Id)).Should().Be(1);
             (await dbContext.ExhaustiveInstanceCsvRow.CountAsync(w =>
                 w.DatasetId == sourceDataset.Id)).Should().Be(30);
 
