@@ -40,7 +40,7 @@ namespace Jube.App.Code
         private static readonly Regex BuildIdShape = new("^[0-9]{1,20}$", RegexOptions.Compiled);
         private static readonly Regex Hashed = new(@"-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$", RegexOptions.Compiled);
 
-        private static readonly string[] Unpublished = ["index.html", ClientBuildId.FileName];
+        private static readonly string[] Unpublished = ["index.html", ClientBuildId.FileName, "sw.js"];
 
         private readonly ConcurrentDictionary<string, byte[]> local = new();
 

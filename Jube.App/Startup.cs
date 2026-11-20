@@ -424,6 +424,11 @@ namespace Jube.App
                                 staticFileContext.Context.Response.Headers.CacheControl =
                                     "public, max-age=31536000, immutable";
                             }
+                            else if (staticFileContext.Context.Request.Path.Equals("/sw.js",
+                                         StringComparison.OrdinalIgnoreCase))
+                            {
+                                staticFileContext.Context.Response.Headers.CacheControl = "no-cache";
+                            }
                         }
                     })
                 );

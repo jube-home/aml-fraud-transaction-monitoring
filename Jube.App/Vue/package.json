@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:sw": "node scripts/buildServiceWorkerFixtures.mjs && playwright test -c playwright.config.sw.ts",
     "walk": "playwright test -c playwright.config.walk.ts",
     "docs:shots": "playwright test -c playwright.config.docs.ts",
     "docs:shots:check": "playwright test -c playwright.config.docs.ts check.spec.ts",

@@ -24,6 +24,7 @@ import {queryClient} from './api/queryClient'
 import {setApiHandlers} from './api/useApi'
 import {loadWireHead} from './api/wire'
 import {useUiStore} from './stores/ui'
+import {registerServiceWorker} from './serviceWorker/register'
 
 const app = createVaporApp(App)
 
@@ -51,3 +52,9 @@ setApiHandlers({
 app.mount('#app')
 
 document.getElementById('boot-status')?.remove()
+
+void registerServiceWorker({
+  production: import.meta.env.PROD,
+  secureContext: window.isSecureContext,
+  serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
+})

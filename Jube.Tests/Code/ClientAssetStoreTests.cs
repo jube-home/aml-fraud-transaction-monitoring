@@ -70,6 +70,7 @@ public sealed class ClientAssetStoreTests : IDisposable
         Write("assets/index-AAAAAAAA.js", bundle);
         Write("images/jooby.png", css);
         Write("index.html", "<html/>");
+        Write("sw.js", "worker");
     }
 
     [Fact]
@@ -86,7 +87,7 @@ public sealed class ClientAssetStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task TheIndexPageAndTheBuildIdFileAreNotPublished()
+    public async Task TheIndexPageTheBuildIdFileAndTheServiceWorkerAreNotPublished()
     {
         Release("100", "bundle-one", "image-one");
 
@@ -94,6 +95,7 @@ public sealed class ClientAssetStoreTests : IDisposable
 
         (await Replica().TryGetAsync("100", "index.html")).Should().BeNull();
         (await Replica().TryGetAsync("100", "build-id.txt")).Should().BeNull();
+        (await Replica().TryGetAsync("100", "sw.js")).Should().BeNull();
     }
 
     [Fact]
