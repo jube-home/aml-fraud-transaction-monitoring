@@ -51,7 +51,7 @@ namespace Jube.Service.Process.Library
 
                             SELECT v."Id" INTO v_version FROM "ProcessDefinitionVersion" v
                             JOIN "ProcessDefinition" d ON d."Id" = v."ProcessDefinitionId"
-                            WHERE d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = 'platform-health-review'
+                            WHERE v."Deleted" = 0 AND d."Deleted" = 0 AND d."TenantRegistryId" = v_tenant AND d."DefinitionKey" = 'platform-health-review'
                             ORDER BY v."VersionNumber" DESC LIMIT 1;
 
                             IF v_case IS NULL OR v_version IS NULL THEN

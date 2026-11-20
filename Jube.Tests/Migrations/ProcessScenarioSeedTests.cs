@@ -184,7 +184,7 @@ namespace Jube.Test.Migrations
                 (await CountAsync("""
                     select count(*)::int from "Case" c join "Archive" a on a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid"
                     where c."CaseKeyValue" = @key and (a."Json"->'hold'->>'stateId')::int = 1
-                      and c."Diary" = 1 and c."DiaryTypeId" = 4 and c."DiaryDate" > now() at time zone 'utc'
+                      and c."Diary" = 1 and c."DiaryTypeId" = 4 and c."DiaryDate" = c."CreatedDate" + interval '9 hours'
                     """, new DataParameter("key", key))).Should().Be(1, key);
             }
 
