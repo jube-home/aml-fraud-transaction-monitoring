@@ -62,6 +62,11 @@ namespace Jube.App.Endpoints
                 .Produces<string>()
                 .WithName("AskJoobyConversationSubmitFeedback");
 
+            group.MapPost("{id:int}/Messages/{messageId:int}/Flag", FlagAnswerAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<string>()
+                .WithName("AskJoobyConversationFlagAnswer");
+
             group.MapPost("{id:int}/Approvals/{approvalId}", DecideApprovalAsync)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces(StatusCodes.Status204NoContent)
@@ -254,7 +259,7 @@ namespace Jube.App.Endpoints
             await WriteStreamAsync(httpContext, log, user,
                 stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[AskJoobyConversationResources.StreamFailed].Value,
                 service.SendMessageAsync(id, request.Text ?? string.Empty, request.PageContext,
-                    [.. request.AttachmentFileIds ?? []], token), token);
+                    [.. request.AttachmentFileIds ?? []], token, request.ResumeFromRunId), token);
         }
 
         private static async Task<IResult> SubmitFeedbackAsync(HttpContext httpContext, int id, int messageId,
@@ -314,6 +319,55 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.BadRequest(ex.Result);
+            }
+        }
+
+        private static async Task<IResult> FlagAnswerAsync(HttpContext httpContext, int id, int messageId, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            [FromServices] IChatClient chatClient, [FromKeyedServices("validation")] IChatClient validationChatClient,
+            [FromServices] IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+            [FromServices] IServiceProvider serviceProvider, CancellationToken token)
+        {
+            var user = httpContext.User.Identity?.Name;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"POST {Base}/{id}/Messages/{messageId}/Flag: entry user={user}");
+            }
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+            try
+            {
+                var service = await AskJoobyConversationServiceFactory.CreateAsync(dbContext, user,
+                    dynamicEnvironment, log, stringLocalizerFactory, serviceChangeBus, chatClient,
+                    validationChatClient, embeddingGenerator, serviceProvider, token);
+
+                return TypedResults.Ok(await service.FlagAnswerAsync(id, messageId, token));
+            }
+            catch (NotAuthenticatedException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/{id}/Messages/{messageId}/Flag: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (ForbiddenException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/{id}/Messages/{messageId}/Flag: 403 user={user}");
+                }
+
+                return TypedResults.Forbid();
+            }
+            catch (NotFoundException)
+            {
+                return TypedResults.NotFound();
             }
         }
 

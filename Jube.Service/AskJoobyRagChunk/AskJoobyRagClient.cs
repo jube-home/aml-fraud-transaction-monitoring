@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 using Jube.Data.Query.GetAskJoobyRagChunkByHashQuery;
@@ -40,7 +41,7 @@ namespace Jube.Service.AskJoobyRagChunk
 
         private const int EmbeddingTimeoutSeconds = 5;
 
-        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = 5, double minScore = 0,
+        public Task<IReadOnlyList<RagChunk>> SearchAsync(string queryText, int topK = RagDefaults.TopK, double minScore = 0,
             int requested = 0, CancellationToken token = default)
         {
             return SearchAsync(queryText, topK, minScore, requested, null, null, token);
@@ -142,7 +143,7 @@ namespace Jube.Service.AskJoobyRagChunk
 
             return outcome.Documents
                 .Where(candidate => candidate.Score >= rerankMinScore)
-                .Select(candidate => candidates[candidate.Index] with { Score = candidate.Score })
+                .Select(candidate => candidates[candidate.Index] with { Score = candidate.Score, Reranked = true })
                 .ToList();
         }
 

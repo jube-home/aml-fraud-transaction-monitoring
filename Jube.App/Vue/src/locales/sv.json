@@ -253,6 +253,12 @@
     "hintTick": "Bocka i en eller flera.",
     "feedbackGood": "Bra svar, värt att komma ihåg",
     "feedbackBad": "Dåligt svar, värt att komma ihåg som ett exempel att undvika",
+    "feedbackFlag": "Inte det jag frågade om",
+    "errorFlag": "Det gick inte att registrera: {message}",
+    "continue": "Fortsätt",
+    "continueMessage": "Fortsätt",
+    "continueHint": "Svaret stannade innan det blev klart. Fortsätt tar upp dess plan och det den redan hade hittat.",
+    "continueTitle": "Avbrutet svar",
     "errorApproval": "Ditt beslut kunde inte registreras: {message}",
     "approvedMessage": "Jag godkänner ändringen ({tool}). Fortsätt.",
     "declinedMessage": "Jag avslår ändringen ({tool}). Gör den inte.",
@@ -6045,7 +6051,9 @@
       "Steered": "Styrd",
       "UserStopped": "Stoppad av användaren",
       "AnomalousFinish": "Avbruten",
-      "RoutingFallback": "Reservrutt"
+      "RoutingFallback": "Reservrutt",
+      "OffAsk": "Utanför begäran",
+      "NotWhatIAsked": "Inte det jag frågade om"
     },
     "healthExplain": {
       "RetryLoop": "Samma körning anropade samma verktyg tre gånger eller fler med identiska argument: den gick i cirklar.",
@@ -6059,7 +6067,9 @@
       "Steered": "Någon skickade vägledning till turen medan den kördes: personen som frågade, eller en administratör.",
       "UserStopped": "Någon tryckte på Stoppa. Turen avslutades utifrån det underlag den hade, eller tvingades att ta slut.",
       "AnomalousFinish": "Ett modellanrop avbröts av tokengränsen eller ett säkerhetsfilter, vilket ofta ger trasiga verktygsanrop och omförsök.",
-      "RoutingFallback": "Frågan föll igenom till modell- eller ingen-kandidat-nivån i routingen i stället för att matcha mönster, likhet eller fortsättning."
+      "RoutingFallback": "Frågan föll igenom till modell- eller ingen-kandidat-nivån i routingen i stället för att matcha mönster, likhet eller fortsättning.",
+      "OffAsk": "Valideringssteget bedömde att svaret bara delvis besvarade begäran, eller inte alls. Det är en bedömning av relevans, inte av om något som sägs är fel. Svaret har en notering, och de planeringssteg som lämnades obesvarade listas när det fanns en plan.",
+      "NotWhatIAsked": "Personen som frågade markerade svaret som inte det de frågade om. Det är den mest direkta etiketten på en tur som avvikit."
     },
     "alignment": {
       "None": "ingen plan",
@@ -6170,7 +6180,19 @@
       "PlanWritten": "Plan skriven",
       "PlanUpdated": "Plan uppdaterad",
       "Anchored": "Begäran återupprepad",
-      "Refusal": "Nekad"
+      "Refusal": "Nekad",
+      "OnTaskVerdict": "Svar kontrollerat mot begäran",
+      "UserFlag": "Markerat: inte det som efterfrågades",
+      "Resume": "Fortsatte en tidigare tur",
+      "onTaskVerdicts": {
+        "Yes": "besvarade begäran",
+        "Partial": "besvarade bara en del av begäran",
+        "No": "besvarade inte begäran"
+      },
+      "onTaskNote": "Svaret {verdict}.",
+      "unaddressedNote": "Planeringssteg som inte besvarats: {steps}.",
+      "resumeNote": "Fortsatte tur {from}, som stannat på grund av: {reason}. {steps} planeringssteg fördes över.",
+      "flagNote": "Markerat av personen som frågade, på meddelande {messageId}."
     },
     "control": {
       "stop": "Stoppa",

@@ -1287,7 +1287,7 @@ Unit.
 | `ResultStartsWithAMachineParseableCountLineAsync`              | Fact | Result starts with a machine parseable count line.                 |
 | `ReportsNoMatchingBitesWhenNothingComesBackAsync`              | Fact | Reports no matching bites when nothing comes back.                 |
 | `PassesTheConfiguredTopKThroughToTheRagClientAsync`            | Fact | Passes the configured top k through to the rag client.             |
-| `DefaultsToATopKOfFiveWhenNoneIsSuppliedAsync`                 | Fact | Defaults to a top k of five when none is supplied.                 |
+| `DefaultsToATopKOfThreeWhenNoneIsSuppliedAsync`                | Fact | Defaults to a top k of three, the catalogue default, when none is supplied. |
 | `UsesTheModelSuppliedMaxBitesOverTheConfiguredTopKAsync`       | Fact | Uses the model supplied max bites over the configured top k.       |
 | `ClampsAModelSuppliedMaxBitesAboveTheCeilingAsync`             | Fact | Clamps a model supplied max bites above the ceiling.               |
 | `ClampsAModelSuppliedMaxBitesBelowOneAsync`                    | Fact | Clamps a model supplied max bites below one.                       |
@@ -1955,7 +1955,7 @@ Category: Unit.
 
 ### AskJoobySettingCatalogueTests
 
-`Jube.Test.AskJooby.Settings.AskJoobySettingCatalogueTests` — 7 tests. Category: Unit.
+`Jube.Test.AskJooby.Settings.AskJoobySettingCatalogueTests` — 9 tests. Category: Unit.
 
 | Test | Kind | Verifies |
 |------|------|----------|
@@ -1965,6 +1965,8 @@ Category: Unit.
 | `EveryDefaultParsesAndSitsInsideItsOwnRange` | Fact | Every default parses and sits inside its own range. |
 | `NoSecretCanBeOverriddenInTheApplication` | Fact | No secret can be overridden in the application. |
 | `EveryCatalogueDefaultEqualsTheDynamicEnvironmentDictionaryDefault` | Fact | Every catalogue default equals the dynamic environment dictionary default. |
+| `TheCodeFallbackForTheNumberOfBitesIsTheCatalogueAndDictionaryDefault` | Fact | The number of Bites a search returns is three in the catalogue, in the environment dictionary and in the constant the code falls back to, so an unconfigured caller no longer gets five. |
+| `TheRelevanceFloorIsOffUntilItIsCalibrated` | Fact | The relevance floor has no default in either place and is a decimal, so it stays off until someone sets it after calibrating. |
 | `EveryAskJoobyKeyInTheEnvironmentDictionaryIsInTheCatalogue` | Fact | Every ask jooby key in the environment dictionary is in the catalogue. |
 
 ### AskJoobySettingResolverTests
@@ -2508,3 +2510,141 @@ Category: Unit.
 | `DriftModeOffRecordsNothingWhateverTheTurnDoesAsync` | Fact | Drift mode off records nothing whatever the turn does. |
 | `ASoftSteerIsRecordedAsAnEventNamingTheLimitItWasForAsync` | Fact | A soft steer is recorded as an event naming the limit it was for. |
 | `TheDriftBadgeAppearsOnATurnThatDriftedAsync` | Fact | The drift badge appears on a turn that drifted. |
+
+### RagSearchToolRelevanceTests
+
+`Jube.Test.AskJooby.Relevance.RagSearchToolRelevanceTests` — 6 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ABiteBelowTheFloorIsLeftOutAndTheOthersCarryTheirScoreAsync` | Fact | With a floor of zero, a Bite the reranker scored below it is not returned, the Bite above it is shown with its relevance score, and the heading says one lower scoring Bite was left out. |
+| `WhenNothingClearsTheFloorTheToolSaysNoSufficientlyRelevantBitesAsync` | Fact | When every Bite is below the floor the tool returns the plain no sufficiently relevant Bites message with the best score and the floor, and none of the Bite text. |
+| `WithoutAFloorEveryBiteIsReturnedWhateverItsScoreAsync` | Fact | With no floor set, deeply negative scores are still returned and no none relevant message appears. |
+| `ABiteThatTheRerankerNeverScoredIsNotJudgedAgainstTheFloorAsync` | Fact | A Bite that came back from the fused search without being reranked is not compared with the floor and shows no relevance line, because its score is on a different scale. |
+| `TheCriticalContextWrapperIsReplacedByAPlainHeadingAsync` | Fact | The capitalised critical context markers are gone, a plain heading says the Bites are listed most relevant first, and each Bite keeps its category, kind, name and file line. |
+| `TheCodeFallbackForTheNumberOfBitesIsTheCatalogueDefault` | Fact | The constant the code falls back to for the number of Bites is three. |
+
+### ResponseValidatorOnTaskTests
+
+`Jube.Test.AskJooby.Relevance.ResponseValidatorOnTaskTests` — 7 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThePromptAsksForAddressesOnlyWhenTheCheckIsOn` | Fact | The validator prompt only carries the ADDRESSES line when the check is switched on, and never the UNADDRESSED line without a plan. |
+| `APlanIsListedAndTheUnaddressedLineIsRequestedOnlyWhenOneExists` | Fact | When a plan exists its numbered steps are put in the prompt and the validator is asked for the numbers it left unaddressed. |
+| `ParsesTheVerdictOnAPassedCheck` | Theory | A passed check still yields yes, partly or no for the verdict, whatever the letter case, and unknown when the line is missing. |
+| `TheVerdictIsParsedOnAFailedCheckWithoutSwallowingTheReason` | Fact | On a failed check the reason, the kind, the verdict and the step numbers are each read from their own line and the reason does not run on into the verdict. |
+| `TheReasonStopsAtTheVerdictLineWhenThereIsNoKind` | Fact | A failed check with no kind line still ends its reason where the verdict line begins. |
+| `UnaddressedStepsAreOnlyReadFromTheUnaddressedLine` | Fact | Step numbers are taken from the unaddressed line only, from prose such as step 2 and step 4, and an empty line gives none. |
+| `TheNoteNamesTheUnaddressedStepsAndSaysItIsNotAFindingOfError` | Fact | The note names the plan steps by number and wording, ignores a number the plan does not have, says it is about relevance and not about anything being wrong, and says no steps when none were given. |
+
+### ReviserGovernanceTests
+
+`Jube.Test.AskJooby.Relevance.ReviserGovernanceTests` — 4 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `TheGovernorCarriesTheValidationWallClockAndTheReviseIterationLimit` | Fact | The governor made for a revision carries the validation wall clock, the revise iteration limit and a tool call limit in proportion to it. |
+| `TheRevisionIsStoppedAtItsWallClock` | Fact | Once the wall clock has passed, a revision is assessed as hard stopped for the wall clock. |
+| `TheRevisionIsStoppedAtItsIterationLimit` | Fact | The model call that reaches the iteration limit hard stops the revision with the call limit reason. |
+| `TheRevisionGetsItsOwnLedgerSoTheTurnsPlanAndCountsAreNotShared` | Fact | Each revision counts its own tool calls, so it neither inherits nor adds to the turn it is correcting. |
+
+### AskJoobyOnTaskScenarioTests
+
+`Jube.Test.AskJooby.Relevance.AskJoobyOnTaskScenarioTests` — 7 tests. Category: AskJooby. Collection: Database.
+
+Whole turns with validation switched on, played by the scripted model.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APartialVerdictAppendsTheNoteListsTheUnaddressedStepsAndRaisesTheBadgeAsync` | Fact | A partly verdict on a turn with a three step plan appends the note, lists steps two and three by wording, records one verdict event, sets the Off ask health flag and puts the numbered plan in the validator prompt. |
+| `ANoVerdictWithoutAPlanSaysSoWithoutListingStepsAsync` | Fact | A no verdict on a turn with no plan says the answer does not address the question, lists no steps and records that there was no plan. |
+| `AYesVerdictIsRecordedForMeasurementButAddsNoNoteAndNoBadgeAsync` | Fact | A yes verdict is recorded as an event so it can be counted, but adds no note and no badge. |
+| `WithTheCheckOffThePromptNeverAsksForAVerdictAndNothingIsRecordedAsync` | Fact | With the check switched off the validator is never asked for a verdict, no note is added and no event is recorded. |
+| `TheReviseRunIsStoppedAtItsWallClockAndHasNoWayToSendOutSpecialistsAsync` | Fact | A revision whose model hangs is given up on at the short validation wall clock, the original answer stands, and the revision never had a tool for sending out specialists or writing a plan. |
+| `OneRevisionIsAllowedByDefaultThenANoteReplacesAnotherAttemptAsync` | Fact | With the default of one revision, an answer that fails again after its revision is kept with the note and is not revised a second time. |
+| `ASecondRevisionIsMadeWhenTheSettingAllowsItAsync` | Fact | With two revisions allowed, a second revision is made, passes its check and replaces the answer. |
+
+### ContinuationPhraseTests
+
+`Jube.Test.AskJooby.Resume.ContinuationPhraseTests` — 2 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `RecognisesAShortContinuationRequest` | Theory | Continue, carry on, keep going, go on please and similar short phrases are continuations whatever their capitals and punctuation. |
+| `DoesNotTreatARealQuestionAsAContinuation` | Theory | An empty message, a long request that begins with continue and a question about continuing are not continuations. |
+
+### ResumePlanAndBriefTests
+
+`Jube.Test.AskJooby.Resume.ResumePlanAndBriefTests` — 4 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThePlanSurvivesStorageWithItsMarksSpecialistsAndReason` | Fact | A plan stored as JSON comes back with its revision, reason, step marks, specialists and checks. |
+| `AnUnreadablePlanIsNoPlan` | Theory | Nothing, an empty string, text that is not JSON and a plan with no steps all read back as no plan. |
+| `TheBriefCarriesTheVerbatimAskThePlanWithMarksAndTheDigest` | Fact | The note for a continued turn gives the stop reason, the original request, the plan with its done and in progress marks, and the digest. |
+| `TheBriefSaysWhenThereWasNoPlanAndCapsAVeryLongAsk` | Fact | When no plan was written the note says so, and a long original request is cut to the anchor limit. |
+
+### AskJoobyResumeDigestTests
+
+`Jube.Test.AskJooby.Resume.AskJoobyResumeDigestTests` — 4 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ListsWhatToolsReturnedAndWhatFailedAndLeavesOutBookkeepingAndEmptyResults` | Fact | The digest lists tool calls with the head of what each returned or why it failed, and leaves out planning calls and calls with an empty result. |
+| `ReportsFromSpecialistsAreIncludedAndTheWholeDigestIsCapped` | Fact | What a specialist reported is included, long results are cut, and a digest over the character limit ends with a line saying more was gathered. |
+| `NothingGatheredIsAnEmptyDigest` | Fact | A turn that gathered nothing gives an empty digest. |
+| `AMoreThanTwelveItemTurnKeepsOnlyTheFirstTwelve` | Fact | A turn with twenty tool calls keeps twelve lines of evidence. |
+
+### OnTaskVerdictDetailTests
+
+`Jube.Test.AskJooby.Resume.OnTaskVerdictDetailTests` — 1 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `OnlyAPartialOrNoVerdictIsOffAsk` | Theory | Only a recorded verdict of partly or no counts as off the ask for the badge, and empty, malformed or missing detail does not. |
+
+### AskJoobyResumeScenarioTests
+
+`Jube.Test.AskJooby.Resume.AskJoobyResumeScenarioTests` — 10 tests. Category: AskJooby. Collection: Database.
+
+Whole turns that stop early and are continued, played by the scripted model.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ATurnThatStopsEarlyStoresItsPlanAndEvidenceDigestAndOffersContinueAsync` | Fact | A turn stopped by the model call limit stores its plan with in progress and done marks and an evidence digest within the limit, and streams a Resume item naming its own run. |
+| `ATurnThatCompletesStoresNothingToResumeAndOffersNoContinueAsync` | Fact | A turn that completes stores no resume state and offers no Continue. |
+| `TheResumedTurnsFirstModelCallCarriesThePreviousPlanWithMarksAndTheDigestAsync` | Fact | The first model call of a continued turn contains the original request, the previous plan with its marks, the stop reason and the evidence digest. |
+| `ALaterAnchorReflectsTheResumedPlanAndTheOriginalAskNotTheWordContinueAsync` | Fact | A later reminder in the continued turn shows the restored plan and quotes the original request, not the word Continue. |
+| `TheResumedRunIsLinkedAndAResumeEventNamesTheTurnItPickedUpAsync` | Fact | The new run points back at the run it continued, and a Resume event records that run, its stop reason, the plan steps carried over and that the button was used. |
+| `ATypedContinueResumesTheLatestStoppedTurnWithoutAnIdAsync` | Fact | Typing please carry on continues the latest stopped turn in the conversation and records that a typed phrase was used. |
+| `ATurnThatWasAlreadyContinuedIsNotContinuedAgainAsync` | Fact | A second request to continue the same turn starts an ordinary turn with no continuation note. |
+| `ARunFromAnotherConversationOrTenantCannotBeResumedAsync` | Fact | A run from another conversation, or from another tenant, is ignored when named as the turn to continue. |
+| `WithResumeSwitchedOffNothingIsStoredAndNoContinueIsOfferedAsync` | Fact | With the resume setting off an early stop stores no digest and offers no Continue. |
+| `TheDigestIsCappedToTheConfiguredLengthAsync` | Fact | The stored digest respects the configured character limit. |
+
+### AskJoobyAnswerFlagTests
+
+`Jube.Test.AskJooby.Resume.AskJoobyAnswerFlagTests` — 5 tests. Category: AskJooby. Collection: Database.
+
+The Not what I asked button, through the service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `FlaggingAnAnswerRecordsAUserFlagEventAndRaisesTheBadgeAsync` | Fact | Flagging an answer records a User flag event naming the message and sets the Not what I asked health flag on the turn. |
+| `FlaggingTheSameAnswerTwiceRecordsOneEventAsync` | Fact | Flagging the same answer twice records one event. |
+| `AnotherTenantsUserCannotFlagAnswersTheyDoNotOwnAsync` | Fact | A user in another tenant is told the conversation is not found and nothing is recorded. |
+| `AMessageThatIsNotAnAnswerOrDoesNotExistIsNotFoundAsync` | Fact | The user's own message and a message that does not exist cannot be flagged. |
+| `AUserWithoutTheAskJoobyPermissionIsForbiddenAsync` | Fact | A user without the Ask Jooby permission is refused. |
+
+### PenTestAskJoobyFlag
+
+`Jube.Test.Security.Surface.PenTestAskJoobyFlag` — 5 tests. Category: PenTest.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AnAnonymousCallerCannotFlagAnAnswerAsync` | Fact | A caller who is not signed in is refused with 401 and no flag is recorded. |
+| `ACookieSessionWithoutAntiforgeryEvidenceCannotFlagAnAnswerAsync` | Fact | A signed in cookie session that sends no antiforgery evidence is refused with 400 and no flag is recorded. |
+| `AnotherUserCannotFlagSomeoneElsesAnswerAsync` | Theory | A user without the permission, a user in another tenant and a landlord are each refused for an answer in someone else's conversation, and nothing is recorded. |
+| `TheOwnerFlagsOnceAndAReplayRecordsNothingMoreAsync` | Fact | The owner can flag their own answer, and flagging it again succeeds without recording a second event. |
+| `AMessageIdFromAnotherConversationOrAnUnknownIdIsRefusedAsync` | Fact | A message id that belongs to another conversation, and one that does not exist, both answer 404 and record nothing. |

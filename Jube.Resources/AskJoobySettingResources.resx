@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>After a reminder in steer or enforce mode, how many model calls the turn has to show it is back on track: a plan step changing status, a specialist sent out for a step, or something new learned. A turn that updates its plan with a stated reason is also treated as back on track. In enforce mode a turn that has not recovered by the end of the window is ended and answered from the evidence it has.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Smallest relevance score a returned passage may have</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Left unset, a documentation search always returns its best passages even when none of them answers the question. When set, a passage the reranker scores below this is left out, and a search where every passage falls below it says that nothing sufficiently relevant was found instead of returning noise. The reranker's scale is its own and is not comparable with the fused search score, so do not guess a value: run the golden questions, read the relevance scores shown under each passage, and set it between the scores of passages that answered and passages that did not. It has no effect while reranking is off.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Check that the answer addresses the request</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>When True the validation pass also judges, in the same call, whether the answer addresses what was asked: yes, partly or no. A partly or not at all verdict adds a note to the answer, lists the plan steps the answer left unaddressed when a plan exists, and raises an Off ask badge on the runs monitor. It costs no extra model call. It judges relevance only and does not say that anything stated is wrong.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Time allowed for the validation pass</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>The longest the validation pass may run before it is given up on and the draft answer is used as it stands. The same limit bounds each revision pass, which is given a short further allowance to finish its answer once it is reached.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Model calls a revision may make</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>The most model calls the agent that revises a failed answer may make. A revision is not allowed to send out specialists, so this bounds a small piece of work rather than a whole turn.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Revisions allowed for one answer</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>How many times a failed answer may be sent back for revision and checked again. After the last allowed revision a note is added instead. One is enough for most answers; more adds calls after the answer has already been shown.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Let a stopped turn be continued</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>When True a turn that ended for any reason other than completing keeps its plan and a short digest of the evidence it had gathered, and the Continue action, or a typed continue, starts the next turn from them instead of from nothing. Turn it off to have every message start cold.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Length of the evidence digest kept for continuing</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>The most characters of evidence digest stored with a turn that ended early and handed to the turn that continues it. The digest is built by code from the record of the turn, not written by the model. Longer keeps more of what was found but is resent on the first model call of the continued turn.</value>
+    </data>
 </root>

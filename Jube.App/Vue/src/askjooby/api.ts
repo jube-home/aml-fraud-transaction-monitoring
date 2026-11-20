@@ -39,6 +39,8 @@ export const joobyApi = {
       method: 'POST',
       body: {isPositive},
     }),
+  flag: (conversationId: number, messageId: number) =>
+    useApi<string>(`${base}/${conversationId}/Messages/${messageId}/Flag`, {method: 'POST'}),
   decideApproval: (conversationId: number, approvalId: string, approve: boolean) =>
     useApi(`${base}/${conversationId}/Approvals/${approvalId}`, {
       method: 'POST',

@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>Efter en påminnelse i läge styr eller genomdriv: hur många modellanrop turen har på sig att visa att den är tillbaka på rätt spår, genom att ett plansteg byter status, en specialist skickas ut för ett steg eller något nytt blir känt. En tur som uppdaterar sin plan med angiven orsak räknas också som tillbaka på rätt spår. I läge genomdriv avslutas en tur som inte återhämtat sig när fönstret är slut och svarar utifrån det den har.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Lägsta relevanspoäng för ett returnerat avsnitt</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Om den lämnas ospecificerad returnerar en dokumentationssökning alltid sina bästa avsnitt även när inget av dem besvarar frågan. När den är satt utelämnas ett avsnitt som omrankaren poängsätter under värdet, och en sökning där alla avsnitt hamnar under säger att inget tillräckligt relevant hittades i stället för att returnera brus. Omrankarens skala är dess egen: gissa inte ett värde, kör referensfrågorna, läs poängen under varje avsnitt och sätt gränsen mellan poängen för avsnitt som svarade och de som inte gjorde det. Ingen effekt när omrankning är av.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Kontrollera att svaret besvarar begäran</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>När True bedömer valideringssteget också, i samma anrop, om svaret besvarar det som efterfrågades: ja, delvis eller nej. Ett delvis- eller nej-utlåtande lägger till en notering i svaret, listar de planeringssteg som svaret lämnade obesvarade när det finns en plan och visar en Utanför begäran-bricka i körningsövervakaren. Ingen extra modellanrop. Det bedömer relevans, inte om något som sägs är fel.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Tid för valideringssteget</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>Längsta tid valideringssteget får köra innan det ges upp och utkastet används som det är. Samma gräns begränsar varje revideringssteg, som får en kort extra tid att avsluta sitt svar när gränsen nåtts.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Modellanrop en revidering får göra</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>Det högsta antalet modellanrop som agenten som reviderar ett underkänt svar får göra. En revidering får inte skicka ut specialister, så detta begränsar ett litet arbete och inte en hel tur.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Revideringar tillåtna för ett svar</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Hur många gånger ett underkänt svar får skickas tillbaka för revidering och kontrolleras igen. Efter den sista tillåtna revideringen läggs en notering till. En räcker för de flesta svar; fler ger fler anrop efter att svaret redan visats.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Låt en avbruten tur fortsätta</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>När True behåller en tur som slutat av annan orsak än att slutföras sin plan och en kort sammanfattning av bevisen den samlat, och åtgärden Fortsätt, eller ett skrivet fortsätt, startar nästa tur från dem i stället för från början. Stäng av för att varje meddelande ska starta kallt.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Längd på bevissammanfattningen som sparas för fortsättning</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>Högsta antal tecken i bevissammanfattningen som lagras med en tur som avslutats i förtid och ges till turen som fortsätter den. Sammanfattningen byggs av kod från turens logg, inte skriven av modellen. Längre behåller mer av det som hittats men skickas om i den fortsatta turens första modellanrop.</value>
+    </data>
 </root>

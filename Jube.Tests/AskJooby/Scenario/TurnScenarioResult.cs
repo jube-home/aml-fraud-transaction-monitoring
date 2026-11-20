@@ -24,7 +24,9 @@ namespace Jube.Test.AskJooby.Scenario
         int? RootRunId = null,
         IReadOnlyList<string>? Replayed = null,
         IReadOnlyList<string>? PlanDetails = null,
-        int? ConversationId = null)
+        int? ConversationId = null,
+        int? ResumeOffered = null,
+        int? LatestRootRunId = null)
     {
         public string Describe()
         {

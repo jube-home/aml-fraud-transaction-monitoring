@@ -106,6 +106,18 @@ async function onFeedback(event: Partial<MouseEvent>): Promise<void> {
   }
 }
 
+async function onFlag(event: Partial<MouseEvent>): Promise<void> {
+  const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button.jooby-flag')
+
+  if (!button || button.disabled) return
+
+  button.disabled = true
+
+  const saved = await props.controller.flagAnswer(Number(button.dataset.messageId))
+
+  if (saved === undefined) button.disabled = false
+}
+
 onMounted(() => {
   const element = chat.value!
 
@@ -131,7 +143,10 @@ onMounted(() => {
       placeholder: {text: t('askJooby.placeholder')},
       disabled: props.offline,
     },
-    htmlClassUtilities: {'jooby-feedback': {events: {click: onFeedback}}},
+    htmlClassUtilities: {
+      'jooby-feedback': {events: {click: onFeedback}},
+      'jooby-flag': {events: {click: onFlag}},
+    },
   })
 
   props.controller.attach(createDeepChatSurface(element))
@@ -263,6 +278,24 @@ function onFilesChosen(event: Event): void {
           </button>
         </div>
       </div>
+    </section>
+
+    <section
+      v-if="state.resume !== null && !state.busy"
+      class="flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 p-2"
+      role="group"
+      :aria-label="t('askJooby.continueTitle')"
+      data-testid="resume"
+    >
+      <p class="text-sm">{{ t('askJooby.continueHint') }}</p>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="continue"
+        @click="props.controller.continueTurn()"
+      >
+        {{ t('askJooby.continue') }}
+      </button>
     </section>
 
     <fieldset

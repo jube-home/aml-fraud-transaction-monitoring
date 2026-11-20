@@ -52,6 +52,8 @@ How a turn is kept on what was asked, by a plan whose steps carry a status and a
 
 How a message that follows on from the last one is kept with the same specialist, and how a long conversation is summarised without losing the messages a short reply refers to, is in [Routing and context](RoutingAndContext.html).
 
+How a search stops returning passages that do not answer the question, how an answer is judged against what was asked and not only against the evidence, how a turn that was stopped by a limit is picked up with its plan and what it had found, and the Not what I asked button, are in [Relevance and Continue](RelevanceAndResume.html).
+
 How a turn that has moved away from what was asked is noticed, reminded of the request and, only if you choose, ended, and how to move that from observing to enforcing safely, is in [Staying on trail](StayingOnTrail.html).
 
 What each turn actually did, across every user and session, is seen under Administration, then Governance, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).

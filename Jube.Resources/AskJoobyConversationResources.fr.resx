@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>Vous envoyez des messages trop rapidement ou trop de réponses sont en cours. Veuillez patienter un instant et réessayer.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Merci. Cette réponse a été signalée comme ne correspondant pas à votre demande, afin qu’elle puisse être examinée.</value>
+  </data>
 </root>

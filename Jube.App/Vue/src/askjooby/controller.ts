@@ -79,6 +79,7 @@ export interface JoobyState {
   selected: string[]
   pending: PendingAttachment[]
   approvals: PendingApproval[]
+  resume: { runId: number } | null
   hasExchange: boolean
   empty: boolean
   startedAt: string | null
@@ -126,6 +127,7 @@ export function createJoobyController(options: JoobyOptions) {
     selected: [],
     pending: [],
     approvals: [],
+    resume: null,
     hasExchange: false,
     empty: false,
     startedAt: null,
@@ -141,9 +143,10 @@ export function createJoobyController(options: JoobyOptions) {
   let planIndex: number | null = null
 
   const now = (): Date => options.now?.() ?? new Date()
-  const feedbackLabels = (): { good: string; bad: string } => ({
+  const feedbackLabels = (): { good: string; bad: string; flag: string } => ({
     good: say('feedbackGood', defaultFeedbackLabels.good),
     bad: say('feedbackBad', defaultFeedbackLabels.bad),
+    flag: say('feedbackFlag', defaultFeedbackLabels.flag ?? ''),
   })
   const say = (key: string, fallback: string, params?: Record<string, unknown>): string => {
     const translated = options.t?.(`askJooby.${key}`, params)
@@ -313,6 +316,7 @@ export function createJoobyController(options: JoobyOptions) {
     state.options = []
     state.selected = []
     state.approvals = []
+    state.resume = null
     state.startedAt = entries[0]?.createdDate ?? null
     state.updatedAt = entries.at(-1)?.createdDate ?? null
     planIndex = null
@@ -485,6 +489,9 @@ export function createJoobyController(options: JoobyOptions) {
         break
       case 'Suggestions':
         showSelection(item.suggestions, '')
+        break
+      case 'Resume':
+        state.resume = {runId: item.resumeFromRunId}
         break
       case 'Clarification':
         showSelection(
@@ -680,6 +687,7 @@ export function createJoobyController(options: JoobyOptions) {
     state.selected = []
     state.hint = ''
     state.empty = false
+    state.resume = null
     state.pending = state.pending.filter((attachment) => attachment.uploading)
 
     if (!displayed) addMessage('User', text, {timestamp: now()})
@@ -725,6 +733,58 @@ export function createJoobyController(options: JoobyOptions) {
       false,
       true,
     )
+  }
+
+  async function continueTurn(): Promise<void> {
+    const resume = state.resume
+    const conversationId = state.conversationId
+
+    if (resume === null || conversationId === null || options.offline || options.unpermitted) return
+
+    if (busyConversations.has(conversationId)) return
+
+    state.resume = null
+    state.options = []
+    state.selected = []
+    state.hint = ''
+
+    const text = say('continueMessage', 'Continue')
+
+    addMessage('User', text, {timestamp: now()})
+
+    void run(
+      conversationId,
+      'SendMessage',
+      {
+        text,
+        pageContext: options.pageContext(),
+        attachmentFileIds: [],
+        resumeFromRunId: resume.runId,
+      },
+      false,
+      true,
+    )
+  }
+
+  async function flagAnswer(messageId: number): Promise<string | undefined> {
+    const conversationId = state.conversationId
+
+    if (conversationId === null) return undefined
+
+    try {
+      const confirmation = await options.api.flag(conversationId, messageId)
+
+      addActivity('Step', confirmation)
+
+      return confirmation
+    } catch (error) {
+      options.notify(
+        'error',
+        say('errorFlag', `Couldn't record that: ${messageOf(error)}`, {message: messageOf(error)}),
+      )
+
+      return undefined
+    }
   }
 
   async function stop(): Promise<void> {
@@ -889,6 +949,8 @@ export function createJoobyController(options: JoobyOptions) {
     attachFile,
     removeAttachment,
     submitFeedback,
+    flagAnswer,
+    continueTurn,
     decideApproval,
     toggleOption,
     startedLabel: () => formatTimestamp(state.startedAt),

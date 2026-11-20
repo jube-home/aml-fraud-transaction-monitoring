@@ -34,6 +34,8 @@ export const healthFlags = [
   'UserStopped',
   'AnomalousFinish',
   'RoutingFallback',
+  'OffAsk',
+  'NotWhatIAsked',
 ] as const
 
 export type HealthFlag = (typeof healthFlags)[number]
@@ -49,6 +51,8 @@ export const filterableHealthFlags: HealthFlag[] = [
   'EffortNoOutput',
   'AnomalousFinish',
   'RoutingFallback',
+  'OffAsk',
+  'NotWhatIAsked',
 ]
 
 export const stopReasons = [
@@ -218,7 +222,7 @@ export interface RunPath {
 
 export interface RunEvent {
   id: number
-  kind: 'UserStop' | 'UserSteer' | 'WrapUp' | 'Compacted' | 'CompactionFailed' | 'SoftSteer' | 'DriftDetected' | 'DriftSteer' | 'PlanWritten' | 'PlanUpdated' | 'Anchored' | 'Refusal'
+  kind: 'UserStop' | 'UserSteer' | 'WrapUp' | 'Compacted' | 'CompactionFailed' | 'SoftSteer' | 'DriftDetected' | 'DriftSteer' | 'PlanWritten' | 'PlanUpdated' | 'Anchored' | 'Refusal' | 'OnTaskVerdict' | 'UserFlag' | 'Resume'
   detail: string | null
   createdUser: string | null
   createdDate: string | null
@@ -331,7 +335,9 @@ export function stateClass(state: RunState): string {
 }
 
 export function healthClass(flag: HealthFlag): string {
-  return flag === 'RoutingFallback' || flag === 'WrapUp' || flag === 'AnomalousFinish' ? 'badge-warning' : 'badge-error'
+  return flag === 'RoutingFallback' || flag === 'WrapUp' || flag === 'AnomalousFinish' || flag === 'OffAsk'
+    ? 'badge-warning'
+    : 'badge-error'
 }
 
 export function alignmentClass(alignment: Alignment): string {

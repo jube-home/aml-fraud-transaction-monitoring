@@ -184,7 +184,8 @@ namespace Jube.Test.AskJooby.Scenario
             IReadOnlyDictionary<string, string> environment, string ask = DefaultAsk, int? tenantId = null,
             string? userName = null, IAskJoobySettings? resolver = null,
             IEmbeddingGenerator<string, Embedding<float>>? embedder = null, int? existingConversationId = null,
-            ExemplarEmbeddingCache? exemplarCache = null, bool withGuidanceExchange = true)
+            ExemplarEmbeddingCache? exemplarCache = null, bool withGuidanceExchange = true,
+            bool enableValidation = false, int? resumeFromRunId = null)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -204,7 +205,7 @@ namespace Jube.Test.AskJooby.Scenario
 
             var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), client, embedder,
-                connectionString: connectionString,
+                enableValidation: enableValidation, connectionString: connectionString,
                 dynamicEnvironment: dynamicEnvironment, settings: settings,
                 guidanceExchange: withGuidanceExchange ? new AgentGuidanceExchange() : null);
 
@@ -215,10 +216,17 @@ namespace Jube.Test.AskJooby.Scenario
             var text = new List<string>();
             var planDetails = new List<string>();
 
+            int? resumeOffered = null;
+
             await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null,
-                               CancellationToken.None))
+                               CancellationToken.None, resumeFromRunId))
             {
                 kinds.Add(item.Kind);
+
+                if (item.Kind == "Resume")
+                {
+                    resumeOffered = item.ResumeFromRunId;
+                }
 
                 if (item.Kind == "Step")
                 {
@@ -242,6 +250,12 @@ namespace Jube.Test.AskJooby.Scenario
                 .Where(w => w.AskJoobyConversationId == conversationId && w.ParentAskJoobyRunId == null)
                 .FirstOrDefaultAsync();
 
+            var latestRoot = await dbContext.AskJoobyRun
+                .Where(w => w.AskJoobyConversationId == conversationId && w.ParentAskJoobyRunId == null)
+                .OrderByDescending(o => o.Id)
+                .Select(s => (int?)s.Id)
+                .FirstOrDefaultAsync();
+
             var saved = string.Join("\n", replayed
                 .Where(entry => entry.Kind == "Text" && !string.IsNullOrEmpty(entry.Text))
                 .Select(entry => entry.Text));
@@ -249,7 +263,19 @@ namespace Jube.Test.AskJooby.Scenario
             return new TurnScenarioResult(kinds, steps, string.Join("\n", text) + "\n" + saved,
                 rootRun?.StopReasonId, rootRun?.SettingsStamp, rootRun?.Id,
                 replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails,
-                conversationId);
+                conversationId, resumeOffered, latestRoot);
+        }
+
+        public async Task<string> FlagAsync(string userName, int conversationId, int messageId)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), ScriptedModelClient.FromSteps(), null,
+                connectionString: connectionString,
+                dynamicEnvironment: TestDynamicEnvironment.Create(new Dictionary<string, string>()));
+
+            return await service.FlagAnswerAsync(conversationId, messageId);
         }
 
         public IAskJoobySettings Resolver(IReadOnlyDictionary<string, string>? environment = null)

@@ -115,6 +115,30 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task UpdateResumeStateAsync(int id, string planJson, string digest, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null)
+                .Set(s => s.ResumePlanJson, planJson)
+                .Set(s => s.ResumeDigest, digest)
+                .UpdateAsync(token);
+        }
+
+        public Task UpdateResumeFromAsync(int id, int resumeFromRunId, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null)
+                .Set(s => s.ResumeFromRunId, resumeFromRunId)
+                .UpdateAsync(token);
+        }
+
+        public Task<bool> HasBeenResumedAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.ResumeFromRunId == id)
+                .AnyAsync(token);
+        }
+
         public Task<DateTime> DatabaseNowAsync(CancellationToken token = default)
         {
             return dbContext.SelectAsync(() => Sql.CurrentTimestampUtc, token);

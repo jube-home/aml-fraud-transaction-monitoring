@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>Du skickar meddelanden för snabbt eller har för många svar igång. Vänta en stund och försök igen.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Tack. Svaret har markerats som inte det du frågade om, så att det kan granskas.</value>
+  </data>
 </root>

@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>Après un rappel en mode réorienter ou imposer, nombre d'appels au modèle dont le tour dispose pour montrer qu'il est revenu sur la bonne voie : une étape du plan qui change d'état, un spécialiste envoyé pour une étape, ou quelque chose de nouveau appris. Un tour qui met son plan à jour avec une raison indiquée est aussi considéré comme revenu sur la bonne voie. En mode imposer, un tour qui ne s'est pas rétabli à la fin de la fenêtre est terminé et répond avec les éléments réunis.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Score de pertinence minimal d’un passage renvoyé</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Si ce paramètre n’est pas défini, une recherche documentaire renvoie toujours ses meilleurs passages, même si aucun ne répond à la question. Lorsqu’il est défini, un passage que le reranker note en dessous est écarté, et une recherche dont tous les passages sont en dessous indique qu’aucun passage suffisamment pertinent n’a été trouvé au lieu de renvoyer du bruit. L’échelle du reranker lui est propre : ne devinez pas une valeur, exécutez les questions de référence, lisez les scores affichés sous chaque passage et placez le seuil entre ceux des passages utiles et des autres. Sans effet lorsque le reranking est désactivé.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Vérifier que la réponse répond à la demande</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>Si True, la passe de validation juge aussi, dans le même appel, si la réponse répond à ce qui a été demandé : oui, en partie ou non. Un verdict « en partie » ou « non » ajoute une note à la réponse, liste les étapes du plan laissées sans réponse lorsqu’un plan existe et affiche un badge Hors demande sur le moniteur d’exécutions. Aucun appel de modèle supplémentaire. Cela juge la pertinence seulement, pas l’exactitude de ce qui est affirmé.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Temps alloué à la passe de validation</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>Durée maximale de la passe de validation avant d’y renoncer et d’utiliser le brouillon tel quel. La même limite borne chaque passe de révision, qui dispose d’un court délai supplémentaire pour terminer sa réponse une fois la limite atteinte.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Appels de modèle d’une révision</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>Nombre maximal d’appels de modèle que l’agent chargé de réviser une réponse refusée peut effectuer. Une révision ne peut pas envoyer de spécialistes : cela borne un petit travail, pas un tour entier.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Révisions autorisées pour une réponse</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Nombre de fois qu’une réponse refusée peut être renvoyée en révision puis revérifiée. Après la dernière révision autorisée, une note est ajoutée. Une suffit pour la plupart des réponses ; davantage ajoute des appels alors que la réponse est déjà affichée.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Permettre de poursuivre un tour interrompu</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>Si True, un tour qui s’est terminé autrement qu’en se complétant conserve son plan et un court condensé des preuves réunies, et l’action Continuer, ou la saisie de « continue », démarre le tour suivant à partir de ceux-ci au lieu de repartir de zéro. Désactivez pour que chaque message démarre à froid.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Longueur du condensé de preuves conservé pour poursuivre</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>Nombre maximal de caractères du condensé de preuves stocké avec un tour interrompu et transmis au tour qui le poursuit. Le condensé est construit par le code à partir de l’enregistrement du tour, pas écrit par le modèle. Plus long conserve plus de découvertes mais est renvoyé au premier appel de modèle du tour poursuivi.</value>
+    </data>
 </root>

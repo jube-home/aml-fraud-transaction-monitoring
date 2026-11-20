@@ -587,6 +587,46 @@ describe('RunDetailPage', () => {
     expect(harness!.byTestId('run-event-note-9')?.textContent).toContain('The turn was ended and answered from the evidence it had.')
   })
 
+  it('describes the verdict on whether the answer addressed the request, the flag and the turn it continued', async () => {
+    await open(detail({
+      events: [
+        {id: 10, kind: 'OnTaskVerdict', detail: '{"addresses":"Partial","unaddressedSteps":[2,3],"hadPlan":true}', createdUser: 'analyst', createdDate: '2026-11-19T10:05:00Z'},
+        {id: 11, kind: 'OnTaskVerdict', detail: '{"addresses":"Yes","unaddressedSteps":[],"hadPlan":false}', createdUser: 'analyst', createdDate: '2026-11-19T10:06:00Z'},
+        {id: 12, kind: 'UserFlag', detail: '{"messageId":57,"label":"NotWhatIAsked"}', createdUser: 'analyst', createdDate: '2026-11-19T10:07:00Z'},
+        {id: 13, kind: 'Resume', detail: '{"fromRunId":9,"stopReason":"WallClock","planSteps":3,"viaPhrase":false}', createdUser: 'analyst', createdDate: '2026-11-19T10:08:00Z'},
+      ],
+    }))
+
+    await click('run-tab-events')
+
+    expect(harness!.byTestId('run-event-10')?.textContent).toContain('Answer checked against the request')
+    expect(harness!.byTestId('run-event-note-10')?.textContent).toContain('The answer addressed only part of the request.')
+    expect(harness!.byTestId('run-event-note-10')?.textContent).toContain('Plan steps not addressed: 2, 3.')
+    expect(harness!.byTestId('run-event-note-11')?.textContent).toContain('The answer addressed the request.')
+    expect(harness!.byTestId('run-event-note-11')?.textContent).not.toContain('Plan steps not addressed')
+    expect(harness!.byTestId('run-event-12')?.textContent).toContain('Flagged: not what was asked')
+    expect(harness!.byTestId('run-event-note-12')?.textContent).toContain('message 57')
+    expect(harness!.byTestId('run-event-13')?.textContent).toContain('Continued an earlier turn')
+    expect(harness!.byTestId('run-event-note-13')?.textContent).toContain('Continued turn 9')
+    expect(harness!.byTestId('run-event-note-13')?.textContent).toContain('WallClock')
+    expect(harness!.byTestId('run-event-note-13')?.textContent).toContain('3 plan steps carried over')
+  })
+
+  it('shows the Off ask and Not what I asked badges on a turn and offers them as filters', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(listRoutes(list([row({health: ['OffAsk', 'NotWhatIAsked']})])))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-health-11-OffAsk')?.textContent).toContain('Off ask')
+    expect(harness.byTestId('runs-health-11-OffAsk')?.className).toContain('badge-warning')
+    expect(harness.byTestId('runs-health-11-NotWhatIAsked')?.textContent).toContain('Not what I asked')
+
+    const options = [...harness.byTestId('runs-filter-health')!.querySelectorAll('option')].map((o) => o.textContent)
+
+    expect(options).toContain('Off ask')
+    expect(options).toContain('Not what I asked')
+  })
+
   it('says the turn could not be loaded when the server refuses', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({status: 404})]])

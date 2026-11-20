@@ -46,11 +46,13 @@ const paperclip =
 export interface FeedbackLabels {
   good: string
   bad: string
+  flag?: string
 }
 
 export const defaultFeedbackLabels: FeedbackLabels = {
   good: 'Good response, worth remembering',
   bad: 'Bad response, worth remembering as an example to avoid',
+  flag: 'Not what I asked',
 }
 
 export const activityRoles: Record<ActivityKind, string> = {
@@ -197,9 +199,13 @@ export function metaHtml(options: {
       .join('')
     : ''
 
+  const flag = options.messageId
+    ? `<button type="button" class="jooby-flag" data-message-id="${options.messageId}">${escapeHtml(labels.flag ?? defaultFeedbackLabels.flag ?? '')}</button>`
+    : ''
+
   const pills = parts.map((part) => `<span class="jooby-pill">${escapeHtml(part)}</span>`).join('')
 
-  return `<div class="jooby-meta">${pills}${feedback}</div>`
+  return `<div class="jooby-meta">${pills}${feedback}${flag}</div>`
 }
 
 export function attachmentsHtml(

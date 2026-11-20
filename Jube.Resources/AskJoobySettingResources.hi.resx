@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>दिशा देने या लागू करने मोड में याद दिलाने के बाद, टर्न के पास यह दिखाने के लिए कितने मॉडल कॉल हैं कि वह लौट आया है: योजना के चरण की स्थिति बदलना, किसी चरण के लिए विशेषज्ञ भेजना, या कुछ नया जानना। जो टर्न कारण बताकर अपनी योजना अद्यतन करता है उसे भी लौटा हुआ माना जाता है। लागू करने मोड में, जो टर्न विंडो के अंत तक नहीं संभला उसे समाप्त कर जुटाए प्रमाण से उत्तर दिया जाता है।</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>लौटाए जाने वाले अंश का न्यूनतम प्रासंगिकता स्कोर</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>अनसेट छोड़ने पर दस्तावेज़ खोज हमेशा अपने सर्वश्रेष्ठ अंश लौटाती है, भले ही कोई भी प्रश्न का उत्तर न दे। सेट करने पर जिस अंश को रीरैंकर इससे कम स्कोर देता है उसे छोड़ दिया जाता है, और जिस खोज में सभी अंश इससे नीचे हों वह शोर लौटाने के बजाय बताती है कि पर्याप्त प्रासंगिक अंश नहीं मिला। रीरैंकर का पैमाना उसका अपना है: मान का अनुमान न लगाएँ, संदर्भ प्रश्न चलाएँ, हर अंश के नीचे दिखे स्कोर पढ़ें और सीमा उत्तर देने वाले और न देने वाले अंशों के स्कोर के बीच रखें। रीरैंकिंग बंद होने पर इसका कोई प्रभाव नहीं।</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>जाँचें कि उत्तर अनुरोध को संबोधित करता है</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>True होने पर वैलिडेशन चरण उसी कॉल में यह भी आँकता है कि उत्तर जो पूछा गया था उसे संबोधित करता है या नहीं: हाँ, आंशिक या नहीं। आंशिक या नहीं का निर्णय उत्तर में एक टिप्पणी जोड़ता है, योजना होने पर उत्तर द्वारा छोड़े गए योजना-चरण सूचीबद्ध करता है और रन मॉनिटर पर ‘अनुरोध से बाहर’ बैज दिखाता है। कोई अतिरिक्त मॉडल कॉल नहीं। यह केवल प्रासंगिकता आँकता है, यह नहीं कि कही गई कोई बात गलत है।</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>वैलिडेशन चरण के लिए अनुमत समय</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>वैलिडेशन चरण को छोड़ने और मसौदे को जैसा है वैसा उपयोग करने से पहले वह अधिकतम कितनी देर चल सकता है। यही सीमा हर संशोधन चरण को भी बाँधती है, जिसे सीमा पूरी होने पर अपना उत्तर पूरा करने के लिए थोड़ा अतिरिक्त समय मिलता है।</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>संशोधन द्वारा किए जा सकने वाले मॉडल कॉल</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>असफल उत्तर को संशोधित करने वाला एजेंट अधिकतम कितने मॉडल कॉल कर सकता है। संशोधन विशेषज्ञ नहीं भेज सकता, इसलिए यह एक छोटे काम को बाँधता है, पूरे टर्न को नहीं।</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>एक उत्तर के लिए अनुमत संशोधन</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>असफल उत्तर को कितनी बार संशोधन के लिए वापस भेजा और फिर जाँचा जा सकता है। अंतिम अनुमत संशोधन के बाद एक टिप्पणी जोड़ी जाती है। अधिकांश उत्तरों के लिए एक काफी है; अधिक होने पर उत्तर दिखाए जाने के बाद और कॉल जुड़ते हैं।</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>रुके हुए टर्न को जारी रखने दें</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>True होने पर पूरा होने के अलावा किसी और कारण से समाप्त टर्न अपनी योजना और जुटाए गए सबूतों का संक्षिप्त सार रखता है, और जारी रखें कार्रवाई, या टाइप किया ‘जारी रखें’, अगला टर्न शून्य से नहीं बल्कि उन्हीं से शुरू करता है। हर संदेश नए सिरे से शुरू करने के लिए इसे बंद करें।</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>जारी रखने के लिए सहेजे गए सबूत-सार की लंबाई</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>समय से पहले समाप्त टर्न के साथ संग्रहीत और उसे जारी रखने वाले टर्न को दिए जाने वाले सबूत-सार के अधिकतम अक्षर। सार टर्न के रिकॉर्ड से कोड द्वारा बनाया जाता है, मॉडल द्वारा नहीं लिखा जाता। लंबा सार अधिक निष्कर्ष रखता है पर जारी रखे गए टर्न के पहले मॉडल कॉल में फिर से भेजा जाता है।</value>
+    </data>
 </root>

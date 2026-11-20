@@ -253,6 +253,12 @@
     "hintTick": "Tick one or more.",
     "feedbackGood": "Good response, worth remembering",
     "feedbackBad": "Bad response, worth remembering as an example to avoid",
+    "feedbackFlag": "Not what I asked",
+    "errorFlag": "Couldn't record that: {message}",
+    "continue": "Continue",
+    "continueMessage": "Continue",
+    "continueHint": "This answer stopped before it finished. Continue picks up its plan and what it had already found.",
+    "continueTitle": "Stopped answer",
     "errorApproval": "Couldn't record your decision: {message}",
     "approvedMessage": "I approve that change ({tool}). Please go ahead.",
     "declinedMessage": "I decline that change ({tool}). Do not make it.",
@@ -6045,7 +6051,9 @@
       "Steered": "Steered",
       "UserStopped": "Stopped by user",
       "AnomalousFinish": "Cut off",
-      "RoutingFallback": "Routing fallback"
+      "RoutingFallback": "Routing fallback",
+      "OffAsk": "Off ask",
+      "NotWhatIAsked": "Not what I asked"
     },
     "healthExplain": {
       "RetryLoop": "The same tool was called three or more times with identical arguments by the same run: it was chasing its own tail.",
@@ -6059,7 +6067,9 @@
       "Steered": "Someone sent guidance to the turn while it was running: the person who asked, or an administrator.",
       "UserStopped": "Someone pressed Stop. The turn wrapped up from the evidence it had, or was forced to end.",
       "AnomalousFinish": "A model call was cut off by the token limit or a safety filter, which often causes broken tool calls and retries.",
-      "RoutingFallback": "The question fell through to the model or the no candidates tier of routing rather than matching a pattern, similarity or continuation."
+      "RoutingFallback": "The question fell through to the model or the no candidates tier of routing rather than matching a pattern, similarity or continuation.",
+      "OffAsk": "The validation pass judged that the answer addressed only part of the request, or did not address it. This is a judgement about relevance, not about whether anything stated is wrong. The answer carries a note, and the plan steps it left unaddressed are listed when a plan existed.",
+      "NotWhatIAsked": "The person who asked flagged the answer as not what they asked. It is the most direct label of a turn that wandered."
     },
     "alignment": {
       "None": "no plan",
@@ -6170,7 +6180,19 @@
       "PlanWritten": "Plan written",
       "PlanUpdated": "Plan updated",
       "Anchored": "Request restated",
-      "Refusal": "Refused"
+      "Refusal": "Refused",
+      "OnTaskVerdict": "Answer checked against the request",
+      "UserFlag": "Flagged: not what was asked",
+      "Resume": "Continued an earlier turn",
+      "onTaskVerdicts": {
+        "Yes": "addressed the request",
+        "Partial": "addressed only part of the request",
+        "No": "did not address the request"
+      },
+      "onTaskNote": "The answer {verdict}.",
+      "unaddressedNote": "Plan steps not addressed: {steps}.",
+      "resumeNote": "Continued turn {from}, which had stopped because of: {reason}. {steps} plan steps carried over.",
+      "flagNote": "Flagged by the person who asked, on message {messageId}."
     },
     "control": {
       "stop": "Stop",

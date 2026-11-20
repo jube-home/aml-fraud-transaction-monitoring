@@ -87,11 +87,15 @@ namespace Jube.AskJooby.Agents
             var hasPlanTool = context.AllowDelegation && context.TurnActivity is not null;
             var canPlan = hasPlanTool && planning.Mode != PlanMode.Off;
 
-            if (canPlan && planning.Anchor != AnchorMode.Off && context.TurnActivity is { } anchorLedger
-                && (depth == 0 || planOwner == agentType))
+            var resumeBrief = depth == 0 ? context.Resume : null;
+
+            if (context.TurnActivity is { } anchorLedger
+                && ((canPlan && planning.Anchor != AnchorMode.Off && (depth == 0 || planOwner == agentType))
+                    || (resumeBrief is not null && hasPlanTool)))
             {
                 loggedChatClient = new TurnAnchorChatClient(loggedChatClient, anchorLedger, planning, planOwner,
-                    depth == 0, task, context.Governor, depth == 0 ? context.Recorder : null, runId);
+                    depth == 0, resumeBrief?.PriorAsk ?? task, context.Governor,
+                    depth == 0 ? context.Recorder : null, runId, resumeBrief);
             }
 
             if (canPlan && depth == 0 && planning.PlanningCallThinking && !context.EnableThinking)

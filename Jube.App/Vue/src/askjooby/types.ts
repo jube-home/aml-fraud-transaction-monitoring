@@ -93,6 +93,7 @@ export type StreamItem =
 }
   | ({ kind: 'Stats' } & Partial<MessageStats>)
   | { kind: 'Suggestions'; suggestions: string[] }
+  | { kind: 'Resume'; resumeFromRunId: number }
   | { kind: 'Clarification'; options: string[]; allowFreeText: boolean }
   | { kind: 'Approval'; approvalId: string; text: string; agentLabel?: string; detail?: string }
   | { kind: 'Error'; text: string }

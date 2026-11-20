@@ -29,6 +29,7 @@ namespace Jube.Data.Repository.Models
         Resume = 12,
         UserFlag = 13,
         CompactionFailed = 14,
-        Compacted = 15
+        Compacted = 15,
+        OnTaskVerdict = 16
     }
 }

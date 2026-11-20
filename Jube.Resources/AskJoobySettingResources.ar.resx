@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>بعد تذكير في وضع التوجيه أو الإلزام، عدد استدعاءات النموذج المتاحة للدورة لتُظهر أنها عادت إلى المسار: تغيّر حالة خطوة في الخطة، أو إرسال متخصص لخطوة، أو معرفة شيء جديد. وتُعد الدورة التي تحدّث خطتها مع ذكر السبب عائدة إلى المسار أيضا. في وضع الإلزام تُنهى الدورة التي لم تتعافَ بنهاية النافذة وتجيب مما جمعته من أدلة.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>أقل درجة صلة لمقطع يُعاد</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>إذا تُرك غير محدد فإن البحث في الوثائق يعيد دائمًا أفضل مقاطعه حتى لو لم يجب أيٌّ منها عن السؤال. وعند تحديده يُستبعد المقطع الذي يمنحه معيد الترتيب درجة أقل منه، ويذكر البحث الذي تقع كل مقاطعه تحته أنه لم يُعثر على مقطع وثيق الصلة بما يكفي بدل إعادة ضوضاء. مقياس معيد الترتيب خاص به: لا تخمّن قيمة، شغّل الأسئلة المرجعية واقرأ الدرجات أسفل كل مقطع وضع الحد بين درجات المقاطع التي أجابت والتي لم تجب. لا أثر له عند إيقاف إعادة الترتيب.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>التحقق من أن الإجابة تعالج الطلب</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>عند True يحكم تمرير التحقق أيضًا، في الاستدعاء نفسه، ما إذا كانت الإجابة تعالج ما طُلب: نعم أو جزئيًا أو لا. الحكم جزئيًا أو لا يضيف ملاحظة إلى الإجابة ويسرد خطوات الخطة التي لم تعالجها الإجابة إن وُجدت خطة ويُظهر شارة «خارج الطلب» في مراقب التشغيلات. لا يتطلب استدعاء نموذج إضافيًا. إنه يحكم على الصلة فقط، لا على صحة ما ورد.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>الوقت المسموح لتمرير التحقق</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>أطول مدة يجوز أن يعمل فيها تمرير التحقق قبل التخلي عنه واستخدام المسودة كما هي. يقيّد الحد نفسه كل تمرير مراجعة، ويُمنح مهلة قصيرة إضافية لإنهاء إجابته عند بلوغه.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>استدعاءات النموذج في المراجعة</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>أكبر عدد من استدعاءات النموذج يجوز للوكيل الذي يراجع إجابة فاشلة أن يجريه. لا يجوز للمراجعة إرسال متخصصين، لذلك يقيّد هذا عملًا صغيرًا لا دورًا كاملًا.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>المراجعات المسموحة لإجابة واحدة</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>عدد المرات التي يجوز فيها إرجاع إجابة فاشلة للمراجعة وفحصها من جديد. بعد آخر مراجعة مسموحة تُضاف ملاحظة. تكفي واحدة لمعظم الإجابات؛ والمزيد يضيف استدعاءات بعد أن عُرضت الإجابة بالفعل.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>السماح بمتابعة دور متوقف</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>عند True يحتفظ الدور الذي انتهى لسبب غير إكماله بخطته وبملخص قصير للأدلة التي جمعها، ويبدأ إجراء «متابعة» أو كتابة «تابع» الدور التالي منها بدل البدء من الصفر. عطّله لتبدأ كل رسالة من الصفر.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>طول ملخص الأدلة المحفوظ للمتابعة</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>أكبر عدد من الأحرف لملخص الأدلة المخزَّن مع دور انتهى مبكرًا والمسلَّم إلى الدور الذي يتابعه. يبني الشيفرة الملخص من سجل الدور ولا يكتبه النموذج. الأطول يحفظ مزيدًا مما وُجد لكنه يُعاد إرساله في أول استدعاء نموذج للدور المتابَع.</value>
+    </data>
 </root>

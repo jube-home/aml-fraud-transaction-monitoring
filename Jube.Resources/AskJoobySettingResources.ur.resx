@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>رہنمائی یا نفاذ موڈ میں یاد دہانی کے بعد، ٹرن کے پاس یہ دکھانے کے لیے کتنی ماڈل کالز ہیں کہ وہ واپس آ گیا ہے: منصوبے کے مرحلے کی حالت بدلنا، کسی مرحلے کے لیے ماہر بھیجنا، یا کچھ نیا جاننا۔ جو ٹرن وجہ بتا کر اپنا منصوبہ اپ ڈیٹ کرتا ہے اسے بھی واپس آیا ہوا مانا جاتا ہے۔ نفاذ موڈ میں، جو ٹرن کھڑکی کے اختتام تک نہ سنبھلا اسے ختم کر کے جمع شدہ شواہد سے جواب دیا جاتا ہے۔</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>واپس کیے جانے والے حصے کا کم از کم مطابقت اسکور</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>اگر مقرر نہ کیا جائے تو دستاویزی تلاش ہمیشہ اپنے بہترین حصے لوٹاتی ہے چاہے کوئی بھی سوال کا جواب نہ دے۔ مقرر کرنے پر جس حصے کو ری رینکر اس سے کم اسکور دے وہ چھوڑ دیا جاتا ہے، اور جس تلاش کے تمام حصے اس سے نیچے ہوں وہ شور لوٹانے کے بجائے بتاتی ہے کہ کافی مطابقت والا حصہ نہیں ملا۔ ری رینکر کا پیمانہ اس کا اپنا ہے: قدر کا اندازہ نہ لگائیں، حوالہ جاتی سوالات چلائیں، ہر حصے کے نیچے اسکور پڑھیں اور حد جواب دینے والے اور نہ دینے والے حصوں کے اسکور کے درمیان رکھیں۔ ری رینکنگ بند ہو تو اس کا کوئی اثر نہیں۔</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>جانچیں کہ جواب درخواست کو مخاطب کرتا ہے</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>True ہونے پر توثیقی مرحلہ اسی کال میں یہ بھی جانچتا ہے کہ جواب اس کو مخاطب کرتا ہے جو پوچھا گیا: ہاں، جزوی یا نہیں۔ جزوی یا نہیں کا فیصلہ جواب میں ایک نوٹ شامل کرتا ہے، منصوبہ ہونے پر جواب کے نظر انداز کردہ منصوبہ مراحل کی فہرست دیتا ہے اور رن مانیٹر پر ‘درخواست سے باہر’ بیج دکھاتا ہے۔ اضافی ماڈل کال نہیں۔ یہ صرف مطابقت جانچتا ہے، یہ نہیں کہ کہی گئی کوئی بات غلط ہے۔</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>توثیقی مرحلے کے لیے مقررہ وقت</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>توثیقی مرحلہ ترک کرنے اور مسودہ جوں کا توں استعمال کرنے سے پہلے زیادہ سے زیادہ کتنی دیر چل سکتا ہے۔ یہی حد ہر نظرثانی مرحلے کو بھی باندھتی ہے، جسے حد پوری ہونے پر اپنا جواب مکمل کرنے کے لیے تھوڑا اضافی وقت ملتا ہے۔</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>نظرثانی کے ماڈل کالز</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>ناکام جواب پر نظرثانی کرنے والا ایجنٹ زیادہ سے زیادہ کتنی ماڈل کالیں کر سکتا ہے۔ نظرثانی ماہرین نہیں بھیج سکتی، اس لیے یہ ایک چھوٹے کام کو باندھتا ہے، پورے ٹرن کو نہیں۔</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>ایک جواب کے لیے اجازت یافتہ نظرثانیاں</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>ناکام جواب کو کتنی بار نظرثانی کے لیے واپس بھیجا اور دوبارہ جانچا جا سکتا ہے۔ آخری اجازت یافتہ نظرثانی کے بعد ایک نوٹ شامل کیا جاتا ہے۔ زیادہ تر جوابات کے لیے ایک کافی ہے؛ زیادہ ہونے پر جواب دکھائے جانے کے بعد مزید کالیں بڑھتی ہیں۔</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>رکے ہوئے ٹرن کو جاری رکھنے دیں</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>True ہونے پر مکمل ہونے کے علاوہ کسی اور وجہ سے ختم ہونے والا ٹرن اپنا منصوبہ اور جمع کردہ ثبوت کا مختصر خلاصہ رکھتا ہے، اور جاری رکھیں کارروائی، یا ٹائپ کیا ہوا ‘جاری رکھیں’، اگلا ٹرن صفر سے نہیں بلکہ انہی سے شروع کرتا ہے۔ ہر پیغام نئے سرے سے شروع کرنے کے لیے اسے بند کریں۔</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>جاری رکھنے کے لیے محفوظ ثبوتی خلاصے کی لمبائی</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>وقت سے پہلے ختم ہونے والے ٹرن کے ساتھ محفوظ اور اسے جاری رکھنے والے ٹرن کو دیے جانے والے ثبوتی خلاصے کے زیادہ سے زیادہ حروف۔ خلاصہ ٹرن کے ریکارڈ سے کوڈ بناتا ہے، ماڈل نہیں لکھتا۔ لمبا خلاصہ زیادہ دریافتیں رکھتا ہے مگر جاری رکھے گئے ٹرن کی پہلی ماڈل کال میں دوبارہ بھیجا جاتا ہے۔</value>
+    </data>
 </root>

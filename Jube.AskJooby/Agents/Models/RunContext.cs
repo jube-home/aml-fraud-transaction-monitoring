@@ -24,6 +24,7 @@ using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Prompts.Models;
+using Jube.AskJooby.Resume.Models;
 using Jube.AskJooby.Security.Interfaces;
 using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
@@ -47,7 +48,7 @@ namespace Jube.AskJooby.Agents.Models
         Func<int[], bool> HasPermission,
         bool EnableThinking = false,
         int MaxDepth = 3,
-        int RagTopK = 5,
+        int RagTopK = Rag.RagDefaults.TopK,
         double RagMinScore = 0,
         float? Temperature = null,
         int? ThinkingEffort = null,
@@ -93,7 +94,9 @@ namespace Jube.AskJooby.Agents.Models
         int? MaxIterationsPerChildRequest = null,
         PlanningOptions? Planning = null,
         string? TurnAsk = null,
-        DelegationPolicy? Delegation = null)
+        DelegationPolicy? Delegation = null,
+        double? RagRelevanceFloor = null,
+        ResumeContext? Resume = null)
     {
         public static readonly RunContext None = new(null, null, null, _ => false);
 

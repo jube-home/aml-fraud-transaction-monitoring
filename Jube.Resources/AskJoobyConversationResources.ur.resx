@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>آپ بہت تیزی سے پیغامات بھیج رہے ہیں یا بہت سے جوابات چل رہے ہیں۔ براہ کرم کچھ دیر انتظار کریں اور دوبارہ کوشش کریں۔</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>شکریہ۔ اس جواب پر نشان لگا دیا گیا ہے کہ یہ وہ نہیں جو آپ نے پوچھا تھا، تاکہ اسے دیکھا جا سکے۔</value>
+  </data>
 </root>

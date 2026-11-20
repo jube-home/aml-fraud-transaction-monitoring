@@ -27,7 +27,7 @@ namespace Jube.Dto.AskJoobyConversation
                  "reply that just finished, sent once, last), \"Suggestions\" (2-3 short follow-up prompts " +
                  "for the reply that just finished, sent once, live only -- never reconstructed when replaying " +
                  "a conversation's history, since a suggestion is tied to a specific moment in the " +
-                 "conversation, not something worth persisting) or \"Clarification\" (the reply that just " +
+                 "conversation, not something worth persisting) or \"Resume\" (the reply that just finished ended early and can be continued -- see ResumeFromRunId -- sent once, live only) or \"Clarification\" (the reply that just " +
                  "finished was Jooby asking a multiple-choice clarifying question -- see Options/" +
                  "AllowFreeText -- sent once, live only, for the same reason as Suggestions; the question " +
                  "text itself is the ordinary \"Text\" reply and is persisted/replayed normally).")]
@@ -130,5 +130,11 @@ namespace Jube.Dto.AskJoobyConversation
                      "appended to what has already been streamed.")]
         [Key(18)]
         public bool Replace { get; set; }
+
+        [Description("Kind \"Resume\" only: the Id of the top level run that stopped before it finished and can " +
+                     "be continued. Send it back as ResumeFromRunId on the next SendMessage request, which is what " +
+                     "the Continue action does. Sent once, live only, after the reply that ended early.")]
+        [Key(19)]
+        public int? ResumeFromRunId { get; set; }
     }
 }

@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>Wysyłasz wiadomości zbyt szybko lub masz uruchomionych zbyt wiele odpowiedzi. Poczekaj chwilę i spróbuj ponownie.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Dziękujemy. Ta odpowiedź została oznaczona jako niezgodna z Twoim pytaniem, aby można było ją sprawdzić.</value>
+  </data>
 </root>

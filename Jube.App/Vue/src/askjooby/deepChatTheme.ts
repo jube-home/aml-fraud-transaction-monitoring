@@ -153,6 +153,9 @@ export const auxiliaryStyle = `
   .jooby-feedback { display: inline-flex; padding: 0.25rem; border-radius: var(--radius-field); border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; }
   .jooby-feedback:hover:not([disabled]) { border-color: var(--color-base-300); background: var(--color-base-100); }
   .jooby-feedback-chosen { background: var(--color-base-100); border-color: var(--color-base-content); }
+  .jooby-flag { display: inline-flex; padding: 0.125rem 0.5rem; border-radius: var(--radius-field); border: 1px solid var(--color-base-300); background: transparent; color: inherit; font-size: 0.75rem; cursor: pointer; }
+  .jooby-flag:hover:not([disabled]) { background: var(--color-base-100); border-color: var(--color-base-content); }
+  .jooby-flag[disabled] { cursor: default; opacity: 0.7; }
   .jooby-chip { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-end: 0.5rem; padding: 0.125rem 0.5rem; border: 1px solid var(--color-base-300); border-radius: 2rem; background: var(--color-base-100); color: var(--color-base-content); font-size: 0.75rem; text-decoration: none; }
   .jooby-diagram { max-width: 100%; background: white; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
   li.jooby-task { list-style: none; }

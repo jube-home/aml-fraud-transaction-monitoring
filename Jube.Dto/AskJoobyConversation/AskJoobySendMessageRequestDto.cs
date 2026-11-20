@@ -31,5 +31,11 @@ namespace Jube.Dto.AskJoobyConversation
         public string PageContext { get; set; } = string.Empty;
         [Key(2)]
         public List<int> AttachmentFileIds { get; set; } = [];
+
+        [Description("The Id of an earlier top level run that stopped before it finished, as given by the Resume " +
+                     "item of its reply. Sent by the Continue action so the turn picks up that run's plan and " +
+                     "evidence digest.")]
+        [Key(3)]
+        public int? ResumeFromRunId { get; set; }
     }
 }

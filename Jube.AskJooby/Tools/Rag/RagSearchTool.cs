@@ -13,7 +13,9 @@
 
 using System.ComponentModel;
 using System.Text;
+using System.Globalization;
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Tools.Rag.Interfaces;
 
@@ -21,11 +23,12 @@ namespace Jube.AskJooby.Tools.Rag
 {
     public sealed class RagSearchTool(
         IRagClient rag,
-        int topK = 5,
+        int topK = RagDefaults.TopK,
         double minScore = 0,
         IRetrievedBiteLedger? ledger = null,
         IRunRecorder? recorder = null,
-        string? runId = null)
+        string? runId = null,
+        double? relevanceFloor = null)
     {
         private const int MaxAllowedBites = 8;
         private const int MaxAllowedCandidates = 50;
@@ -85,6 +88,25 @@ namespace Jube.AskJooby.Tools.Rag
                 return "No matching Bites found.";
             }
 
+            var belowFloor = relevanceFloor is { } floor
+                ? hits.Where(hit => hit.Reranked && hit.Score < floor).ToList()
+                : [];
+
+            if (belowFloor.Count == hits.Count)
+            {
+                return "No sufficiently relevant Bites. The reranker's best relevance score was "
+                       + Score(belowFloor.Max(hit => hit.Score))
+                       + $", below the floor of {Score(relevanceFloor!.Value)}, so nothing was returned rather "
+                       + "than Bites that probably do not answer this. The Pasture may not cover this question. "
+                       + "Either ask a materially different question, or answer from what you already hold and "
+                       + "say plainly that the Pasture did not confirm it.";
+            }
+
+            if (belowFloor.Count > 0)
+            {
+                hits = [.. hits.Except(belowFloor)];
+            }
+
             var fresh = new List<RagChunk>();
             var repeated = new List<string>();
 
@@ -107,7 +129,11 @@ namespace Jube.AskJooby.Tools.Rag
             builder.AppendLine($"Found {hits.Count} Bite{(hits.Count == 1 ? "" : "s")}"
                                + (repeated.Count > 0
                                    ? $", {fresh.Count} of them new."
-                                   : "."));
+                                   : ".")
+                               + (belowFloor.Count > 0
+                                   ? $" {belowFloor.Count} lower scoring Bite{(belowFloor.Count == 1 ? " was" : "s were")} "
+                                     + "left out as not relevant enough."
+                                   : string.Empty));
 
             if (repeated.Count > 0)
             {
@@ -135,18 +161,30 @@ namespace Jube.AskJooby.Tools.Rag
             }
 
             builder.AppendLine();
-            builder.AppendLine("[CRITICAL CONTEXT START]");
+            builder.AppendLine("Relevant Bites, most relevant first. Where the reranker scored a Bite its relevance "
+                               + "score is shown under its heading: higher is more relevant, and a low score means "
+                               + "the Bite may not answer the question.");
+            builder.AppendLine();
 
             foreach (var hit in fresh)
             {
                 builder.AppendLine($"[{hit.Category}/{hit.Kind}] {hit.QualifiedName} ({hit.SourceFile})");
+
+                if (hit.Reranked)
+                {
+                    builder.AppendLine($"Relevance score: {Score(hit.Score)}");
+                }
+
                 builder.AppendLine(hit.Content);
                 builder.AppendLine();
             }
 
-            builder.AppendLine("[CRITICAL CONTEXT END]");
-
             return builder.ToString();
+        }
+
+        private static string Score(double score)
+        {
+            return score.ToString("0.###", CultureInfo.InvariantCulture);
         }
     }
 }

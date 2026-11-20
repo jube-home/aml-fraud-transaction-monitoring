@@ -1315,6 +1315,9 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyRerankerMinScore", "-100"
                 },
                 {
+                    "AskJoobyRelevanceFloor", null
+                },
+                {
                     "AskJoobyEnableReranking", "True"
                 },
                 {
@@ -1541,6 +1544,24 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "AskJoobyDriftSteerWindowCalls", "4"
+                },
+                {
+                    "AskJoobyResumeEnabled", "True"
+                },
+                {
+                    "AskJoobyResumeDigestCharacters", "2400"
+                },
+                {
+                    "AskJoobyOnTaskCheck", "True"
+                },
+                {
+                    "AskJoobyValidationWallClockSeconds", "90"
+                },
+                {
+                    "AskJoobyReviseMaxIterations", "8"
+                },
+                {
+                    "AskJoobyMaxRevisionsPerTurn", "1"
                 },
                 {
                     "AskJoobyPlanningCallThinking", "False"

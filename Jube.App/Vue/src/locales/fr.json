@@ -253,6 +253,12 @@
     "hintTick": "Cochez une ou plusieurs options.",
     "feedbackGood": "Bonne réponse, à retenir",
     "feedbackBad": "Mauvaise réponse, à retenir comme exemple à éviter",
+    "feedbackFlag": "Pas ce que j’ai demandé",
+    "errorFlag": "Impossible de l’enregistrer : {message}",
+    "continue": "Continuer",
+    "continueMessage": "Continuer",
+    "continueHint": "Cette réponse s’est arrêtée avant d’être terminée. Continuer reprend son plan et ce qu’elle avait déjà trouvé.",
+    "continueTitle": "Réponse interrompue",
     "errorApproval": "Impossible d'enregistrer votre décision : {message}",
     "approvedMessage": "J'approuve cette modification ({tool}). Veuillez poursuivre.",
     "declinedMessage": "Je refuse cette modification ({tool}). Ne l'effectuez pas.",
@@ -6045,7 +6051,9 @@
       "Steered": "Orienté",
       "UserStopped": "Arrêté par l'utilisateur",
       "AnomalousFinish": "Coupé",
-      "RoutingFallback": "Repli du routage"
+      "RoutingFallback": "Repli du routage",
+      "OffAsk": "Hors demande",
+      "NotWhatIAsked": "Pas ce que j’ai demandé"
     },
     "healthExplain": {
       "RetryLoop": "Le même outil a été appelé trois fois ou plus avec des arguments identiques par la même exécution : elle tournait en rond.",
@@ -6059,7 +6067,9 @@
       "Steered": "Quelqu'un a envoyé une consigne au tour pendant son exécution : la personne qui l'a lancé ou un administrateur.",
       "UserStopped": "Quelqu'un a appuyé sur Arrêter. Le tour a conclu à partir des éléments réunis, ou a été forcé de se terminer.",
       "AnomalousFinish": "Un appel de modèle a été coupé par la limite de jetons ou un filtre de sécurité, ce qui provoque souvent des appels d'outils cassés et des répétitions.",
-      "RoutingFallback": "La question est tombée au niveau du modèle ou de l'absence de candidats du routage au lieu de correspondre à un motif, une similarité ou une continuité."
+      "RoutingFallback": "La question est tombée au niveau du modèle ou de l'absence de candidats du routage au lieu de correspondre à un motif, une similarité ou une continuité.",
+      "OffAsk": "La passe de validation a jugé que la réponse ne répondait qu’en partie à la demande, ou pas du tout. C’est un jugement de pertinence, pas sur l’exactitude de ce qui est affirmé. La réponse porte une note, et les étapes du plan laissées sans réponse sont listées lorsqu’un plan existait.",
+      "NotWhatIAsked": "La personne qui a posé la question a signalé la réponse comme ne correspondant pas à sa demande. C’est l’étiquette la plus directe d’un tour qui s’est égaré."
     },
     "alignment": {
       "None": "sans plan",
@@ -6170,7 +6180,19 @@
       "PlanWritten": "Plan écrit",
       "PlanUpdated": "Plan mis à jour",
       "Anchored": "Demande rappelée",
-      "Refusal": "Refusé"
+      "Refusal": "Refusé",
+      "OnTaskVerdict": "Réponse vérifiée par rapport à la demande",
+      "UserFlag": "Signalé : pas ce qui était demandé",
+      "Resume": "A poursuivi un tour précédent",
+      "onTaskVerdicts": {
+        "Yes": "répondait à la demande",
+        "Partial": "ne répondait qu’en partie à la demande",
+        "No": "ne répondait pas à la demande"
+      },
+      "onTaskNote": "La réponse {verdict}.",
+      "unaddressedNote": "Étapes du plan non traitées : {steps}.",
+      "resumeNote": "A poursuivi le tour {from}, arrêté pour la raison : {reason}. {steps} étapes du plan reprises.",
+      "flagNote": "Signalé par la personne qui a posé la question, sur le message {messageId}."
     },
     "control": {
       "stop": "Arrêter",

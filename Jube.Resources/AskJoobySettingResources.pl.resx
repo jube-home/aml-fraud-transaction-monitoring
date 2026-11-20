@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>Po przypomnieniu w trybie koryguj lub wymuszaj, ile wywołań modelu ma tura, by pokazać, że wróciła na właściwe tory: zmiana stanu kroku planu, wysłanie specjalisty do kroku albo dowiedzenie się czegoś nowego. Za powrót uznaje się też aktualizację planu z podanym powodem. W trybie wymuszaj tura, która nie wróciła do końca okna, jest kończona i odpowiada na podstawie zebranych dowodów.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Najniższy wynik trafności zwracanego fragmentu</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Jeśli nie ustawiono, wyszukiwanie w dokumentacji zawsze zwraca najlepsze fragmenty, nawet gdy żaden nie odpowiada na pytanie. Po ustawieniu fragment oceniony przez reranker poniżej tej wartości jest pomijany, a wyszukiwanie, w którym wszystkie fragmenty są poniżej, informuje, że nie znaleziono wystarczająco trafnych, zamiast zwracać szum. Skala rerankera jest jego własna: nie zgaduj wartości, uruchom pytania wzorcowe, przeczytaj wyniki pod każdym fragmentem i ustaw próg między wynikami fragmentów, które odpowiadały, a tych, które nie. Bez efektu, gdy reranking jest wyłączony.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Sprawdzaj, czy odpowiedź dotyczy prośby</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>Gdy True, przebieg walidacji ocenia też w tym samym wywołaniu, czy odpowiedź dotyczy tego, o co poproszono: tak, częściowo lub nie. Ocena „częściowo” lub „nie” dodaje do odpowiedzi notatkę, wymienia kroki planu, których odpowiedź nie obejmuje, jeśli plan istnieje, i pokazuje plakietkę Poza prośbą w monitorze uruchomień. Nie wymaga dodatkowego wywołania modelu. Ocenia wyłącznie trafność, nie to, czy coś z napisanego jest błędne.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Czas na przebieg walidacji</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>Najdłuższy czas, przez jaki może trwać przebieg walidacji, zanim zostanie porzucony, a wersja robocza użyta w obecnym kształcie. Ten sam limit ogranicza każdy przebieg poprawki, który po jego osiągnięciu dostaje krótki dodatkowy czas na dokończenie odpowiedzi.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Wywołania modelu w poprawce</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>Największa liczba wywołań modelu, jaką może wykonać agent poprawiający odrzuconą odpowiedź. Poprawka nie może wysyłać specjalistów, więc ogranicza to małą pracę, a nie całą turę.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Dozwolone poprawki jednej odpowiedzi</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Ile razy odrzucona odpowiedź może wrócić do poprawy i zostać sprawdzona ponownie. Po ostatniej dozwolonej poprawce dodawana jest notatka. Jedna wystarcza przy większości odpowiedzi; więcej to dodatkowe wywołania po tym, jak odpowiedź została już pokazana.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Pozwól kontynuować zatrzymaną turę</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>Gdy True, tura zakończona z innego powodu niż ukończenie zachowuje swój plan i krótkie streszczenie zebranych dowodów, a akcja Kontynuuj lub wpisane „kontynuuj” rozpoczyna następną turę od nich, a nie od zera. Wyłącz, aby każda wiadomość zaczynała od zera.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Długość streszczenia dowodów do kontynuacji</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>Największa liczba znaków streszczenia dowodów zapisywanego przy turze zakończonej wcześniej i przekazywanego turze, która ją kontynuuje. Streszczenie budowane jest przez kod z zapisu tury, a nie pisane przez model. Dłuższe zachowuje więcej ustaleń, ale jest wysyłane ponownie w pierwszym wywołaniu modelu kontynuowanej tury.</value>
+    </data>
 </root>

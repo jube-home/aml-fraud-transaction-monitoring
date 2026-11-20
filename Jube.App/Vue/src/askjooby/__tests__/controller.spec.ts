@@ -721,4 +721,179 @@ describe('the Jooby controller', () => {
     expect(await controller.submitFeedback(5, true)).toBe('Saved.')
     expect(messages.some((message) => message.html?.includes('Saved.'))).toBe(true)
   })
+
+  describe('continuing a turn that stopped early', () => {
+    const stopped = (...extra: StreamItem[]): StreamItem[] => [
+      {kind: 'Text', text: 'Stopped early.', messageId: 5},
+      {kind: 'Resume', resumeFromRunId: 41},
+      ...extra,
+    ]
+
+    it('offers Continue after a reply that ended early and names the run to pick up', async () => {
+      const api = fakeApi({stream: vi.fn().mockResolvedValue(itemsOf(...stopped()))})
+      const {controller} = build(api)
+
+      await controller.newConversation(true)
+      await settle()
+
+      expect(controller.state.resume).toEqual({runId: 41})
+    })
+
+    it('offers nothing when the reply completed', async () => {
+      const api = fakeApi({
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Done.', messageId: 5})),
+      })
+      const {controller} = build(api)
+
+      await controller.newConversation(true)
+      await settle()
+
+      expect(controller.state.resume).toBeNull()
+    })
+
+    it('sends Continue with the run to resume, shows the word as the user message and clears the offer', async () => {
+      const stream = vi
+        .fn()
+        .mockResolvedValueOnce(itemsOf(...stopped()))
+        .mockResolvedValueOnce(itemsOf({kind: 'Text', text: 'Finished.', messageId: 6}))
+      const {controller, messages} = build(fakeApi({stream}))
+
+      await controller.newConversation(true)
+      await settle()
+      await controller.continueTurn()
+      await settle()
+
+      expect(stream).toHaveBeenLastCalledWith(
+        'SendMessage',
+        1,
+        {text: 'Continue', pageContext: 'ctx', attachmentFileIds: [], resumeFromRunId: 41},
+        expect.anything(),
+      )
+      expect(messages.filter((message) => message.role === 'user')).toEqual([
+        {role: 'user', text: 'Continue'},
+      ])
+      expect(controller.state.resume).toBeNull()
+    })
+
+    it('uses the translated word for Continue when one is supplied', async () => {
+      const stream = vi
+        .fn()
+        .mockResolvedValueOnce(itemsOf(...stopped()))
+        .mockResolvedValueOnce(itemsOf())
+      const {controller} = build(fakeApi({stream}), {
+        t: (key) => (key === 'askJooby.continueMessage' ? 'Continuer' : key),
+      })
+
+      await controller.newConversation(true)
+      await settle()
+      await controller.continueTurn()
+      await settle()
+
+      expect(stream).toHaveBeenLastCalledWith(
+        'SendMessage',
+        1,
+        expect.objectContaining({text: 'Continuer', resumeFromRunId: 41}),
+        expect.anything(),
+      )
+    })
+
+    it('does nothing when there is nothing to continue', async () => {
+      const api = fakeApi()
+      const {controller} = build(api)
+
+      await controller.newConversation(false)
+      await controller.continueTurn()
+
+      expect(api.stream).not.toHaveBeenCalled()
+    })
+
+    it('drops the offer when the person types something else instead', async () => {
+      const stream = vi
+        .fn()
+        .mockResolvedValueOnce(itemsOf(...stopped()))
+        .mockResolvedValueOnce(itemsOf())
+      const {controller} = build(fakeApi({stream}))
+
+      await controller.newConversation(true)
+      await settle()
+      await controller.send('something else', false)
+      await settle()
+
+      expect(controller.state.resume).toBeNull()
+    })
+
+    it('does not offer Continue in an offline conversation', async () => {
+      const {controller} = build(fakeApi(), {offline: true})
+
+      controller.state.resume = {runId: 41}
+      await controller.continueTurn()
+
+      expect(controller.state.resume).toEqual({runId: 41})
+    })
+  })
+
+  describe('flagging an answer as not what was asked', () => {
+    it('shows the flag button on an answer that has been saved, beside the thumbs', async () => {
+      const api = fakeApi({
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Hello', messageId: 5})),
+      })
+      const {controller, messages} = build(api)
+
+      await controller.newConversation(false)
+      await controller.send('hi', false)
+      await settle()
+
+      const meta = messages.filter((message) => message.role === 'meta' && message.html?.includes('jooby-flag'))
+
+      expect(meta).toHaveLength(1)
+      expect(meta[0]!.html).toContain('class="jooby-flag"')
+      expect(meta[0]!.html).toContain('data-message-id="5"')
+      expect(meta[0]!.html).toContain('Not what I asked')
+    })
+
+    it('uses the translated label for the button', async () => {
+      const api = fakeApi({
+        stream: vi.fn().mockResolvedValue(itemsOf({kind: 'Text', text: 'Hello', messageId: 5})),
+      })
+      const {controller, messages} = build(api, {
+        t: (key) => (key === 'askJooby.feedbackFlag' ? 'Pas ce que j’ai demandé' : key),
+      })
+
+      await controller.newConversation(false)
+      await controller.send('hi', false)
+      await settle()
+
+      expect(messages.find((message) => message.role === 'meta' && message.html?.includes('jooby-flag'))!.html)
+        .toContain('Pas ce que j’ai demandé')
+    })
+
+    it('records the flag and shows the confirmation as a step', async () => {
+      const flag = vi.fn().mockResolvedValue('Thank you.')
+      const {controller, messages} = build(fakeApi({flag}))
+
+      await controller.newConversation(false)
+
+      expect(await controller.flagAnswer(5)).toBe('Thank you.')
+      expect(flag).toHaveBeenCalledWith(1, 5)
+      expect(messages.some((message) => message.html?.includes('Thank you.'))).toBe(true)
+    })
+
+    it('reports a failure as a notification and leaves the button usable', async () => {
+      const flag = vi.fn().mockRejectedValue(new Error('nope'))
+      const {controller, notify} = build(fakeApi({flag}))
+
+      await controller.newConversation(false)
+
+      expect(await controller.flagAnswer(5)).toBeUndefined()
+      expect(notify).toHaveBeenCalledWith('error', expect.stringContaining('nope'))
+    })
+
+    it('does nothing without an open conversation', async () => {
+      const flag = vi.fn()
+      const {controller} = build(fakeApi({flag}))
+
+      expect(await controller.flagAnswer(5)).toBeUndefined()
+      expect(flag).not.toHaveBeenCalled()
+    })
+  })
 })

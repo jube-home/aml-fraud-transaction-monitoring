@@ -91,6 +91,16 @@ describe('metaHtml', () => {
     expect(metaHtml({messageId: null})).not.toContain('jooby-feedback')
   })
 
+  it('offers the not what I asked flag only for a message that can be flagged and escapes its label', () => {
+    expect(metaHtml({messageId: 7})).toContain('class="jooby-flag" data-message-id="7"')
+    expect(metaHtml({messageId: null})).not.toContain('jooby-flag')
+    expect(metaHtml({messageId: 7, labels: {good: 'g', bad: 'b', flag: '<b>x</b>'}})).toContain('&lt;b&gt;x&lt;/b&gt;')
+  })
+
+  it('does not disable the flag when the thumbs are chosen', () => {
+    expect(metaHtml({messageId: 7, chosen: true})).toMatch(/class="jooby-flag" data-message-id="7">/)
+  })
+
   it('locks both buttons once an answer is chosen', () => {
     const html = metaHtml({messageId: 7, chosen: true})
 

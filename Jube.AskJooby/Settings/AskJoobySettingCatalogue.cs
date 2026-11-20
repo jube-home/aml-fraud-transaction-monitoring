@@ -143,6 +143,12 @@ namespace Jube.AskJooby.Settings
             Tenant("AskJoobyDriftSteerWindowCalls", AskJoobySettingCategory.StayingOnTrail, "4", 1, 20, "calls",
                 "Model calls allowed to recover after a reminder",
                 "After a reminder in steer or enforce mode, how many model calls the turn has to show it is back on track: a plan step changing status, a specialist sent out for a step, or something new learned. A turn that updates its plan with a stated reason is also treated as back on track. In enforce mode a turn that has not recovered by the end of the window is ended and answered from the evidence it has."),
+            Flag("AskJoobyResumeEnabled", AskJoobySettingCategory.StayingOnTrail, "True", AskJoobyOverrideMode.TenantFree,
+                "Let a stopped turn be continued",
+                "When True a turn that ended for any reason other than completing keeps its plan and a short digest of the evidence it had gathered, and the Continue action, or a typed continue, starts the next turn from them instead of from nothing. Turn it off to have every message start cold."),
+            Tenant("AskJoobyResumeDigestCharacters", AskJoobySettingCategory.StayingOnTrail, "2400", 200, 8000, "characters",
+                "Length of the evidence digest kept for continuing",
+                "The most characters of evidence digest stored with a turn that ended early and handed to the turn that continues it. The digest is built by code from the record of the turn, not written by the model. Longer keeps more of what was found but is resent on the first model call of the continued turn."),
 
             Tenant("AskJoobyRagTopK", AskJoobySettingCategory.Retrieval, "3", 1, 20, "documents",
                 "Documents returned by a documentation search",
@@ -162,6 +168,9 @@ namespace Jube.AskJooby.Settings
             TenantReal("AskJoobyRerankerMinScore", AskJoobySettingCategory.Retrieval, "-100", -1000, 1000, "score",
                 "Smallest reranker score kept",
                 "Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it."),
+            OptionalReal("AskJoobyRelevanceFloor", AskJoobySettingCategory.Retrieval, -1000, 1000, "score",
+                "Smallest relevance score a returned passage may have",
+                "Left unset, a documentation search always returns its best passages even when none of them answers the question. When set, a passage the reranker scores below this is left out, and a search where every passage falls below it says that nothing sufficiently relevant was found instead of returning noise. The reranker's scale is its own and is not comparable with the fused search score, so do not guess a value: run the golden questions, read the relevance scores shown under each passage, and set it between the scores of passages that answered and passages that did not. It has no effect while reranking is off."),
             Limit("AskJoobyMaxSearchesPerTurn", "64", 1, 500, "searches",
                 "Documentation searches allowed per turn",
                 "How many documentation searches one turn may make. A turn that exhausts it has been searching rather than answering."),
@@ -193,6 +202,18 @@ namespace Jube.AskJooby.Settings
             Fixed("AskJoobyValidationTemperature", AskJoobySettingCategory.Validation, "0.0", 0, 2, "temperature",
                 "Sampling temperature of the validator",
                 "Keep at 0 so the validator gives the same verdict on the same evidence."),
+            Flag("AskJoobyOnTaskCheck", AskJoobySettingCategory.Validation, "True", AskJoobyOverrideMode.TenantFree,
+                "Check that the answer addresses the request",
+                "When True the validation pass also judges, in the same call, whether the answer addresses what was asked: yes, partly or no. A partly or not at all verdict adds a note to the answer, lists the plan steps the answer left unaddressed when a plan exists, and raises an Off ask badge on the runs monitor. It costs no extra model call. It judges relevance only and does not say that anything stated is wrong."),
+            Limit("AskJoobyValidationWallClockSeconds", "90", 1, 600, "seconds",
+                "Time allowed for the validation pass",
+                "The longest the validation pass may run before it is given up on and the draft answer is used as it stands. The same limit bounds each revision pass, which is given a short further allowance to finish its answer once it is reached."),
+            Limit("AskJoobyReviseMaxIterations", "8", 1, 40, "calls",
+                "Model calls a revision may make",
+                "The most model calls the agent that revises a failed answer may make. A revision is not allowed to send out specialists, so this bounds a small piece of work rather than a whole turn."),
+            Limit("AskJoobyMaxRevisionsPerTurn", "1", 1, 3, "revisions",
+                "Revisions allowed for one answer",
+                "How many times a failed answer may be sent back for revision and checked again. After the last allowed revision a note is added instead. One is enough for most answers; more adds calls after the answer has already been shown."),
             Flag("AskJoobyEnableSuggestions", AskJoobySettingCategory.Validation, "True", AskJoobyOverrideMode.TenantFree,
                 "Offer follow up suggestions",
                 "When True a final model call proposes follow up questions under each answer. Turn it off to save that call."),
@@ -369,6 +390,8 @@ namespace Jube.AskJooby.Settings
             var category = key switch
             {
                 "AskJoobyMaxSearchesPerTurn" or "AskJoobyMaxToolResultCharacters" => AskJoobySettingCategory.Retrieval,
+                "AskJoobyValidationWallClockSeconds" or "AskJoobyReviseMaxIterations"
+                    or "AskJoobyMaxRevisionsPerTurn" => AskJoobySettingCategory.Validation,
                 "AskJoobyRateWindowSeconds" or "AskJoobyMaxMessagesPerUserPerWindow"
                     or "AskJoobyMaxMessagesPerTenantPerWindow" or "AskJoobyMaxConcurrentTurnsPerUser"
                     or "AskJoobyMaxConcurrentTurnsPerTenant" or "AskJoobyMaxConcurrentToolCalls" =>

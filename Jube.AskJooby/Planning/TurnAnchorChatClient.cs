@@ -17,6 +17,8 @@ using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Guidance;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Planning.Models;
+using Jube.AskJooby.Resume;
+using Jube.AskJooby.Resume.Models;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Planning
@@ -30,7 +32,8 @@ namespace Jube.AskJooby.Planning
         string ask,
         ITurnGovernor? governor = null,
         IRunRecorder? recorder = null,
-        string? runId = null) : IChatClient
+        string? runId = null,
+        ResumeContext? resume = null) : IChatClient
     {
         public const string Marker = "[Turn anchor";
 
@@ -73,6 +76,11 @@ namespace Jube.AskJooby.Planning
             CancellationToken token)
         {
             var call = Interlocked.Increment(ref calls);
+
+            if (call == 1 && resume is not null)
+            {
+                return await WithResumeAsync(messages, call, resume, token).ConfigureAwait(false);
+            }
 
             if (options.Anchor == AnchorMode.Off || call < 2
                 || ledger.PlanOf(ownerStable).Current is not { } plan)
@@ -119,6 +127,23 @@ namespace Jube.AskJooby.Planning
             }
 
             await RecordAsync(call, reason, text.Length, token).ConfigureAwait(false);
+
+            return result;
+        }
+
+        private async Task<IEnumerable<ChatMessage>> WithResumeAsync(IEnumerable<ChatMessage> messages, int call,
+            ResumeContext context, CancellationToken token)
+        {
+            anchored = true;
+
+            var text = ResumeBrief.Build(context, options.AnchorMaxAskCharacters);
+            var history = messages as IList<ChatMessage> ?? messages.ToList();
+            var result = new List<ChatMessage>(history.Count + 1);
+
+            result.AddRange(history);
+            result.Add(new ChatMessage(ChatRole.User, text));
+
+            await RecordAsync(call, "resume", text.Length, token).ConfigureAwait(false);
 
             return result;
         }

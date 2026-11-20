@@ -28,6 +28,8 @@ namespace Jube.Service.AskJoobyConversation.Models
         Steered = 256,
         UserStopped = 512,
         AnomalousFinish = 1024,
-        RoutingFallback = 2048
+        RoutingFallback = 2048,
+        OffAsk = 4096,
+        NotWhatIAsked = 8192
     }
 }

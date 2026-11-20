@@ -12,13 +12,14 @@
  */
 
 using Jube.AskJooby.Observability.Interfaces;
+using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 
 namespace Jube.AskJooby.Tools.Rag.Interfaces
 {
     public interface IRagClient
     {
-        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK = 5, double minScore = 0,
+        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK = RagDefaults.TopK, double minScore = 0,
             int candidates = 0, CancellationToken token = default);
 
         Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK, double minScore, int candidates,

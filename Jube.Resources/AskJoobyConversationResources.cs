@@ -28,5 +28,6 @@ namespace Jube.Resources
         public const string ApprovalSummary = nameof(ApprovalSummary);
         public const string ApprovalNotFound = nameof(ApprovalNotFound);
         public const string RateLimited = nameof(RateLimited);
+        public const string AnswerFlagged = nameof(AnswerFlagged);
     }
 }

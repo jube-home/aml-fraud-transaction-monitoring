@@ -690,4 +690,46 @@
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
         <value>Setelah pengingat pada mode arahkan atau paksakan, berapa panggilan model yang dimiliki giliran untuk menunjukkan bahwa ia kembali ke jalur: langkah rencana yang berubah status, spesialis yang dikirim untuk sebuah langkah, atau sesuatu yang baru diketahui. Giliran yang memperbarui rencananya dengan alasan yang dinyatakan juga dianggap kembali ke jalur. Pada mode paksakan, giliran yang belum pulih di akhir jendela diakhiri dan menjawab dari bukti yang terkumpul.</value>
     </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Skor relevansi terkecil untuk bagian yang dikembalikan</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Jika tidak diatur, pencarian dokumentasi selalu mengembalikan bagian terbaiknya meskipun tidak ada yang menjawab pertanyaan. Jika diatur, bagian yang diberi skor reranker di bawahnya dibuang, dan pencarian yang semua bagiannya di bawah batas menyatakan bahwa tidak ditemukan bagian yang cukup relevan alih-alih mengembalikan derau. Skala reranker bersifat sendiri: jangan menebak nilai, jalankan pertanyaan acuan, baca skor di bawah setiap bagian, lalu tetapkan batas di antara skor bagian yang menjawab dan yang tidak. Tidak berpengaruh saat reranking mati.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Periksa bahwa jawaban menjawab permintaan</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>Jika True, tahap validasi juga menilai, dalam panggilan yang sama, apakah jawaban menjawab apa yang diminta: ya, sebagian, atau tidak. Vonis sebagian atau tidak menambahkan catatan pada jawaban, mencantumkan langkah rencana yang tidak terjawab bila ada rencana, dan menampilkan lencana Di luar permintaan pada monitor eksekusi. Tidak ada panggilan model tambahan. Ini menilai relevansi saja, bukan apakah ada yang salah.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Waktu untuk tahap validasi</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>Waktu terlama tahap validasi boleh berjalan sebelum ditinggalkan dan draf dipakai apa adanya. Batas yang sama membatasi setiap tahap revisi, yang diberi tambahan waktu singkat untuk menyelesaikan jawabannya setelah batas tercapai.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Panggilan model yang boleh dilakukan revisi</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>Jumlah panggilan model terbanyak yang boleh dilakukan agen yang merevisi jawaban yang gagal. Revisi tidak boleh mengirim spesialis, sehingga ini membatasi pekerjaan kecil, bukan satu giliran penuh.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Revisi yang diizinkan untuk satu jawaban</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Berapa kali jawaban yang gagal boleh dikirim kembali untuk direvisi dan diperiksa lagi. Setelah revisi terakhir yang diizinkan, ditambahkan catatan. Satu cukup untuk kebanyakan jawaban; lebih banyak menambah panggilan setelah jawaban sudah ditampilkan.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Izinkan giliran yang berhenti dilanjutkan</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>Jika True, giliran yang berakhir bukan karena selesai menyimpan rencananya dan ringkasan singkat bukti yang telah dikumpulkan, dan tindakan Lanjutkan, atau mengetik lanjutkan, memulai giliran berikutnya dari sana, bukan dari nol. Matikan agar setiap pesan dimulai dari awal.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Panjang ringkasan bukti yang disimpan untuk melanjutkan</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>Jumlah karakter terbanyak ringkasan bukti yang disimpan bersama giliran yang berakhir lebih awal dan diberikan kepada giliran yang melanjutkannya. Ringkasan dibuat oleh kode dari catatan giliran, bukan ditulis model. Lebih panjang menyimpan lebih banyak temuan tetapi dikirim ulang pada panggilan model pertama giliran lanjutan.</value>
+    </data>
 </root>

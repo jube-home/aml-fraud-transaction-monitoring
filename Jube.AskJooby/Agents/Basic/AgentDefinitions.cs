@@ -184,7 +184,7 @@ namespace Jube.AskJooby.Agents.Basic
         {
             var search = new RagSearchTool(args.Rag, args.ChildContext.RagTopK, args.ChildContext.RagMinScore,
                 args.ChildContext.RetrievedBiteLedger?.ForAgent(args.ChildContext.ParentRunId),
-                args.ChildContext.Recorder, args.ChildContext.ParentRunId);
+                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor);
 
             return
             [
@@ -238,7 +238,7 @@ namespace Jube.AskJooby.Agents.Basic
         {
             var search = new RagSearchTool(args.Rag, args.ChildContext.RagTopK, args.ChildContext.RagMinScore,
                 args.ChildContext.RetrievedBiteLedger?.ForAgent(args.ChildContext.ParentRunId),
-                args.ChildContext.Recorder, args.ChildContext.ParentRunId);
+                args.ChildContext.Recorder, args.ChildContext.ParentRunId, args.ChildContext.RagRelevanceFloor);
 
             var memory = new MemoryTool(args.Memory, args.ChildContext.ApprovalGate);
             var history = new ConversationHistoryTool(args.History);

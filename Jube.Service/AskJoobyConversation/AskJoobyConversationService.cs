@@ -66,6 +66,8 @@ using Jube.AskJooby.Tools.SystemContext;
 using Jube.AskJooby.Tools.WebSearch.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Models;
 using Jube.AskJooby.Tools.Workflows.Interfaces;
+using Jube.AskJooby.Resume;
+using Jube.AskJooby.Resume.Models;
 using Jube.AskJooby.Validation;
 using Jube.AskJooby.Validation.Models;
 using Jube.Data.Context;
@@ -117,7 +119,7 @@ namespace Jube.Service.AskJoobyConversation
 
     public sealed class AskJoobyConversationService
     {
-        private const int SubAgentTimeoutSeconds = 90;
+        private const int ReviseGraceSeconds = 30;
         private const int TitleGenerationTimeoutSeconds = 45;
         private const string ValidationNoteMarkerStart = "\uE001ASKJOOBY_VALIDATION_NOTE\uE001";
         private const string ValidationNoteMarkerEnd = "\uE001/ASKJOOBY_VALIDATION_NOTE\uE001";
@@ -337,7 +339,7 @@ namespace Jube.Service.AskJoobyConversation
             this.maxToolResultCharacters = maxToolResultCharacters;
             this.maxSearchesPerTurn = maxSearchesPerTurn;
             this.embedAllMessages = embedAllMessages;
-            this.ragTopK = ragTopK > 0 ? ragTopK : 5;
+            this.ragTopK = ragTopK > 0 ? ragTopK : RagDefaults.TopK;
             this.ragMinScore = ragMinScore;
             this.validationRagMinScore = validationRagMinScore;
             this.temperature = temperature;
@@ -417,13 +419,27 @@ namespace Jube.Service.AskJoobyConversation
 
         private int ValidationThinkingEffort => settings.Int32("AskJoobyValidationThinkingEffort");
 
+        private int ValidationWallClockSeconds => settings.Int32("AskJoobyValidationWallClockSeconds");
+
+        private int ReviseMaxIterations => settings.Int32("AskJoobyReviseMaxIterations");
+
+        private int MaxRevisionsPerTurn => settings.Int32("AskJoobyMaxRevisionsPerTurn");
+
+        private bool OnTaskCheck => settings.Flag("AskJoobyOnTaskCheck");
+
+        private bool ResumeEnabled => settings.Flag("AskJoobyResumeEnabled");
+
+        private int ResumeDigestCharacters => settings.Int32("AskJoobyResumeDigestCharacters");
+
+        private double? RagRelevanceFloor => settings.OptionalReal("AskJoobyRelevanceFloor");
+
         public static Task<AskJoobyConversationService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             IChatClient chatClient, IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator,
             bool enableValidation = false,
             int maxToolResultCharacters = 6000,
             int maxSearchesPerTurn = 64, bool enableSuggestions = true,
-            IChatClient? validationChatClient = null, bool embedAllMessages = false, int ragTopK = 5,
+            IChatClient? validationChatClient = null, bool embedAllMessages = false, int ragTopK = RagDefaults.TopK,
             double ragMinScore = 0, double validationRagMinScore = 0, float? temperature = null,
             float? validationTemperature = null, int maxFanOut = 8,
             string? connectionString = null, bool serviceToolsReadOnly = false,
@@ -459,7 +475,7 @@ namespace Jube.Service.AskJoobyConversation
             bool enableValidation = false,
             int maxToolResultCharacters = 6000,
             int maxSearchesPerTurn = 64, bool enableSuggestions = true,
-            IChatClient? validationChatClient = null, bool embedAllMessages = false, int ragTopK = 5,
+            IChatClient? validationChatClient = null, bool embedAllMessages = false, int ragTopK = RagDefaults.TopK,
             double ragMinScore = 0, double validationRagMinScore = 0, float? temperature = null,
             float? validationTemperature = null, int maxFanOut = 8,
             string? connectionString = null, bool serviceToolsReadOnly = false,
@@ -832,6 +848,67 @@ namespace Jube.Service.AskJoobyConversation
             return stats;
         }
 
+        public async Task<string> FlagAnswerAsync(
+            [Description("The conversation's Id.")]
+            int conversationId,
+            [Description("The AskJoobyMessage Id of the Assistant reply being flagged as not what was asked.")]
+            int messageId,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("AskJoobyConversation", "FlagAnswer", userName, tenantRegistryId,
+                auditLog, log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("AskJoobyConversation.FlagAnswer");
+
+                var conversation = await conversationRepository.GetByIdAsync(conversationId, token)
+                    .ConfigureAwait(false);
+
+                var message = conversation is null
+                    ? null
+                    : await messageRepository.GetByIdAsync(messageId, conversationId, token).ConfigureAwait(false);
+
+                var root = message is { RoleId: (byte)AskJoobyMessageRole.Assistant, AskJoobyRunId: { } runId }
+                    ? await runRepository.GetRootAsync(runId, tenantRegistryId, token).ConfigureAwait(false)
+                    : null;
+
+                if (root is null)
+                {
+                    throw new NotFoundException(strings[AskJoobyConversationResources.NotFound]);
+                }
+
+                if (await AskJoobyAnswerFlag.RecordAsync(dbContext, tenantRegistryId, root.Id, messageId, userName,
+                        token).ConfigureAwait(false))
+                {
+                    await WriteHealthFlagsBestEffortAsync(root.Id,
+                        root.StopReasonId is { } stop ? (TurnStopReason)stop : null, token).ConfigureAwait(false);
+                }
+
+                op.Entity(conversationId);
+                op.Updated();
+
+                return strings[AskJoobyConversationResources.AnswerFlagged];
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("notfound");
+                throw;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                op.Error(ex);
+                log.Error($"AskJoobyConversation.FlagAnswer: unexpected failure id={conversationId} " +
+                          $"messageId={messageId} user={userName}", ex);
+                throw;
+            }
+        }
+
         public async Task<string> SubmitFeedbackAsync(
             [Description("The conversation's Id.")]
             int conversationId,
@@ -1020,7 +1097,12 @@ namespace Jube.Service.AskJoobyConversation
             [Description("Ids of files (already uploaded via AskJoobyFileUpload) to attach to this message -- " +
                          "plain-text files have their content included for Jooby; other types are noted only.")]
             int[]? attachmentFileIds = null,
-            [EnumeratorCancellation] CancellationToken token = default)
+            [EnumeratorCancellation] CancellationToken token = default,
+            [Description("The Id of an earlier top level run that stopped before it finished, as given by the " +
+                         "Resume item of that reply, when the caller pressed Continue. The turn then picks up that " +
+                         "run's plan and evidence digest instead of starting cold. Ignored when that run completed, " +
+                         "was already continued, or belongs to another conversation.")]
+            int? resumeFromRunId = null)
         {
             if (!AskJoobyRateLimiter.TryBegin(tenantRegistryId, userName ?? string.Empty,
                     AskJoobyRateLimits.From(settings), DateTime.UtcNow, out var slot))
@@ -1031,7 +1113,7 @@ namespace Jube.Service.AskJoobyConversation
             using (slot)
             {
                 await foreach (var item in SendMessageCoreAsync(conversationId, text, pageContext, attachmentFileIds,
-                                   token).ConfigureAwait(false))
+                                   resumeFromRunId, token).ConfigureAwait(false))
                 {
                     yield return item;
                 }
@@ -1043,6 +1125,7 @@ namespace Jube.Service.AskJoobyConversation
             string text,
             string? pageContext = null,
             int[]? attachmentFileIds = null,
+            int? resumeFromRunId = null,
             [EnumeratorCancellation] CancellationToken token = default)
         {
             EnsurePermitted("AskJoobyConversation.SendMessage");
@@ -1178,6 +1261,7 @@ namespace Jube.Service.AskJoobyConversation
             var retrievedBiteLedger = new RetrievedBiteLedger(maxSearchesPerTurn);
             var governor = new TurnGovernor(GovernorOptions, turnActivity, tokenBudget, TimeProvider.System);
             Exception? setupFailure = null;
+            ResumeContext? resume = null;
 
             try
             {
@@ -1209,6 +1293,18 @@ namespace Jube.Service.AskJoobyConversation
                 var exportClient = topLevelScope?.Export;
                 var workflowProgressClient = topLevelScope?.WorkflowProgress;
                 var scriptExecutionClient = topLevelScope?.ScriptExecution;
+
+                resume = ResumeEnabled
+                    ? await AskJoobyResumeStore.LoadAsync(dbContext, tenantRegistryId, conversationId,
+                        resumeFromRunId, text, token).ConfigureAwait(false)
+                    : null;
+
+                var turnAsk = resume?.PriorAsk ?? text;
+
+                if (resume is not null)
+                {
+                    ResumeSeeding.Seed(turnActivity, resume);
+                }
 
                 var runContext = new RunContext(
                     topLevelRecorder, conversationId.ToString(CultureInfo.InvariantCulture), null,
@@ -1250,7 +1346,9 @@ namespace Jube.Service.AskJoobyConversation
                     Governor: governor,
                     Planning: PlanningOptionsFactory.From(settings),
                     Delegation: new DelegationPolicy(DelegationOptionsFactory.From(settings)),
-                    TurnAsk: text,
+                    TurnAsk: turnAsk,
+                    RagRelevanceFloor: RagRelevanceFloor,
+                    Resume: resume,
                     LoggerFactory: loggerFactory,
                     GuardRejectionLedger: topLevelScope?.GuardRejectionLedger
                                           ?? new AskJoobyPersistedGuardRejectionLedger(
@@ -1388,7 +1486,14 @@ namespace Jube.Service.AskJoobyConversation
             var driftWriter = new AskJoobyDriftEventWriter(connectionString, dbContext, log, tenantRegistryId,
                 int.Parse(runnable!.RunId, CultureInfo.InvariantCulture), userName);
 
-            governor.AttachSink(new TurnEventSink(text, driftWriter.RecordAsync,
+            if (resume is not null)
+            {
+                await AskJoobyResumeStore.RecordResumeAsync(dbContext, log, tenantRegistryId,
+                    int.Parse(runnable!.RunId, CultureInfo.InvariantCulture), resume, resumeFromRunId is null,
+                    userName, token).ConfigureAwait(false);
+            }
+
+            governor.AttachSink(new TurnEventSink(resume?.PriorAsk ?? text, driftWriter.RecordAsync,
                 guidance => PushGuidanceBestEffort(conversationKey, guidance)));
 
             await using var enumerator = MergeDelegatedStreamAsync(runnable!, chatHistory, delegationChannel,
@@ -1662,6 +1767,13 @@ namespace Jube.Service.AskJoobyConversation
 
             await WriteHealthFlagsBestEffortAsync(rootRunId, stopReason, token).ConfigureAwait(false);
 
+            var resumeStored = stopReason is { } endedEarly && endedEarly != TurnStopReason.Completed
+                                                              && ResumeEnabled
+                                                              && await AskJoobyResumeStore.SaveAsync(dbContext, log,
+                                                                      rootRunId, turnActivity, ResumeDigestCharacters,
+                                                                      token)
+                                                                  .ConfigureAwait(false);
+
             if (string.IsNullOrWhiteSpace(replyText))
             {
                 if (log.IsWarnEnabled)
@@ -1708,7 +1820,14 @@ namespace Jube.Service.AskJoobyConversation
                         EntryTypeId = AskJoobyMessageRepository.EntryTypeValidation
                     }, token).ConfigureAwait(false);
 
-                var validateTask = ResponseValidator.BuildTask(text, docs, replyText, toolEvidence, systemContext);
+                var onTaskCheck = OnTaskCheck;
+                var turnPlan = turnActivity.PlanOf(null).Current;
+                var planForValidator = OnTaskNote.PlanForValidator(turnPlan);
+                var turnQuestion = resume?.PriorAsk ?? text;
+
+                var validateTask = ResponseValidator.BuildTask(turnQuestion, docs, replyText, toolEvidence,
+                    systemContext, onTaskCheck, planForValidator);
+
                 var validateOutcome = new SubAgentOutcome();
 
                 await foreach (var dto in ForwardSubAgentStreamAsync(
@@ -1721,6 +1840,7 @@ namespace Jube.Service.AskJoobyConversation
 
                 var (validateOutput, validateError) = (validateOutcome.Result, validateOutcome.Error);
                 var validation = validateOutput is null ? null : ResponseValidator.ParseResult(validateOutput);
+                var judgedOnTask = validation;
 
                 string outcomeStep;
 
@@ -1773,26 +1893,42 @@ namespace Jube.Service.AskJoobyConversation
                     await PersistStepAsync(reviseHandoffStep, AskJoobyMessageRepository.EntryTypeRevision)
                         .ConfigureAwait(false);
 
-                    var reviseTask = ResponseReviser.BuildTask(
-                        text, docs, replyText, validation.Feedback!, toolEvidence);
-
-                    var reviseOutcome = new SubAgentOutcome();
-
-                    await foreach (var dto in ForwardSubAgentStreamAsync(
-                                       RunWorkerReviseSubAgentStreamingAsync(recorder!, conversationId, validationRunId,
-                                           reviseTask, exportSink, reviseOutcome, retrievedBiteLedger, token),
-                                       conversationId, token).ConfigureAwait(false))
-                    {
-                        yield return dto;
-                    }
-
-                    var (revisedText, reviseError) = (reviseOutcome.Result, reviseOutcome.Error);
-
+                    var draft = replyText;
+                    var feedback = validation.Feedback!;
+                    var revisionsMade = 0;
+                    string? revisedText = null;
+                    string? reviseError = null;
                     ValidationResult? revisedValidation = null;
                     string? revalidateError = null;
+                    var revisionAccepted = false;
 
-                    if (revisedText is not null)
+                    while (revisionsMade < MaxRevisionsPerTurn)
                     {
+                        revisionsMade++;
+
+                        var reviseTask = ResponseReviser.BuildTask(
+                            turnQuestion, docs, draft, feedback, toolEvidence);
+
+                        var reviseOutcome = new SubAgentOutcome();
+
+                        await foreach (var dto in ForwardSubAgentStreamAsync(
+                                           RunWorkerReviseSubAgentStreamingAsync(recorder!, conversationId,
+                                               validationRunId, reviseTask, exportSink, reviseOutcome,
+                                               retrievedBiteLedger, token),
+                                           conversationId, token).ConfigureAwait(false))
+                        {
+                            yield return dto;
+                        }
+
+                        (revisedText, reviseError) = (reviseOutcome.Result, reviseOutcome.Error);
+                        revisedValidation = null;
+                        revalidateError = null;
+
+                        if (revisedText is null)
+                        {
+                            break;
+                        }
+
                         var revalidateHandoffStep =
                             $"Handing the revision back to {validatorLabel} for a second check...";
 
@@ -1802,8 +1938,8 @@ namespace Jube.Service.AskJoobyConversation
                         await PersistStepAsync(revalidateHandoffStep, AskJoobyMessageRepository.EntryTypeRevision)
                             .ConfigureAwait(false);
 
-                        var revalidateTask =
-                            ResponseValidator.BuildTask(text, docs, revisedText, toolEvidence, systemContext);
+                        var revalidateTask = ResponseValidator.BuildTask(turnQuestion, docs, revisedText,
+                            toolEvidence, systemContext, onTaskCheck, planForValidator);
 
                         var revalidateOutcome = new SubAgentOutcome();
 
@@ -1823,6 +1959,21 @@ namespace Jube.Service.AskJoobyConversation
                         revisedValidation = revalidateOutput is null
                             ? null
                             : ResponseValidator.ParseResult(revalidateOutput);
+
+                        if (revisedValidation is { Approved: true })
+                        {
+                            revisionAccepted = true;
+
+                            break;
+                        }
+
+                        if (revisedValidation is null || revisionsMade >= MaxRevisionsPerTurn)
+                        {
+                            break;
+                        }
+
+                        draft = revisedText;
+                        feedback = revisedValidation.Feedback ?? feedback;
                     }
 
                     string revisionStep;
@@ -1831,10 +1982,11 @@ namespace Jube.Service.AskJoobyConversation
                     {
                         revisionStep = $"Couldn't get a revised draft -- going with the original. ({reviseError})";
                     }
-                    else if (revisedValidation is { Approved: true })
+                    else if (revisionAccepted)
                     {
                         replyText = revisedText;
                         revisionStep = "Revised and re-checked -- solid now.";
+                        judgedOnTask = revisedValidation;
                     }
                     else
                     {
@@ -1850,10 +2002,40 @@ namespace Jube.Service.AskJoobyConversation
                               $"({revalidateError})"
                             : "Revised, but a second check still couldn't confirm everything -- see the note " +
                               "below.";
+
+                        judgedOnTask = revisedValidation;
                     }
 
                     yield return new AskJoobyStreamItemDto { Kind = "Step", Text = revisionStep };
                     await PersistStepAsync(revisionStep).ConfigureAwait(false);
+                }
+
+                if (onTaskCheck && judgedOnTask is { AddressesAsk: not AskAddressed.Unknown } verdict)
+                {
+                    await AskJoobyServiceTurnEvent.RecordAsync(dbContext, log, tenantRegistryId, rootRunId,
+                        AskJoobyTurnEventKind.OnTaskVerdict, JsonSerializer.Serialize(new
+                        {
+                            addresses = verdict.AddressesAsk.ToString(),
+                            unaddressedSteps = verdict.UnaddressedSteps ?? [],
+                            hadPlan = turnPlan is not null
+                        }), userName, token).ConfigureAwait(false);
+
+                    if (verdict.AddressesAsk is AskAddressed.Partial or AskAddressed.No)
+                    {
+                        replyText = replyText + "\n\n" + ValidationNoteMarkerStart +
+                                    OnTaskNote.Build(verdict.AddressesAsk,
+                                        OnTaskNote.UnaddressedStepTexts(turnPlan, verdict.UnaddressedSteps)) +
+                                    ValidationNoteMarkerEnd;
+
+                        var offAskStep = verdict.AddressesAsk == AskAddressed.No
+                            ? "The check found this does not address what was asked -- added a note."
+                            : "The check found this addresses only part of what was asked -- added a note.";
+
+                        yield return new AskJoobyStreamItemDto { Kind = "Step", Text = offAskStep };
+                        await PersistStepAsync(offAskStep).ConfigureAwait(false);
+
+                        await WriteHealthFlagsBestEffortAsync(rootRunId, stopReason, token).ConfigureAwait(false);
+                    }
                 }
             }
 
@@ -1908,6 +2090,11 @@ namespace Jube.Service.AskJoobyConversation
                     Detail = approval.ArgumentsJson,
                     Text = strings[AskJoobyConversationResources.ApprovalSummary, approval.ToolName]
                 };
+            }
+
+            if (resumeStored)
+            {
+                yield return new AskJoobyStreamItemDto { Kind = "Resume", ResumeFromRunId = rootRunId };
             }
 
             var runStats = await BuildRunStatsAsync(conversationId, [rootRunId], token).ConfigureAwait(false);
@@ -2624,6 +2811,7 @@ namespace Jube.Service.AskJoobyConversation
                     AgentIdleTimeoutSeconds: AgentIdleTimeoutSeconds,
                     AllowDelegation: false,
                     TokenBudget: tokenBudget, AgentTokenBudget: agentTokenBudget,
+                    RagRelevanceFloor: RagRelevanceFloor,
                     TurnActivity: turnActivity,
                     RepeatedTools: repeatedTools,
                     GuidanceExchange: guidanceExchange,
@@ -2666,7 +2854,7 @@ namespace Jube.Service.AskJoobyConversation
 
             await foreach (var item in StreamSubAgentAsync(subRunnable, task, outcome, log,
                                $"AskJoobyConversation.SendMessage: validator sub-agent id={conversationId} user={userName}",
-                               SubAgentTimeoutSeconds, token).ConfigureAwait(false))
+                               ValidationWallClockSeconds, token).ConfigureAwait(false))
             {
                 yield return item.AgentLabel is null ? item with { AgentLabel = validatorLabel } : item;
             }
@@ -2899,12 +3087,18 @@ namespace Jube.Service.AskJoobyConversation
 
             IRunnableAgent subRunnable;
 
+            var (reviseGovernor, reviseActivity) = ReviserGovernance.Create(ValidationWallClockSeconds,
+                ReviseMaxIterations, tokenBudget, TimeProvider.System);
+
             try
             {
                 var subContext = new RunContext(subScope?.Recorder ?? recorder,
                     conversationId.ToString(CultureInfo.InvariantCulture),
                     parentRunId, permissionValidation.Validate, RagTopK: ragTopK,
                     RagMinScore: ragMinScore, Temperature: temperature,
+                    RagRelevanceFloor: RagRelevanceFloor,
+                    AllowDelegation: false,
+                    Governor: reviseGovernor,
                     Errata: await LoadErrataAsync(token),
                     AgentGuardRules: await LoadAgentGuardRulesAsync(token),
                     MaxFanOut: maxFanOut, IsolatedRunScopeFactory: isolatedRunScopeFactory,
@@ -2921,7 +3115,7 @@ namespace Jube.Service.AskJoobyConversation
                     WorkflowProgress: subScope?.WorkflowProgress,
                     AgentIdleTimeoutSeconds: AgentIdleTimeoutSeconds,
                     TokenBudget: tokenBudget, AgentTokenBudget: agentTokenBudget,
-                    TurnActivity: turnActivity,
+                    TurnActivity: reviseActivity,
                     RepeatedTools: repeatedTools,
                     GuidanceExchange: guidanceExchange,
                     RetrievedBiteLedger: retrievedBiteLedger,
@@ -2933,7 +3127,7 @@ namespace Jube.Service.AskJoobyConversation
                     ApprovalGate: BuildApprovalGate(conversationId),
                     CompactedHistory: BuildCompactedHistoryClient(conversationId),
                     MaxDepth: MaxSpawnDepth,
-                    MaxIterationsPerRequest: MaxIterationsPerRequest,
+                    MaxIterationsPerRequest: ReviseMaxIterations,
                     LoggerFactory: loggerFactory,
                     GuardRejectionLedger: subScope?.GuardRejectionLedger
                                           ?? new AskJoobyPersistedGuardRejectionLedger(
@@ -2963,7 +3157,9 @@ namespace Jube.Service.AskJoobyConversation
 
             await foreach (var item in StreamSubAgentAsync(subRunnable, task, outcome, log,
                                    "AskJoobyConversation.SendMessage: worker revise sub-agent " +
-                                   $"id={conversationId} user={userName}", SubAgentTimeoutSeconds, token)
+                                   $"id={conversationId} user={userName}",
+                                   ValidationWallClockSeconds + Math.Min(ReviseGraceSeconds, Math.Max(1, ValidationWallClockSeconds / 2)),
+                                   token)
                                .ConfigureAwait(false))
             {
                 yield return item;

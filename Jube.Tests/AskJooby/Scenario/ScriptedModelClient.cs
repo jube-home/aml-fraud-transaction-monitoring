@@ -201,7 +201,8 @@ namespace Jube.Test.AskJooby.Scenario
             }
 
             var index = Interlocked.Increment(ref toolCalls);
-            var record = new ModelCallRecord(index, true, snapshot);
+            var record = new ModelCallRecord(index, true, snapshot,
+                [.. options!.Tools!.Select(t => t.Name)]);
 
             lock (gate)
             {

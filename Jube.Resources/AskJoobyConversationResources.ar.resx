@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>ترسل الرسائل بسرعة كبيرة أو لديك عدد كبير من الردود قيد التشغيل. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>شكرًا لك. تم وضع علامة على هذه الإجابة بأنها ليست ما طلبته، لكي يمكن مراجعتها.</value>
+  </data>
 </root>

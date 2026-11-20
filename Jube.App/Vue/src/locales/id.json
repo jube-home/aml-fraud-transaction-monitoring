@@ -253,6 +253,12 @@
     "hintTick": "Centang satu atau lebih.",
     "feedbackGood": "Respons bagus, layak diingat",
     "feedbackBad": "Respons buruk, layak diingat sebagai contoh yang harus dihindari",
+    "feedbackFlag": "Bukan yang saya minta",
+    "errorFlag": "Tidak dapat mencatatnya: {message}",
+    "continue": "Lanjutkan",
+    "continueMessage": "Lanjutkan",
+    "continueHint": "Jawaban ini berhenti sebelum selesai. Lanjutkan meneruskan rencananya dan apa yang sudah ditemukannya.",
+    "continueTitle": "Jawaban yang terhenti",
     "errorApproval": "Keputusan Anda tidak dapat dicatat: {message}",
     "approvedMessage": "Saya menyetujui perubahan itu ({tool}). Silakan lanjutkan.",
     "declinedMessage": "Saya menolak perubahan itu ({tool}). Jangan lakukan.",
@@ -6045,7 +6051,9 @@
       "Steered": "Diarahkan",
       "UserStopped": "Dihentikan pengguna",
       "AnomalousFinish": "Terpotong",
-      "RoutingFallback": "Cadangan perutean"
+      "RoutingFallback": "Cadangan perutean",
+      "OffAsk": "Di luar permintaan",
+      "NotWhatIAsked": "Bukan yang saya minta"
     },
     "healthExplain": {
       "RetryLoop": "Alat yang sama dipanggil tiga kali atau lebih dengan argumen identik oleh eksekusi yang sama: berputar-putar di tempat.",
@@ -6059,7 +6067,9 @@
       "Steered": "Seseorang mengirim arahan ke giliran ini saat berjalan: orang yang bertanya, atau seorang administrator.",
       "UserStopped": "Seseorang menekan Hentikan. Giliran diselesaikan dari bukti yang ada, atau dipaksa berakhir.",
       "AnomalousFinish": "Satu panggilan model terpotong oleh batas token atau filter keamanan, yang sering menyebabkan panggilan alat rusak dan percobaan ulang.",
-      "RoutingFallback": "Pertanyaan jatuh ke tingkat model atau tanpa kandidat dalam perutean, bukan cocok dengan pola, kemiripan, atau kelanjutan."
+      "RoutingFallback": "Pertanyaan jatuh ke tingkat model atau tanpa kandidat dalam perutean, bukan cocok dengan pola, kemiripan, atau kelanjutan.",
+      "OffAsk": "Tahap validasi menilai bahwa jawaban hanya menjawab sebagian permintaan, atau tidak menjawabnya. Ini penilaian relevansi, bukan apakah ada yang salah. Jawaban membawa catatan, dan langkah rencana yang tidak terjawab dicantumkan bila ada rencana.",
+      "NotWhatIAsked": "Orang yang bertanya menandai jawaban sebagai bukan yang diminta. Ini label paling langsung untuk giliran yang menyimpang."
     },
     "alignment": {
       "None": "tanpa rencana",
@@ -6170,7 +6180,19 @@
       "PlanWritten": "Rencana ditulis",
       "PlanUpdated": "Rencana diperbarui",
       "Anchored": "Permintaan diulang",
-      "Refusal": "Ditolak"
+      "Refusal": "Ditolak",
+      "OnTaskVerdict": "Jawaban diperiksa terhadap permintaan",
+      "UserFlag": "Ditandai: bukan yang diminta",
+      "Resume": "Melanjutkan giliran sebelumnya",
+      "onTaskVerdicts": {
+        "Yes": "menjawab permintaan",
+        "Partial": "hanya menjawab sebagian permintaan",
+        "No": "tidak menjawab permintaan"
+      },
+      "onTaskNote": "Jawaban {verdict}.",
+      "unaddressedNote": "Langkah rencana yang tidak terjawab: {steps}.",
+      "resumeNote": "Melanjutkan giliran {from} yang berhenti karena: {reason}. {steps} langkah rencana dibawa.",
+      "flagNote": "Ditandai oleh orang yang bertanya, pada pesan {messageId}."
     },
     "control": {
       "stop": "Hentikan",

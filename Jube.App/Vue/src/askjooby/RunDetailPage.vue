@@ -129,6 +129,34 @@ function eventNote(event: RunEvent): string {
       timeoutSeconds?: number
       signals?: string[]
       action?: string
+      addresses?: string
+      unaddressedSteps?: number[]
+      fromRunId?: number
+      stopReason?: string
+      planSteps?: number
+      messageId?: number
+    }
+
+    if (event.kind === 'OnTaskVerdict') {
+      const verdict = t('askJoobyRuns.events.onTaskNote', {
+        verdict: t(`askJoobyRuns.events.onTaskVerdicts.${detail.addresses ?? 'Yes'}`),
+      })
+
+      return detail.unaddressedSteps?.length
+        ? `${verdict} ${t('askJoobyRuns.events.unaddressedNote', {steps: detail.unaddressedSteps.join(', ')})}`
+        : verdict
+    }
+
+    if (event.kind === 'UserFlag') {
+      return t('askJoobyRuns.events.flagNote', {messageId: detail.messageId ?? ''})
+    }
+
+    if (event.kind === 'Resume') {
+      return t('askJoobyRuns.events.resumeNote', {
+        from: detail.fromRunId ?? '',
+        reason: detail.stopReason ?? '',
+        steps: detail.planSteps ?? 0,
+      })
     }
 
     if (event.kind === 'SoftSteer') {

@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>Anda mengirim pesan terlalu cepat atau terlalu banyak balasan sedang berjalan. Harap tunggu sebentar lalu coba lagi.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Terima kasih. Jawaban ini telah ditandai sebagai bukan yang Anda minta, sehingga dapat diperiksa.</value>
+  </data>
 </root>

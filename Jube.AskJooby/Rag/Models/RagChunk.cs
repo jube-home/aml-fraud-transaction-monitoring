@@ -26,5 +26,6 @@ namespace Jube.AskJooby.Rag.Models
         string? SourceFile,
         string? QualifiedName,
         string Content,
-        double Score);
+        double Score,
+        bool Reranked = false);
 }

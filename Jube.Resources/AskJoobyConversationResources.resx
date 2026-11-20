@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>You are sending messages too quickly or have too many replies running. Please wait a moment and try again.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>Thank you. This answer has been marked as not what you asked, so it can be looked at.</value>
+  </data>
 </root>

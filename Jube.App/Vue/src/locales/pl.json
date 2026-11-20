@@ -253,6 +253,12 @@
     "hintTick": "Zaznacz jedną lub więcej opcji.",
     "feedbackGood": "Dobra odpowiedź, warto zapamiętać",
     "feedbackBad": "Zła odpowiedź, warto zapamiętać jako przykład do uniknięcia",
+    "feedbackFlag": "To nie to, o co prosiłem",
+    "errorFlag": "Nie udało się tego zapisać: {message}",
+    "continue": "Kontynuuj",
+    "continueMessage": "Kontynuuj",
+    "continueHint": "Ta odpowiedź zatrzymała się przed zakończeniem. Kontynuuj podejmuje jej plan i to, co już znalazła.",
+    "continueTitle": "Zatrzymana odpowiedź",
     "errorApproval": "Nie udało się zapisać Twojej decyzji: {message}",
     "approvedMessage": "Zatwierdzam tę zmianę ({tool}). Proszę kontynuować.",
     "declinedMessage": "Odrzucam tę zmianę ({tool}). Nie wprowadzaj jej.",
@@ -6045,7 +6051,9 @@
       "Steered": "Pokierowana",
       "UserStopped": "Zatrzymana przez użytkownika",
       "AnomalousFinish": "Ucięta",
-      "RoutingFallback": "Routing zapasowy"
+      "RoutingFallback": "Routing zapasowy",
+      "OffAsk": "Poza prośbą",
+      "NotWhatIAsked": "To nie to, o co prosiłem"
     },
     "healthExplain": {
       "RetryLoop": "Ten sam przebieg wywołał to samo narzędzie trzy lub więcej razy z identycznymi argumentami: kręcił się w kółko.",
@@ -6059,7 +6067,9 @@
       "Steered": "Ktoś wysłał wskazówkę do tury w trakcie jej działania: osoba, która zapytała, lub administrator.",
       "UserStopped": "Ktoś nacisnął Zatrzymaj. Tura zakończyła na podstawie zebranych dowodów albo została zmuszona do zakończenia.",
       "AnomalousFinish": "Wywołanie modelu zostało ucięte przez limit tokenów lub filtr bezpieczeństwa, co często powoduje uszkodzone wywołania narzędzi i ponowienia.",
-      "RoutingFallback": "Pytanie trafiło na poziom modelu lub braku kandydatów w routingu zamiast dopasować wzorzec, podobieństwo lub kontynuację."
+      "RoutingFallback": "Pytanie trafiło na poziom modelu lub braku kandydatów w routingu zamiast dopasować wzorzec, podobieństwo lub kontynuację.",
+      "OffAsk": "Przebieg walidacji uznał, że odpowiedź dotyczyła tylko części prośby lub w ogóle jej nie dotyczyła. To ocena trafności, a nie tego, czy cokolwiek z napisanego jest błędne. Odpowiedź ma notatkę, a pominięte kroki planu są wymienione, jeśli plan istniał.",
+      "NotWhatIAsked": "Osoba pytająca oznaczyła odpowiedź jako niezgodną z jej pytaniem. To najbardziej bezpośrednia etykieta tury, która zeszła z drogi."
     },
     "alignment": {
       "None": "bez planu",
@@ -6170,7 +6180,19 @@
       "PlanWritten": "Plan napisany",
       "PlanUpdated": "Plan zaktualizowany",
       "Anchored": "Prośba przypomniana",
-      "Refusal": "Odmówiono"
+      "Refusal": "Odmówiono",
+      "OnTaskVerdict": "Odpowiedź sprawdzona względem prośby",
+      "UserFlag": "Oznaczono: nie to, o co prosiłem",
+      "Resume": "Kontynuowano wcześniejszą turę",
+      "onTaskVerdicts": {
+        "Yes": "dotyczyła prośby",
+        "Partial": "dotyczyła tylko części prośby",
+        "No": "nie dotyczyła prośby"
+      },
+      "onTaskNote": "Odpowiedź {verdict}.",
+      "unaddressedNote": "Kroki planu bez odpowiedzi: {steps}.",
+      "resumeNote": "Kontynuowano turę {from}, zatrzymaną z powodu: {reason}. Przeniesiono kroki planu: {steps}.",
+      "flagNote": "Oznaczone przez osobę pytającą przy wiadomości {messageId}."
     },
     "control": {
       "stop": "Zatrzymaj",

@@ -32,7 +32,8 @@ namespace Jube.Service.AskJoobyRunMonitor
             AskJoobyRunHealthFlag.OffPlan, AskJoobyRunHealthFlag.Drift, AskJoobyRunHealthFlag.WrapUp,
             AskJoobyRunHealthFlag.GuardBlock, AskJoobyRunHealthFlag.EffortNoOutput, AskJoobyRunHealthFlag.Steered,
             AskJoobyRunHealthFlag.UserStopped, AskJoobyRunHealthFlag.AnomalousFinish,
-            AskJoobyRunHealthFlag.RoutingFallback
+            AskJoobyRunHealthFlag.RoutingFallback, AskJoobyRunHealthFlag.OffAsk,
+            AskJoobyRunHealthFlag.NotWhatIAsked
         ];
 
         public static AskJoobyRunMonitorTurn Assemble(AskJoobyRunMonitorTurnRunDto root, AskJoobyRunMonitorTurnFactsDto facts,
@@ -107,6 +108,17 @@ namespace Jube.Service.AskJoobyRunMonitor
                 || events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserStop))
             {
                 flags |= AskJoobyRunHealthFlag.UserStopped;
+            }
+
+            if (events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserFlag))
+            {
+                flags |= AskJoobyRunHealthFlag.NotWhatIAsked;
+            }
+
+            if (events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.OnTaskVerdict
+                                && OnTaskVerdictDetail.IsOffAsk(a.DetailJson)))
+            {
+                flags |= AskJoobyRunHealthFlag.OffAsk;
             }
 
             return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags,

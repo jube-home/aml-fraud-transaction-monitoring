@@ -75,4 +75,7 @@
     <data name="RateLimited" xml:space="preserve">
     <value>შეტყობინებებს ძალიან სწრაფად აგზავნით ან ძალიან ბევრი პასუხი გაქვთ გაშვებული. გთხოვთ, ცოტა ხანი დაელოდოთ და სცადოთ ხელახლა.</value>
   </data>
+    <data name="AnswerFlagged" xml:space="preserve">
+    <value>გმადლობთ. ეს პასუხი მონიშნულია, როგორც არა ის, რაც ითხოვეთ, რათა მისი გადახედვა შეიძლებოდეს.</value>
+  </data>
 </root>

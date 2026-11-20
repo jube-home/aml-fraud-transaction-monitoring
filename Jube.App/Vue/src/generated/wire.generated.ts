@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '1B3D06109E51DA44'
+export const typesHash = 'E9B6D48900F02FD9'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -878,6 +878,7 @@ function d_Jube_Dto_AskJoobyConversation_AskJoobySendMessageRequestDto(value: un
     text: a[0] ?? null,
     pageContext: a[1] ?? null,
     attachmentFileIds: a[2] ?? null,
+    resumeFromRunId: a[3] ?? null,
   }
 }
 
@@ -912,6 +913,7 @@ function d_Jube_Dto_AskJoobyConversation_AskJoobyStreamItemDto(value: unknown): 
     totalCost: a[16] ?? null,
     approvalId: a[17] ?? null,
     replace: a[18] ?? null,
+    resumeFromRunId: a[19] ?? null,
   }
 }
 

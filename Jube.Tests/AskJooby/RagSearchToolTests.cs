@@ -66,14 +66,14 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task DefaultsToATopKOfFiveWhenNoneIsSuppliedAsync()
+        public async Task DefaultsToATopKOfThreeWhenNoneIsSuppliedAsync()
         {
             var rag = new FakeRagClient([]);
             var tool = new RagSearchTool(rag);
 
             await tool.SearchRag("velocity rule");
 
-            rag.LastTopK.Should().Be(5);
+            rag.LastTopK.Should().Be(3);
         }
 
         [Fact]

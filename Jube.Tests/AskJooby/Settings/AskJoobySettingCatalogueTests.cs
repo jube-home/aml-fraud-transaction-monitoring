@@ -140,6 +140,26 @@ namespace Jube.Test.AskJooby.Settings
         }
 
         [Fact]
+        public void TheCodeFallbackForTheNumberOfBitesIsTheCatalogueAndDictionaryDefault()
+        {
+            AskJoobySettingCatalogue.Get("AskJoobyRagTopK").Default
+                .Should().Be(Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            EnvironmentDefaults()["AskJoobyRagTopK"]
+                .Should().Be(Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        [Fact]
+        public void TheRelevanceFloorIsOffUntilItIsCalibrated()
+        {
+            var floor = AskJoobySettingCatalogue.Get("AskJoobyRelevanceFloor");
+
+            floor.Default.Should().BeNull();
+            floor.Type.Should().Be(AskJoobySettingType.Decimal);
+            EnvironmentDefaults()["AskJoobyRelevanceFloor"].Should().BeNull();
+        }
+
+        [Fact]
         public void EveryAskJoobyKeyInTheEnvironmentDictionaryIsInTheCatalogue()
         {
             var inSource = dictionaryKey.Matches(DynamicEnvironmentSource()).Select(m => m.Groups[1].Value).Distinct().ToList();

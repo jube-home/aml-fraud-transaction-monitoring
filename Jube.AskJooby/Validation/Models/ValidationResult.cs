@@ -30,5 +30,7 @@ namespace Jube.AskJooby.Validation.Models
     public sealed record ValidationResult(
         [property: Key(0)] bool Approved,
         [property: Key(1)] string? Feedback,
-        [property: Key(2)] ValidationFailureKind? FailureKind = null);
+        [property: Key(2)] ValidationFailureKind? FailureKind = null,
+        [property: Key(3)] AskAddressed AddressesAsk = AskAddressed.Unknown,
+        [property: Key(4)] List<int>? UnaddressedSteps = null);
 }
