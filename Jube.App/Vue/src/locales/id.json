@@ -5164,6 +5164,8 @@
     "waitingPerson": "Menunggu {name}",
     "waitingTimer": "Menunggu pengatur waktu",
     "waitingMessage": "Menunggu balasan",
+    "waitingMessageHint": "Tambahkan catatan pada kasus saat balasan tiba dan proses akan berlanjut.",
+    "askJoobyRun": "Buka eksekusi Ask Jooby dari langkah ini",
     "waitingNothing": "Proses sedang berjalan",
     "waitingFor": "selama {duration}",
     "startTitle": "Mulai proses",
@@ -5186,7 +5188,10 @@
     "openFull": "Buka halaman proses lengkap",
     "showEarlier": "Proses sebelumnya ({count})",
     "hideEarlier": "Sembunyikan proses sebelumnya ({count})",
-    "preparing": "Dimulai, menyiapkan langkah pertama"
+    "preparing": "Dimulai, menyiapkan langkah pertama",
+    "agentFindingTitle": "Temuan Ask Jooby",
+    "agentFindingUnavailable": "Ask Jooby tidak tersedia, sehingga belum ada yang memeriksa ini untuk Anda. Tinjau sendiri.",
+    "agentFindingIncomplete": "Ask Jooby tidak selesai ({status}). Baca hasil yang ada dengan hati-hati."
   },
   "processDiagram": {
     "hint": "Arahkan kursor ke sebuah langkah atau fokuskan untuk melihat penjelasan singkat. Pilih langkah, atau pilih satu di bawah, untuk menyematkan rinciannya.",
@@ -6238,7 +6243,8 @@
       "guard": "Penolakan penjaga selama giliran",
       "task": "Tugas",
       "result": "Hasil",
-      "routedBy": "Diarahkan ke {agent} sebagai {stage}"
+      "routedBy": "Diarahkan ke {agent} sebagai {stage}",
+      "fromProcess": "Dimulai oleh instans proses {id}"
     },
     "path": {
       "noPlan": "Tidak ada rencana yang ditulis untuk giliran ini. Spesialis yang dikirim tercantum di bawah.",

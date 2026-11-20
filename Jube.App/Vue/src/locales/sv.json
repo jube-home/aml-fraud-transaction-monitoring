@@ -5164,6 +5164,8 @@
     "waitingPerson": "Väntar på {name}",
     "waitingTimer": "Väntar på en timer",
     "waitingMessage": "Väntar på ett svar",
+    "waitingMessageHint": "Lägg till en anteckning på ärendet när svaret kommer så fortsätter processen.",
+    "askJoobyRun": "Öppna Ask Jooby-körningen för det här steget",
     "waitingNothing": "Processen pågår",
     "waitingFor": "i {duration}",
     "startTitle": "Starta en process",
@@ -5186,7 +5188,10 @@
     "openFull": "Öppna hela processsidan",
     "showEarlier": "Tidigare processer ({count})",
     "hideEarlier": "Dölj tidigare processer ({count})",
-    "preparing": "Startad, förbereder det första steget"
+    "preparing": "Startad, förbereder det första steget",
+    "agentFindingTitle": "Vad Ask Jooby hittade",
+    "agentFindingUnavailable": "Ask Jooby var inte tillgänglig, så ingenting har kontrollerat detta åt dig. Granska det själv.",
+    "agentFindingIncomplete": "Ask Jooby blev inte klar ({status}). Läs det han hade med försiktighet."
   },
   "processDiagram": {
     "hint": "Håll pekaren över ett steg eller ge det fokus för en kort förklaring. Välj ett steg, eller välj ett nedan, för att fästa dess detaljer.",
@@ -6238,7 +6243,8 @@
       "guard": "Vaktavslag under turen",
       "task": "Uppgift",
       "result": "Resultat",
-      "routedBy": "Dirigerad till {agent} som {stage}"
+      "routedBy": "Dirigerad till {agent} som {stage}",
+      "fromProcess": "Startades av processinstans {id}"
     },
     "path": {
       "noPlan": "Ingen plan skrevs för den här turen. De specialister den skickade ut listas nedan.",

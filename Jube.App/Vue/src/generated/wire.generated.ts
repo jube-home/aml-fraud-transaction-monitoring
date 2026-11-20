@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '501078F09094FDEA'
+export const typesHash = 'ADED01840B52C54D'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -1205,6 +1205,7 @@ function d_Jube_Dto_AskJoobyRunMonitor_AskJoobyRunMonitorRowDto(value: unknown):
     healthEffort: a[27] ?? null,
     peakHealthLevel: a[28] ?? null,
     peakHealthEffort: a[29] ?? null,
+    processInstanceId: a[30] ?? null,
   }
 }
 

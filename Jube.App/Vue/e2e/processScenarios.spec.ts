@@ -20,6 +20,7 @@ import {expect, test} from '@playwright/test'
 const docsRoot = join(process.cwd(), '..', '..', 'docs', 'Process', 'Scenarios')
 const walkPassword = process.env.JUBE_WALK_PASSWORD ?? ''
 const only = (process.env.JUBE_WALK_ONLY ?? '').split(',').filter((slug) => slug !== '')
+const noRefresh = process.env.JUBE_WALK_NOREFRESH === '1'
 
 const order = [
   'supervisor-view',
@@ -192,10 +193,14 @@ class Walk {
     const row = this.page.getByTestId('cases-needs-action').locator('.tabulator-row').filter({hasText: task})
       .filter({hasText: key === '' ? this.caseKey : key})
 
-    await expect(async () => {
-      await this.page.reload()
-      await expect(row.first()).toBeVisible({timeout: 4000})
-    }).toPass({timeout: 40000, intervals: [2000]})
+    if (noRefresh) {
+      await expect(row.first()).toBeVisible({timeout: 45000})
+    } else {
+      await expect(async () => {
+        await this.page.reload()
+        await expect(row.first()).toBeVisible({timeout: 4000})
+      }).toPass({timeout: 40000, intervals: [2000]})
+    }
 
     this.needsKey = key === '' ? this.caseKey : key
 
@@ -209,10 +214,14 @@ class Walk {
 
     const link = this.page.getByTestId('cases-needs-action').getByRole('link', {name: wanted}).first()
 
-    await expect(async () => {
-      await this.page.reload()
-      await expect(link).toBeVisible({timeout: 4000})
-    }).toPass({timeout: 60000, intervals: [3000]})
+    if (noRefresh) {
+      await expect(link).toBeVisible({timeout: 60000})
+    } else {
+      await expect(async () => {
+        await this.page.reload()
+        await expect(link).toBeVisible({timeout: 4000})
+      }).toPass({timeout: 60000, intervals: [3000]})
+    }
 
     await link.click()
     await expect(this.page.getByTestId('case-decide')).toBeVisible()
@@ -226,11 +235,15 @@ class Walk {
     const tile = this.page.locator('[data-testid^="case-decide-tab-nextstep-"]')
       .filter({hasText: name === '' ? /Next step/ : `Next step: ${name}`})
 
-    await expect(async () => {
-      await this.page.reload()
-      await expect(this.page.getByTestId('case-decide')).toBeVisible()
-      await expect(tile.first()).toBeVisible({timeout: 4000})
-    }).toPass({timeout: 40000, intervals: [2000]})
+    if (noRefresh) {
+      await expect(tile.first()).toBeVisible({timeout: 45000})
+    } else {
+      await expect(async () => {
+        await this.page.reload()
+        await expect(this.page.getByTestId('case-decide')).toBeVisible()
+        await expect(tile.first()).toBeVisible({timeout: 4000})
+      }).toPass({timeout: 40000, intervals: [2000]})
+    }
 
     await tile.first().click()
 

@@ -181,7 +181,8 @@ namespace Jube.Service.AskJoobyRunMonitor
                 HealthLevel = turn.TurnHealth.Level.ToString(),
                 HealthEffort = turn.TurnHealth.Effort.ToString(),
                 PeakHealthLevel = Peak(turn.TurnHealth.Level, root.PeakHealthLevelId).ToString(),
-                PeakHealthEffort = Peak(turn.TurnHealth.Effort, root.PeakHealthEffortId).ToString()
+                PeakHealthEffort = Peak(turn.TurnHealth.Effort, root.PeakHealthEffortId).ToString(),
+                ProcessInstanceId = root.ProcessInstanceId
             };
         }
 

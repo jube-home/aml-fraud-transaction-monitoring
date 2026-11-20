@@ -5164,6 +5164,8 @@
     "waitingPerson": "في انتظار {name}",
     "waitingTimer": "في انتظار مؤقت",
     "waitingMessage": "في انتظار رد",
+    "waitingMessageHint": "أضف ملاحظة إلى الحالة عند وصول الرد وستستمر العملية.",
+    "askJoobyRun": "فتح تشغيل Ask Jooby لهذه الخطوة",
     "waitingNothing": "العملية قيد التشغيل",
     "waitingFor": "منذ {duration}",
     "startTitle": "بدء عملية",
@@ -5186,7 +5188,10 @@
     "openFull": "فتح صفحة العملية الكاملة",
     "showEarlier": "العمليات السابقة ({count})",
     "hideEarlier": "إخفاء العمليات السابقة ({count})",
-    "preparing": "بدأت، جارٍ تجهيز الخطوة الأولى"
+    "preparing": "بدأت، جارٍ تجهيز الخطوة الأولى",
+    "agentFindingTitle": "ما وجده Ask Jooby",
+    "agentFindingUnavailable": "لم يكن Ask Jooby متاحا، لذلك لم يفحص أي شيء هذا الأمر نيابة عنك. راجعه بنفسك.",
+    "agentFindingIncomplete": "لم ينته Ask Jooby ({status}). اقرأ ما توصل إليه بعناية."
   },
   "processDiagram": {
     "hint": "مرّر المؤشر فوق خطوة أو ركّز عليها لقراءة شرح مختصر. اختر خطوة، أو اختر واحدة من الأسفل، لتثبيت تفاصيلها.",
@@ -6238,7 +6243,8 @@
       "guard": "رفض الحارس أثناء الدور",
       "task": "المهمة",
       "result": "النتيجة",
-      "routedBy": "وُجِّه إلى {agent} بوصفه {stage}"
+      "routedBy": "وُجِّه إلى {agent} بوصفه {stage}",
+      "fromProcess": "بدأته نسخة العملية {id}"
     },
     "path": {
       "noPlan": "لم تُكتب خطة لهذا الدور. المتخصصون الذين أرسلهم مدرجون أدناه.",

@@ -28,7 +28,7 @@ import {
 } from '../../process/instanceApi'
 import {buildPath} from '../../process/processPath'
 import ProcessPath from '../../process/ProcessPath.vue'
-import type {SearchRow} from '../../process/searchApi'
+import {waitKinds, type SearchRow} from '../../process/searchApi'
 import type {ProcessTask} from '../../process/taskApi'
 import {waitingSentence} from '../../process/waitingSentence'
 import {waitingDuration} from '../../process/waiting'
@@ -66,6 +66,8 @@ const markers = computed(() =>
   detail.data.value ? historyMarkers(detail.data.value) : {completed: [], active: [], incident: []},
 )
 
+const replyHint = computed(() => active.value && props.searchRow?.waitingOnKind === waitKinds.message)
+
 const summary = computed(() => {
   if (active.value) {
     return props.searchRow ? waitingSentence(t, locale.value, props.searchRow) : t('caseProcess.preparing')
@@ -92,6 +94,7 @@ const summary = computed(() => {
           <span v-if="active && searchRow?.overdue" class="badge badge-error badge-sm">{{ t('processTasks.overdue') }}</span>
         </span>
         <span class="text-base-content/70 text-xs" :data-testid="`case-process-summary-${row.instanceId}`">{{ summary }}</span>
+        <span v-if="replyHint" class="text-base-content/70 text-xs" :data-testid="`case-process-reply-hint-${row.instanceId}`">{{ t('processInstances.waitingMessageHint') }}</span>
       </span>
     </button>
     <div v-if="opened" class="flex min-w-0 flex-col gap-2 border-t border-base-300 p-3"

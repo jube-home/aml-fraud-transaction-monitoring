@@ -142,5 +142,9 @@ namespace Jube.Dto.AskJoobyRunMonitor
         [Description("The heaviest effort the turn reached at any point while it ran.")]
         [Key(29)]
         public string PeakHealthEffort { get; set; } = "Proportionate";
+
+        [Description("The process instance whose agent step started the turn, or null when a person asked in the chat.")]
+        [Key(30)]
+        public long? ProcessInstanceId { get; set; }
     }
 }

@@ -5164,6 +5164,8 @@
     "waitingPerson": "En attente de {name}",
     "waitingTimer": "En attente d’un minuteur",
     "waitingMessage": "En attente d’une réponse",
+    "waitingMessageHint": "Ajoutez une note au dossier quand la réponse arrive et le processus reprend.",
+    "askJoobyRun": "Ouvrir l’exécution Ask Jooby de cette étape",
     "waitingNothing": "Le processus est en cours",
     "waitingFor": "depuis {duration}",
     "startTitle": "Démarrer un processus",
@@ -5186,7 +5188,10 @@
     "openFull": "Ouvrir la page complète du processus",
     "showEarlier": "Processus précédents ({count})",
     "hideEarlier": "Masquer les processus précédents ({count})",
-    "preparing": "Démarré, préparation de la première étape"
+    "preparing": "Démarré, préparation de la première étape",
+    "agentFindingTitle": "Ce qu’Ask Jooby a trouvé",
+    "agentFindingUnavailable": "Ask Jooby n’était pas disponible, donc rien n’a vérifié ceci pour vous. Examinez-le vous-même.",
+    "agentFindingIncomplete": "Ask Jooby n’a pas terminé ({status}). Lisez ce qu’il avait avec prudence."
   },
   "processDiagram": {
     "hint": "Survolez une étape ou donnez-lui le focus pour obtenir une courte explication. Sélectionnez une étape, ou choisissez-en une ci-dessous, pour épingler ses détails.",
@@ -6238,7 +6243,8 @@
       "guard": "Rejets de la garde pendant le tour",
       "task": "Tâche",
       "result": "Résultat",
-      "routedBy": "Acheminé vers {agent} comme {stage}"
+      "routedBy": "Acheminé vers {agent} comme {stage}",
+      "fromProcess": "Lancé par l’instance de processus {id}"
     },
     "path": {
       "noPlan": "Aucun plan n'a été écrit pour ce tour. Les spécialistes envoyés sont listés ci-dessous.",

@@ -127,6 +127,14 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task SetProcessInstanceAsync(int id, long processInstanceId, CancellationToken token = default)
+        {
+            return dbContext.AskJoobyRun
+                .Where(w => w.Id == id && w.ParentAskJoobyRunId == null)
+                .Set(s => s.ProcessInstanceId, processInstanceId)
+                .UpdateAsync(token);
+        }
+
         public Task UpdateResumeStateAsync(int id, string planJson, string digest, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun

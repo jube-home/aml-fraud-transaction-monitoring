@@ -14,6 +14,7 @@
 <script setup vapor lang="ts">
 import {ListTodo} from 'lucide-vue-next'
 import TaskActions from '../../process/TaskActions.vue'
+import TaskAgentFinding from '../../process/TaskAgentFinding.vue'
 import type {ProcessTask} from '../../process/taskApi'
 import DecideDialog from './DecideDialog.vue'
 
@@ -32,6 +33,7 @@ const emit = defineEmits<{ close: [] }>()
     @close="emit('close')"
   >
     <p v-if="task?.description" class="text-sm" data-testid="case-process-task-description">{{ task.description }}</p>
+    <TaskAgentFinding v-if="open && task" :instance-id="task.instanceId"/>
     <TaskActions v-if="task" :task="task" cancellable @done="emit('close')" @cancel="emit('close')"/>
   </DecideDialog>
 </template>

@@ -168,6 +168,7 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     PlanStepNumber = s.PlanStepNumber,
                     PeakHealthLevelId = s.PeakHealthLevelId,
                     PeakHealthEffortId = s.PeakHealthEffortId,
+                    ProcessInstanceId = s.ProcessInstanceId,
                     Task = s.Task,
                     Result = s.Result
                 }).ToListAsync(token).ConfigureAwait(false)
@@ -192,6 +193,7 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
                     PlanStepNumber = s.PlanStepNumber,
                     PeakHealthLevelId = s.PeakHealthLevelId,
                     PeakHealthEffortId = s.PeakHealthEffortId,
+                    ProcessInstanceId = s.ProcessInstanceId,
                     Task = Sql.Left(s.Task, ExcerptCharacters),
                     Result = Sql.Left(s.Result, ExcerptCharacters)
                 }).ToListAsync(token).ConfigureAwait(false);

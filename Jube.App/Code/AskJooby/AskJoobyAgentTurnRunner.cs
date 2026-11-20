@@ -88,12 +88,54 @@ namespace Jube.App.Code.AskJooby
             var reply = messages.LastOrDefault(w => w.Kind == "Message" && w.Role == "Assistant")?.Text;
             var text = string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply;
 
-            var stopReason = (await new AskJoobyRunRepository(dbContext)
-                    .ListByConversationAsync(conversation.Id, token).ConfigureAwait(false))
+            var runRepository = new AskJoobyRunRepository(dbContext);
+
+            var stopReason = (await runRepository.ListByConversationAsync(conversation.Id, token)
+                    .ConfigureAwait(false))
                 .OrderByDescending(r => r.Id).Select(r => r.StopReasonId).FirstOrDefault();
 
-            return new AgentTurnResult(StatusOf(guarded, stopReason), text,
-                new Dictionary<string, object?> { ["conversationId"] = conversation.Id });
+            var outputs = new Dictionary<string, object?> { ["conversationId"] = conversation.Id };
+
+            var root = await runRepository.GetLatestRootByConversationAsync(conversation.Id,
+                request.TenantRegistryId, token).ConfigureAwait(false);
+
+            if (root is not null)
+            {
+                outputs["rootRunId"] = root.Id;
+
+                var engineInstanceId = EngineInstanceIdOf(request.CorrelationId);
+
+                var instance = engineInstanceId is null
+                    ? null
+                    : await new ProcessInstanceRepository(dbContext, request.TenantRegistryId)
+                        .GetByEngineInstanceIdAsync(engineInstanceId, token).ConfigureAwait(false);
+
+                if (instance is not null)
+                {
+                    await runRepository.SetProcessInstanceAsync(root.Id, instance.Id, token).ConfigureAwait(false);
+
+                    outputs["processInstanceId"] = instance.Id;
+                }
+            }
+
+            return new AgentTurnResult(StatusOf(guarded, stopReason), text, outputs);
+        }
+
+        public static string? EngineInstanceIdOf(string correlationId)
+        {
+            const string prefix = "process:";
+
+            if (!correlationId.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            var rest = correlationId[prefix.Length..];
+            var separator = rest.IndexOf(':', StringComparison.Ordinal);
+
+            var id = separator < 0 ? rest : rest[..separator];
+
+            return id.Length == 0 ? null : id;
         }
 
         private static AgentTurnResult Unavailable()

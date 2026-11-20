@@ -59,6 +59,13 @@ const markers = computed(() =>
 
 const mayComplete = computed(() => hasPermission(me.data.value, completePermission))
 
+const agentRunId = computed(() => {
+  const raw = detail.data.value?.variables.find((variable) => variable.name === 'rootRunId' || variable.name.endsWith('_rootRunId'))?.value
+  const parsed = Number(raw)
+
+  return raw !== undefined && Number.isInteger(parsed) && parsed > 0 ? parsed : null
+})
+
 const tasks = useQuery({
   queryKey: taskListKey,
   queryFn: () => taskApi.list(),
@@ -284,6 +291,10 @@ const retry = useMutation({
 
       <section class="flex min-w-0 flex-col gap-1" data-testid="instance-variables">
         <h2 class="text-base font-semibold">{{ t('processInstances.variables') }}</h2>
+        <RouterLink v-if="agentRunId !== null" class="link text-sm" :to="{name: 'adminAskJoobyRun', params: {rootRunId: agentRunId}}"
+                    data-testid="instance-agent-run">
+          {{ t('processInstances.askJoobyRun') }}
+        </RouterLink>
         <p v-if="detail.data.value.variables.length === 0" class="text-base-content/70 text-sm">
           {{ t('processInstances.noVariables') }}
         </p>

@@ -54,5 +54,6 @@ namespace Jube.Data.Poco
         [Column] [Nullable] [Key(25)] public byte? HealthEffortId { get; set; }
         [Column] [Nullable] [Key(26)] public byte? PeakHealthLevelId { get; set; }
         [Column] [Nullable] [Key(27)] public byte? PeakHealthEffortId { get; set; }
+        [Column] [Nullable] [Key(28)] public long? ProcessInstanceId { get; set; }
     }
 }

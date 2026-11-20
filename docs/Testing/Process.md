@@ -530,10 +530,11 @@ The open next step gate of the case: closing or moving a case is refused while a
 
 ### AskJoobyAgentTurnRunnerTests
 
-`Jube.Test.Process.AskJoobyAgentTurnRunnerTests` — 3 tests. Category: Unit.
+`Jube.Test.Process.AskJoobyAgentTurnRunnerTests` — 4 tests. Category: Unit.
 
 | Test                                                                                 | Kind   | Verifies |
 |--------------------------------------------------------------------------------------|--------|----------|
+| `TheEngineInstanceOfAProcessStepIsReadFromItsCorrelationId`                           | Theory | The engine instance of a process step is read from the correlation id the step supplies, so the turn can be linked to the Jube process instance, and a correlation id that is not a process step links to nothing. |
 | `ThePromptNamesTheAgentCarriesTheInstructionAndAppendsTheInputsOnlyWhenThereAreSome` | Fact   | The prompt names the agent carries the instruction and appends the inputs only when there are some. |
 | `TheGovernorsStopReasonBecomesTheStatusTheProcessBranchesOn`                         | Theory | The governors stop reason becomes the status the process branches on. |
 | `WhenAskJoobyIsOffOrHasNoChatClientTheRunnerSaysSoInsteadOfThrowingAsync`             | Theory | When Ask Jooby is off or has no chat client the runner says so instead of throwing. |

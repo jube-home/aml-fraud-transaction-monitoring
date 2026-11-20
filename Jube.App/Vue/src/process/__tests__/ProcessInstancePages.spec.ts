@@ -104,6 +104,27 @@ describe('ProcessInstancePage', () => {
     expect(harness.byTestId('incident-retry-inc 1')).toBeNull()
   })
 
+  it('offers the Ask Jooby run of an agent step only when the step recorded one', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    api = stubApi([['GET', /\/api\/ProcessInstance\/7$/, () => ({status: 200, body: detail(false)})]])
+    harness = await mountWith(ProcessInstancePage, {})
+
+    expect(harness.byTestId('instance-agent-run')).toBeNull()
+
+    harness.unmount()
+    api.restore()
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessInstance\/7$/,
+        () => ({status: 200, body: {...detail(false), variables: [{name: 'assess_rootRunId', type: 'Integer', value: '37'}]}}),
+      ],
+    ])
+    harness = await mountWith(ProcessInstancePage, {})
+
+    expect(harness.byTestId('instance-agent-run')).not.toBeNull()
+  })
+
   it('shows the display name of the process in the summary and the key when there is none', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
     api = stubApi([

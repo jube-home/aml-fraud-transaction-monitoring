@@ -75,3 +75,5 @@ user chooses), without following redirects, with a 60 second timeout, an 8 MB re
 provider's synthesised answer screened for prompt injection and truncated before the agent sees them. Queries are
 screened for secrets. They can contain whatever the agent chooses to ask, including names from the case in hand. There
 is no per-tenant switch: `EnableWebSearch` and `EnableOpenCorporates` are deployment-wide.
+
+A worked example of an agent step inside a process, followed from the case to the runs monitor on both the available and unavailable paths, is in [Walk through of an Ask Jooby process step](WalkThrough.html).

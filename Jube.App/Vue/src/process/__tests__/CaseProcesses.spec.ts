@@ -251,6 +251,9 @@ describe('CaseProcesses', () => {
     expect(harness.byTestId('case-process-summary-2')?.textContent).toContain('Waiting for Sam')
     expect(harness.byTestId('case-process-summary-3')?.textContent).toContain('Waiting for a timer')
     expect(harness.byTestId('case-process-summary-4')?.textContent).toContain('Waiting for a reply')
+    expect(harness.byTestId('case-process-reply-hint-4')?.textContent).toContain('Add a note to the case')
+    expect(harness.byTestId('case-process-reply-hint-2')).toBeNull()
+    expect(harness.byTestId('case-process-reply-hint-3')).toBeNull()
   })
 
   it('shows the display name of a process and falls back to its key when the backend sends none', async () => {
@@ -407,6 +410,45 @@ describe('CaseProcesses', () => {
     expect(list).toContain('Stopped by a person, 3 days ago')
     expect(list).not.toContain('2026-')
     expect(harness.byTestId('case-process-earlier-toggle')?.textContent).toContain('Hide earlier processes (2)')
+  })
+
+  it('looks for the next step every few seconds while a process waits for a reply from outside', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [82, 83], landlord: false})
+
+    let taskCalls = 0
+
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\?businessKey=4812$/, () => ({status: 200, body: [instance]})],
+      ['GET', /\/api\/ProcessTask$/, () => {
+        taskCalls++
+
+        return {status: 200, body: []}
+      }],
+      [
+        'GET',
+        /\/api\/ProcessSearch\?/,
+        () => ({
+          status: 200,
+          body: {
+            rows: [
+              {instanceId: 5, definitionKey: 'review', definitionName: null, businessKey: '4812', caseId: 4812,
+                caseKeyValue: 'PRC-1', state: 'RUNNING', stepName: 'Reply received', waitingOnKind: 4,
+                waitingOnName: null, waitingSince: null, dueDate: null, overdue: false, hasIncident: false,
+                startedUser: 'svc', createdDate: '2026-11-17T09:00:00Z', endedDate: null, outcome: null, mirroredDate: null},
+            ],
+            total: 1, nextCursor: null, byState: [], byDefinition: [], byStep: [],
+          },
+        }),
+      ],
+    ])
+    harness = await mountWith(CaseProcesses, {caseId: 4812})
+
+    const before = taskCalls
+
+    await new Promise((resolve) => setTimeout(resolve, 4600))
+    await harness.settle()
+
+    expect(taskCalls).toBeGreaterThan(before)
   })
 
   it('shows no active list when every process has finished', async () => {

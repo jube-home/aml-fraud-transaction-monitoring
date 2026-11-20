@@ -27,6 +27,17 @@ namespace Jube.Test.Process
     [Trait("Category", "Unit")]
     public sealed class AskJoobyAgentTurnRunnerTests
     {
+        [Theory]
+        [InlineData("process:8f1c2a:42", "8f1c2a")]
+        [InlineData("process:8f1c2a", "8f1c2a")]
+        [InlineData("process::42", null)]
+        [InlineData("conversation:8f1c2a:42", null)]
+        [InlineData("", null)]
+        public void TheEngineInstanceOfAProcessStepIsReadFromItsCorrelationId(string correlationId, string expected)
+        {
+            AskJoobyAgentTurnRunner.EngineInstanceIdOf(correlationId).Should().Be(expected);
+        }
+
         [Fact]
         public void ThePromptNamesTheAgentCarriesTheInstructionAndAppendsTheInputsOnlyWhenThereAreSome()
         {

@@ -108,6 +108,7 @@ export interface RunRow {
   healthEffort: EffortGrade
   peakHealthLevel: HealthLevel
   peakHealthEffort: EffortGrade
+  processInstanceId: number | null
 }
 
 export interface RunList {

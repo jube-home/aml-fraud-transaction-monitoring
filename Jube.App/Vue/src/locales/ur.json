@@ -5164,6 +5164,8 @@
     "waitingPerson": "{name} کا انتظار ہے",
     "waitingTimer": "ٹائمر کا انتظار ہے",
     "waitingMessage": "جواب کا انتظار ہے",
+    "waitingMessageHint": "جواب آنے پر کیس میں ایک نوٹ شامل کریں اور عمل آگے بڑھے گا۔",
+    "askJoobyRun": "اس مرحلے کا Ask Jooby رن کھولیں",
     "waitingNothing": "عمل جاری ہے",
     "waitingFor": "{duration} سے",
     "startTitle": "عمل شروع کریں",
@@ -5186,7 +5188,10 @@
     "openFull": "عمل کا مکمل صفحہ کھولیں",
     "showEarlier": "پچھلے عمل ({count})",
     "hideEarlier": "پچھلے عمل چھپائیں ({count})",
-    "preparing": "شروع ہو گیا، پہلا مرحلہ تیار ہو رہا ہے"
+    "preparing": "شروع ہو گیا، پہلا مرحلہ تیار ہو رہا ہے",
+    "agentFindingTitle": "Ask Jooby نے کیا پایا",
+    "agentFindingUnavailable": "Ask Jooby دستیاب نہیں تھا، اس لیے آپ کے لیے کسی نے اسے نہیں جانچا۔ اسے خود دیکھیں۔",
+    "agentFindingIncomplete": "Ask Jooby مکمل نہ کر سکا ({status})۔ جو اس کے پاس تھا اسے احتیاط سے پڑھیں۔"
   },
   "processDiagram": {
     "hint": "مختصر وضاحت کے لیے کسی مرحلے پر پوائنٹر لے جائیں یا اس پر فوکس کریں۔ اس کی تفصیل پن کرنے کے لیے مرحلہ منتخب کریں، یا نیچے سے کوئی مرحلہ چنیں۔",
@@ -6238,7 +6243,8 @@
       "guard": "ٹرن کے دوران گارڈ کے انکار",
       "task": "کام",
       "result": "نتیجہ",
-      "routedBy": "{agent} کو {stage} کے طور پر بھیجا گیا"
+      "routedBy": "{agent} کو {stage} کے طور پر بھیجا گیا",
+      "fromProcess": "عمل کی انسٹینس {id} نے شروع کیا"
     },
     "path": {
       "noPlan": "اس ٹرن کے لیے کوئی منصوبہ نہیں لکھا گیا۔ بھیجے گئے ماہرین نیچے درج ہیں۔",

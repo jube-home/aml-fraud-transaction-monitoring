@@ -24,6 +24,7 @@ This section has four guides, a set of worked scenarios and a record of the deci
 | [Designer's guide](DesignersGuide/index.md) | People who draw and approve processes | Author a diagram, understand what the guard refuses and why, wire hooks |
 | [Operator's guide](OperatorsGuide/index.md) | People who run Jube                   | Switch the feature on, watch it, and know what happens when the engine is down |
 | [Scenarios](Scenarios/index.md)            | Anyone learning by doing              | Follow a seeded worked example from the demonstration data, as the people who would do it |
+| [Walk throughs](Walkthroughs/index.md)    | Anyone who wants to see a process end to end | Follow a process from the first button to its end, and see the result of walking every seeded process |
 | [Decisions](Decisions/index.md)            | Anyone asking "why is it like this?"  | See each design decision, the reason and the alternative rejected     |
 
 ## Vocabulary

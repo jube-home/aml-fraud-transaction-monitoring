@@ -250,6 +250,14 @@ function when(value: string | null): string {
             <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.agent') }}</dt>
             <dd>{{ t('askJoobyRuns.detail.routedBy', {agent: detail.summary.agent, stage: t(`askJoobyRuns.stages.${detail.summary.routingStage}`)}) }}</dd>
           </div>
+          <div v-if="detail.summary.processInstanceId !== null" data-testid="run-process">
+            <dt class="text-base-content/60 text-xs">{{ t('nav.adminProcessInstances') }}</dt>
+            <dd>
+              <RouterLink class="link" :to="{name: 'adminProcessInstance', params: {id: detail.summary.processInstanceId}}">
+                {{ t('askJoobyRuns.detail.fromProcess', {id: detail.summary.processInstanceId}) }}
+              </RouterLink>
+            </dd>
+          </div>
           <div v-if="detail.summary.settingsStamp" data-testid="run-stamp">
             <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.detail.stamp') }}</dt>
             <dd><code>{{ detail.summary.settingsStamp }}</code></dd>

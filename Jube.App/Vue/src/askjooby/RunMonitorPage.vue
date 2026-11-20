@@ -192,6 +192,11 @@ function when(value: string | null): string {
                             :data-testid="`runs-open-${row.rootRunId}`">
                   {{ row.ask }}
                 </RouterLink>
+                <RouterLink v-if="row.processInstanceId !== null" class="link text-base-content/70 block text-xs"
+                            :to="{name: 'adminProcessInstance', params: {id: row.processInstanceId}}"
+                            :data-testid="`runs-process-${row.rootRunId}`">
+                  {{ t('askJoobyRuns.detail.fromProcess', {id: row.processInstanceId}) }}
+                </RouterLink>
               </td>
               <td>
                 {{ row.agent }}

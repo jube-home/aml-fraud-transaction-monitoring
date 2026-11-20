@@ -90,5 +90,8 @@ namespace Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery
 
         [Key(21)]
         public byte? PeakHealthEffortId { get; set; }
+
+        [Key(22)]
+        public long? ProcessInstanceId { get; set; }
     }
 }

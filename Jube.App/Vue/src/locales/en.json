@@ -5164,6 +5164,8 @@
     "waitingPerson": "Waiting for {name}",
     "waitingTimer": "Waiting for a timer",
     "waitingMessage": "Waiting for a reply",
+    "waitingMessageHint": "Add a note to the case when the reply arrives and the process carries on.",
+    "askJoobyRun": "Open the Ask Jooby run of this step",
     "waitingNothing": "The process is running",
     "waitingFor": "for {duration}",
     "startTitle": "Start a process",
@@ -5186,7 +5188,10 @@
     "openFull": "Open the full process page",
     "showEarlier": "Earlier processes ({count})",
     "hideEarlier": "Hide earlier processes ({count})",
-    "preparing": "Started, preparing the first step"
+    "preparing": "Started, preparing the first step",
+    "agentFindingTitle": "What Ask Jooby found",
+    "agentFindingUnavailable": "Ask Jooby was not available, so nothing has checked this for you. Review it yourself.",
+    "agentFindingIncomplete": "Ask Jooby did not finish ({status}). Read what it had with care."
   },
   "processDiagram": {
     "hint": "Hover over or focus a step for a short explanation. Select a step, or choose one below, to pin its details.",
@@ -6238,7 +6243,8 @@
       "guard": "Guard rejections during the turn",
       "task": "Task",
       "result": "Result",
-      "routedBy": "Routed to {agent} as a {stage}"
+      "routedBy": "Routed to {agent} as a {stage}",
+      "fromProcess": "Started by process instance {id}"
     },
     "path": {
       "noPlan": "No plan was written for this turn. Any specialists it sent out are listed below.",

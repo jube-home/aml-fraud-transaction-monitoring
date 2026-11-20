@@ -5164,6 +5164,8 @@
     "waitingPerson": "Oczekuje na {name}",
     "waitingTimer": "Oczekuje na licznik czasu",
     "waitingMessage": "Oczekuje na odpowiedź",
+    "waitingMessageHint": "Dodaj notatkę do sprawy, gdy nadejdzie odpowiedź, a proces będzie kontynuowany.",
+    "askJoobyRun": "Otwórz przebieg Ask Jooby tego kroku",
     "waitingNothing": "Proces jest uruchomiony",
     "waitingFor": "od {duration}",
     "startTitle": "Uruchom proces",
@@ -5186,7 +5188,10 @@
     "openFull": "Otwórz pełną stronę procesu",
     "showEarlier": "Wcześniejsze procesy ({count})",
     "hideEarlier": "Ukryj wcześniejsze procesy ({count})",
-    "preparing": "Uruchomiony, przygotowywanie pierwszego kroku"
+    "preparing": "Uruchomiony, przygotowywanie pierwszego kroku",
+    "agentFindingTitle": "Co znalazł Ask Jooby",
+    "agentFindingUnavailable": "Ask Jooby był niedostępny, więc nic tego za Ciebie nie sprawdziło. Sprawdź to samodzielnie.",
+    "agentFindingIncomplete": "Ask Jooby nie dokończył ({status}). Czytaj to, co miał, ostrożnie."
   },
   "processDiagram": {
     "hint": "Najedź na krok lub ustaw na nim fokus, aby zobaczyć krótkie wyjaśnienie. Wybierz krok albo wskaż go poniżej, aby przypiąć jego szczegóły.",
@@ -6238,7 +6243,8 @@
       "guard": "Odrzucenia straży podczas tury",
       "task": "Zadanie",
       "result": "Wynik",
-      "routedBy": "Skierowano do {agent} jako {stage}"
+      "routedBy": "Skierowano do {agent} jako {stage}",
+      "fromProcess": "Uruchomione przez instancję procesu {id}"
     },
     "path": {
       "noPlan": "Dla tej tury nie napisano planu. Wysłani specjaliści są wymienieni poniżej.",

@@ -83,6 +83,7 @@ function row(patch: Partial<RunRow> = {}): RunRow {
     healthEffort: 'Proportionate',
     peakHealthLevel: 'OnTrack',
     peakHealthEffort: 'Proportionate',
+    processInstanceId: null,
     ...patch,
   }
 }
@@ -172,6 +173,7 @@ async function routerAt(location: string) {
     routes: [
       {path: '/administration/ask-jooby/runs', name: 'adminAskJoobyRuns', component: {template: '<div/>'}},
       {path: '/administration/ask-jooby/runs/:rootRunId', name: 'adminAskJoobyRun', component: {template: '<div/>'}},
+      {path: '/administration/processes/instances/:id', name: 'adminProcessInstance', component: {template: '<div/>'}},
     ],
   })
 
@@ -281,6 +283,15 @@ describe('RunMonitorPage', () => {
     expect(harness.byTestId('runs-health-11-RetryLoop')).not.toBeNull()
     expect(harness.byTestId('runs-live-count')?.textContent).toContain('1')
     expect(harness.byTestId('runs-open-11')?.getAttribute('href')).toBe('/administration/ask-jooby/runs/11')
+  })
+
+  it('links a turn started by a process step back to its process instance', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
+    api = stubApi(listRoutes(list([row({processInstanceId: 44}), row({rootRunId: 12})])))
+    harness = await mountWith(RunMonitorPage, {}, [], [await routerAt('/administration/ask-jooby/runs')])
+
+    expect(harness.byTestId('runs-process-11')?.getAttribute('href')).toBe('/administration/processes/instances/44')
+    expect(harness.byTestId('runs-process-12')).toBeNull()
   })
 
   it('shows a tenant column and filter only to a landlord', async () => {

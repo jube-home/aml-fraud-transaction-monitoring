@@ -18,7 +18,7 @@ import {useQuery} from '@tanstack/vue-query'
 import {ChevronDown, ChevronRight, GitBranch} from 'lucide-vue-next'
 import {meQueryOptions} from '../../auth/me'
 import {formatWhen, instanceApi, instanceListKey, startPermission} from '../../process/instanceApi'
-import {searchApi, searchKey, type SearchRow} from '../../process/searchApi'
+import {searchApi, searchKey, waitKinds, type SearchRow} from '../../process/searchApi'
 import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
 import RefreshButton from '../../components/RefreshButton.vue'
 import {safetyNetMilliseconds, useProcessRefresh} from '../../process/liveRefresh'
@@ -60,7 +60,7 @@ const tasks = useQuery({
   queryFn: () => taskApi.list(),
   enabled: mayComplete,
   staleTime: 10_000,
-  refetchInterval: (): number | false => (polling.value ? 4_000 : safetyNetMilliseconds),
+  refetchInterval: computed((): number | false => (polling.value ? 4_000 : safetyNetMilliseconds)),
   retry: false,
 })
 
@@ -82,7 +82,7 @@ const waitingOn = useQuery({
   queryFn: () => searchApi.search({businessKey: key.value, state: 'running', limit: 20}),
   enabled: computed(() => allowed.value && runningRows.value.length > 0),
   staleTime: 10_000,
-  refetchInterval: (): number | false => (polling.value ? 4_000 : safetyNetMilliseconds),
+  refetchInterval: computed((): number | false => (polling.value ? 4_000 : safetyNetMilliseconds)),
   retry: false,
 })
 
@@ -94,7 +94,9 @@ const preparing = computed((): boolean =>
   runningRows.value.some((row) => !waitingRows.value.some((found) => found.instanceId === row.instanceId)),
 )
 
-watch(preparing, (next) => (polling.value = next), {immediate: true})
+const awaitingReply = computed((): boolean => waitingRows.value.some((row) => row.waitingOnKind === waitKinds.message))
+
+watch([preparing, awaitingReply], ([isPreparing, isAwaiting]) => (polling.value = isPreparing || isAwaiting), {immediate: true})
 
 function searchRowOf(instanceId: number): SearchRow | null {
   return waitingRows.value.find((row) => row.instanceId === instanceId) ?? null
