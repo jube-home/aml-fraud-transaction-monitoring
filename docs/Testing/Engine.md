@@ -2332,6 +2332,14 @@ Collection: Database.
 |--------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | `NothingInTheAppBindsAnEndpointWithAsParameters` | Fact | No source file under Jube.App uses the AsParameters attribute: an endpoint takes a JSON or MessagePack body, or explicit scalar parameters. |
 
+### ComposeEngineStartOrderConventionTests
+
+`Jube.Test.Convention.ComposeEngineStartOrderConventionTests` — 1 test. Category: Convention.
+
+| Test                                                                                                 | Kind | Verifies |
+|------------------------------------------------------------------------------------------------------|------|----------|
+| `TheProcessEngineWaitsForJubeToBeHealthyAndJubeIsGivenTheWholeOfItsFirstMigrationToBecomeSo` | Fact | The process engine waits for Jube to be healthy and Jube is given the whole of its first migration to become so. |
+
 ### NullTenantEscapeConventionTests
 
 `Jube.Test.Convention.NullTenantEscapeConventionTests` — 3 tests. Category: Convention.

@@ -181,7 +181,7 @@ The Events tab lists what was done to the turn from outside while it ran, and wh
 
 {% comment %}SHOT id=ask-jooby-run-controls
      route=/administration/ask-jooby/runs
-     steps=click:Which cases are waiting on a decision right now?
+     steps=click:Explain why transaction 90412 was held
      frame=page
      state=the page of a turn that is running now, opened by a person who holds the control permission, showing the Stop button and the box for guidance above the tree of runs
      conveys=a running turn can be stopped or steered from its page, and guidance is shown to the user as coming from an administrator

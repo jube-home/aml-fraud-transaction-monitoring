@@ -56,7 +56,8 @@ namespace Jube.Service.Process.Library
 
                 if (await dbContext.ProcessInstance.AnyAsync(w => w.TenantRegistryId == found.Tenant
                                                                   && w.DefinitionKey == process
-                                                                  && w.BusinessKey == businessKey, token)
+                                                                  && w.BusinessKey == businessKey
+                                                                  && (w.EngineInstanceId != null || w.StateId != 4), token)
                         .ConfigureAwait(false))
                 {
                     continue;

@@ -240,6 +240,36 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task RenamingADemonstrationHookDoesNotBringTheOriginalBackAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.CaseWorkflow.Where(w => w.Id == world.WorkflowId)
+                    .Set(s => s.Name, ProcessLibraryInstaller.DemonstrationWorkflow).UpdateAsync();
+            }
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+
+            var hooks = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
+
+            hooks.Should().HaveCount(3);
+
+            await work.ProcessHook.Where(w => w.Id == hooks[0].Id).Set(s => s.Name, "Renamed by the owner").UpdateAsync();
+
+            await installer.InstallTenantAsync(world.Tenant);
+
+            var after = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
+
+            after.Should().HaveCount(3, "a hook is recognised by what it does, not by the name the owner may have changed");
+            after.Single(h => h.Id == hooks[0].Id).Name.Should().Be("Renamed by the owner");
+        }
+
+        [Fact]
         public async Task OnlyTheDemonstrationWorkflowIsBoundAndOnlyTheCloseBindingIsSwitchedOnAsync()
         {
             var world = await SeedAsync(bind: false);

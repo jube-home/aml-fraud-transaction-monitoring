@@ -92,6 +92,12 @@
       - ProcessEnginePassword=${DockerComposeProcessEnginePassword:-${DockerComposePostgresPassword}_Pw1}
     volumes:
       - svirfd:/var/lib/jube/svirfd
+    healthcheck:
+      test: ["CMD-SHELL", "dotnet /app/HealthCheck/Jube.HealthCheck.dll || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
     ports:
       - "5001:5001"
     networks:

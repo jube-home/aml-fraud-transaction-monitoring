@@ -275,7 +275,12 @@ namespace Jube.Service.Process.Library
             {
                 if (await definitions.GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, process, token)
                         .ConfigureAwait(false) is null
-                    || await dbContext.ProcessHook.AnyAsync(w => w.TenantRegistryId == tenant && w.Deleted == 0 && w.Name == name,
+                    || await dbContext.ProcessHook.AnyAsync(w => w.TenantRegistryId == tenant
+                                                                 && w.Deleted == 0
+                                                                 && w.ScopeId == workflow.Id
+                                                                 && w.EventKindId == (short)eventKind
+                                                                 && w.ModeId == (short)mode
+                                                                 && w.DefinitionKey == process,
                         token).ConfigureAwait(false))
                 {
                     continue;

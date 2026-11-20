@@ -58,6 +58,24 @@ namespace Jube.Test.AskJooby.Scenario
 
         public async ValueTask DisposeAsync()
         {
+            for (var attempt = 1;; attempt++)
+            {
+                try
+                {
+                    await CleanAsync();
+
+                    return;
+                }
+                catch (Npgsql.PostgresException e) when (e.SqlState == Npgsql.PostgresErrorCodes.ForeignKeyViolation
+                                                         && attempt < 10)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+                }
+            }
+        }
+
+        private async Task CleanAsync()
+        {
             await using var dbContext = fx.GetDbContext();
 
             if (conversationIds.Count > 0)

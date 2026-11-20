@@ -343,7 +343,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessLibraryAndOutcomeTests
 
-`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 12 tests. Category: Service.
+`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 13 tests. Category: Service.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
@@ -353,6 +353,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `AnOldInstallerVersionIsUpgradedToANewApprovedOneAndTheOldIsSupersededAsync`           | Fact   | An old installer version is upgraded to a new approved one and the old is superseded. |
 | `AVersionATenantEditedIsNeverReplacedByTheLibraryAsync`                                | Fact   | A version a tenant edited is never replaced by the library. |
 | `TheLibraryIsInstalledOncePerTenantApprovedAndReadyToBindAsync`                        | Fact   | The library is installed once per tenant approved and ready to bind. |
+| `RenamingADemonstrationHookDoesNotBringTheOriginalBackAsync`                             | Fact   | Renaming a demonstration hook does not bring the original back. |
 | `OnlyTheDemonstrationWorkflowIsBoundAndOnlyTheCloseBindingIsSwitchedOnAsync`           | Fact   | Only the demonstration workflow is bound and only the close binding is switched on. |
 | `ACompletionCarriesItsOutcomeAndReasonToTheProcessAndAnInvalidOutcomeIsRefusedAsync`   | Fact   | A completion carries its outcome and reason to the process and an invalid outcome is refused. |
 | `ARejectStepWithNoReasonOfItsOwnUsesTheReviewersReasonAsync`                           | Fact   | A reject step with no reason of its own uses the reviewers reason. |

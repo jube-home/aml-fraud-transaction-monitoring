@@ -116,10 +116,11 @@ These tests read the smoke test seed (see Smoke Test Seed Data) and return witho
 
 ### ProcessScenarioSeedTests
 
-`Jube.Test.Migrations.ProcessScenarioSeedTests` — 7 tests. Category: Service. Collection: Database.
+`Jube.Test.Migrations.ProcessScenarioSeedTests` — 8 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
+| `ADemonstrationInstanceTheEngineRefusedToStartIsStartedOnTheNextPassAsync` | Fact | A demonstration instance the engine refused to start is started on the next pass. |
 | `EveryScenarioCaseIsSeededOnceAndSeedingAgainAddsNothingAsync` | Fact | Every scenario case is seeded once and seeding again adds nothing. |
 | `EverySeededCaseIsOpenAndInTheStatusItIsMeantToBeInAsync` | Fact | Every seeded case is open and in the status it is meant to be in. |
 | `TheHeldPaymentsAreHeldInTheArchiveAndCarryAPaymentHoldDiaryAsync` | Fact | The held payments are held in the archive and carry a payment hold diary. |

@@ -16,11 +16,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Process;
+using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Guard;
 using Jube.Service.Process.Library;
 using Jube.Service.Process.Tools;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Process;
 using LinqToDB.Data;
 using Xunit;
 
@@ -74,6 +77,42 @@ namespace Jube.Test.Migrations
         private Task<int> CountAsync(string sql, params DataParameter[] parameters)
         {
             return Db.ExecuteAsync<int>(sql, parameters);
+        }
+
+        [Fact]
+        public async Task ADemonstrationInstanceTheEngineRefusedToStartIsStartedOnTheNextPassAsync()
+        {
+            if (await PrepareAsync() is null)
+            {
+                return;
+            }
+
+            await Db.ExecuteAsync("""
+                delete from "ProcessInstance" where "BusinessKey" in
+                    (select c."Id"::text from "Case" c where c."CaseKeyValue" in ('PRC-CLOSE-3', 'PRC-CLOSE-4'))
+                  and "DefinitionKey" in ('request-information', 'escalate-on-breach')
+                """);
+
+            var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
+
+            var refused = async () => await new ProcessDemonstrationStarter(Db, down, new ProcessTenantMapper(),
+                TestLog.NoOp).StartAsync();
+
+            await refused.Should().ThrowAsync<ProcessEngineUnavailableException>();
+
+            var engine = new RecordingProcessEngine();
+
+            await new ProcessDemonstrationStarter(Db, engine, new ProcessTenantMapper(), TestLog.NoOp).StartAsync();
+
+            engine.Starts.Select(r => r.DefinitionKey).Should().Contain(
+                [ProcessLibrary.RequestInformationKey, ProcessLibrary.EscalateOnBreachKey],
+                "an instance the engine never confirmed is abandoned, and an abandoned one must not stop the next pass");
+
+            var again = new RecordingProcessEngine();
+
+            await new ProcessDemonstrationStarter(Db, again, new ProcessTenantMapper(), TestLog.NoOp).StartAsync();
+
+            again.Starts.Should().BeEmpty("a confirmed instance is never started twice");
         }
 
         [Fact]
