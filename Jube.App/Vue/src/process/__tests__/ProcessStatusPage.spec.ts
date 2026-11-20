@@ -24,6 +24,7 @@ vi.mock('vue-router', () => ({
     props: {to: {type: [Object, String], default: ''}},
     setup: (props, {slots}) => () => h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
   }),
+  useRouter: () => ({resolve: () => ({href: '/cases/1'}), push: vi.fn()}),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
@@ -124,6 +125,33 @@ describe('ProcessStatusPage', () => {
     expect(harness.byTestId('status-dead')?.textContent).toContain('NotApproved')
     expect(harness.byTestId('status-emissions')?.textContent).toContain('TenantUnresolved')
     expect(harness.byTestId('status-emissions')?.textContent).toContain('11')
+  })
+
+  it('lists the decisions waiting for approval for someone who can read cases and asks nothing without that', async () => {
+    me.mockResolvedValue({userName: 'x', permissions: [86, 1], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+      ['GET', /\/api\/CaseDecisionRequest\/Waiting$/, () => ({status: 200, body: []})],
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('decision-waiting-count')?.textContent).toBe('0')
+    expect(api.calls.some((c) => c.path === '/api/CaseDecisionRequest/Waiting')).toBe(true)
+
+    harness.unmount()
+    harness = undefined
+    api.restore()
+
+    me.mockResolvedValue({userName: 'x', permissions: [86], landlord: false})
+    api = stubApi([
+      ['GET', /\/Status$/, () => ({status: 200, body: status()})],
+      emissionRoute,
+    ])
+    harness = await mountWith(ProcessStatusPage, {})
+
+    expect(harness.byTestId('decision-waiting-count')).toBeNull()
+    expect(api.calls.some((c) => c.path.includes('/Waiting'))).toBe(false)
   })
 
   it('names each approved process by its display name in the definitions list and falls back to its key', async () => {

@@ -55,5 +55,41 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
         [Key(7)]
         public string? DefinitionName { get; set; }
+
+        [Description("The step of the process the request is waiting at, or null when it is not waiting at one. Read-only.")]
+        [Key(8)]
+        public string? StepName { get; set; }
+
+        [Description("Who the step waits for: 1 a role, 2 a person, 3 a timer, 4 a message, 5 nothing, or null when unknown. Read-only.")]
+        [Key(9)]
+        public int? WaitingOnKind { get; set; }
+
+        [Description("The name of the role or person the step waits for. Read-only.")]
+        [Key(10)]
+        public string? WaitingOnName { get; set; }
+
+        [Description("Since when the process has waited at that step. Read-only.")]
+        [Key(11)]
+        public DateTime? WaitingSince { get; set; }
+
+        [Description("True when the people who can approve could be worked out, which needs a pending request waiting for a role or a person. Read-only.")]
+        [Key(12)]
+        public bool ApproversKnown { get; set; }
+
+        [Description("How many people other than the requester can approve it. Read-only.")]
+        [Key(13)]
+        public int ApproverCount { get; set; }
+
+        [Description("The first ten of those people, by name. Read-only.")]
+        [Key(14)]
+        public List<string> Approvers { get; set; } = [];
+
+        [Description("True when nobody but the requester could approve it, so it cannot be approved until it is withdrawn or another person is given the role. Read-only.")]
+        [Key(15)]
+        public bool RequesterIsOnlyApprover { get; set; }
+
+        [Description("True when the person asking is one of those who can approve it. Read-only.")]
+        [Key(16)]
+        public bool ViewerCanApprove { get; set; }
     }
 }

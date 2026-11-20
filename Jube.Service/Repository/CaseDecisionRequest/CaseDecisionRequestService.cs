@@ -180,6 +180,23 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 var version = await dbContext.ProcessDefinitionVersion
                     .Where(w => w.Id == instance.DefinitionVersionId && w.Deleted == 0).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
+                detail.StepName = instance.CurrentStepName;
+                detail.WaitingOnKind = instance.WaitingOnKindId;
+                detail.WaitingOnName = instance.WaitingOnName;
+                detail.WaitingSince = instance.WaitingSince;
+
+                if (row.StateId == (short)CaseDecisionState.Pending)
+                {
+                    var approvers = await new CaseDecisionApprovers(dbContext, tenantRegistryId)
+                        .ResolveAsync(row, instance, userName, token).ConfigureAwait(false);
+
+                    detail.ApproversKnown = approvers.Known;
+                    detail.ApproverCount = approvers.Count;
+                    detail.Approvers = [.. approvers.Names];
+                    detail.RequesterIsOnlyApprover = approvers.RequesterIsOnlyApprover;
+                    detail.ViewerCanApprove = approvers.ViewerCanApprove;
+                }
+
                 detail.DefinitionKey = instance.DefinitionKey;
                 detail.DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
                     .NamesByKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
@@ -228,6 +245,71 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 }
 
                 return detail;
+            });
+        }
+
+        public Task<List<CaseDecisionWaitingDto>> ListWaitingAsync(CancellationToken token = default)
+        {
+            return RunAsync("ListWaiting", casePermissions, async op =>
+            {
+                var rows = await repository.ListPendingAsync(MaximumRows, token).ConfigureAwait(false);
+
+                var caseIds = rows.Select(r => r.CaseId).Distinct().ToList();
+                var instanceIds = rows.Where(r => r.ProcessInstanceId != null).Select(r => r.ProcessInstanceId!.Value)
+                    .Distinct().ToList();
+
+                var caseKeys = await dbContext.Case.Where(w => caseIds.Contains(w.Id))
+                    .Select(s => new { s.Id, s.CaseKeyValue }).ToListAsync(token).ConfigureAwait(false);
+
+                var instances = await dbContext.ProcessInstance
+                    .Where(w => w.TenantRegistryId == tenantRegistryId && instanceIds.Contains(w.Id))
+                    .ToListAsync(token).ConfigureAwait(false);
+
+                var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                    .NamesByKeysAsync([.. instances.Select(i => i.DefinitionKey)], token).ConfigureAwait(false);
+
+                var approvers = new CaseDecisionApprovers(dbContext, tenantRegistryId);
+                var result = new List<CaseDecisionWaitingDto>(rows.Count);
+
+                foreach (var row in rows)
+                {
+                    var item = new CaseDecisionWaitingDto
+                    {
+                        Id = row.Id,
+                        CaseId = row.CaseId,
+                        CaseKeyValue = caseKeys.FirstOrDefault(c => c.Id == row.CaseId)?.CaseKeyValue,
+                        Kind = row.KindId,
+                        Requester = row.Requester,
+                        CreatedDate = row.CreatedDate,
+                        ExpiresDate = row.ExpiresDate
+                    };
+
+                    var instance = row.ProcessInstanceId is { } id ? instances.FirstOrDefault(i => i.Id == id) : null;
+
+                    if (instance is not null)
+                    {
+                        item.DefinitionKey = instance.DefinitionKey;
+                        item.DefinitionName = names.GetValueOrDefault(instance.DefinitionKey);
+                        item.StepName = instance.CurrentStepName;
+                        item.WaitingOnKind = instance.WaitingOnKindId;
+                        item.WaitingOnName = instance.WaitingOnName;
+                        item.WaitingSince = instance.WaitingSince;
+                        item.HasIncident = instance.HasIncident;
+
+                        var resolved = await approvers.ResolveAsync(row, instance, userName, token)
+                            .ConfigureAwait(false);
+
+                        item.ApproversKnown = resolved.Known;
+                        item.ApproverCount = resolved.Count;
+                        item.RequesterIsOnlyApprover = resolved.RequesterIsOnlyApprover;
+                    }
+
+                    result.Add(item);
+                }
+
+                op.Rows(result.Count);
+
+                return result;
             });
         }
 

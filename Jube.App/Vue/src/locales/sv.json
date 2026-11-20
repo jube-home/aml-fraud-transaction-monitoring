@@ -3689,7 +3689,37 @@
         "5": "Misslyckad",
         "6": "Tillbakadragen"
       },
-      "filesNotCarried": "{n} bilaga/bilagor skickades inte, eftersom anteckningen väntar på granskning. Bifoga dem när anteckningen lagts till."
+      "filesNotCarried": "{n} bilaga/bilagor skickades inte, eftersom anteckningen väntar på granskning. Bifoga dem när anteckningen lagts till.",
+      "sentFor": "{kind} väntar på godkännande av någon annan än du. Inget har ändrats ännu. Meddelandet överst i ärendet visar vem det väntar på.",
+      "process": "Avgörs av processen {process}.",
+      "waitingRole": "Väntar vid steget {step} på någon i rollen {role}, i {duration}.",
+      "waitingPerson": "Väntar vid steget {step} på {person}, i {duration}.",
+      "waitingStep": "Väntar vid steget {step}, i {duration}.",
+      "waitingStart": "Processen har ännu inte nått ett steg som kräver en person.",
+      "expires": "Om ingen har avgjort den senast {when} upphör den att gälla och ärendet förblir som det är.",
+      "noExpiry": "Den upphör inte att gälla av sig själv.",
+      "fourEyes": "Någon annan än {user} måste godkänna den.",
+      "fourEyesYou": "Någon annan än du måste godkänna den.",
+      "approvers": "Vem som kan godkänna den: {names}.",
+      "approversMore": "Vem som kan godkänna den: {names} och {n} till.",
+      "viewerCanApprove": "Du kan godkänna eller avslå detta. Använd Nästa steg under Processer på den här sidan.",
+      "onlyRequesterYou": "Du är den enda som kunde godkänna detta och du kan inte godkänna din egen begäran, så den har fastnat. Dra tillbaka den eller be en administratör ge rollen till någon annan.",
+      "onlyRequester": "{user} är den enda som kunde godkänna detta och ingen kan godkänna sin egen begäran, så den har fastnat. En administratör kan dra tillbaka den eller ge rollen till någon annan.",
+      "nobody": "Ingen kan godkänna den just nu. Dra tillbaka den eller be en administratör ge rollen till någon.",
+      "allWaiting": "Se alla beslut som väntar",
+      "dismiss": "Stäng",
+      "outcome": {
+        "2": "{kind}: godkänd och genomförd.",
+        "3": "{kind}: avslagen. Inget ändrades.",
+        "4": "{kind}: har gått ut eftersom ingen avgjorde den i tid. Inget ändrades.",
+        "5": "{kind}: kunde inte genomföras. {why}",
+        "6": "{kind}: tillbakadragen. Inget ändrades."
+      },
+      "failed": {
+        "start_failed": "Processen som avgör den kunde inte startas. Be en administratör kontrollera den.",
+        "decision_stale": "Ärendet ändrades efter begäran, så den genomfördes inte. Begär igen om den fortfarande behövs.",
+        "other": "Åtgärden nekades när den skulle genomföras. Fråga en administratör."
+      }
     },
     "policy": {
       "blockedClose": "Det här ärendet kan inte stängas medan en process det startat fortfarande körs: {processes}. Låt den bli klar eller be en administratör avbryta den.",
@@ -6230,6 +6260,36 @@
         "AlreadyFinished": "Den turen var redan klar.",
         "steered": "Vägledning skickad till turen."
       }
+    }
+  },
+  "decisionWaiting": {
+    "title": "Beslut som väntar på godkännande",
+    "hint": "Åtgärder i ärenden som en process måste godkänna innan de gäller. Någon annan än den som begärde måste godkänna varje beslut. En flagga betyder en begäran som inte kan gå vidare eller snart går ut.",
+    "count": "{count} väntar",
+    "empty": "Inget beslut väntar på godkännande.",
+    "loadFailed": "Beslut som väntar kunde inte läsas in. Uppdatera sidan och försök igen.",
+    "forRole": "på någon i rollen {role}",
+    "forPerson": "på {person}",
+    "noStep": "Inget steg ännu",
+    "neverExpires": "Aldrig",
+    "open": "Öppna ärendet",
+    "withdraw": "Dra tillbaka",
+    "column": {
+      "case": "Ärende",
+      "kind": "Vad som begärdes",
+      "process": "Process",
+      "step": "Väntar vid",
+      "requester": "Begärd av",
+      "age": "Väntar",
+      "expires": "Går ut",
+      "attention": "Uppmärksamhet",
+      "actions": "Åtgärder"
+    },
+    "flag": {
+      "onlyRequester": "Bara den som begärde kunde godkänna",
+      "nobody": "Ingen kan godkänna",
+      "stuck": "Processen har fastnat",
+      "expiresSoon": "Går snart ut"
     }
   }
 }

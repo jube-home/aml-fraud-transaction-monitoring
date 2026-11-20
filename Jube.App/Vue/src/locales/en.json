@@ -3689,7 +3689,37 @@
         "5": "Failed",
         "6": "Withdrawn"
       },
-      "filesNotCarried": "{n} attachment(s) were not sent, because the note is waiting for review. Attach them once it has been added."
+      "filesNotCarried": "{n} attachment(s) were not sent, because the note is waiting for review. Attach them once it has been added.",
+      "sentFor": "{kind} is waiting for approval by someone other than you. Nothing has changed yet. The notice at the top of the case shows who it is waiting for.",
+      "process": "Being decided by the process {process}.",
+      "waitingRole": "Waiting at the step {step} for anyone in the role {role}, for {duration}.",
+      "waitingPerson": "Waiting at the step {step} for {person}, for {duration}.",
+      "waitingStep": "Waiting at the step {step}, for {duration}.",
+      "waitingStart": "The process has not yet reached a step that needs a person.",
+      "expires": "If nobody has decided it by {when}, it expires and the case stays as it is.",
+      "noExpiry": "It does not expire by itself.",
+      "fourEyes": "Someone other than {user} has to approve it.",
+      "fourEyesYou": "Someone other than you has to approve it.",
+      "approvers": "Who can approve it: {names}.",
+      "approversMore": "Who can approve it: {names} and {n} more.",
+      "viewerCanApprove": "You can approve or reject this. Use the Next step under Processes on this page.",
+      "onlyRequesterYou": "You are the only person who could approve this and you cannot approve your own request, so it is stuck. Withdraw it, or ask an administrator to give the role to someone else.",
+      "onlyRequester": "{user} is the only person who could approve this and nobody can approve their own request, so it is stuck. An administrator can withdraw it or give the role to someone else.",
+      "nobody": "Nobody can approve it at the moment. Withdraw it, or ask an administrator to give the role to someone.",
+      "allWaiting": "See every decision that is waiting",
+      "dismiss": "Dismiss",
+      "outcome": {
+        "2": "{kind}: approved and applied.",
+        "3": "{kind}: rejected. Nothing was changed.",
+        "4": "{kind}: expired because nobody decided it in time. Nothing was changed.",
+        "5": "{kind}: could not be applied. {why}",
+        "6": "{kind}: withdrawn. Nothing was changed."
+      },
+      "failed": {
+        "start_failed": "The process that decides it could not be started. Ask an administrator to check it.",
+        "decision_stale": "The case changed after the request was made, so it was not applied. Ask again if it is still wanted.",
+        "other": "The action was refused when it was applied. Ask an administrator."
+      }
     },
     "policy": {
       "blockedClose": "This case cannot be closed while a process it started is still running: {processes}. Let it finish, or ask an administrator to cancel it.",
@@ -6230,6 +6260,36 @@
         "AlreadyFinished": "That turn had already finished.",
         "steered": "Guidance sent to the turn."
       }
+    }
+  },
+  "decisionWaiting": {
+    "title": "Decisions waiting for approval",
+    "hint": "Actions on cases that a process must approve before they take effect. Someone other than the person who asked has to approve each one. A flag means a request that cannot move or will expire soon.",
+    "count": "{count} waiting",
+    "empty": "No decision is waiting for approval.",
+    "loadFailed": "The waiting decisions could not be loaded. Refresh the page to try again.",
+    "forRole": "for anyone in the role {role}",
+    "forPerson": "for {person}",
+    "noStep": "No step yet",
+    "neverExpires": "Never",
+    "open": "Open the case",
+    "withdraw": "Withdraw",
+    "column": {
+      "case": "Case",
+      "kind": "What was asked",
+      "process": "Process",
+      "step": "Waiting at",
+      "requester": "Asked by",
+      "age": "Waiting",
+      "expires": "Expires",
+      "attention": "Attention",
+      "actions": "Actions"
+    },
+    "flag": {
+      "onlyRequester": "Only the requester could approve",
+      "nobody": "Nobody can approve",
+      "stuck": "Process stuck",
+      "expiresSoon": "Expires soon"
     }
   }
 }

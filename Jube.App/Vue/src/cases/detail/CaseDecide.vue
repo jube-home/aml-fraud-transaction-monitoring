@@ -74,7 +74,7 @@ import DecideTile from './DecideTile.vue'
 import {caseLabel} from '../labels'
 import type {CaseRow} from '../types'
 import {caseDetailApi} from './api'
-import {decisionKey, decisionPending, noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
+import {decisionKey, decisionPending, noteBlocked, noteDecision, noteGateRefusal, sentNotice} from './decisionApi'
 import {closedStatus, holdState, operationsApi} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -315,7 +315,7 @@ const change = useMutation({
     operationsApi.change(props.detail.id, patch),
   onSuccess: (result) => {
     if (decisionPending(result)) {
-      toasts.info(t('caseDetail.decision.sent'))
+      toasts.info(sentNotice(result, t))
       void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
     } else {
       toasts.success(t('caseDetail.decide.saved'))

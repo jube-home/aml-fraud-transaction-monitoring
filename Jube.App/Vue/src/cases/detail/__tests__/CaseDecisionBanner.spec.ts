@@ -21,8 +21,11 @@ import {
   noteBlocked,
   noteDecision,
   noteGateRefusal,
+  sentNotice,
+  type DecisionDetail,
   type DecisionRequest,
 } from '../decisionApi'
+import {dismissedStorageKey} from '../decisionText'
 import {ApiError} from '../../../api/useApi'
 
 const me = vi.fn()
@@ -172,3 +175,215 @@ describe('CaseDecisionBanner', () => {
     expect(harness.byTestId('decision-withdraw')).not.toBeNull()
   })
 })
+
+function detail(overrides: Partial<DecisionDetail> = {}): DecisionDetail {
+  return {
+    request: {...request(), decidedUser: null, decidedDate: null, errorCode: null},
+    definitionKey: 'close-review',
+    definitionName: 'Close review',
+    versionNumber: 1,
+    diagramXml: '<x/>',
+    activities: [],
+    engineReachable: true,
+    reviewers: [],
+    stepName: 'Approve the close',
+    waitingOnKind: 1,
+    waitingOnName: 'Supervisor',
+    waitingSince: new Date(Date.now() - 90 * 60_000).toISOString(),
+    approversKnown: true,
+    approverCount: 2,
+    approvers: ['ben', 'cara'],
+    requesterIsOnlyApprover: false,
+    viewerCanApprove: false,
+    ...overrides,
+  }
+}
+
+async function mountPending(user: string, patch: Partial<DecisionDetail>, expiresDate: string | null = '2026-11-25T09:00:00Z') {
+  me.mockResolvedValue({userName: user, permissions: [1], landlord: false})
+  api = stubApi([
+    ['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [{...request(), expiresDate}]})],
+    ['GET', /\/api\/CaseDecisionRequest\/7\/Detail$/, () => ({status: 200, body: detail(patch)})],
+  ])
+  harness = await mountWith(CaseDecisionBanner, {caseId: 12, userName: user})
+}
+
+describe('CaseDecisionBanner enrichment', () => {
+  it('says what is being decided, by which process, where it waits and for whom', async () => {
+    await mountPending('ana', {})
+
+    expect(harness?.byTestId('decision-process')?.textContent).toContain('Close review')
+    expect(harness?.byTestId('decision-waiting')?.textContent).toContain('Approve the close')
+    expect(harness?.byTestId('decision-waiting')?.textContent).toContain('Supervisor')
+    expect(harness?.byTestId('decision-waiting')?.textContent).toContain('1.5 h')
+  })
+
+  it('states the expiry date and what happens at expiry, or that there is none', async () => {
+    await mountPending('ana', {})
+
+    expect(harness?.byTestId('decision-expiry')?.textContent).toContain('expires')
+
+    harness?.unmount()
+    api?.restore()
+
+    await mountPending('ana', {}, null)
+
+    expect(harness?.byTestId('decision-expiry')?.textContent).toContain('does not expire by itself')
+  })
+
+  it('tells the requester someone else must approve and names who can', async () => {
+    await mountPending('ana', {})
+
+    expect(harness?.byTestId('decision-four-eyes')?.textContent).toContain('other than you')
+    expect(harness?.byTestId('decision-approvers')?.textContent).toContain('ben, cara')
+    expect(harness?.byTestId('decision-you-can-approve')).toBeNull()
+  })
+
+  it('counts the people it does not name', async () => {
+    await mountPending('ana', {approverCount: 5})
+
+    expect(harness?.byTestId('decision-approvers')?.textContent).toContain('3 more')
+  })
+
+  it('tells an eligible approver they can act from the case and not who else can', async () => {
+    await mountPending('ben', {viewerCanApprove: true})
+
+    expect(harness?.byTestId('decision-four-eyes')?.textContent).toContain('other than ana')
+    expect(harness?.byTestId('decision-you-can-approve')).not.toBeNull()
+    expect(harness?.byTestId('decision-approvers')).toBeNull()
+    expect(harness?.byTestId('decision-withdraw')).toBeNull()
+  })
+
+  it('says the request is stuck when the requester is the only person who could approve it', async () => {
+    await mountPending('ana', {approverCount: 0, approvers: [], requesterIsOnlyApprover: true})
+
+    expect(harness?.byTestId('decision-only-requester')?.textContent).toContain('only person who could approve')
+    expect(harness?.byTestId('decision-withdraw')).not.toBeNull()
+  })
+
+  it('names the requester to everyone else when they are the only possible approver', async () => {
+    await mountPending('ben', {approverCount: 0, approvers: [], requesterIsOnlyApprover: true})
+
+    expect(harness?.byTestId('decision-only-requester')?.textContent).toContain('ana is the only person')
+  })
+
+  it('says when nobody at all can approve it', async () => {
+    await mountPending('ana', {approverCount: 0, approvers: []})
+
+    expect(harness?.byTestId('decision-nobody')).not.toBeNull()
+    expect(harness?.byTestId('decision-only-requester')).toBeNull()
+  })
+
+  it('says nothing about approvers when the step does not wait for a role or a person', async () => {
+    await mountPending('ana', {approversKnown: false, waitingOnKind: 3, waitingOnName: null})
+
+    expect(harness?.byTestId('decision-approvers')).toBeNull()
+    expect(harness?.byTestId('decision-nobody')).toBeNull()
+    expect(harness?.byTestId('decision-waiting')?.textContent).toContain('Approve the close')
+  })
+
+  it('still shows what was asked when the detail cannot be read', async () => {
+    me.mockResolvedValue({userName: 'ana', permissions: [1], landlord: false})
+    api = stubApi([['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: [request()]})]])
+    harness = await mountWith(CaseDecisionBanner, {caseId: 12, userName: 'ana'})
+
+    expect(harness.byTestId('decision-pending')).not.toBeNull()
+    expect(harness.byTestId('decision-waiting')).toBeNull()
+  })
+
+  it('makes no detail request when nothing is pending', async () => {
+    me.mockResolvedValue({userName: 'ana', permissions: [1], landlord: false})
+    api = stubApi([['GET', /\/api\/CaseDecisionRequest\?/, () => ({status: 200, body: []})]])
+    harness = await mountWith(CaseDecisionBanner, {caseId: 12, userName: 'ana'})
+
+    expect(api.calls.some((c) => c.path.includes('/Detail'))).toBe(false)
+  })
+})
+
+describe('CaseDecisionBanner outcomes', () => {
+  const settled = (state: number, patch: Partial<DecisionRequest> = {}): DecisionRequest =>
+    request({state, decidedUser: 'ben', decidedDate: new Date(Date.now() - 3_600_000).toISOString(), ...patch})
+
+  async function mountSettled(rows: DecisionRequest[]) {
+    me.mockResolvedValue({userName: 'ana', permissions: [1], landlord: false})
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/CaseDecisionRequest\?/,
+        (call) => ({status: 200, body: call.path.includes('state=1') ? [] : rows}),
+      ],
+    ])
+    harness = await mountWith(CaseDecisionBanner, {caseId: 12, userName: 'ana'})
+  }
+
+  it('shows an applied decision after the fact', async () => {
+    await mountSettled([settled(2)])
+
+    expect(harness?.byTestId('decision-outcome-7')?.textContent).toContain('approved and applied')
+  })
+
+  it('shows a rejection with its reason and the person who settled it', async () => {
+    await mountSettled([settled(3, {decisionReason: 'not enough evidence'})])
+
+    const text = harness?.byTestId('decision-outcome-7')?.textContent ?? ''
+
+    expect(text).toContain('rejected')
+    expect(text).toContain('not enough evidence')
+    expect(text).toContain('ben')
+  })
+
+  it('shows an expiry, a withdrawal and a failure with a plain reason', async () => {
+    await mountSettled([settled(4, {id: 7}), settled(6, {id: 8}), settled(5, {id: 9, errorCode: 'decision_stale'})])
+
+    expect(harness?.byTestId('decision-outcome-7')?.textContent).toContain('expired')
+    expect(harness?.byTestId('decision-outcome-8')?.textContent).toContain('withdrawn')
+    expect(harness?.byTestId('decision-outcome-9')?.textContent).toContain('case changed after the request')
+  })
+
+  it('does not echo a database or engine message for an unknown failure code', async () => {
+    await mountSettled([settled(5, {errorCode: 'ERROR: relation "x" does not exist'})])
+
+    const text = harness?.byTestId('decision-outcome-7')?.textContent ?? ''
+
+    expect(text).toContain('refused when it was applied')
+    expect(text).not.toContain('relation')
+  })
+
+  it('leaves out an outcome older than the window and one the person dismissed', async () => {
+    localStorage.setItem(dismissedStorageKey, JSON.stringify([8]))
+    await mountSettled([
+      settled(2, {id: 7, decidedDate: new Date(Date.now() - 4 * 86_400_000).toISOString()}),
+      settled(2, {id: 8}),
+      settled(2, {id: 9}),
+    ])
+
+    expect(harness?.byTestId('decision-outcome-7')).toBeNull()
+    expect(harness?.byTestId('decision-outcome-8')).toBeNull()
+    expect(harness?.byTestId('decision-outcome-9')).not.toBeNull()
+
+    localStorage.removeItem(dismissedStorageKey)
+  })
+
+  it('removes an outcome when it is dismissed and remembers it', async () => {
+    localStorage.removeItem(dismissedStorageKey)
+    await mountSettled([settled(2)])
+    ;(harness?.byTestId('decision-dismiss-7') as HTMLButtonElement).click()
+    await harness?.settle()
+
+    expect(harness?.byTestId('decision-outcome-7')).toBeNull()
+    expect(localStorage.getItem(dismissedStorageKey)).toBe('[7]')
+
+    localStorage.removeItem(dismissedStorageKey)
+  })
+})
+
+describe('sentNotice', () => {
+  const t = (key: string, named?: Record<string, unknown>) => `${key}:${String(named?.kind ?? '')}`
+
+  it('names what was sent when the result carries a kind and falls back otherwise', () => {
+    expect(sentNotice({code: 'DecisionPending', kind: 1}, t)).toBe('caseDetail.decision.sentFor:caseDetail.decision.kinds.1:')
+    expect(sentNotice({code: 'DecisionPending'}, t)).toBe('caseDetail.decision.sent:')
+    expect(sentNotice({kind: 99}, t)).toBe('caseDetail.decision.sent:')
+  })
+})
+

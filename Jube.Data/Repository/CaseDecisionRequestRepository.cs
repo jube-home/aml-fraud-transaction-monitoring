@@ -76,6 +76,17 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
+        public Task<List<CaseDecisionRequest>> ListPendingAsync(int limit, CancellationToken token = default)
+        {
+            var pending = (short)CaseDecisionState.Pending;
+
+            return Visible()
+                .Where(w => w.StateId == pending)
+                .OrderBy(o => o.CreatedDate)
+                .Take(limit)
+                .ToListAsync(token);
+        }
+
         public async Task<CaseDecisionRequest> InsertPendingAsync(CaseDecisionRequest model,
             CancellationToken token = default)
         {

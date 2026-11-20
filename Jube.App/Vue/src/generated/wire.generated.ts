@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'CD8B22D11CB4D686'
+export const typesHash = '4A7CFBD7A5118E36'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -7855,6 +7855,15 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto(
     engineReachable: a[5] ?? null,
     reviewers: ((v) => many(v, d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto))(a[6] ?? null),
     definitionName: a[7] ?? null,
+    stepName: a[8] ?? null,
+    waitingOnKind: a[9] ?? null,
+    waitingOnName: a[10] ?? null,
+    waitingSince: a[11] ?? null,
+    approversKnown: a[12] ?? null,
+    approverCount: a[13] ?? null,
+    approvers: a[14] ?? null,
+    requesterIsOnlyApprover: a[15] ?? null,
+    viewerCanApprove: a[16] ?? null,
   }
 }
 
@@ -7893,6 +7902,30 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto(value
   return {
     user: a[0] ?? null,
     date: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionWaitingDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    caseId: a[1] ?? null,
+    caseKeyValue: a[2] ?? null,
+    kind: a[3] ?? null,
+    requester: a[4] ?? null,
+    createdDate: a[5] ?? null,
+    expiresDate: a[6] ?? null,
+    definitionKey: a[7] ?? null,
+    definitionName: a[8] ?? null,
+    stepName: a[9] ?? null,
+    waitingOnKind: a[10] ?? null,
+    waitingOnName: a[11] ?? null,
+    waitingSince: a[12] ?? null,
+    approversKnown: a[13] ?? null,
+    approverCount: a[14] ?? null,
+    requesterIsOnlyApprover: a[15] ?? null,
+    hasIncident: a[16] ?? null,
   }
 }
 
@@ -12269,6 +12302,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWithdrawDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionReviewerDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionWaitingDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionWaitingDto,
   'Jube.Dto.Repository.CaseFile.CaseFileDto': d_Jube_Dto_Repository_CaseFile_CaseFileDto,
   'Jube.Dto.Repository.CaseFile.CaseFileUploadRequestDto': d_Jube_Dto_Repository_CaseFile_CaseFileUploadRequestDto,
   'Jube.Dto.Repository.CaseLink.CaseLinkDto': d_Jube_Dto_Repository_CaseLink_CaseLinkDto,

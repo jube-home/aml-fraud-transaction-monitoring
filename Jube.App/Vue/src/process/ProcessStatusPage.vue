@@ -18,6 +18,7 @@ import {RouterLink} from 'vue-router'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {Activity} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
+import DecisionWaitingPanel from '../components/DecisionWaitingPanel.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
 import {definitionLabel} from './definitionName'
@@ -161,6 +162,8 @@ function span(seconds: number | null): string {
           </dd>
         </dl>
       </section>
+
+      <DecisionWaitingPanel/>
 
       <section class="flex min-w-0 flex-col gap-1" data-testid="status-backlog">
         <h2 class="text-base font-semibold">{{ t('processStatus.backlog') }}</h2>

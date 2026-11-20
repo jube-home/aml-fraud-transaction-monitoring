@@ -3689,7 +3689,37 @@
         "5": "Gagal",
         "6": "Ditarik"
       },
-      "filesNotCarried": "{n} lampiran tidak dikirim karena catatan menunggu peninjauan. Lampirkan setelah catatan ditambahkan."
+      "filesNotCarried": "{n} lampiran tidak dikirim karena catatan menunggu peninjauan. Lampirkan setelah catatan ditambahkan.",
+      "sentFor": "{kind} menunggu persetujuan dari orang lain selain Anda. Belum ada yang berubah. Pemberitahuan di bagian atas kasus menunjukkan siapa yang ditunggu.",
+      "process": "Diputuskan oleh proses {process}.",
+      "waitingRole": "Menunggu di langkah {step} untuk siapa pun dengan peran {role}, selama {duration}.",
+      "waitingPerson": "Menunggu di langkah {step} untuk {person}, selama {duration}.",
+      "waitingStep": "Menunggu di langkah {step}, selama {duration}.",
+      "waitingStart": "Proses belum mencapai langkah yang membutuhkan orang.",
+      "expires": "Jika tidak ada yang memutuskannya sebelum {when}, permintaan kedaluwarsa dan kasus tetap seperti semula.",
+      "noExpiry": "Permintaan ini tidak kedaluwarsa dengan sendirinya.",
+      "fourEyes": "Orang lain selain {user} harus menyetujuinya.",
+      "fourEyesYou": "Orang lain selain Anda harus menyetujuinya.",
+      "approvers": "Yang dapat menyetujui: {names}.",
+      "approversMore": "Yang dapat menyetujui: {names} dan {n} lainnya.",
+      "viewerCanApprove": "Anda dapat menyetujui atau menolak ini. Gunakan Langkah berikutnya di bawah Proses pada halaman ini.",
+      "onlyRequesterYou": "Anda satu-satunya orang yang dapat menyetujui ini dan Anda tidak dapat menyetujui permintaan Anda sendiri, sehingga permintaan macet. Tarik kembali, atau minta administrator memberikan peran itu kepada orang lain.",
+      "onlyRequester": "{user} satu-satunya orang yang dapat menyetujui ini dan tidak ada yang dapat menyetujui permintaannya sendiri, sehingga permintaan macet. Administrator dapat menariknya kembali atau memberikan peran itu kepada orang lain.",
+      "nobody": "Saat ini tidak ada yang dapat menyetujuinya. Tarik kembali, atau minta administrator memberikan peran itu kepada seseorang.",
+      "allWaiting": "Lihat semua keputusan yang menunggu",
+      "dismiss": "Tutup",
+      "outcome": {
+        "2": "{kind}: disetujui dan diterapkan.",
+        "3": "{kind}: ditolak. Tidak ada yang diubah.",
+        "4": "{kind}: kedaluwarsa karena tidak ada yang memutuskannya tepat waktu. Tidak ada yang diubah.",
+        "5": "{kind}: tidak dapat diterapkan. {why}",
+        "6": "{kind}: ditarik kembali. Tidak ada yang diubah."
+      },
+      "failed": {
+        "start_failed": "Proses yang memutuskannya tidak dapat dimulai. Minta administrator memeriksanya.",
+        "decision_stale": "Kasus berubah setelah permintaan dibuat, sehingga tidak diterapkan. Ajukan lagi jika masih diperlukan.",
+        "other": "Tindakan ditolak saat diterapkan. Tanyakan kepada administrator."
+      }
     },
     "policy": {
       "blockedClose": "Kasus ini tidak dapat ditutup selama proses yang dimulainya masih berjalan: {processes}. Biarkan selesai, atau minta administrator membatalkannya.",
@@ -6230,6 +6260,36 @@
         "AlreadyFinished": "Giliran itu sudah selesai.",
         "steered": "Arahan dikirim ke giliran."
       }
+    }
+  },
+  "decisionWaiting": {
+    "title": "Keputusan yang menunggu persetujuan",
+    "hint": "Tindakan pada kasus yang harus disetujui oleh sebuah proses sebelum berlaku. Orang lain selain pemohon harus menyetujui masing-masing. Tanda berarti permintaan yang tidak dapat bergerak atau segera kedaluwarsa.",
+    "count": "{count} menunggu",
+    "empty": "Tidak ada keputusan yang menunggu persetujuan.",
+    "loadFailed": "Keputusan yang menunggu tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+    "forRole": "untuk siapa pun dengan peran {role}",
+    "forPerson": "untuk {person}",
+    "noStep": "Belum ada langkah",
+    "neverExpires": "Tidak pernah",
+    "open": "Buka kasus",
+    "withdraw": "Tarik kembali",
+    "column": {
+      "case": "Kasus",
+      "kind": "Yang diminta",
+      "process": "Proses",
+      "step": "Menunggu di",
+      "requester": "Diminta oleh",
+      "age": "Menunggu",
+      "expires": "Kedaluwarsa",
+      "attention": "Perhatian",
+      "actions": "Tindakan"
+    },
+    "flag": {
+      "onlyRequester": "Hanya pemohon yang dapat menyetujui",
+      "nobody": "Tidak ada yang dapat menyetujui",
+      "stuck": "Proses macet",
+      "expiresSoon": "Segera kedaluwarsa"
     }
   }
 }

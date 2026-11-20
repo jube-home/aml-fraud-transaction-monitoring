@@ -205,6 +205,16 @@ A form you complete as a task of a process is never sent for review a second tim
 
 A note filed under an action that needs review is held in the same way. Its attachments are not sent with it, because the note does not exist yet: you are told how many were left out, and can attach them once the note has been added.
 
+### What the notice says
+
+While a request is waiting, the notice at the top of the case says more than that it is waiting. It names the process that is deciding it, the step the process is waiting at, who must act there (anyone in a role, or one named person) and for how long it has waited. It gives the date the request expires and says that if nobody has decided it by then it expires and the case stays as it is; a request with no expiry says so. It also says that someone other than the person who asked has to approve it, and names the people who can (the first ten, and how many more). Which of these you see depends on who you are:
+
+- If you can approve it, the notice says so and the **Next step** under Processes on the same page is the step to take.
+- If you asked for it, the notice says someone else must approve it and who can. If you are the only person who could approve it, it tells you that it cannot be approved, because nobody can approve their own request: **withdraw** it, or ask an administrator to give the role to someone else. If nobody at all can approve it, it says that too.
+- When the step waits for a timer or a message rather than a person, the notice names the step and says nothing about approvers.
+
+When the request ends, the notice stays for two days as a short summary: approved and applied, rejected (with the reason and who settled it), expired, withdrawn, or failed with a plain reason (the process could not be started, or the case changed while it waited). Choose **Dismiss** to remove it sooner. Dismissing is remembered by your browser only. Administrators see a link to every decision that is waiting (see Decisions waiting for approval in the Operators guide).
+
 ### Reviewing a request
 
 {% comment %}SHOT id=process-decision-banner

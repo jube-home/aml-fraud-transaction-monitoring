@@ -275,6 +275,26 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ASettledRequestNeverChangesAgainAndTheFirstWriterWinsAsync`                     | Fact   | A settled request never changes again and the first writer wins. |
 | `RequestsAreVisibleOnlyToPeopleWhoCanSeeTheCaseAndFilterByStateKindAndCaseAsync` | Fact   | Requests are visible only to people who can see the case and filter by state kind and case. |
 
+### CaseDecisionWaitingTests
+
+`Jube.Test.Process.CaseDecisionWaitingTests` — 13 tests. Category: Service.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ADetailWaitingOnARoleNamesTheStepTheRoleAndThePeopleWhoCanApproveAsync` | Fact   | The decision detail of a request waiting on a role names the step, the role, the time waited and the people who can approve, and tells an eligible approver they can approve. |
+| `TheRequesterIsToldTheyCannotApproveAndWhoCanAsync` | Fact   | The requester reading the detail is not counted as able to approve and is shown who can. |
+| `WhenTheRequesterIsTheOnlyPersonInTheRoleTheRequestIsFlaggedAsUnapprovableAsync` | Fact   | When the requester is the only person in the role the step waits for, the request is flagged as one only the requester could approve and no approver is named. |
+| `ARoleWithNobodyInItIsUnapprovableButNotBlamedOnTheRequesterAsync` | Fact   | A role with nobody in it leaves the request unapprovable without flagging the requester as the only approver. |
+| `AMemberWhoseRoleCannotCompleteTasksIsNotCountedAsAnApproverAsync` | Fact   | A member of the role whose role has lost permission 83 is not counted as an approver. |
+| `AStepThatNeedsADifferentPersonDoesNotCountThePersonWhoStartedTheProcessAsync` | Fact   | A step marked different person does not count the person who started the process as an approver. |
+| `AStepWaitingOnATimerHasNoApproversToNameAsync` | Fact   | A step waiting on a timer reports that the approvers are not known and names none. |
+| `ASettledRequestResolvesNoApproversAsync` | Fact   | A request that has been withdrawn resolves no approvers in its detail. |
+| `TheWaitingListHoldsPendingRequestsWithProcessStepAndApproverFactsAsync` | Fact   | The waiting list holds a pending request with its case key, kind, requester, process name, step, who it waits for and the approver facts. |
+| `TheWaitingListDropsARequestOnceItIsWithdrawnAsync` | Fact   | The waiting list drops a request as soon as it is withdrawn. |
+| `TheWaitingListNeverShowsAnotherTenantsRequestsAsync` | Fact   | The waiting list never shows another tenant's requests. |
+| `TheWaitingListNeedsTheCasePermissionAsync` | Fact   | The waiting list is refused to a user without the case permission. |
+| `AWorkflowWithNoDecisionBindingHasNothingWaitingAsync` | Fact   | A workflow with no decision binding has nothing in the waiting list. |
+
 ### CaseGovernedCloseTests
 
 `Jube.Test.Process.CaseGovernedCloseTests` — 21 tests. Category: Service.

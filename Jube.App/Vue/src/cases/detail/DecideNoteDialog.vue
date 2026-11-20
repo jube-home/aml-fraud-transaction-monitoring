@@ -18,7 +18,7 @@ import {useMutation, useQueryClient} from '@tanstack/vue-query'
 import {NotebookPen} from 'lucide-vue-next'
 import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
-import {decisionAllKey, decisionKey, decisionPending, noteGateRefusal} from './decisionApi'
+import {decisionAllKey, decisionKey, decisionPending, noteGateRefusal, sentNotice} from './decisionApi'
 import {operationsApi, type Choice} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -69,7 +69,7 @@ const save = useMutation({
     })
 
     if (decisionPending(saved)) {
-      return {pending: true, unattached: files.value.length}
+      return {pending: true, unattached: files.value.length, sent: saved}
     }
 
     let unattached = 0
@@ -85,11 +85,11 @@ const save = useMutation({
       }
     }
 
-    return {pending: false, unattached}
+    return {pending: false, unattached, sent: saved}
   },
-  onSuccess: ({pending, unattached}) => {
+  onSuccess: ({pending, unattached, sent}) => {
     if (pending) {
-      toasts.info(t('caseDetail.decision.sent'))
+      toasts.info(sentNotice(sent, t))
       void client.invalidateQueries({queryKey: decisionKey(props.detail.id)})
       void client.invalidateQueries({queryKey: decisionAllKey(props.detail.id)})
 

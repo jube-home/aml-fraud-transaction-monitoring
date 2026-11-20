@@ -3689,7 +3689,37 @@
         "5": "Échouée",
         "6": "Retirée"
       },
-      "filesNotCarried": "{n} pièce(s) jointe(s) n'ont pas été envoyées, car la note attend une validation. Joignez-les une fois la note ajoutée."
+      "filesNotCarried": "{n} pièce(s) jointe(s) n'ont pas été envoyées, car la note attend une validation. Joignez-les une fois la note ajoutée.",
+      "sentFor": "{kind} attend l'approbation d'une personne autre que vous. Rien n'a encore changé. L'avis en haut du dossier indique qui l'attend.",
+      "process": "Décidé par le processus {process}.",
+      "waitingRole": "En attente à l'étape {step} d'une personne du rôle {role}, depuis {duration}.",
+      "waitingPerson": "En attente à l'étape {step} de {person}, depuis {duration}.",
+      "waitingStep": "En attente à l'étape {step}, depuis {duration}.",
+      "waitingStart": "Le processus n'a pas encore atteint une étape qui demande une personne.",
+      "expires": "Si personne ne l'a tranchée avant le {when}, elle expire et le dossier reste tel quel.",
+      "noExpiry": "Elle n'expire pas d'elle-même.",
+      "fourEyes": "Quelqu'un d'autre que {user} doit l'approuver.",
+      "fourEyesYou": "Quelqu'un d'autre que vous doit l'approuver.",
+      "approvers": "Qui peut l'approuver : {names}.",
+      "approversMore": "Qui peut l'approuver : {names} et {n} autre(s).",
+      "viewerCanApprove": "Vous pouvez approuver ou rejeter cette demande. Utilisez la prochaine étape sous Processus sur cette page.",
+      "onlyRequesterYou": "Vous êtes la seule personne qui pourrait l'approuver et vous ne pouvez pas approuver votre propre demande : elle est bloquée. Retirez-la ou demandez à un administrateur de donner le rôle à quelqu'un d'autre.",
+      "onlyRequester": "{user} est la seule personne qui pourrait l'approuver et personne ne peut approuver sa propre demande : elle est bloquée. Un administrateur peut la retirer ou donner le rôle à quelqu'un d'autre.",
+      "nobody": "Personne ne peut l'approuver pour le moment. Retirez-la ou demandez à un administrateur de donner le rôle à quelqu'un.",
+      "allWaiting": "Voir toutes les décisions en attente",
+      "dismiss": "Fermer",
+      "outcome": {
+        "2": "{kind} : approuvé et appliqué.",
+        "3": "{kind} : rejeté. Rien n'a été modifié.",
+        "4": "{kind} : expiré faute de décision à temps. Rien n'a été modifié.",
+        "5": "{kind} : n'a pas pu être appliqué. {why}",
+        "6": "{kind} : retiré. Rien n'a été modifié."
+      },
+      "failed": {
+        "start_failed": "Le processus qui décide n'a pas pu démarrer. Demandez à un administrateur de le vérifier.",
+        "decision_stale": "Le dossier a changé après la demande, elle n'a donc pas été appliquée. Redemandez si elle est encore souhaitée.",
+        "other": "L'action a été refusée lors de son application. Demandez à un administrateur."
+      }
     },
     "policy": {
       "blockedClose": "Ce dossier ne peut pas être clôturé tant qu'un processus qu'il a lancé est en cours : {processes}. Laissez-le se terminer ou demandez à un administrateur de l'annuler.",
@@ -6230,6 +6260,36 @@
         "AlreadyFinished": "Ce tour était déjà terminé.",
         "steered": "Consigne envoyée au tour."
       }
+    }
+  },
+  "decisionWaiting": {
+    "title": "Décisions en attente d'approbation",
+    "hint": "Actions sur des dossiers qu'un processus doit approuver avant d'avoir effet. Quelqu'un d'autre que le demandeur doit approuver chacune. Un indicateur signale une demande bloquée ou qui expire bientôt.",
+    "count": "{count} en attente",
+    "empty": "Aucune décision n'attend d'approbation.",
+    "loadFailed": "Les décisions en attente n'ont pas pu être chargées. Actualisez la page pour réessayer.",
+    "forRole": "pour toute personne du rôle {role}",
+    "forPerson": "pour {person}",
+    "noStep": "Pas encore d'étape",
+    "neverExpires": "Jamais",
+    "open": "Ouvrir le dossier",
+    "withdraw": "Retirer",
+    "column": {
+      "case": "Dossier",
+      "kind": "Demande",
+      "process": "Processus",
+      "step": "En attente à",
+      "requester": "Demandé par",
+      "age": "Attente",
+      "expires": "Expire",
+      "attention": "Attention",
+      "actions": "Actions"
+    },
+    "flag": {
+      "onlyRequester": "Seul le demandeur pourrait approuver",
+      "nobody": "Personne ne peut approuver",
+      "stuck": "Processus bloqué",
+      "expiresSoon": "Expire bientôt"
     }
   }
 }

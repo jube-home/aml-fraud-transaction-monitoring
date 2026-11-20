@@ -172,6 +172,12 @@ version of the process, its diagram, the engine's record of the steps taken, and
 needs only permission 1 and visibility of the case, so the picture reaches analysts who cannot open the instance pages. It
 is not an Ask Jooby tool. When the engine cannot be asked, the picture is returned without progress.
 
+The detail view also says where the request is waiting and who can approve it: the step, whether it waits for a role or a person, since when, whether the people who could approve it are known (they are for a role or a person, not for a timer or a message), how many people other than the requester can approve it, the first ten by name, whether the person asking is one of them, and whether the requester is the only person who could approve it. A person counts as an approver when they are active, in the role the step waits for, and hold permission 83 and every permission the process version requires; a step marked *different person* also leaves out whoever started the process and anyone who completed an earlier step. The requester is always left out. A request that the requester alone could approve cannot move until it is withdrawn or another person is given the role.
+
+### Decisions waiting for approval
+
+The Process status page lists every pending request across cases in a grid, for people who can read cases: the case key (a link), what was asked, the process, the step and who it waits for, who asked, how long it has waited, when it expires, and flags. The flags are *Only the requester could approve* and *Nobody can approve* (both mean the request is stuck), *Process stuck* (the instance has an incident) and *Expires soon* (within 24 hours). Rows with a flag come first, then the oldest. **Open the case** goes to the case; **Withdraw** is offered to the requester and to an administrator of process incidents, as it is on the case. The list is `GET /api/CaseDecisionRequest/Waiting`, up to 200 pending requests the caller can see, with the same permission and visibility as the other reads; a settled request is never in it. It is not an Ask Jooby tool.
+
 To see what is waiting: `GET /api/CaseDecisionRequest?state=1`, optionally with `caseId` or `kind`. The bindings are
 listed by `GET /api/ProcessBinding` (each row shows its `decision`).
 

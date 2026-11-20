@@ -3689,7 +3689,37 @@
         "5": "Nieudany",
         "6": "Wycofany"
       },
-      "filesNotCarried": "Nie wysłano załączników ({n}), bo notatka czeka na przegląd. Dołącz je po dodaniu notatki."
+      "filesNotCarried": "Nie wysłano załączników ({n}), bo notatka czeka na przegląd. Dołącz je po dodaniu notatki.",
+      "sentFor": "{kind} czeka na zatwierdzenie przez kogoś innego niż Ty. Nic jeszcze się nie zmieniło. Komunikat na górze sprawy pokazuje, na kogo czeka.",
+      "process": "Rozstrzyga proces {process}.",
+      "waitingRole": "Czeka na kroku {step} na dowolną osobę z roli {role} od {duration}.",
+      "waitingPerson": "Czeka na kroku {step} na osobę {person} od {duration}.",
+      "waitingStep": "Czeka na kroku {step} od {duration}.",
+      "waitingStart": "Proces nie dotarł jeszcze do kroku, który wymaga osoby.",
+      "expires": "Jeśli nikt nie rozstrzygnie jej do {when}, wygaśnie, a sprawa pozostanie bez zmian.",
+      "noExpiry": "Nie wygasa samoczynnie.",
+      "fourEyes": "Musi ją zatwierdzić ktoś inny niż {user}.",
+      "fourEyesYou": "Musi ją zatwierdzić ktoś inny niż Ty.",
+      "approvers": "Kto może ją zatwierdzić: {names}.",
+      "approversMore": "Kto może ją zatwierdzić: {names} i jeszcze {n}.",
+      "viewerCanApprove": "Możesz zatwierdzić lub odrzucić ten wniosek. Użyj Następnego kroku w sekcji Procesy na tej stronie.",
+      "onlyRequesterYou": "Jesteś jedyną osobą, która mogłaby to zatwierdzić, a nie możesz zatwierdzić własnego wniosku, więc utknął. Wycofaj go albo poproś administratora o przyznanie roli komuś innemu.",
+      "onlyRequester": "{user} jest jedyną osobą, która mogłaby to zatwierdzić, a nikt nie może zatwierdzić własnego wniosku, więc utknął. Administrator może go wycofać lub przyznać rolę komuś innemu.",
+      "nobody": "Obecnie nikt nie może tego zatwierdzić. Wycofaj wniosek albo poproś administratora o przyznanie roli komuś.",
+      "allWaiting": "Zobacz wszystkie oczekujące decyzje",
+      "dismiss": "Zamknij",
+      "outcome": {
+        "2": "{kind}: zatwierdzone i zastosowane.",
+        "3": "{kind}: odrzucone. Nic nie zmieniono.",
+        "4": "{kind}: wygasło, bo nikt nie rozstrzygnął w czasie. Nic nie zmieniono.",
+        "5": "{kind}: nie udało się zastosować. {why}",
+        "6": "{kind}: wycofane. Nic nie zmieniono."
+      },
+      "failed": {
+        "start_failed": "Nie udało się uruchomić procesu, który rozstrzyga. Poproś administratora o sprawdzenie.",
+        "decision_stale": "Sprawa zmieniła się po złożeniu wniosku, więc go nie zastosowano. Złóż go ponownie, jeśli nadal jest potrzebny.",
+        "other": "Czynność została odrzucona przy stosowaniu. Skontaktuj się z administratorem."
+      }
     },
     "policy": {
       "blockedClose": "Tej sprawy nie można zamknąć, dopóki działa uruchomiony przez nią proces: {processes}. Poczekaj, aż się zakończy, lub poproś administratora o jego anulowanie.",
@@ -6230,6 +6260,36 @@
         "AlreadyFinished": "Ta tura była już zakończona.",
         "steered": "Wskazówka wysłana do tury."
       }
+    }
+  },
+  "decisionWaiting": {
+    "title": "Decyzje czekające na zatwierdzenie",
+    "hint": "Czynności w sprawach, które proces musi zatwierdzić, zanim zadziałają. Każdą musi zatwierdzić ktoś inny niż zgłaszający. Flaga oznacza wniosek, który nie może się posunąć lub wkrótce wygaśnie.",
+    "count": "Oczekuje: {count}",
+    "empty": "Żadna decyzja nie czeka na zatwierdzenie.",
+    "loadFailed": "Nie udało się wczytać oczekujących decyzji. Odśwież stronę, aby spróbować ponownie.",
+    "forRole": "na dowolną osobę z roli {role}",
+    "forPerson": "na osobę {person}",
+    "noStep": "Brak kroku",
+    "neverExpires": "Nigdy",
+    "open": "Otwórz sprawę",
+    "withdraw": "Wycofaj",
+    "column": {
+      "case": "Sprawa",
+      "kind": "O co poproszono",
+      "process": "Proces",
+      "step": "Czeka na kroku",
+      "requester": "Zgłosił(a)",
+      "age": "Czeka",
+      "expires": "Wygasa",
+      "attention": "Uwaga",
+      "actions": "Akcje"
+    },
+    "flag": {
+      "onlyRequester": "Tylko zgłaszający mógłby zatwierdzić",
+      "nobody": "Nikt nie może zatwierdzić",
+      "stuck": "Proces utknął",
+      "expiresSoon": "Wkrótce wygasa"
     }
   }
 }
