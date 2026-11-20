@@ -206,7 +206,7 @@ namespace Jube.Test.AskJooby.Scenario
             string? userName = null, IAskJoobySettings? resolver = null,
             IEmbeddingGenerator<string, Embedding<float>>? embedder = null, int? existingConversationId = null,
             ExemplarEmbeddingCache? exemplarCache = null, bool withGuidanceExchange = true,
-            bool enableValidation = false, int? resumeFromRunId = null)
+            bool enableValidation = false, int? resumeFromRunId = null, string? pinnedAgentType = null)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -241,7 +241,7 @@ namespace Jube.Test.AskJooby.Scenario
             int? resumeOffered = null;
 
             await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null,
-                               CancellationToken.None, resumeFromRunId))
+                               CancellationToken.None, resumeFromRunId, pinnedAgentType))
             {
                 kinds.Add(item.Kind);
 

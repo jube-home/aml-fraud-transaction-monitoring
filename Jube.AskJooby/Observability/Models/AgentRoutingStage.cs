@@ -21,6 +21,7 @@ namespace Jube.AskJooby.Observability.Models
         Embedding = 2,
         Model = 3,
         Default = 4,
-        NoCandidates = 5
+        NoCandidates = 5,
+        Pinned = 8
     }
 }

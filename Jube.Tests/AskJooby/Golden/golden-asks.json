@@ -210,11 +210,10 @@
     "maxModelCalls": 14
    },
    "effortTarget": "Proportionate",
-   "scriptedEffort": "Heavy",
+   "scriptedEffort": "Proportionate",
    "scriptedTools": [
     "CaseDecisionRequestList",
     "RunSqlQuery",
-    "SpawnAgent",
     "ValidateSqlQuery"
    ],
    "script": {
@@ -222,46 +221,16 @@
      {
       "plan": [
        "Find the case",
-       {
-        "step": "Ask the workflow desk which decisions are waiting on it",
-        "specialist": "case-workflow-admin"
-       }
+       "List the decision requests waiting on it"
       ]
      },
      {
       "sql": "SELECT \"Id\", \"CaseKeyValue\" FROM \"Case\" WHERE \"CaseKeyValue\" = 'SMK-CL-ALL-OPEN-01'"
      },
      {
-      "spawn": {
-       "agent": "case-workflow-admin",
-       "task": "Find the case decision requests and what each waits for",
-       "childSteps": [
-        {
-         "spawn": {
-          "agent": "case-workflow-admin.definition",
-          "task": "List the case decision requests and their states",
-          "childSteps": [
-           {
-            "spawn": {
-             "agent": "process-operations",
-             "task": "List the case decision requests and their states using its own tools",
-             "childSteps": [
-              {
-               "tool": "CaseDecisionRequestList",
-               "args": {
-                "caseId": "{caseid}"
-               }
-              }
-             ],
-             "childFinal": "The decision requests are: {result}"
-            }
-           }
-          ],
-          "childFinal": "From the leaf: {result}"
-         }
-        }
-       ],
-       "childFinal": "From the definition supervisor: {result}"
+      "tool": "CaseDecisionRequestList",
+      "args": {
+       "caseId": "{caseid}"
       }
      }
     ],
@@ -768,7 +737,7 @@
    "capabilityId": "processes.health-review-degraded",
    "area": "processes",
    "status": "partly",
-   "ask": "You are running as the step of a business process, acting as the platform-ops agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the platform now: the engine and its backlog, the database, the cache, the logs and the containers. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
+   "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
    "expectedTools": [
     "ProcessEngineStatusGet"
    ],
@@ -816,7 +785,7 @@
    "capabilityId": "processes.health-review-ok",
    "area": "processes",
    "status": "partly",
-   "ask": "You are running as the step of a business process, acting as the platform-ops agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the platform now: the engine and its backlog, the database, the cache, the logs and the containers. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
+   "ask": "You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.",
    "expectedTools": [
     "ProcessBacklogGet"
    ],

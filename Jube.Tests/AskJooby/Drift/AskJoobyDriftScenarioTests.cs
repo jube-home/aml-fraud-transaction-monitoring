@@ -76,7 +76,7 @@ namespace Jube.Test.AskJooby.Drift
 
         private static ScriptStep Repeated()
         {
-            return ScriptedModelClient.Sql("SELECT 1 AS \"V\" WHERE {call} = {call}");
+            return ScriptedModelClient.Sql("SELECT \"NoSuchColumnWanders\" FROM \"Case\" WHERE {call} = {call}");
         }
 
         private static ScriptStep Varied()

@@ -32,7 +32,7 @@ This table is generated from the documentation inside the process diagram itself
 | Step | Kind | What happens |
 |------|------|--------------|
 | Health check requested | Start | A person starts it from a case with Start a process, naming who to tell if there is a problem. |
-| Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
+| Assess the platform | Jube | Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.process-observer) |
 | Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
 | No action needed | End | The platform is healthy, so no action is needed. |
 | Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
@@ -62,7 +62,7 @@ This table is generated from the documentation inside the process diagram itself
      conveys=the work this scenario hands to a person appears in one panel on the Cases page with the case it is about
      alt=The Needs your action panel on the Cases page listing the task of this scenario with its case key as a link and its due time{% endcomment %}
 
-What you will see: Without Ask Jooby the instance passes through *Assess the platform* to *Review the platform summary* within a few seconds, because the step has an error path, and the Process status page shows no incident and no backlog for `jube.agent.platform-ops`. The step records an error with the code `agent_unavailable` and the message *Ask Jooby is not switched on, so the agent step could not run*. With it, the instance's agent run is listed under the steps.
+What you will see: Without Ask Jooby the instance passes through *Assess the platform* to *Review the platform summary* within a few seconds, because the step has an error path, and the Process status page shows no incident and no backlog for `jube.agent.process-observer`. The step records an error with the code `agent_unavailable` and the message *Ask Jooby is not switched on, so the agent step could not run*. With it, the instance's agent run is listed under the steps.
 
 ## What to look at afterwards
 

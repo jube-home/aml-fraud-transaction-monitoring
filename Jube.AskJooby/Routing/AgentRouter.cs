@@ -33,7 +33,8 @@ namespace Jube.AskJooby.Routing
             IReadOnlyDictionary<string, AgentDefinition> availableAgents, CancellationToken token = default,
             string? recentContext = null, ChatOptions? chatOptions = null,
             IAgentRoutingLedger? ledger = null, IRoutingContinuityClient? continuity = null,
-            ConversationRoutingContext? conversation = null, ExemplarEmbeddingCache? exemplarCache = null)
+            ConversationRoutingContext? conversation = null, ExemplarEmbeddingCache? exemplarCache = null,
+            string? pinnedAgentType = null)
         {
             var cache = exemplarCache ?? ExemplarEmbeddingCache.Shared;
             var stopwatch = Stopwatch.StartNew();
@@ -51,6 +52,21 @@ namespace Jube.AskJooby.Routing
                 }
 
                 return agentType;
+            }
+
+            if (!string.IsNullOrWhiteSpace(pinnedAgentType)
+                && availableAgents.TryGetValue(pinnedAgentType, out var pinned) && !pinned.IsInternal)
+            {
+                return await RecordAsync(AgentRoutingStage.Pinned, pinnedAgentType).ConfigureAwait(false);
+            }
+
+            var direct = RoutingDirectRules.All.FirstOrDefault(rule =>
+                availableAgents.TryGetValue(rule.AgentType, out var definition) && !definition.IsInternal
+                                                                                && rule.Pattern.IsMatch(task));
+
+            if (direct is not null)
+            {
+                return await RecordAsync(AgentRoutingStage.Pattern, direct.AgentType).ConfigureAwait(false);
             }
 
             var candidates = RoutingRules.All.Where(rule => availableAgents.ContainsKey(rule.AgentType)).ToList();

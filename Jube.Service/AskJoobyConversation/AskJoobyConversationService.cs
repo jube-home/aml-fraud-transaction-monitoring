@@ -1107,7 +1107,10 @@ namespace Jube.Service.AskJoobyConversation
                          "Resume item of that reply, when the caller pressed Continue. The turn then picks up that " +
                          "run's plan and evidence digest instead of starting cold. Ignored when that run completed, " +
                          "was already continued, or belongs to another conversation.")]
-            int? resumeFromRunId = null)
+            int? resumeFromRunId = null,
+            [Description("The agent type to hand the turn to without routing, as a process agent step names it. " +
+                         "Ignored when that agent is not available to the caller.")]
+            string? pinnedAgentType = null)
         {
             if (!AskJoobyRateLimiter.TryBegin(tenantRegistryId, userName ?? string.Empty,
                     AskJoobyRateLimits.From(settings), DateTime.UtcNow, out var slot))
@@ -1118,7 +1121,7 @@ namespace Jube.Service.AskJoobyConversation
             using (slot)
             {
                 await foreach (var item in SendMessageCoreAsync(conversationId, text, pageContext, attachmentFileIds,
-                                   resumeFromRunId, token).ConfigureAwait(false))
+                                   pinnedAgentType, resumeFromRunId, token).ConfigureAwait(false))
                 {
                     yield return item;
                 }
@@ -1130,6 +1133,7 @@ namespace Jube.Service.AskJoobyConversation
             string text,
             string? pageContext = null,
             int[]? attachmentFileIds = null,
+            string? pinnedAgentType = null,
             int? resumeFromRunId = null,
             [EnumeratorCancellation] CancellationToken token = default)
         {
@@ -1376,7 +1380,7 @@ namespace Jube.Service.AskJoobyConversation
                             : new CompositeAgentRoutingLedger([persistedRouting, routingLedger]),
                         new AskJoobyRoutingContinuityClient(
                             new GetAskJoobyWorkflowProgressQuery(dbContext, conversationId)),
-                        conversationRouting, ExemplarCache)
+                        conversationRouting, ExemplarCache, pinnedAgentType)
                     .ConfigureAwait(false);
 
                 routedAgentType = agentType;

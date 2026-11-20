@@ -64,7 +64,8 @@ namespace Jube.App.Code.AskJooby
             var streamed = new StringBuilder();
             var guarded = false;
 
-            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null, null, token)
+            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null, null, token,
+                               pinnedAgentType: request.AgentType)
                                .ConfigureAwait(false))
             {
                 switch (item.Kind)

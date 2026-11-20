@@ -120,6 +120,12 @@ namespace Jube.Test.AskJooby.Golden
 
         public bool PlanWritten { get; set; }
 
+        public string RoutingStage { get; set; } = string.Empty;
+
+        public string RoutedAgentType { get; set; } = string.Empty;
+
+        public List<string> AgentTypes { get; set; } = [];
+
         public List<string> DriftEvents { get; set; } = [];
 
         public string HealthLevel { get; set; } = string.Empty;

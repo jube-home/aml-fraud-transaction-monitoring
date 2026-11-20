@@ -229,7 +229,7 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public async Task ARunToolThatRequiresValidationRefusesAStatementThatWasNotValidatedAsync()
+        public async Task ARunToolThatRequiresValidationValidatesAnUnvalidatedStatementItselfAndRunsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -238,7 +238,20 @@ namespace Jube.Test.AskJooby
 
             var act = () => client.ExecuteAsync("SELECT \"Id\" FROM \"Case\" LIMIT 1");
 
-            (await act.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*ValidateSqlQuery*");
+            await act.Should().NotThrowAsync();
+        }
+
+        [Fact]
+        public async Task ARunToolThatRequiresValidationRefusesAnUnvalidatedStatementWithTheFindingWhenItIsNotValidAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var client = new AskJoobySqlQueryClient(
+                connectionString, dbContext, TestLog.NoOp, NewUserName(), _ => true, requireValidation: true);
+
+            var act = () => client.ExecuteAsync("SELECT \"NoSuchColumnAtAll\" FROM \"Case\"");
+
+            (await act.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*NoSuchColumnAtAll*");
         }
 
         [Fact]

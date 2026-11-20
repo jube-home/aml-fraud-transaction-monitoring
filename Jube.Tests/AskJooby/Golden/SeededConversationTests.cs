@@ -84,6 +84,12 @@ namespace Jube.Test.AskJooby.Golden
                 {
                     seed.Note.Should().Contain("Scripted", seed.SeedKey, "a scripted seed says so");
                 }
+
+                if (seed.ModeId == 1)
+                {
+                    seed.Note.Should().Contain("Live", seed.SeedKey, "a live seed says so");
+                    seed.Note.Should().NotContain("Scripted", seed.SeedKey, "a live seed is never described as scripted");
+                }
             }
         }
 

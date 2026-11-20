@@ -75,7 +75,7 @@ namespace Jube.Test.AskJooby.Health
 
         private static ScriptStep Repeated()
         {
-            return ScriptedModelClient.Sql("SELECT 1 AS \"V\" WHERE {call} = {call}");
+            return ScriptedModelClient.Sql("SELECT \"NoSuchColumnWanders\" FROM \"Case\" WHERE {call} = {call}");
         }
 
         private async Task<(byte? Level, byte? Effort, byte? PeakLevel, byte? PeakEffort, int Children, int Searches)>

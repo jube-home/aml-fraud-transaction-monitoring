@@ -25,8 +25,8 @@ namespace Jube.Service.Process.Library
         public const string ReviewRoutingKey = "review_routing";
         public const string ApprovalReviewKey = "approval-review";
         public const string PlatformHealthReviewKey = "platform-health-review";
-        public const string PlatformHealthAgentTopic = "jube.agent.platform-ops";
-        public const string PlatformHealthPrompt = "Review the health of the platform now: the engine and its backlog, the database, the cache, the logs and the containers. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
+        public const string PlatformHealthAgentTopic = "jube.agent.process-observer";
+        public const string PlatformHealthPrompt = "Review the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
         public const string PlatformHealthStartFormGuid = "7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47";
         public const string PlatformHealthStartFormName = "Platform health review request";
         public const string PlatformHealthStartFormHtml = "<p>Who should be told if the review finds a problem?</p>\n<label for=\"to\">Email address or addresses to tell</label><br>\n<input type=\"text\" name=\"to\">";
@@ -74,7 +74,7 @@ namespace Jube.Service.Process.Library
                 "case created event.",
                 TriageNewCase(), ProcessDefinitionKind.Bpmn),
             new(PlatformHealthReviewKey, "Platform health review",
-                "Asks the Platform Ops agent for the health of the platform. The agent's reply must begin with " +
+                "Asks the Process Observer agent for the health of the process engine as this tenant can see it. The agent's reply must begin with " +
                 "VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, and anything else is treated as DEGRADED. " +
                 "OK ends the process. Otherwise a task for the Administrator role to read the summary, due in " +
                 "thirty minutes; CRITICAL also emails first. Silence for thirty minutes, or the escalate outcome, " +
@@ -341,7 +341,7 @@ namespace Jube.Service.Process.Library
                 .ProcessProperty(ProcessStartForm.VariablesProperty, "to=to")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Health check requested\"/>")
                 .Node("assess", "serviceTask", 1, 1, Mapped("assess", "Assess the platform", PlatformHealthAgentTopic,
-                    "Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL.",
+                    "Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL.",
                     ("prompt", PlatformHealthPrompt)))
                 .Boundary("assessFailed", "assess", 0, Catch("assessFailed", "assess"))
                 .Node("route", "exclusiveGateway", 2, 1, Gateway("route", "Verdict?", "toReview", "Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review."))

@@ -42,9 +42,6 @@ namespace Jube.Service.DynamicSql
         private const string DatabaseRejectedMessage =
             "The database rejected the statement. This means the validator missed something; the error text is never shown, only the SQLSTATE.";
 
-        private const string NotValidatedMessage =
-            "This statement has not been validated in this conversation. Call ValidateSqlQuery with exactly this statement first, fix every finding it reports, and only then run it.";
-
         private const int MaximumReportedFindings = 5;
 
         private string ValidationScope => conversationId.HasValue ? "conversation:" + conversationId.Value : "user:" + userName;
@@ -179,7 +176,14 @@ namespace Jube.Service.DynamicSql
 
                 if (requireValidation && !SqlValidationLedger.Has(ValidationScope, sql))
                 {
-                    throw new InvalidOperationException(NotValidatedMessage);
+                    var validation = await ValidateAsync(sql, token).ConfigureAwait(false);
+
+                    if (!validation.IsValid)
+                    {
+                        throw new InvalidOperationException(validation.SqlState is null
+                            ? validation.Error
+                            : $"{validation.Error} [{validation.SqlState}]");
+                    }
                 }
 
                 var allowedTables =

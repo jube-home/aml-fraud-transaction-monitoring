@@ -17,6 +17,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.AskJooby.Routing;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -56,6 +57,8 @@ namespace Jube.Test.AskJooby.Golden
             return (tenant, await scenario.SeedUserAsync(tenant, [.. permissions]));
         }
 
+        private static readonly string runStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+
         private static void Write(GoldenResultsFile results, string mode)
         {
             var directory = Environment.GetEnvironmentVariable(OutputVariable);
@@ -67,7 +70,7 @@ namespace Jube.Test.AskJooby.Golden
 
             Directory.CreateDirectory(directory);
 
-            File.WriteAllText(Path.Combine(directory, $"golden-results-{mode}-{DateTime.UtcNow:yyyyMMddHHmmss}.json"),
+            File.WriteAllText(Path.Combine(directory, $"golden-results-{mode}-{runStamp}.json"),
                 JsonConvert.SerializeObject(results, GoldenCorpus.Settings));
         }
 
@@ -141,21 +144,56 @@ namespace Jube.Test.AskJooby.Golden
             }
 
             var client = GoldenLiveClient.BuildOrNull()!;
+            var embedder = GoldenLiveClient.BuildEmbedderOrNull();
+            var exemplarCache = new ExemplarEmbeddingCache();
             var runner = new GoldenAskRunner(fx, scenario);
             await using var db = fx.GetDbContext();
+            var ragBuild = await GoldenRagBuild.ReadAsync(db);
+            var captureDirectory = Environment.GetEnvironmentVariable(FactIfGoldenCaptureAttribute.Variable);
+            var maxTurns = int.Parse(Environment.GetEnvironmentVariable("JubeGoldenMaxLiveTurns") ?? "150");
+            var maxTokens = long.Parse(Environment.GetEnvironmentVariable("JubeGoldenMaxLiveTokens") ?? "6000000");
+            var only = (Environment.GetEnvironmentVariable("JubeGoldenAskIds") ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
 
             var results = new GoldenResultsFile
             {
-                Mode = "live", RagBuild = await GoldenRagBuild.ReadAsync(db), Model = GoldenLiveClient.Model ?? string.Empty,
+                Mode = "live", RagBuild = ragBuild, Model = GoldenLiveClient.Model ?? string.Empty,
                 RunDate = DateTime.UtcNow.ToString("O")
             };
 
-            foreach (var ask in GoldenCorpus.Load().Asks)
-            {
-                results.Runs.Add(await runner.RunAsync(ask, client, "live", tenant, user));
-            }
+            var turns = 0;
 
-            Write(results, "live");
+            foreach (var ask in GoldenCorpus.Load().Asks.Where(a => only.Count == 0 || only.Contains(a.Id)))
+            {
+                if (turns >= maxTurns || results.Runs.Sum(s => s.InputTokens + s.OutputTokens) >= maxTokens)
+                {
+                    break;
+                }
+
+                turns++;
+
+                var record = await runner.RunAsync(ask, client, "live", tenant, user, null, embedder, exemplarCache);
+
+                results.Runs.Add(record);
+
+                if (!string.IsNullOrWhiteSpace(captureDirectory) && record.ConversationId is { } conversationId)
+                {
+                    Directory.CreateDirectory(captureDirectory);
+
+                    var seed = new GoldenSeed { Key = "live." + ask.Id.ToLowerInvariant(), Title = ask.Ask, Area = ask.Area };
+
+                    var capture = await GoldenCaptureWriter.CaptureAsync(fx, conversationId, seed, "live", ragBuild,
+                        ask.Id, $"Live: {GoldenLiveClient.Model} through the configured endpoint, real tools against the demonstration data. "
+                                + $"Captured {DateTime.UtcNow:yyyy-MM-dd} with a documentation corpus that was not up to date. "
+                                + $"Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}. "
+                                + $"Peak health {record.PeakHealthLevel}, effort {record.PeakHealthEffort}.");
+
+                    await File.WriteAllTextAsync(Path.Combine(captureDirectory, seed.Key + ".json"),
+                        capture.ToString(Formatting.Indented));
+                }
+
+                Write(results, "live");
+            }
 
             results.Runs.Should().OnlyContain(r => r.Mode == "live");
         }

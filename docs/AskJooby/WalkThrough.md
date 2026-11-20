@@ -45,7 +45,7 @@ When Ask Jooby is switched off, or has no chat client, the step does not hang an
 
 The turn of the available path, with the stand-in model, used no documentation searches, no tool calls, one specialist (the answer validator), two model calls and about 2,600 tokens, and graded **On track** and **Proportionate**. Two seeded demonstration turns on the same monitor grade differently and are the ones to open to see what Heavy and Extreme look like: one with eleven tool calls and no specialists (Heavy) and one with twenty-three tool calls and nine specialists (Extreme).
 
-One thing to know about routing. The step names the Platform Ops agent in its prompt, but the turn is routed like any other, and with a stand-in and no embedding signal the router falls back to the general agent. With a live model and the embedding index the prompt is expected to route to Platform Ops; this was not observed.
+One thing to know about routing. A process agent step names its agent in its topic, and the turn is handed to that agent directly: the router is not asked and the routing record says the agent was pinned. The platform health review names the Process Observer agent, which reads the process engine's status and task backlog for the tenant. An infrastructure agent such as Platform Ops was the earlier choice, but its tools are for the landlord only, so a tenant run had almost nothing to read. The answer of a step is shown on the Next step dialog, the instance page and the runs monitor. It is never written as a case recommendation.
 
 ## Where it ends
 

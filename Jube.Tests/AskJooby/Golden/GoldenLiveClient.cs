@@ -26,6 +26,25 @@ namespace Jube.Test.AskJooby.Golden
 
         public static bool Configured => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(KeyVariable));
 
+        public static IEmbeddingGenerator<string, Embedding<float>>? BuildEmbedderOrNull()
+        {
+            var apiKey = Environment.GetEnvironmentVariable("AskJoobyEmbeddingApiKey")
+                         ?? Environment.GetEnvironmentVariable(KeyVariable);
+
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                return null;
+            }
+
+            var endpoint = Environment.GetEnvironmentVariable("AskJoobyEmbeddingApiEndpoint")
+                           ?? "https://inference.do-ai.run/v1";
+
+            var model = Environment.GetEnvironmentVariable("AskJoobyEmbeddingModel") ?? "bge-m3";
+
+            return new OpenAIClient(new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
+                .GetEmbeddingClient(model).AsIEmbeddingGenerator();
+        }
+
         public static IChatClient? BuildOrNull()
         {
             var apiKey = Environment.GetEnvironmentVariable(KeyVariable);
@@ -35,7 +54,7 @@ namespace Jube.Test.AskJooby.Golden
                 return null;
             }
 
-            var endpoint = Environment.GetEnvironmentVariable("AskJoobyApiEndpoint") ?? "https://openrouter.ai/api/v1";
+            var endpoint = Environment.GetEnvironmentVariable("AskJoobyApiEndpoint") ?? "https://inference.do-ai.run/v1";
 
             var openAiClient = new OpenAIClient(new ApiKeyCredential(apiKey),
                 new OpenAIClientOptions { Endpoint = new Uri(endpoint) });

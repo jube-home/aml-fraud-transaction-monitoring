@@ -9,59 +9,115 @@ parent: Ask Jooby
 
 ## The situation
 
-The owner's observation is that Ask Jooby nearly always reaches the right answer but spends far too much on the way: documentation searched again and again, tools called after there was enough to answer, and specialists sent out for a question that needed none. This page says what has been measured so far, what has not, and which settings to change and why. Read it as a method with a first set of provisional numbers, not as final advice.
+The owner's observation is that Ask Jooby nearly always reaches an answer that reads right but spends far too much on the way: documentation searched again and again, tools called after there was enough to answer, and specialists, or a domain's own SQL, used for a question that needed one lookup. This page says what a live model actually did on the [golden asks](GoldenAsks.md), what was changed because of it, which settings to move, and what is still open. The numbers are real, from one model and one day, and they are not final advice: the documentation corpus was stale, the model is non deterministic, and the pass was cut short (see the next section).
 
-## What has and has not been measured
+## What was run, and what was not
 
-**No live model was configured when this was written**, so the golden asks have not been run live and nothing below is a measurement of a language model. The only runs are the scripted ones: real turns on the real turn path with scripted replies. They measure the structure of a turn (how many hand-overs a question needs, what the tools cost, what the health grade counts), which does not depend on the model, and nothing else. Every figure about how much a live model wastes is still to be collected, and the way to collect it is ready: set `AskJoobyApiKey`, `AskJoobyApiEndpoint` and `AskJoobyModel`, run the golden asks live (see [Golden asks](GoldenAsks.md)), then run `Jube.Migrations/SeedTools/summarise_golden_results.py` on the results and `Jube.Migrations/SeedTools/tuning_report.sql` on the database. Gap G-11 in [Capabilities](Capabilities.md) tracks it.
+A live pass was made on 2026-11-20 against the chat model `deepseek-v4.1-flash` through the default DigitalOcean endpoint, with the `bge-m3` embedding model for routing and retrieval, as the Administrator of the demonstration tenant on a clone of the demonstration database. Every tool was the real tool and read real demonstration data. The process engine was not running, so the process tools read a recording stand in for the engine (always healthy, nothing waiting): their routing and effort are real, the engine facts in their answers are not.
 
-The documentation corpus used for retrieval was not up to date either, and the build is recorded with each run, so a live run made before the corpus is rebuilt will understate how well documentation searches pay.
+| Pass | Turns | What it was | Status |
+|------|-------|-------------|--------|
+| Baseline | 51 | Every golden ask except the two process step asks, before any change below. | Complete. |
+| After the changes | 28 | The asks that were Heavy, Extreme or misrouted, plus the two process step asks, with the changes below. | Complete. |
+| Final full pass | 53 | All asks with every change. | **Cut short.** After about three turns the endpoint answered every call with `HTTP 429 rate_limit_exceeded: tokens_per_day`. The 50 turns that failed are not data and are not used anywhere; three turns before the limit are. |
 
-## Observed so far
+In all 132 turns were attempted and 82 returned a real answer. The model calls of those 82 used about 33.7 million input tokens and 0.3 million output tokens. The platform's own cost rows were zero for the later turns, so the cost was estimated from the rate the platform recorded on one early turn ($0.15 per million input tokens, $0.60 per million output): about **$5.2**. That is an estimate, not an invoice. The turns are marked **live** in the results and in the seeds and are kept apart from the scripted ones.
 
-The fourteen scripted golden asks that run in CI, on corpus build `rag-117683:43c9b917d739`:
+The documentation corpus was stale (`rag-117683:43c9b917d739`), so any figure about documentation searches may be inflated by the model not finding what it needs and searching again. The pass should be repeated after the corpus is rebuilt.
 
-| Measure | min | median | p90 | max |
-|---------|-----|--------|-----|-----|
-| tool calls | 1 | 2 | 3 | 6 |
-| documentation searches | 0 | 0 | 1 | 1 |
-| delegations | 0 | 0 | 0 | 3 |
-| model calls | 3 | 4 | 5 | 11 |
+## What the live baseline shows
 
-Stop reason: all fourteen Completed. Health level: thirteen On track, one Watching. Effort: thirteen Proportionate and one Heavy. A plan was written in every one. No drift, steer, wrap up or replan event fired, which is expected of a script that never wanders. The scripted asks use between one and three tool calls for a lookup, which is the floor a live run is measured against: validating a SQL statement and running it are two calls by design.
+51 turns, before any change:
 
-### Heavy and Extreme turns, flagged
+| Measure | min | median | p90 | p95 | max |
+|---------|-----|--------|-----|-----|-----|
+| tool calls | 0 | 6 | 48 | 87 | 112 |
+| documentation searches | 0 | 0 | 3 | 15 | 38 |
+| delegations | 0 | 0 | 1 | 3 | 6 |
+| model calls | 1 | 5 | 28 | 53 | 64 |
+| input tokens | 16 thousand | 130 thousand | 1.55 million | 1.72 million | 2.49 million |
 
-| Turn | Where | Signals | Why it matters |
-|------|-------|---------|----------------|
-| `GA-006` explain a held decision (scripted) | golden asks, seed `cases.explain-held-decision.r1` | Watching, Heavy. Six tool calls, three delegations to answer with one read. The grade counts two specialists more than the plan has steps for. | A question about a process cannot be answered without three hand-overs, root to workflow desk to definition supervisor to the process specialist, because the hierarchy puts supervisors between a domain and its leaves. The cost is structural, not the model wandering, and the grade as set punishes it. |
-| `ASKHEAVY` demonstration turn | seeded on the runs monitor | Heavy. Eleven tool calls, seven of them documentation searches, no specialist. | The shape the owner describes: seven searches of the same topic where one or two would do. |
-| `ASKEXTREME` demonstration turn | seeded on the runs monitor | Extreme, Watching. Twenty three tool calls, fourteen of them documentation searches and nine of them specialists sent out. | The extreme case: every measure over its threshold at once. |
+Stop reasons: 50 Completed and one ToolCap. Health level: 39 On track, 6 Watching, 6 Off track. Effort: 43 Proportionate, 2 Heavy, 6 Extreme. A plan was written in 20 turns, and in 7 of the 8 Heavy or Extreme turns. Drift events fired but nothing was steered or enforced: 9 drift detected and 4 soft steers across the 51 turns.
 
-The last two are demonstration rows written by a migration, not observed turns, and are listed as the examples to open.
+Only 5 of the 51 turns met their golden expectations. That is mostly because the model rarely uses the dedicated tools the golden asks expect, not because the answers were wrong: the answers were not graded for correctness here, and a spot check found them plausible and often honest about what could not be done.
+
+### Where the effort went
+
+The turns that were Heavy or Extreme, and what the grade could not see:
+
+| Turn | Graded | What happened |
+|------|--------|---------------|
+| `GA-004` add a note to a case | Extreme | 28 tool calls and 2.5 million input tokens, the single most expensive turn. Routed by the model to the case analyst domain, which wrote SQL itself, validating and running it in pairs, instead of using the case notes specialist's one tool. |
+| `GA-001` find a case by key | Extreme | 16 tool calls, 15 model calls. The same shape: SQL in the domain, not the one lookup tool. |
+| `GA-003` walk through a case's evidence | Extreme | 17 tool calls, again SQL in the domain. On the repeat it made **112** tool calls and hit the tool cap, on the same ask: the variation from run to run is as large as the effect of any single setting. |
+| `GA-012`, `GA-026`, `GA-014`, `GA-031`, `GA-038` | Heavy or Extreme | SQL loops in a domain (`GA-012`, `GA-026`, `GA-031` with 87 calls), 15 documentation searches (`GA-014`). |
+| `GA-052` how do I set up a four eyes approval | graded **Proportionate** | 48 tool calls, 38 documentation searches and 1.7 million input tokens. It looks like the worst turn of all and the grade did not see it. |
+| `GA-047`, `GA-048`, `GA-015`, `GA-040`, `GA-022`, `GA-028`, `GA-041`, `GA-006`, `GA-013` | graded **Proportionate** | 20 to 112 tool calls each. |
+
+**The effort grade is blind to nearly half of the turns.** A turn that calls any graph workflow tool (`FindGraphWorkflow` and the like) is exempted from drift and from the effort grade, because workflows and training runs legitimately take many steps. In the baseline 22 of 51 turns did that. Those 22 turns made 619 of the 867 tool calls and spent 73 percent of the input tokens, and only one of them was graded Heavy or worse. The deterministic measure the owner wanted shows on the chat and the runs monitor as "Proportionate" for the turns that cost the most. This is the first item on the backlog below; it was not changed here because a test pins the exemption as designed and it is a decision about what the grade is for.
+
+### Why the turns are heavy
+
+In the order of what they cost:
+
+1. **A domain does the leaf's work in SQL.** The router sent a question to a domain specialist, such as the case analyst, which holds no operations of its own and is meant to hand over to a leaf that holds the one right tool. In 16 baseline turns routed to the case analyst, and in many routed elsewhere, the model did not hand over: it listed tables, validated and ran SQL again and again, then previewed the rows. Delegation was rare (23 hand-overs in 51 turns). Reaching a leaf from the root costs up to three hand-overs, and the model avoids them.
+2. **Every model call carries 16 to 36 thousand tokens of fixed prompt and tool schema.** A turn with one model call and no tools still reads 16 to 24 thousand input tokens. The average over the baseline was 36 thousand input tokens per model call. Each avoided call saves that much. No cached input tokens were reported, so prompt caching did not help on this endpoint.
+3. **SQL was two calls.** Validating then running a statement is two tool calls and two model calls. 139 of the 867 baseline tool calls (16 percent) were `ValidateSqlQuery`.
+4. **Documentation searches loop when the answer is not found.** 119 searches in 51 turns, but most were in four turns (38, 20, 15 and 11). The model rephrases the query and searches again, up to the hard cap of 64 per turn. A stale corpus makes this worse.
+5. **The router is a model call.** 37 of 51 turns were routed by asking the model, 10 fell to the general agent by default and only 3 matched by similarity. Several were misrouted: process questions went to the case analyst (`GA-019`, `GA-020`) or the generalist (`GA-021`).
+
+## What was changed, and what it did
+
+Each change was made because of the live data above and then measured on the same asks.
+
+| Change | Why | Measured effect |
+|--------|-----|-----------------|
+| **A process agent step is pinned to its agent.** `SendMessageAsync` takes a pinned agent type and the routing record says `Pinned` (stage 8). The process agent step passes the agent in its topic. A pin the person may not use, or an internal agent, is ignored. | Decision (2): the agent named by a step must not be inferred. Gap G-10. | The two live process step asks (`GA-024`, `GA-025`) were routed by `Pinned` to the process observer, took two tool calls and 36 thousand input tokens each and passed. |
+| **The platform health review step names the Process Observer, with a tenant safe prompt.** The review now asks only about the process engine: whether it answers, the task backlog and oldest wait, the event queue and dead letters, and step outcomes. | Gap G-13. Platform Ops does not answer about the process engine and its infrastructure tools are landlord only, so a tenant run had almost nothing to read. Database, cache, log and container health are not part of the review. | Live, the step read `ProcessEngineStatusGet` and `ProcessBacklogGet` and began with `VERDICT: OK` as required. The engine facts came from the recording stand in. |
+| **Direct routing rules** send an unmistakable ask straight to the leaf that holds its tools: process engine, process catalogue and instances, the health review, my next step, decision requests, case notes, a case by key, a case checklist, case journal evidence, locks, the case network, queue balance, the activation watcher and dashboards. | The router was a model call and the domain did not hand over. | The ten asks that matched (`GA-001`, `004`, `006`, `012`, `018` to `023`) fell from **5.47 million to 0.98 million input tokens in total, 82 percent less**. `GA-004` went from 28 tool calls and 2.49 million tokens to 2 calls and 46 thousand. `GA-001` Extreme became Proportionate with 5 calls. `GA-012` Heavy became 1 call. |
+| **`RunSqlQuery` validates a statement itself** instead of refusing one that was not validated, and its instructions and the instructions of every agent say to go straight to it. `ValidateSqlQuery` stays, as an option. R scripts still validate first. | Decision (2), the cost of two calls. The same checks run before the statement is allowed, so the safety rule is unchanged: nothing runs unvalidated. | `ValidateSqlQuery` calls fell from 139 in the baseline to 4 in the 28 turn pass while `RunSqlQuery` was still used 142 times. |
+| **The golden harness binds the process tools** by registering a recording engine. | The four process tools could not be bound in the harness. | See "The process tools" below. |
+
+Together on the 26 asks run in both passes the input tokens fell from 15.7 to 10.1 million (35 percent less) and model calls from 404 to 341. That total is held up by run to run noise: `GA-003` alone went from 550 thousand to 2.3 million tokens between the passes, and `GA-047` from 1.7 to 2.5 million. The direct routed asks are the reliable result, because they take the model out of the decision.
+
+The changes did not touch the asks routed by the model to a domain (models, rules, sanctions, visualisation, administration, observability), which are still the heaviest.
+
+## The process tools in the harness
+
+`ProcessDefinitionList`, `ProcessInstanceList`, `ProcessEngineStatusGet` and `ProcessBacklogGet` could not be bound in the harness because of a **harness gap, not a binding gap**. The service layer builds a tool only when the process engine is registered (`ProcessServiceRegistry`), and the app registers it at boot when the process feature is on. The test harness never did, so the tools were skipped as designed; an existing test pins that rule. With a recording engine registered the harness binds them: live turns called `ProcessDefinitionList`, `ProcessInstanceList`, `ProcessBindingList`, `ProcessEngineStatusGet` and `ProcessBacklogGet` without trouble.
 
 ## Settings, with evidence
 
-Nothing here has been changed in the code or the catalogue. Each recommendation names the evidence and whether it is measured or derived, so it can be overturned by live data.
+Nothing below has been changed in the code or the catalogue; each row says whether it rests on the live data.
 
 | Setting | Default | Recommended | Evidence | Status |
 |---------|---------|-------------|----------|--------|
-| `AskJoobyEffortHeavySpawnsOverPlan` | 2 | **3** | A one-step question that has to pass through three hand-overs (`GA-006`) is graded Heavy at 2 and Proportionate at 3, while a turn that sends two more specialists than it planned for, the wandering case, stays Proportionate until a fourth. | Measured on a scripted turn, and structural, so it holds whatever the model. Change it first. |
-| `AskJoobyEffortHeavyRagSearches` | 6 | **4**, then lower | The golden budget for a how-do-I answer is two searches and the scripted median is zero. Four is twice the budget. The demonstration Heavy turn makes seven. | Derived from budgets. Confirm on live runs of the six documentation asks. |
-| `AskJoobyEffortHeavyToolCalls` | 15 | **10** | Golden budgets are four to seven tool calls and the scripted maximum is six, including validation. Ten is above any ask that is meant to be a lookup. | Derived from budgets. Confirm live. |
-| `AskJoobyEffortHeavyDelegations` | 4 | keep 4 | The deepest scripted chain is three. | Measured on one chain, so low confidence. |
-| `AskJoobyEffortHeavyCallsAfterEvidence` | 6 | keep, then lower to 3 | The complaint is calls after the answer was already there, and this is the measure that names it, but a scripted turn never makes one. | No data. Collect live first. |
-| `AskJoobyEffortExtremeMultiplier` | 2.0 | keep | Nothing contradicts it. | No data. |
-| `AskJoobyDriftMode` | Observe | keep Observe | Steer and Enforce are to be turned on only with labelled data and no live asks are labelled. | Held back on purpose. |
-| `AskJoobyHealthWatchPercent`, `AskJoobyHealthOffTrackPercent` | 60, 90 | keep | Every scripted turn stayed far below both. | No data. |
-| Relevance floor, on-task yes rate, plan mode, anchor frequency, delegation caps, compaction window | as shipped | keep | A scripted model never gives an irrelevant passage, an off-ask answer or a long conversation, so none of these is exercised. | No data. Read them from the report below after a live run. |
+| `AskJoobyMaxSearchesPerTurn` | 64 | **16** | In 51 turns only four made more than 6 documentation searches, and they made 38, 20, 15 and 11, all looping. Nothing useful happens after about 12. | Measured, on a stale corpus. Lower it first. |
+| `AskJoobyEffortHeavyRagSearches` | 6 | **4** | p90 of searches is 3. Four sits just above it and is twice the budget of a how-do-I answer. | Measured. |
+| `AskJoobyEffortHeavyToolCalls` | 15 | **10** | Of the ten asks that direct routing took to a leaf, eight used 0 to 7 tool calls (median 3) and two used 12 and 33. In the baseline 17 of 51 turns made 15 or more tool calls and 19 made 10 or more. Ten is the first value above the lookups that went right. | Measured on a small set. |
+| `AskJoobyEffortHeavySpawnsOverPlan` | 2 | **keep 2** | The earlier recommendation of 3 rested on the three hand-over chain for process questions. Direct routing removes that chain, and live delegations were rare (3 or more in 3 of 51 turns), so there is no longer a reason to loosen it. | The earlier advice is withdrawn. |
+| `AskJoobyEffortHeavyDelegations` | 4 | keep | Maximum seen 6, at or above 4 in one turn. | Low confidence. |
+| `AskJoobyEffortHeavyCallsAfterEvidence` | 6 | keep | Not distinguishable from the other measures in the live turns. | No usable data. |
+| `AskJoobyEffortExtremeMultiplier` | 2.0 | keep | Six Extreme turns had 16 to 87 tool calls, well past twice any threshold. | Measured. |
+| `AskJoobyDriftMode` | Observe | **keep Observe** | There were 9 drift detected events and 4 soft steers across 51 turns, none acted on. Steer and Enforce need labelled turns, and a person has not yet labelled any live turn. | Held back on purpose. |
+| `AskJoobyHealthWatchPercent`, `AskJoobyHealthOffTrackPercent` | 60, 90 | keep | Six turns were Off track: five were also graded Extreme and one (`GA-047`, 112 tool calls) was exempt from the effort grade. | Measured. |
+| Relevance floor, on-task rate, anchor frequency, compaction window | as shipped | keep | Not exercised: turns were single and the corpus was stale. | No data. |
+| Plan mode | as shipped | keep | A plan was written in 7 of 8 Heavy or Extreme turns and in 13 of 43 Proportionate ones, so planning does not by itself prevent waste. | Measured. |
 
-## The turn the owner describes
+## Backlog, ranked
 
-If live runs bear out the owner's observation, expect the effort grade to say it in this order: documentation searches first, calls after evidence second, specialists over plan third. The settings above are ordered the same way. Until then the one change that is justified without a live model is the first row, because it removes a false Heavy that the structure of the hierarchy causes.
+The things that are not a cheap deterministic fix, in the order that would help most.
+
+1. **Make the effort grade see workflow turns.** Grade documentation searches, tool calls and repeated calls on every turn, with workflow and training turns held to a higher threshold instead of being exempt. 73 percent of tokens are now ungraded. Needs an owner decision and a change to the tests that pin the exemption.
+2. **Make a domain hand over, or stop holding SQL.** The domains write their own SQL instead of delegating. Either remove the general SQL tools from a domain that has leaves with dedicated tools, or make the delegate tool the first reach in the instruction, and measure on the asks routed to the models, rules, sanctions, visualisation and administration domains, which have no direct rule yet.
+3. **Extend direct routing to the remaining areas** (`GA-013` to `GA-017`, `GA-026` to `GA-032`, `GA-040` to `GA-042`), by wording rules for the unmistakable asks and by similarity to the leaf's example questions for the rest.
+4. **Shrink the fixed prompt.** 16 to 36 thousand tokens a call is the largest cost per call. Look at which tool schemas every agent carries and whether prompt caching can be made to work on the endpoint (no cached tokens were reported).
+5. **Cap documentation searches per agent, not only per turn.** After the corpus is rebuilt, check whether the loops go away.
+6. **Investigate the cost rows.** `AskJoobyTurnCost` held zero tokens and cost for the later live turns while the model calls held the real counts.
+7. **Repeat the full live pass** after the corpus rebuild as one uninterrupted run, capture the good turns again as a new revision, and re-read this page.
 
 ## Re-running it
 
-`Jube.Migrations/SeedTools/tuning_report.sql` reads the root turns of the last thirty days and prints, for tool calls, documentation searches, delegations and tokens in, the minimum, median, 90th percentile and maximum; the peak effort and level counts; the stop reasons; the counts of anchors, steers, drift events, wrap ups, replans and flags; the on-task verdicts; and the settings stamps in force. It excludes the seeded conversations so that they do not skew a real tenant's numbers. For the golden asks themselves use `Jube.Migrations/SeedTools/summarise_golden_results.py` on the results files.
+`Jube.Migrations/SeedTools/tuning_report.sql` reads the root turns of the last thirty days and prints, for tool calls, documentation searches, delegations and tokens in, the minimum, median, 90th percentile and maximum; the peak effort and level counts; the stop reasons; the counts of anchors, steers, drift events, wrap ups, replans and flags; the on-task verdicts; and the settings stamps in force. It excludes the seeded conversations so that they do not skew a real tenant's numbers. For the golden asks themselves use `Jube.Migrations/SeedTools/summarise_golden_results.py` on the results files. See [Golden asks](GoldenAsks.md) for how to run them live and cap the spend.
 
 The method for each threshold is the one on [Turn health](TurnHealth.html) and [Staying on trail](StayingOnTrail.html): take the turns that were right, read the 95th percentile of the measure, set the heavy threshold just above it, and change one setting at a time.

@@ -373,6 +373,7 @@ namespace Jube.AskJooby.Agents
                 AgentRoutingStage.Embedding => "closest by meaning, against the routing exemplars",
                 AgentRoutingStage.Model => "a model, asked to choose between the candidates",
                 AgentRoutingStage.Default => "nothing matched, so the generalist kept it",
+                AgentRoutingStage.Pinned => "the caller named this agent, so no routing was done",
                 AgentRoutingStage.NoCandidates => "no specialist was available to the caller's permissions",
                 _ => stage.ToString()
             };

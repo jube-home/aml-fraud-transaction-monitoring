@@ -17,7 +17,8 @@ The stages are tried in this order, and the first that decides wins. The stage t
 
 | Order | Stage | Decides when |
 |---|---|---|
-| 1 | Pattern | A wording rule matches the message outright. None are configured for the domain specialists. |
+| 0 | Pinned | The caller named the agent, as a process agent step does with the agent in its topic. The agent is used if the person may use it, the routing model is not asked and the stage is recorded as Pinned. A name the person may not use is ignored and the message is routed as usual. |
+| 1 | Pattern | A wording rule matches the message outright. Direct rules send an unmistakable ask straight to the one specialist that holds its tools, such as a question about the process engine to the process observer, a note to the case notes specialist, or a case checklist to the checklist specialist, with no hand-over through a domain. The wording rules are in `Jube.AskJooby/Routing/Models/RoutingDirectRules.cs` and each is tested against golden ask wordings. The research rule follows them. |
 | 2 | Continuation | A workflow directed by a graph is half done in this conversation, so the agent carrying it keeps the turn. |
 | 3 | Follow up | The message reads as a follow up to the previous turn and nothing clearly points elsewhere. Described below. |
 | 4 | Similarity | The message is close enough in meaning, at a score of 0.80 or above, to the example questions of one specialist. |

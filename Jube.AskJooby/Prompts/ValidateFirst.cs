@@ -17,10 +17,12 @@ namespace Jube.AskJooby.Prompts
     {
         public const string Instructions =
             "Every artefact you write that has a validator -- SQL, an R script, a rule expression -- is checked " +
-            "before it is run, and that check is the most reliable source of truth you have. VALIDATE FIRST, " +
-            "ALWAYS: call ValidateSqlQuery on a SELECT, or ValidateRScript on an R script, before you run it, and " +
+            "before it is run, and that check is the most reliable source of truth you have. A SQL SELECT is " +
+            "validated by RunSqlQuery itself, with the same findings as ValidateSqlQuery, so go straight to " +
+            "RunSqlQuery and call ValidateSqlQuery only when you want findings without running anything. VALIDATE " +
+            "FIRST, ALWAYS for an R script: call ValidateRScript before you run it, and " +
             "loop -- fix what the validator names, validate again, and only when it comes back clean run the " +
-            "statement. A run tool refuses a statement that was not validated in this conversation, so skipping " +
+            "script. A run tool refuses an R script that was not validated in this conversation, so skipping " +
             "the validator only costs a round trip. FINDINGS ARE AUTHORITATIVE. A finding names a code, a " +
             "message, the line and column it occurred at, and where there is one a \"did you mean\" taken from " +
             "the names you are permitted to use. Fix exactly what it names: do not guess at other names, do not " +

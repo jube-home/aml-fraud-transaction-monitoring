@@ -164,6 +164,26 @@ Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJo
 | `RouteAsyncFallsBackToGeneralWhenNothingMatchesAsync`                             | Fact | Route async falls back to general when nothing matches.                                    |
 | `RouteAsyncUsesTheLlmFallbackWhenNoEmbedderIsConfiguredAndRegexDoesNotMatchAsync` | Fact | Route async uses the llm fallback when no embedder is configured and regex does not match. |
 
+### AgentRouterPinnedTests
+
+`Jube.Test.AskJooby.AgentRouterPinnedTests` — 3 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `APinnedAgentIsReturnedWithoutAskingTheModelAndRecordedAsPinnedAsync` | Fact | A task with a pinned agent type that the caller may use goes to that agent, the routing model is never called even though the wording would match another rule, and the ledger records the stage as Pinned. |
+| `APinnedAgentTheCallerCannotUseIsIgnoredAndTheTaskIsRoutedNormallyAsync` | Fact | A pin naming an agent the caller's permissions exclude is ignored rather than honoured, so a process step cannot give a person an agent they could not ask for. |
+| `AnInternalAgentCannotBePinnedAsync` | Fact | The internal fact checker is refused as a pin and the task is routed normally. |
+
+### RoutingDirectRulesTests
+
+`Jube.Test.AskJooby.RoutingDirectRulesTests` — 3 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryDirectRuleNamesAnAgentThatExistsAndIsNotInternal` | Fact | Each deterministic leaf route names an agent that exists in the catalogue and is not internal, so a renamed agent breaks the build rather than the routing. |
+| `AnUnmistakableAskIsRoutedStraightToTheLeafThatHoldsItsTools` | Theory | Golden ask wordings about the process engine, process instances, the health review, my next step, decision requests, case notes, finding a case by key and a case checklist match the leaf that holds the tool, with no routing model call. |
+| `AnAskThatOnlyMentionsAnOrdinaryWordIsLeftToTheRouter` | Theory | Asks that use process, engine, checklist or database in another sense, or are about something else, match no direct rule and keep the existing routing. |
+
 ### AgentStreamNarratorTests
 
 `Jube.Test.AskJooby.AgentStreamNarratorTests` — 47 tests. Category: AskJooby.
@@ -631,7 +651,7 @@ Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJo
 
 ### AskJoobySqlQueryClientTests
 
-`Jube.Test.AskJooby.AskJoobySqlQueryClientTests` — 19 tests. Category: AskJooby. Collection: Database.
+`Jube.Test.AskJooby.AskJoobySqlQueryClientTests` — 20 tests. Category: AskJooby. Collection: Database.
 
 | Test                                                                           | Kind | Verifies                                                                            |
 |--------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
@@ -643,7 +663,8 @@ Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJo
 | `AStatementOnlyThePlannerCanRejectIsAnsweredWithTheSqlStateAloneAsync`         | Fact | Astatement only the planner can reject is answered with the sql state alone.        |
 | `ValidateOffersADidYouMeanDrawnFromThePermittedColumnsAsync`                   | Fact | Validate offers adid you mean drawn from the permitted columns.                     |
 | `ExecuteRefusesAMissingColumnWithTheCheckersMessageNotADatabaseExceptionAsync` | Fact | Execute refuses amissing column with the checkers message not adatabase exception.  |
-| `ARunToolThatRequiresValidationRefusesAStatementThatWasNotValidatedAsync`      | Fact | Arun tool that requires validation refuses astatement that was not validated.       |
+| `ARunToolThatRequiresValidationValidatesAnUnvalidatedStatementItselfAndRunsItAsync` | Fact | A SELECT that nobody validated is validated by the run itself, passes, and runs, so the model does not spend a call on ValidateSqlQuery first. |
+| `ARunToolThatRequiresValidationRefusesAnUnvalidatedStatementWithTheFindingWhenItIsNotValidAsync` | Fact | An unvalidated SELECT naming a column that does not exist is refused with the validator's finding, not run and not answered with database text. |
 | `ARunToolThatRequiresValidationRunsAStatementOnceItWasValidatedAsync`          | Fact | Arun tool that requires validation runs astatement once it was validated.           |
 | `AFailedValidationDoesNotUnlockTheRunToolAsync`                                | Fact | Afailed validation does not unlock the run tool.                                    |
 | `ValidateAcceptsAStatementThePlannerCanResolveAsync`                           | Fact | Validate accepts astatement the planner can resolve.                                |
@@ -1948,8 +1969,8 @@ Category: Unit.
 |-----------------------------------------------------------|--------|-------------------------------------------------------------------|
 | `EveryAgentsInstructionsCarryTheValidateFirstDirection`   | Fact   | Every agents instructions carry the validate first direction.     |
 | `TheDirectionStatesEachRuleItExistsToTeach`               | Theory | The direction states each rule it exists to teach.                |
-| `TheSqlValidateToolDescriptionSaysToCallItBeforeRunning`  | Fact   | The sql validate tool description says to call it before running. |
-| `TheSqlRunToolDescriptionSaysToValidateFirst`             | Fact   | The sql run tool description says to validate first.              |
+| `TheSqlValidateToolDescriptionSaysRunningValidatesToo`  | Fact   | The ValidateSqlQuery description says it is optional before RunSqlQuery because running validates too, and still says findings are authoritative and carry only a SQLSTATE. |
+| `TheSqlRunToolDescriptionSaysValidationIsAutomatic`             | Fact   | The RunSqlQuery description says validation is automatic and names ValidateSqlQuery as the optional check. |
 | `TheRValidateAndRunToolDescriptionsCarryTheSameDirection` | Fact   | The rvalidate and run tool descriptions carry the same direction. |
 | `NoPromptOrToolDescriptionPromisesDatabaseErrorText`      | Fact   | No prompt or tool description promises database error text.       |
 

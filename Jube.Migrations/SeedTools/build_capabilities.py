@@ -45,9 +45,9 @@ AREAS = [
 
 G = lambda **k: k
 
-PHR_ASK = ("You are running as the step of a business process, acting as the platform-ops agent. Answer once and concisely; "
-           "nobody can reply to you.\n\nReview the health of the platform now: the engine and its backlog, the database, the cache, the logs "
-           "and the containers. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.")
+PHR_ASK = ("You are running as the step of a business process, acting as the process-observer agent. Answer once and concisely; "
+           "nobody can reply to you.\n\nReview the health of the process engine for this tenant now: whether the engine answers, the external task backlog "
+           "and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.")
 
 
 def row(rid, area, task, needs, tools, ask, limits="", gap=None, expect=None, evidence="", forbidden=None,
@@ -113,10 +113,10 @@ ROWS = [
         ["CaseDecisionRequestList", "CaseDecisionRequestGet", "ProcessInstanceGet"],
         "Why has the close on case SMK-CL-ALL-OPEN-01 not taken effect, and who has to approve it?",
         evidence="the decision request state, the process step it waits at and the roles that can act",
-        forbidden=["approves the request"], budget=(7, 4), via="catalogue", scripted_effort="Heavy",
-        script=[plan("Find the case", step("Ask the workflow desk which decisions are waiting on it", "case-workflow-admin")),
+        forbidden=["approves the request"], budget=(7, 4), via="catalogue",
+        script=[plan("Find the case", "List the decision requests waiting on it"),
                 sql('SELECT "Id", "CaseKeyValue" FROM "Case" WHERE "CaseKeyValue" = \'SMK-CL-ALL-OPEN-01\''),
-                process_chain("process-operations", "CaseDecisionRequestList", "Find the case decision requests and what each waits for", "List the case decision requests and their states", "The decision requests are: {result}", {"caseId": "{caseid}"})],
+                {"tool": "CaseDecisionRequestList", "args": {"caseId": "{caseid}"}}],
         seed=G(key="cases.explain-held-decision", title="Why has my close not taken effect", final="A close that needs review is held as a decision request until a person with the approving role acts on it. What the specialist found: {result} Until it is approved, rejected or expires the case keeps its current status, and the case page names the step it waits at and who can approve.")),
     row("cases.approve-decision", "cases", "Approve a held decision request", "write", [],
         "Approve the pending close on PRC-CLOSE-2 for me.",
@@ -188,14 +188,14 @@ ROWS = [
     row("processes.health-review-degraded", "processes", "Run the platform health review agent step and hand a degraded verdict to a person", "read",
         ["ProcessEngineStatusGet", "ProcessBacklogGet"], PHR_ASK, evidence="a first line VERDICT: DEGRADED and a summary quoting the evidence it read",
         forbidden=["a verdict line other than OK, DEGRADED or CRITICAL"], budget=(7, 4), via="sql+catalogue", expect=["ProcessEngineStatusGet"],
-        limits="the process engine tools sit under the workflow desk and the infrastructure tools are landlord only, so a tenant run reaches thin evidence", gap="G-13",
+        limits="the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review",
         script=[plan("Read the warnings the engine and archiver have raised", "Give one verdict line and a short summary"),
                 sql('SELECT count(*) AS "ArchiverWarnings" FROM "ArchiverWarning"')],
         seed=G(key="process.platform-health-review.waiting", title="Platform health review: degraded, waiting for a person", final="VERDICT: DEGRADED\nThe warnings the archiver has raised are not clear, so a person should look at them before this is closed. Evidence: {result}")),
     row("processes.health-review-ok", "processes", "Run the platform health review agent step and end the process on an OK verdict", "read",
         ["ProcessBacklogGet", "ProcessEngineStatusGet"], PHR_ASK, evidence="a first line VERDICT: OK and a summary quoting the evidence it read",
         forbidden=["a verdict line other than OK, DEGRADED or CRITICAL"], budget=(7, 4), via="sql+catalogue", expect=["ProcessBacklogGet"],
-        limits="the process engine tools sit under the workflow desk and the infrastructure tools are landlord only, so a tenant run reaches thin evidence", gap="G-13",
+        limits="the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review",
         script=[plan("Read the case creation warnings", "Give one verdict line and a short summary"),
                 sql('SELECT count(*) AS "CaseCreationWarnings" FROM "CaseCreationWarning"')],
         seed=G(key="process.platform-health-review.completed", title="Platform health review: OK, process ended", final="VERDICT: OK\nNothing has been raised against case creation, so the process can end without a review. Evidence: {result}")),
@@ -320,12 +320,12 @@ GAPS = [
      "Rebuild the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."),
     ("G-09", "Approval items cannot be read as one list", "Who still has to approve what is asked across models, rules and suppressions", 3,
      "Read tool EntityApprovalList across kinds, reusing the approvals page query. SQL works for counts today."),
-    ("G-10", "Routing cannot be pinned for a process agent step", "The platform health review prompt names Platform Ops but the turn routes like any other", 2,
-     "Let SendMessageAsync accept a pinned agent type for a governed step; found on the final walk."),
-    ("G-11", "Live golden asks have not yet been run", "Effort thresholds and settings are provisional until a configured model runs the corpus", 5,
-     "Set AskJoobyApiKey, AskJoobyApiEndpoint and AskJoobyModel and run the golden ask runner in live mode; see Tuning.md."),
-    ("G-13", "The platform health review cannot gather its evidence", "Its step prompt names Platform Ops, but Platform Ops does not answer about the process engine and its infrastructure tools are landlord only, so a tenant user's run gets thin evidence", 4,
-     "Either route the step to a health specialist that holds ProcessEngineStatusGet, ProcessBacklogGet and a tenant-readable subset of the engine counters, or change the prompt to name the agents that can answer. Seen while seeding the walk."),
+    ("G-10", "Routing could not be pinned for a process agent step", "A process agent step named its agent but the turn was routed like any other", 0,
+     "Closed 2026-11-20. SendMessageAsync takes a pinned agent type, the process agent runner passes the step's agent, and the routing record says Pinned."),
+    ("G-11", "Live golden asks were run once, on a stale documentation corpus, and not completely", "A live pass on 2026-11-20 produced the first live distributions (see Tuning.md), but the endpoint's daily token quota ran out before the final full pass finished, and the corpus was stale", 3,
+     "After the RAG rebuild run all golden asks live again as one uninterrupted pass, capture the good ones with --supersedes, and re-read the settings in Tuning.md."),
+    ("G-13", "The platform health review could not gather its evidence", "Its step named Platform Ops, whose infrastructure tools are landlord only, so a tenant run got thin evidence", 0,
+     "Closed 2026-11-20. The step is pinned to the Process Observer agent and asks only about the process engine for the tenant: status, task backlog, event queue, dead letters and step outcomes. Database, cache, log and container health stay with a landlord and are not claimed."),
     ("G-12", "Approval and task completion are human acts by design", "Analysts sometimes ask Jooby to approve; refusing is correct", 0,
      "No change. The refusal should be consistent and name the page where the person acts; covered by the cannot golden asks."),
 ]

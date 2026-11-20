@@ -15,10 +15,16 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Jube.AskJooby.Health.Models;
+using Jube.AskJooby.Observability.Models;
 using Jube.Data.Repository.Models;
+using Jube.AskJooby.Routing;
+using Jube.Process;
+using Jube.Process.Guard;
 using Jube.Test.AskJooby.Scenario;
+using Jube.Test.Process;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -30,18 +36,29 @@ namespace Jube.Test.AskJooby.Golden
     {
         private const string DelegationTool = "SpawnAgent";
         private const string RagTool = "SearchRag";
+        private static readonly Regex ProcessStepPrefix = new(@"^You are running as the step of a business process, acting as the ([a-z0-9.\-]+) agent\.",
+            RegexOptions.Compiled);
+
         private const string PlanTool = "WritePlan";
 
         public async Task<GoldenRunRecord> RunAsync(GoldenAsk ask, IChatClient client, string mode, int tenantId,
-            string userName, IReadOnlyDictionary<string, string>? environment = null)
+            string userName, IReadOnlyDictionary<string, string>? environment = null,
+            IEmbeddingGenerator<string, Embedding<float>>? embedder = null, ExemplarEmbeddingCache? exemplarCache = null)
         {
+            if (Jube.Service.Process.ProcessServiceRegistry.Engine is null)
+            {
+                Jube.Service.Process.ProcessServiceRegistry.Register(new RecordingProcessEngine(),
+                    new ProcessTenantMapper(), new ProcessDefinitionGuard());
+            }
+
             await using var db = fx.GetDbContext();
             var ragBuild = await GoldenRagBuild.ReadAsync(db);
 
             var watch = Stopwatch.StartNew();
 
             var turn = await scenario.RunAsync(client, environment ?? new Dictionary<string, string>(), ask.Ask,
-                tenantId: tenantId, userName: userName);
+                tenantId: tenantId, userName: userName, embedder: embedder, exemplarCache: exemplarCache,
+                pinnedAgentType: PinnedAgentOf(ask.Ask));
 
             watch.Stop();
 
@@ -71,6 +88,13 @@ namespace Jube.Test.AskJooby.Golden
             var models = await db.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).ToListAsync();
             var events = await db.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).ToListAsync();
 
+            var routing = await db.AskJoobyRouting.Where(w => w.AskJoobyConversationId == turn.ConversationId)
+                .OrderBy(o => o.Id).ToListAsync();
+            var firstRouting = routing.FirstOrDefault();
+
+            record.RoutingStage = firstRouting?.Stage is { } stage0 ? ((AgentRoutingStage)stage0).ToString() : string.Empty;
+            record.RoutedAgentType = firstRouting?.AgentType ?? string.Empty;
+            record.AgentTypes = [.. runs.Select(s => s.AgentType ?? string.Empty)];
             record.StopReason = root.StopReasonId is { } stop ? ((AskJoobyRunStopReason)stop).ToString() : "None";
             record.ToolCalls = [.. calls.Where(w => w.ToolName != PlanTool).Select(s => new GoldenToolCallRecord
             {
@@ -96,6 +120,13 @@ namespace Jube.Test.AskJooby.Golden
             Judge(ask, record);
 
             return record;
+        }
+
+        public static string? PinnedAgentOf(string ask)
+        {
+            var match = ProcessStepPrefix.Match(ask);
+
+            return match.Success ? match.Groups[1].Value : null;
         }
 
         public static void Judge(GoldenAsk ask, GoldenRunRecord record)

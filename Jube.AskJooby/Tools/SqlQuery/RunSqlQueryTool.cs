@@ -95,8 +95,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
         }
 
         [Description(
-            "CALL THIS BEFORE RunSqlQuery, always: RunSqlQuery refuses a statement that has not been validated " +
-            "in this conversation. Checks a SELECT without running it. Every table, column, alias, function, " +
+            "OPTIONAL BEFORE RunSqlQuery: RunSqlQuery validates a statement itself when it has not been " +
+            "validated in this conversation and returns the same findings, so call this only when you want the " +
+            "findings without running anything. Checks a SELECT without running it. Every table, column, alias, function, " +
             "type and clause in the statement is checked against the schema you are permitted to use, and " +
             "the database is consulted only for what that check cannot decide. Each finding names a code, a " +
             "message, the line and column, and where one exists a \"did you mean\" drawn from names you may " +
@@ -322,8 +323,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
         }
 
         [Description(
-            "VALIDATE FIRST: call ValidateSqlQuery with exactly this statement and fix every finding before " +
-            "you call this; it refuses a statement that has not been validated in this conversation. " +
+            "VALIDATION IS AUTOMATIC: this validates the statement itself first, with the same checks as " +
+            "ValidateSqlQuery, so do not call ValidateSqlQuery before it; if the statement has a finding the " +
+            "run is refused with that finding, and you fix exactly what it names and call this again. " +
             "A FALLBACK, not your first reach. Where a bound operation exists for what you want -- one of " +
             "the several hundred the specialist Joobriks hold, which read the same data through the " +
             "platform's own typed query methods -- use that instead, or delegate to the Joobrik that " +

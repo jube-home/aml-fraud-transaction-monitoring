@@ -41,6 +41,7 @@ namespace Jube.Test.AskJooby
 
         [Theory]
         [InlineData("VALIDATE FIRST, ALWAYS")]
+        [InlineData("go straight to RunSqlQuery")]
         [InlineData("ValidateSqlQuery")]
         [InlineData("ValidateRScript")]
         [InlineData("FINDINGS ARE AUTHORITATIVE")]
@@ -55,19 +56,19 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public void TheSqlValidateToolDescriptionSaysToCallItBeforeRunning()
+        public void TheSqlValidateToolDescriptionSaysRunningValidatesToo()
         {
             var description = DescriptionOf(typeof(RunSqlQueryTool), nameof(RunSqlQueryTool.ValidateSqlQuery));
 
-            description.Should().Contain("CALL THIS BEFORE RunSqlQuery").And.Contain("Findings are authoritative")
+            description.Should().Contain("OPTIONAL BEFORE RunSqlQuery").And.Contain("Findings are authoritative")
                 .And.Contain("SQLSTATE");
         }
 
         [Fact]
-        public void TheSqlRunToolDescriptionSaysToValidateFirst()
+        public void TheSqlRunToolDescriptionSaysValidationIsAutomatic()
         {
             DescriptionOf(typeof(RunSqlQueryTool), nameof(RunSqlQueryTool.RunSqlQuery))
-                .Should().Contain("VALIDATE FIRST").And.Contain("ValidateSqlQuery");
+                .Should().Contain("VALIDATION IS AUTOMATIC").And.Contain("ValidateSqlQuery");
         }
 
         [Fact]

@@ -502,7 +502,7 @@ as `Administrator`, the house style for seeded rows. The library changes no beha
 | `approval-review` | Approve a change | One reviewer other than the maker approves or rejects a change to a model. See *Approving a model's changes with a process*. |
 | `escalate-on-breach` | Escalate on breach | A task for the `Administrator` role, due in four working hours, started by a hook on the *case checklist SLA breached* event. |
 | `request-information` | Request information | A task to ask for information, then wait for a message named `information-received`, which starts a review of the reply; three days of silence start a task to chase it. |
-| `platform-health-review` | Platform health review | Asks the Platform Ops agent for the health of the platform, emails first when it is critical, and gives the Administrator role thirty minutes to read the summary. It has a start form, so **Start a process** on a case asks for the email address or addresses to tell and passes them to the process as the variable `to`. The demonstration workflow offers it, with its form *Platform health review request*. Needs Ask Jooby enabled. |
+| `platform-health-review` | Platform health review | Asks the Process Observer agent for the health of the process engine as this tenant can see it, emails first when it is critical, and gives the Administrator role thirty minutes to read the summary. It has a start form, so **Start a process** on a case asks for the email address or addresses to tell and passes them to the process as the variable `to`. The demonstration workflow offers it, with its form *Platform health review request*. Needs Ask Jooby enabled. |
 | `triage-new-case` | Triage a new case | Looks up the review queue in the `review_routing` decision table and creates a review task, with a shorter due time for senior cases. Started by a hook on the *case created* event. |
 | `review_routing` | Review routing | A DMN decision table naming the review queue from a case's priority (4 and above is senior). Edit it to match the tenant, then submit and approve it. |
 
@@ -613,7 +613,7 @@ These tables are generated from the documentation inside each diagram, so the fi
 | Step | Kind | What happens |
 |------|------|--------------|
 | Health check requested | Start | A person starts it from a case with Start a process, naming who to tell if there is a problem. |
-| Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
+| Assess the platform | Jube | Asks the Process Observer agent to review the engine, its task backlog, event queue and step outcomes, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.process-observer) |
 | Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
 | No action needed | End | The platform is healthy, so no action is needed. |
 | Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
