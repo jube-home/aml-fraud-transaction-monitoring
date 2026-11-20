@@ -698,7 +698,8 @@ namespace Jube.Service.Repository.Case
                 return;
             }
 
-            var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+            var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus));
 
             foreach (var (kind, entity, extra) in candidates)
             {

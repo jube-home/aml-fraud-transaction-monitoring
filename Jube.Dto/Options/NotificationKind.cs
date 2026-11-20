@@ -27,6 +27,7 @@ namespace Jube.Dto.Options
         [Description("Report answered by the FIU")] CaseReportFeedback = 8,
         [Description("Process task waiting")] ProcessTaskWaiting = 9,
         [Description("A decision on a case was settled without being applied")] DecisionSettled = 10,
-        [Description("Process task overdue")] ProcessTaskOverdue = 11
+        [Description("Process task overdue")] ProcessTaskOverdue = 11,
+        [Description("A case you held was taken over")] CaseTakenOver = 12
     }
 }

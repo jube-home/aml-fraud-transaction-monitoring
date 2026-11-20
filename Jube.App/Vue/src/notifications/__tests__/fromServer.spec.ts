@@ -188,4 +188,17 @@ describe('report notifications', () => {
   it('opens nothing when the report names no case', () => {
     expect(fromServer(item({kindId: 6, caseId: null, argumentsJson: '{}'}), t).caseId).toBeUndefined()
   })
+
+  it('tells the previous holder who took the case over and why, and opens the case', () => {
+    const shown = fromServer(
+      item({kindId: 12, caseId: 9041, argumentsJson: '{"caseId":9041,"user":"sam","reason":"On leave"}'}),
+      t,
+    )
+
+    expect(shown.title).toContain('notifications.kinds.12')
+    expect(shown.title).toContain('"user":"sam"')
+    expect(shown.title).toContain('"reason":"On leave"')
+    expect(shown.severity).toBe('warning')
+    expect(shown.caseId).toBe(9041)
+  })
 })

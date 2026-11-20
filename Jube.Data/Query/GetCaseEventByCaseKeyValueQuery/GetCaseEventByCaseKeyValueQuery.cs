@@ -132,6 +132,7 @@ namespace Jube.Data.Query.GetCaseEventByCaseKeyValueQuery
                         35 => "Analyst Assessment Withdrawn",
                         36 => "Case Linked",
                         37 => "Case Unlinked",
+                        38 => "Case Taken Over",
                         _ => "Unknown"
                     }
                 };

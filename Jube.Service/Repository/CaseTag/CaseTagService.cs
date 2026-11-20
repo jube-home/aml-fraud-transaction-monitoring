@@ -192,12 +192,6 @@ namespace Jube.Service.Repository.CaseTag
                 EnsurePermitted();
                 var existing = await RequireCaseAsync(request.CaseId, token).ConfigureAwait(false);
 
-                if (existing.Locked == 1 && !string.IsNullOrEmpty(existing.LockedUser)
-                                         && !string.Equals(existing.LockedUser, userName, StringComparison.Ordinal))
-                {
-                    throw new ConflictException(strings[CaseTagResources.LockedByAnotherUser]);
-                }
-
                 var tags = request.Tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
 
                 if (tags.Length > MaximumTags)

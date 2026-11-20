@@ -209,16 +209,6 @@ namespace Jube.Service.Repository.CaseFile
                     throw new NotVisibleException(strings[CaseFileResources.NotVisible]);
                 }
 
-                if (CaseLockCheck.HeldByAnother(existingCase, userName))
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn($"CaseFile.Upload: caseId={caseId} is locked to another user user={userName}");
-                    }
-
-                    throw new CaseLockedException(strings[CaseFileResources.CaseLocked]);
-                }
-
                 Data.Poco.CaseNote? targetNote = null;
                 Data.Poco.CaseResearch? targetResearch = null;
 
@@ -362,11 +352,6 @@ namespace Jube.Service.Repository.CaseFile
             catch (NotVisibleException)
             {
                 op.Outcome("forbidden");
-                throw;
-            }
-            catch (CaseLockedException)
-            {
-                op.Outcome("locked");
                 throw;
             }
             catch (DtoValidationException)

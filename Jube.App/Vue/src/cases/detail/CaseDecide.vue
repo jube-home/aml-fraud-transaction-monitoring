@@ -23,6 +23,7 @@ import {
   FileText,
   Lock,
   LockOpen,
+  UserRoundCheck,
   NotebookPen,
   Search,
   RotateCcw,
@@ -38,6 +39,8 @@ import {startPermission} from '../../process/instanceApi'
 import {offerApi, offerKey} from '../../process/offerApi'
 import {completePermission, taskApi, taskListKey, waitingFor, type ProcessTask} from '../../process/taskApi'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
+import RefreshButton from '../../components/RefreshButton.vue'
+import {safetyNetMilliseconds, useProcessRefresh} from '../../process/liveRefresh'
 import FieldHelp from '../../components/FieldHelp.vue'
 import {useToasts} from '../../stores/toasts'
 import {suppressionApi} from '../../suppression/api'
@@ -70,11 +73,13 @@ import DecideProcessStartDialog from './DecideProcessStartDialog.vue'
 import DecideProcessTaskDialog from './DecideProcessTaskDialog.vue'
 import DecideResearchDialog from './DecideResearchDialog.vue'
 import DecideStatusDialog from './DecideStatusDialog.vue'
+import DecideTakeOverDialog from './DecideTakeOverDialog.vue'
 import DecideTile from './DecideTile.vue'
 import {caseLabel} from '../labels'
 import type {CaseRow} from '../types'
 import {caseDetailApi} from './api'
 import {decisionKey, decisionPending, noteBlocked, noteDecision, noteGateRefusal, sentNotice} from './decisionApi'
+import {takeOverPermission} from '../supervisionApi'
 import {closedStatus, holdState, operationsApi} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -115,6 +120,7 @@ type Panel =
   | 'override'
   | 'processTask'
   | 'processStart'
+  | 'takeOver'
   | null
 
 const panel = ref<Panel>(null)
@@ -176,6 +182,7 @@ function permitted(id: number): boolean {
   return Array.isArray(permissions) && permissions.includes(id)
 }
 
+const mayTakeOver = computed(() => permitted(takeOverPermission))
 const mayComplete = computed(() => permitted(completePermission))
 const mayStart = computed(() => permitted(startPermission))
 
@@ -184,8 +191,11 @@ const processTasks = useQuery({
   queryFn: () => taskApi.list(),
   enabled: mayComplete,
   staleTime: 10_000,
+  refetchInterval: safetyNetMilliseconds,
   retry: false,
 })
+
+const {refresh: refreshProcess, refreshing: refreshingProcess} = useProcessRefresh(() => props.detail.id)
 
 const nextSteps = computed(() =>
   waitingFor(Array.isArray(processTasks.data.value) ? processTasks.data.value : [], props.detail.id),
@@ -281,6 +291,30 @@ const statusName = computed(
       (choice) => choice.guid === props.detail.caseWorkflowStatusGuid,
     )?.name ?? '',
 )
+
+const holder = computed(() => props.detail.lockedUser ?? '')
+
+const lockedOut = computed(() => heldByOther.value && open.value)
+
+const materialDisabled = computed(() => lockedOut.value && !mayTakeOver.value)
+
+function materialHint(hint = ''): string {
+  return lockedOut.value ? t('caseDetail.decide.takeOver.heldHint', {user: holder.value}) : hint
+}
+
+function materialTip(tip: string): string {
+  return lockedOut.value ? t('caseDetail.decide.takeOver.heldTip', {user: holder.value}) : tip
+}
+
+function material(action: () => void): void {
+  if (lockedOut.value) panel.value = 'takeOver'
+  else action()
+}
+
+function takenOver(): void {
+  panel.value = null
+  refresh()
+}
 
 function refresh(): void {
   void client.invalidateQueries({queryKey: ['service', 'Case']})
@@ -394,6 +428,9 @@ function reopen(): void {
     <div class="flex items-center gap-1">
       <h3 class="text-sm font-semibold">{{ t('caseDetail.decide.title') }}</h3>
       <FieldHelp :label="t('caseDetail.decide.title')" :text="t('caseDetail.help.decide.title')"/>
+      <div class="ms-auto">
+        <RefreshButton :busy="refreshingProcess" testid="case-decide-refresh" @refresh="refreshProcess"/>
+      </div>
     </div>
 
     <section
@@ -412,8 +449,13 @@ function reopen(): void {
           {{ t('caseDetail.header.heldBy', {user: detail.lockedUser ?? ''}) }}
         </span>
         <span v-else key="free" class="text-sm font-medium">{{ t('caseDetail.header.free') }}</span>
-        <span v-if="heldByOther" key="supervisor" class="text-xs text-base-content/70">
-          {{ t('caseDetail.decide.supervisor') }}
+        <span
+          v-if="heldByOther && open && !mayTakeOver"
+          key="needs"
+          class="text-xs text-base-content/70"
+          data-testid="case-takeover-needs"
+        >
+          {{ t('caseDetail.decide.takeOver.needsPermission') }}
         </span>
       </div>
       <button
@@ -427,6 +469,21 @@ function reopen(): void {
         @click="take()"
       >
         {{ t('caseDetail.decide.tile.take.label') }}
+      </button>
+      <button
+        v-else-if="heldByOther && open"
+        key="takeover"
+        type="button"
+        class="btn btn-sm btn-primary"
+        :disabled="!mayTakeOver"
+        :title="mayTakeOver
+          ? t('caseDetail.decide.takeOver.tip', {user: holder})
+          : t('caseDetail.decide.takeOver.needsPermission')"
+        data-testid="case-takeover"
+        @click="panel = 'takeOver'"
+      >
+        <UserRoundCheck class="size-4" aria-hidden="true"/>
+        {{ t('caseDetail.decide.takeOver.label') }}
       </button>
       <button
         v-else-if="mine"
@@ -458,6 +515,7 @@ function reopen(): void {
         :icon="ListTodo"
         :label="t('caseDetail.decide.tile.nextStep.label', { task: task.name })"
         :tip="t('caseDetail.decide.tile.nextStep.tip')"
+        :hint="task.assignee && !task.claimedByMe ? t('caseDetail.decide.takeOver.stepAssigned', { user: task.assignee }) : ''"
         tone="primary"
         :testid="`case-decide-tab-nextstep-${task.taskId}`"
         @select="openStep(task)"
@@ -481,9 +539,11 @@ function reopen(): void {
         key="suppress"
         :icon="ShieldOff"
         :label="t('caseDetail.decide.tile.override.label')"
-        :tip="t('caseDetail.decide.tile.override.tip')"
+        :tip="materialTip(t('caseDetail.decide.tile.override.tip'))"
+        :hint="materialHint()"
+        :disabled="materialDisabled"
         testid="case-decide-tab-suppress"
-        @select="panel = 'suppress'"
+        @select="material(() => (panel = 'suppress'))"
       />
       <DecideTile
         v-if="actionable.length > 0"
@@ -498,16 +558,19 @@ function reopen(): void {
       <DecideTile
         :icon="ArrowRightLeft"
         :label="t('caseDetail.decide.tile.status.label')"
-        :tip="t('caseDetail.decide.tile.status.tip')"
-        :hint="statusName"
+        :tip="materialTip(t('caseDetail.decide.tile.status.tip'))"
+        :hint="materialHint(statusName)"
+        :disabled="materialDisabled"
         testid="case-decide-tab-status"
-        @select="panel = 'status'"
+        @select="material(() => (panel = 'status'))"
       />
       <ChecklistTile
         :done="progress.done"
         :required="progress.required"
         :breached="breached"
-        @select="panel = 'checklist'"
+        :held-by="lockedOut ? holder : ''"
+        :disabled="materialDisabled"
+        @select="material(() => (panel = 'checklist'))"
       />
       <DecideTile
         v-if="row"
@@ -523,10 +586,11 @@ function reopen(): void {
         key="hold"
         :icon="Banknote"
         :label="t('caseDetail.decide.tile.hold.label')"
-        :tip="t('caseDetail.decide.tile.hold.tip')"
-        :hint="t('caseDetail.hold.tileHint', { n: heldCount })"
+        :tip="materialTip(t('caseDetail.decide.tile.hold.tip'))"
+        :hint="materialHint(t('caseDetail.hold.tileHint', { n: heldCount }))"
+        :disabled="materialDisabled"
         testid="case-decide-tab-hold"
-        @select="panel = 'hold'"
+        @select="material(() => (panel = 'hold'))"
       />
       <DecideTile
         v-if="mayStart && startable.length > 0"
@@ -542,20 +606,22 @@ function reopen(): void {
         :key="`form-${form.id}`"
         :icon="FileText"
         :label="form.name ?? ''"
-        :tip="t('caseDetail.decide.tile.form', { name: form.name ?? '' })"
+        :tip="materialTip(t('caseDetail.decide.tile.form', { name: form.name ?? '' }))"
+        :hint="materialHint()"
+        :disabled="materialDisabled"
         :testid="`case-form-${form.id}`"
-        @select="openForm(form.id)"
+        @select="material(() => openForm(form.id))"
       />
       <DecideTile
         v-for="macro in macros.data.value ?? []"
         :key="macro.id"
         :icon="Zap"
         :label="macro.name ?? ''"
-        :hint="macro.description ?? ''"
-        :tip="macro.description ?? ''"
-        :disabled="runMacro.isPending.value"
+        :hint="materialHint(macro.description ?? '')"
+        :tip="materialTip(macro.description ?? '')"
+        :disabled="runMacro.isPending.value || materialDisabled"
         :testid="`case-macro-${macro.id}`"
-        @select="runMacro.mutate(macro.id)"
+        @select="material(() => runMacro.mutate(macro.id))"
       />
     </div>
 
@@ -584,11 +650,12 @@ function reopen(): void {
         key="close"
         :icon="CircleX"
         :label="t('caseDetail.decide.tile.close.label')"
-        :tip="t('caseDetail.decide.tile.close.tip')"
+        :tip="materialTip(t('caseDetail.decide.tile.close.tip'))"
+        :hint="materialHint()"
         tone="error"
-        :disabled="change.isPending.value"
+        :disabled="change.isPending.value || materialDisabled"
         testid="case-close"
-        @select="confirmClose = true"
+        @select="material(() => (confirmClose = true))"
       />
       <DecideTile
         v-else
@@ -608,6 +675,12 @@ function reopen(): void {
       :actions="actions.data.value ?? []"
       :priorities="priorities.data.value ?? []"
       @close="panel = null"
+    />
+    <DecideTakeOverDialog
+      :open="panel === 'takeOver'"
+      :detail="detail"
+      @close="panel = null"
+      @done="takenOver()"
     />
     <DecideResearchDialog :open="panel === 'research'" :detail="detail" @close="panel = null"/>
     <DecideSuppressDialog

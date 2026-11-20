@@ -20,6 +20,7 @@ import {usePagerLabels} from '../composables/usePagerLabels'
 import DataGrid from './DataGrid.vue'
 import type {GridActionEvent} from './dataGridTypes'
 import PanelCard from './PanelCard.vue'
+import RefreshButton from './RefreshButton.vue'
 import {waitingColumns, type WaitingItem, type WaitingMode} from './waitingGrid'
 
 const props = defineProps<{
@@ -29,10 +30,13 @@ const props = defineProps<{
   countTestid: string
   gridTestid: string
   toggleTestid: string
+  refreshTestid?: string
+  refreshing?: boolean
 }>()
 
 const emit = defineEmits<{
   open: [item: WaitingItem]
+  refresh: []
 }>()
 
 const {t} = useI18n()
@@ -58,13 +62,16 @@ function act(event: GridActionEvent): void {
     <template #actions>
       <span class="badge badge-primary badge-sm" :data-testid="countTestid"
             :aria-label="t('cases.needsAction.count', {count: rows.length})">{{ rows.length }}</span>
-      <button type="button" class="btn btn-ghost btn-xs ms-auto" :data-testid="toggleTestid"
-              :aria-expanded="expanded" :aria-controls="gridTestid"
-              :aria-label="expanded ? t('cases.needsAction.collapse') : t('cases.needsAction.expand')"
-              @click="expanded = !expanded">
-        <ChevronUp v-if="expanded" class="size-4" aria-hidden="true"/>
-        <ChevronDown v-else class="size-4" aria-hidden="true"/>
-      </button>
+      <div class="ms-auto flex items-center gap-1">
+        <RefreshButton v-if="refreshTestid" :busy="refreshing === true" :testid="refreshTestid" @refresh="$emit('refresh')"/>
+        <button type="button" class="btn btn-ghost btn-xs" :data-testid="toggleTestid"
+                :aria-expanded="expanded" :aria-controls="gridTestid"
+                :aria-label="expanded ? t('cases.needsAction.collapse') : t('cases.needsAction.expand')"
+                @click="expanded = !expanded">
+          <ChevronUp v-if="expanded" class="size-4" aria-hidden="true"/>
+          <ChevronDown v-else class="size-4" aria-hidden="true"/>
+        </button>
+      </div>
     </template>
     <div v-if="expanded" :id="gridTestid" :data-testid="gridTestid" class="flex flex-col gap-2">
       <slot/>

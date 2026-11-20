@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>A reason is required to place a case under legal hold.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>A reason is required to take over a case.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Only an open case can be taken over.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>The case is not held by anyone else, so there is nothing to take over.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>You cannot see this case through your role, so you cannot take it over.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>You need the Read Write Case Workflow permission to take over a case.</value>
+  </data>
 </root>

@@ -38,6 +38,7 @@ namespace Jube.Data.Repository
         public const int AnalystAssessmentWithdrawnEventTypeId = 35;
         public const int CaseLinkedEventTypeId = 36;
         public const int CaseUnlinkedEventTypeId = 37;
+        public const int CaseTakenOverEventTypeId = 38;
 
         private readonly DbContext dbContext;
         private readonly int? tenantRegistryId;

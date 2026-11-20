@@ -75,12 +75,11 @@ A diary is validated in the server, and the request is refused where:
 
 * The case is not open. A suspended case already uses its diary to decide when it reopens, so a typed diary cannot be placed on one, and a closed case cannot carry one. The Diary section states as much in place of the fields.
 * The case is not visible to the user.
-* The case is locked to someone else.
 * The type is not one of the four.
 * The date is more than a year in the past, or more than ten years ahead. A date in the past is permitted so that a deadline already missed can be logged.
 * Clear diary is requested where no diary is set.
 
-Setting or clearing a diary is a single conditional update. It follows that the request is refused with a conflict where another analyst locked the case, or the case ceased to be open, after it was read.
+Setting or clearing a diary is a single conditional update. It follows that the request is refused with a conflict where the case ceased to be open after it was read. Who holds the case does not matter, a diary being annotation, and the user who set it is recorded.
 
 Setting the same type and date again changes nothing and records nothing.
 
@@ -90,7 +89,6 @@ The messages returned, each shown on the page, are as follows:
 |---------------------------------------------------|-------------------------------------------------------------------------------------------------------|
 | The case is not open                              | Only an open case can carry a typed diary. A suspended case uses its diary to decide when it reopens. |
 | The case is not visible, or does not exist        | The case could not be found.                                                                          |
-| The case is held by another user                  | The case is locked to another user.                                                                   |
 | The type is not one of the four                   | The diary type must be review, customer response, regulatory deadline or payment hold.                |
 | No date is given                                  | The date the diary falls due is required.                                                             |
 | The date is outside the permitted range           | The diary date must be within the last year or the next ten years.                                    |
@@ -155,6 +153,6 @@ A diary is cleared with the case alone:
 
 ## Permissions and security
 
-Setting, changing and clearing a diary requires permission 1, Read Write Case. The case must be visible to the user, which is to say that a role of the user is granted the Case Workflow and the status the case is in, and the case must not be locked to someone else.
+Setting, changing and clearing a diary requires permission 1, Read Write Case. The case must be visible to the user, which is to say that a role of the user is granted the Case Workflow and the status the case is in, whoever holds the case.
 
 The user having set the diary is recorded against the case, and each change is written to the Events of the case as tabulated above.

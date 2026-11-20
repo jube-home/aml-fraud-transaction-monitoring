@@ -17,14 +17,19 @@ import {useI18n} from 'vue-i18n'
 import {ListChecks} from 'lucide-vue-next'
 import DecideTile from '../detail/DecideTile.vue'
 
-const props = defineProps<{ done: number; required: number; breached: number }>()
+const props = withDefaults(
+  defineProps<{ done: number; required: number; breached: number; heldBy?: string; disabled?: boolean }>(),
+  {heldBy: '', disabled: false},
+)
 
 const emit = defineEmits<{ select: [] }>()
 
 const {t} = useI18n()
 
 const hint = computed(() =>
-  props.breached > 0
+  props.heldBy !== ''
+    ? t('caseDetail.decide.takeOver.heldHint', {user: props.heldBy})
+    : props.breached > 0
     ? t('caseDetail.checklist.progressBreached', {
       done: props.done,
       required: props.required,
@@ -40,7 +45,8 @@ const hint = computed(() =>
     key="tile"
     :icon="ListChecks"
     :label="t('caseDetail.decide.tile.checklist.label')"
-    :tip="t('caseDetail.decide.tile.checklist.tip')"
+    :tip="props.heldBy !== '' ? t('caseDetail.decide.takeOver.heldTip', {user: props.heldBy}) : t('caseDetail.decide.tile.checklist.tip')"
+    :disabled="disabled"
     :hint="hint"
     :tone="breached > 0 ? 'error' : 'neutral'"
     testid="case-decide-tab-checklist"

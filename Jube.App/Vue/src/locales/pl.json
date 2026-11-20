@@ -298,7 +298,8 @@
       "1": "Sprawa {id} przekroczyła poziom usług: {dimension}",
       "unknown": "Powiadomienie",
       "10": "{action} w sprawie {id}: {outcome}. {detail}",
-      "11": "Krok jest po terminie: {task}"
+      "11": "Krok jest po terminie: {task}",
+      "12": "{user} przejął sprawę {id}: {reason}"
     },
     "dimensions": {
       "0": "nieznany",
@@ -2638,7 +2639,8 @@
       "assessmentRecorded": "Zapisano ocenę analityka",
       "assessmentWithdrawn": "Wycofano ocenę analityka",
       "caseLinked": "Powiązano sprawę",
-      "caseUnlinked": "Usunięto powiązanie sprawy"
+      "caseUnlinked": "Usunięto powiązanie sprawy",
+      "caseTakenOver": "Sprawa przejęta"
     },
     "headline": {
       "atRisk": "{n} zagrożonych",
@@ -2930,7 +2932,8 @@
       "action": {
         "open": "Otwórz",
         "reassign": "Przydziel",
-        "breakLock": "Zdejmij blokadę"
+        "breakLock": "Zdejmij blokadę",
+        "takeOver": "Przejmij"
       },
       "dialog": {
         "breakTitle": "Zdjąć blokadę?",
@@ -2942,10 +2945,15 @@
         "analyst": "Analityk",
         "choose": "Wybierz analityka",
         "reassignConfirm": "Przydziel",
-        "cancel": "Anuluj"
+        "cancel": "Anuluj",
+        "takeOverTitle": "Przejmij sprawę",
+        "takeOverBody": "Sprawę {case} przetrzymuje {user}. Przejęcie czyni Cię jej posiadaczem od razu i jest zapisywane w dzienniku sprawy.",
+        "takeOverReason": "Powód (wymagany)",
+        "takeOverConfirm": "Przejmij"
       },
       "broken": "Blokada zdjęta",
-      "reassigned": "Sprawa przydzielona"
+      "reassigned": "Sprawa przydzielona",
+      "takenOver": "Sprawa przejęta"
     },
     "diary": {
       "title": "Dziennik",
@@ -3211,7 +3219,6 @@
       },
       "title": "Decyzja",
       "heldByYou": "Przypisana do Ciebie",
-      "supervisor": "Przełożony może przełamać tę blokadę.",
       "noteTitle": "Dodaj notatkę",
       "action": "Akcja",
       "choose": "Wybierz",
@@ -3323,6 +3330,20 @@
           "label": "Uruchom proces",
           "tip": "Uruchom zatwierdzony proces dla tej sprawy"
         }
+      },
+      "takeOver": {
+        "label": "Przejmij",
+        "tip": "Przejmij tę sprawę od {user}. Wymagany jest powód, a użytkownik zostanie powiadomiony.",
+        "needsPermission": "Do przejęcia sprawy potrzebne jest uprawnienie Read Write Case Workflow.",
+        "title": "Przejmij {id}",
+        "body": "Sprawę {id} przetrzymuje {user}. Przejęcie czyni Cię jej posiadaczem od razu, bez chwili, w której byłaby wolna, i powiadamia {user}. Powód trafia do dziennika sprawy.",
+        "stays": "Kroki procesu przypisane do {user} pozostają jego.",
+        "reason": "Powód (wymagany)",
+        "confirm": "Przejmij",
+        "done": "Teraz Ty przetrzymujesz sprawę {id}. {user} został powiadomiony.",
+        "heldHint": "Przetrzymuje: {user}",
+        "heldTip": "Przetrzymuje: {user}. Przejmij sprawę, aby to zrobić.",
+        "stepAssigned": "Przypisano do {user}"
       }
     },
     "agent": {
@@ -4833,6 +4854,8 @@
     "addMapping": "Dodaj zmienną"
   },
   "processTasks": {
+    "refresh": "Odśwież",
+    "refreshTip": "Sprawdź teraz ponownie zmiany w krokach procesu",
     "title": "Zadania bez sprawy",
     "hint": "Zadania, które nie należą do żadnej sprawy, na przykład zatwierdzenia zmian. Wszystko, co należy do sprawy, wykonuje się w tej sprawie, w Decyduj, w sekcji Następny krok.",
     "denied": "Nie masz uprawnień do kończenia zadań procesów.",

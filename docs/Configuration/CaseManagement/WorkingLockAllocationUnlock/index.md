@@ -14,7 +14,7 @@ When a case is locked to a user, it is owned by that user until such a time that
 
 The lock is shown wherever a case is shown. In the list of the Cases page the Status column reads Held by you, Held by followed by the user, or Free to take, and in the header of the case page the lock reads Held by followed by the user, or Not held.
 
-The lock is changed from the top of the Decide pane of the case page, described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html), which states the holder and presents Take where the case is not held and Release where it is held by the user. Where the case is held by another user neither is presented, and the pane states that a supervisor can break this lock. The Locked toggle and the Locked User drop down of earlier versions are replaced by these controls.
+The lock is changed from the top of the Decide pane of the case page, described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html), which states the holder and presents Take where the case is not held and Release where it is held by the user. Where the case is held by another user neither is presented, and the pane presents Take over instead, as described under Take over below, disabled with the words Needs the Read Write Case Workflow permission to take over a case where the user lacks that permission. The Locked toggle and the Locked User drop down of earlier versions are replaced by these controls.
 
 {% comment %}SHOT id=case-management-lock-allocation-unlock-queue
      route=/cases
@@ -36,7 +36,7 @@ A case becomes locked to a user in one of the following ways:
 | Take      | In the Decide pane of a case that is open and not held. Take is not available for a closed case.                                                                                            |
 | Reassign  | A supervisor, or a bulk reassignment, locks the case to a named analyst, as described below.                                                                                                |
 
-While a case is locked to a user nobody else can change it. A change to the status, the closing of the case, a note, a form, a file or a tick of the checklist by any other user is refused, the case being reported as locked by another user. The holder of the lock, by contrast, may always act upon the case, and a case that is not held is open to everyone having access to it.
+While a case is locked to a user nobody else can make a material change to it. A change to the status, the closing of the case, the release or refusal of a payment hold, a model override, a macro, a form, a marking of a note as a finding or a tick of the checklist by any other user is refused, the case being reported as locked by another user. Annotating the case is different and is never gated by the lock: any user who can see the case may add a note, attach a file to a note, record a research item, add or remove a tag or set a diary, and the author is recorded on each. The holder is told of such an addition through the events of the case. The holder of the lock may always act upon the case, and a case that is not held is open to everyone having access to it.
 
 Changing the lock is a single conditional update. If someone else took or released the case between the case being read and the change being saved, the request is refused with a conflict rather than overwriting what the other user did.
 
@@ -48,9 +48,17 @@ The top of the Decide pane therefore reads in one of three ways, and it is from 
 |--------------------------------|-----------------------------------------|------------------------------------------------------------------------------------------------------|
 | Not held                       | Take, disabled where the case is closed | Nobody holds the case, and anyone with access may change it or take it.                              |
 | Held by you                    | Release                                 | The case is assigned to the user, and nobody else may change it.                                     |
-| Held by, followed by the user  | None, with A supervisor can break this lock | The case is assigned to someone else, and a change attempted by the user is refused.             |
+| Held by, followed by the user  | Take over, with Needs the Read Write Case Workflow permission where the user lacks it | The case is assigned to someone else, and a material change attempted by the user is refused, whereas notes, files, research, tags and the diary remain open to the user. |
 
 Take and Release act at once, without asking for confirmation, and are confirmed by the message Case updated, upon which the header, the Decide pane and the Status column of the Cases page all follow. A change refused on account of the lock is answered with The case is locked to another user. By way of illustration, an analyst opening the demonstration case on ACC-441 from the list, by Open case, finds it Not held, selects Take, and from that moment a colleague opening the same case finds it Held by, followed by the name of the analyst, with neither Take nor Release offered.
+
+## Take over
+
+A user holding permission 18, Read Write Case Workflow, who can see an open case held by someone else may take it over from the Decide pane, either with Take over beside the holder or by selecting any tile that changes the case materially, each of which presents Held by, followed by the holder, and opens the same dialog. Take over is also an action of the Stuck locks grid of the Supervision tab, described in [Working Case Supervision](../WorkingCaseSupervision/index.html). The dialog names the case and the holder, states that process steps assigned to the holder stay assigned to them, and asks for a Reason of up to 500 characters, which is required, the Take over button remaining disabled until one has been typed.
+
+Taking over is one conditional update on the present holder: the case passes straight from the holder to the user, with no moment in which it is free, and if two users take over at once exactly one succeeds and the other is refused with a conflict. A closed case cannot be taken over, nor one nobody holds, nor one the user already holds. A Case taken over event is written to the events of the case in the name of the user, with the previous holder as Before and the reason as After, and the previous holder is sent a notification naming the user and the reason. It is recorded apart from Lock broken, which continues to count only the locks a supervisor released, so the Locks broken measure of the executive dashboard is unchanged by it, whereas the Taken column of the workload grid counts it. Process steps claimed by the previous holder are left as they are, and the Next step tile of the case shows who each is assigned to.
+
+A user without permission 18 sees Take over disabled, with the permission named beside it, rather than hidden.
 
 ## Unlock
 
@@ -115,4 +123,4 @@ Content-Type: application/json
 
 ## Permissions and security
 
-Taking, releasing and closing a case, singly or in bulk, require permission 1, Read Write Case. Reassigning a case, breaking a lock and reassigning in bulk require permission 18, Read Write Case Workflow, being the permission of supervision, together with a role granted the Case Workflow. Bulk close and bulk reassign are not available to Ask Jooby as operations.
+Taking, releasing and closing a case, singly or in bulk, require permission 1, Read Write Case. Reassigning a case, breaking a lock, taking over a held case and reassigning in bulk require permission 18, Read Write Case Workflow, being the permission of supervision, together with a role granted the Case Workflow. Bulk close and bulk reassign are not available to Ask Jooby as operations.

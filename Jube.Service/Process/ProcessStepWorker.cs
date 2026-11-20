@@ -33,7 +33,8 @@ namespace Jube.Service.Process
         IProcessIdentityResolver identities,
         IReadOnlyCollection<IStepExecutor> executors,
         ProcessWorkerOptions options,
-        ILog log)
+        ILog log,
+        ProcessChangeAnnouncer? announcer = null)
     {
         public const string InitiatorVariable = "jubeInitiator";
         public const string RunAsVariable = "jubeRunAs";
@@ -329,6 +330,19 @@ namespace Jube.Service.Process
             if (completion is ExternalTaskCompletion.Completed or ExternalTaskCompletion.AlreadyCompleted)
             {
                 await ledger.MarkAcknowledgedAsync(row.Id, token).ConfigureAwait(false);
+            }
+
+            if (tenantMapper.TryToTenantRegistryId(task.TenantId, out var tenantRegistryId))
+            {
+                var caseId = ProcessChangeAnnouncer.CaseOf(task.BusinessKey);
+
+                announcer?.AnnounceProcess(tenantRegistryId, caseId);
+
+                if (task.TopicName.StartsWith(ProcessTopicCatalogue.DecisionPrefix, StringComparison.Ordinal)
+                    || task.TopicName.StartsWith(ProcessTopicCatalogue.ToolPrefix, StringComparison.Ordinal))
+                {
+                    announcer?.AnnounceDecision(tenantRegistryId, caseId);
+                }
             }
         }
 

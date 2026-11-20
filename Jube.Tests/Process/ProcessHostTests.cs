@@ -30,6 +30,7 @@ using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
 using Jube.Service.Process;
 using Jube.Service.Reactivity;
+using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Service.Repository.ProcessHook;
 using Jube.Service.Repository.ProcessInstance;
 using Jube.Test.Infrastructure;
@@ -544,6 +545,41 @@ namespace Jube.Test.Process
             (await dbContext.ProcessOutbox.SingleAsync(w => w.TenantRegistryId == tenant)).HooksFired.Should().Be(0);
         }
 
+        [FactIfRestrictedApplicationRole]
+        public async Task ACorrelatedMessageAndAHookStartAnnounceTheProcessChangesOnTheCaseAndAMissAnnouncesNothingAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            await SeedProcessAsync(tenant, "review");
+            await SeedHookAsync(tenant, "review", mode: ProcessHookMode.Correlate, messageName: "case.closed");
+            var bus = new RecordingServiceChangeBus();
+            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+
+            await EmitAsync(tenant, "4812");
+
+            await using (var dbContext = fx.GetApplicationDbContext())
+            {
+                (await Drainer(dbContext, new RecordingProcessEngine { CorrelationMatches = false }, announcer)
+                    .DrainOnceAsync(10)).Done.Should().Be(1);
+            }
+
+            bus.Events.Should().BeEmpty("the message found nothing waiting, so no process moved");
+
+            await EmitAsync(tenant, "4812");
+
+            await using (var dbContext = fx.GetApplicationDbContext())
+            {
+                (await Drainer(dbContext, new RecordingProcessEngine(), announcer).DrainOnceAsync(10)).Done.Should().Be(1);
+            }
+
+            foreach (var area in new[] { "ProcessTask", "ProcessInstance", "ProcessSearch" })
+            {
+                var change = bus.Of(area).Should().ContainSingle().Which;
+
+                change.TenantRegistryId.Should().Be(tenant);
+                change.EntityId.Should().Be(4812);
+            }
+        }
+
         [Fact]
         public async Task ARowAbandonedMidProcessingIsPickedUpAgainOnceItsLeaseExpiresAsync()
         {
@@ -965,9 +1001,10 @@ namespace Jube.Test.Process
             (await (await BindingServiceAsync(other)).ListAsync()).Should().BeEmpty();
         }
 
-        private static ProcessOutboxDrainer Drainer(DbContext dbContext, RecordingProcessEngine engine)
+        private static ProcessOutboxDrainer Drainer(
+            DbContext dbContext, RecordingProcessEngine engine, ProcessChangeAnnouncer? announcer = null)
         {
-            return new ProcessOutboxDrainer(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp);
+            return new ProcessOutboxDrainer(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp, announcer);
         }
 
         private async Task EmitAsync(int tenant, string businessKey, IReadOnlyDictionary<string, object?>? variables = null,

@@ -166,7 +166,7 @@ EvalExpressionRegistry.
 | `ANoteAndResearchTogetherAreRefusedAsync`                                                            | Fact   | A note and research together are refused.                                                                          |
 | `TheDatabaseRefusesAFileWithBothParentsOrNoneAsync`                                                  | Fact   | The database refuses a file with both parents or none.                                                             |
 | `AFileOnANoteWhoseActionTheCallerLacksIsNeitherListedNorDownloadableNorRemovableAsync`               | Fact   | A file on a note whose action the caller lacks is neither listed nor downloadable nor removable.                   |
-| `AFileCannotBeUploadedToACaseLockedToSomeoneElseAsync`                                               | Fact   | A file cannot be uploaded to a case locked to someone else.                                                        |
+| `AFileCanBeAttachedToACaseLockedToSomeoneElseAndTheUploaderIsRecordedAsync`                          | Fact   | A file attached to a note on a case another user holds is accepted, the uploader is recorded and the holder is unchanged.                                                        |
 | `AFileCanOnlyBeRemovedByItsUploaderTheLockHolderOrASupervisorAndNeverAgainstAnotherHoldersLockAsync` | Fact   | A file can only be removed by its uploader the lock holder or a supervisor and never against another holders lock. |
 
 ## Case note
@@ -229,7 +229,7 @@ Database.
 | `ParallelNarrativesNeverShareAVersionAsync`                                          | Fact   | Parallel narratives never share a version.                                                           |
 | `ParallelIdenticalNarrativesWriteExactlyOneAsync`                                    | Fact   | Parallel identical narratives write exactly one.                                                     |
 | `AnAnalystWithoutTheActionOfANoteDoesNotSeeItInTheRepositoryListAsync`               | Fact   | An analyst without the action of a note does not see it in the repository list.                      |
-| `ANoteCannotBeAddedOrMarkedOnACaseLockedToSomeoneElseButCanOnYourOwnOrAFreeOneAsync` | Fact   | A note cannot be added or marked on a case locked to someone else but can on your own or a free one. |
+| `ANoteCanBeAddedToACaseLockedToSomeoneElseButMarkingItAsAFindingStaysWithTheHolderAsync` | Fact   | A note is accepted on a case another user holds and records its author, whereas marking a note as a finding is still refused as locked, and your own or a free case behave as before. |
 | `AUserWithRolesButNoTenantMappingSeesNoCaseThroughTheCaseRepositoryAsync`            | Fact   | A user with roles but no tenant mapping sees no case through the case repository.                    |
 
 ## Case research
@@ -255,7 +255,7 @@ Database.
 | `TheBoundAgentToolCapturesResearchFlaggedAskJoobyAuthoredByTheCallerAsync`        | Fact   | The bound agent tool captures research flagged ask jooby authored by the caller.             |
 | `TheListReturnsNewestFirstWithSourcesAndOnlyWebAddressesAsync`                    | Fact   | The list returns newest first with sources and only web addresses.                           |
 | `TheListIsScopedToTheCallersTenantAndWorkflowRolesAsync`                          | Fact   | The list is scoped to the callers tenant and workflow roles.                                 |
-| `ResearchCannotBeRecordedOnACaseLockedToSomeoneElseAsync`                         | Fact   | Research cannot be recorded on a case locked to someone else.                                |
+| `ResearchCanBeRecordedOnACaseLockedToSomeoneElseAndTheAuthorIsRecordedAsync`      | Fact   | Research is recorded on a case another user holds with the caller as author, and the holder is unchanged. |
 
 ## Case suppression
 
@@ -1359,7 +1359,7 @@ Service. Collection: Database.
 | `ReadsAndFailuresPublishNothingAsync`                                              | Fact   | Reads and failures publish nothing.                                                     |
 | `CatalogueRegistersUniquePascalCaseNoUnderscoreNames`                              | Fact   | Catalogue registers unique pascal case no underscore names.                             |
 | `PermissionDeniedMessageResolvesForFrenchCultureAsync`                             | Fact   | Permission denied message resolves for french culture.                                  |
-| `TheTelemetrySpecificationsAreLabelledRetiredBecauseTheRoutesAreLandlordOnlyAsync` | Fact   | The telemetry specifications are labelled retired because the routes are landlord only. |
+| `TheTelemetrySpecificationsAreLabelledDeletedBecauseTheRoutesAreLandlordOnlyAsync` | Fact   | The telemetry permissions 42 and 43 are named Deleted - no effect, because their routes are landlord only. |
 
 ## Preservation
 
@@ -2540,7 +2540,7 @@ Category: Service. Collection: Database.
 
 | Test                                                                  | Kind | Verifies                                                                                                               |
 |-----------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------|
-| `MergingTagsIsRefusedOnACaseLockedToAnotherUserAndWritesNothingAsync` | Fact | Merging tags is refused with a conflict on a case locked to another user, and works on an unlocked or own-locked case. |
+| `TagsCanBeMergedOnACaseLockedToAnotherUserAndTheAuthorIsRecordedAsync` | Fact | Merging tags applies and removes tags on a case another user holds, records the caller as author and leaves the holder unchanged. |
 
 ### SanctionExemptionServiceTests
 

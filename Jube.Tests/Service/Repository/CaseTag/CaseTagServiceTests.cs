@@ -60,7 +60,7 @@ namespace Jube.Test.Service.Repository.CaseTag
             CaseTagService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         [Fact]
-        public async Task MergingTagsIsRefusedOnACaseLockedToAnotherUserAndWritesNothingAsync()
+        public async Task TagsCanBeMergedOnACaseLockedToAnotherUserAndTheAuthorIsRecordedAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
@@ -76,13 +76,32 @@ namespace Jube.Test.Service.Repository.CaseTag
 
             var service = await BuildAsync(dbContext, Me);
 
-            await Assert.ThrowsAsync<ConflictException>(() =>
-                service.MergeAsync(new CaseTagMergeRequestDto { CaseId = held, Tags = [] }));
+            var modelId = await dbContext.CaseWorkflow.Where(w => w.Guid == workflow.WorkflowGuid)
+                .Select(w => w.EntityAnalysisModelId).FirstAsync();
+            var tag = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelTag
+            {
+                EntityAnalysisModelId = modelId, Name = "held-case-tag", Active = 1, Deleted = 0, Version = 1,
+                Guid = Guid.NewGuid(), CreatedUser = Me, CreatedDate = DateTime.UtcNow
+            });
+
+            try
+            {
+                var applied = await service.MergeAsync(new CaseTagMergeRequestDto
+                    { CaseId = held, Tags = ["held-case-tag"] });
+                applied.Should().ContainSingle();
+                (await dbContext.GetTable<Data.Poco.CaseTag>().FirstAsync(w => w.CaseId == held))
+                    .CreatedUser.Should().Be(Me);
+                (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = held, Tags = [] })).Should().BeEmpty();
+                (await dbContext.Case.FirstAsync(w => w.Id == held)).LockedUser.Should().Be(fx.Seed.UserWithoutPermission);
+            }
+            finally
+            {
+                await dbContext.GetTable<Data.Poco.CaseTag>().Where(w => w.CaseId == held).DeleteAsync();
+                await dbContext.GetTable<Data.Poco.EntityAnalysisModelTag>().Where(w => w.Id == tag).DeleteAsync();
+            }
 
             (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = mine, Tags = [] })).Should().BeEmpty();
             (await service.MergeAsync(new CaseTagMergeRequestDto { CaseId = free, Tags = [] })).Should().BeEmpty();
-
-            (await dbContext.GetTable<Data.Poco.CaseTag>().CountAsync(w => w.CaseId == held)).Should().Be(0);
         }
     }
 }

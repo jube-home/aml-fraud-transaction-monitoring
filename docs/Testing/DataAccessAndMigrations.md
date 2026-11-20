@@ -916,6 +916,18 @@ Category: Service. Collection: Database.
 | `TheAdministratorRoleHoldsAllThreeAfterwardsAsync`                                         | Fact | The administrator role holds all three afterwards.                                                   |
 | `TheCatalogueNamesTheThreePermissionsDistinctlyAsync`                                      | Fact | The catalogue names the three permissions distinctly.                                                |
 
+### CaseTakeOverMigrationTests
+
+`Jube.Test.Migrations.CaseTakeOverMigrationTests` — 4 tests.
+Category: Service. Collection: Database.
+
+| Test                                                                                                  | Kind | Verifies                                                                                                                     |
+|-------------------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------|
+| `AnAdministratorRoleWithoutPermission18IsGrantedItOnceAndARepeatChangesNothingAsync`                  | Fact | An Administrator role lacking permission 18 gains one active grant, and running the migration again adds nothing.            |
+| `AnExistingActiveGrantIsLeftAloneAndADeletedGrantIsNeverRevivedOrDuplicatedAsync`                     | Fact | An active grant is left alone, and a deleted grant is neither revived nor given a second row.                                |
+| `ADeletedAdministratorRoleAndAnyOtherRoleAreNotGrantedAnythingAsync`                                  | Fact | A deleted Administrator role and a role of any other name gain nothing.                                                      |
+| `TheTelemetryPermissionsAreRenamedFromRetiredToDeletedAndARepeatOrACustomNameIsLeftAloneAsync`        | Fact | The names of permissions 42 and 43 change from Retired to Deleted, a repeat changes nothing and a custom name is not touched. |
+
 ### BackfillEntityApprovalForForceOverridesTests
 
 `Jube.Test.Migrations.BackfillEntityApprovalForForceOverridesTests` — 3 tests (one Theory of 4 cases and 2 Facts).

@@ -298,7 +298,8 @@
       "1": "Ärende {id} överskred sin servicenivå: {dimension}",
       "unknown": "En avisering",
       "10": "{action} i ärende {id}: {outcome}. {detail}",
-      "11": "Ett steg är försenat: {task}"
+      "11": "Ett steg är försenat: {task}",
+      "12": "{user} tog över ärende {id}: {reason}"
     },
     "dimensions": {
       "0": "okänd",
@@ -2638,7 +2639,8 @@
       "assessmentRecorded": "Analytikerns bedömning sparad",
       "assessmentWithdrawn": "Analytikerns bedömning tillbakadragen",
       "caseLinked": "Ärende länkat",
-      "caseUnlinked": "Ärendelänk borttagen"
+      "caseUnlinked": "Ärendelänk borttagen",
+      "caseTakenOver": "Ärendet övertaget"
     },
     "headline": {
       "atRisk": "{n} i riskzonen",
@@ -2930,7 +2932,8 @@
       "action": {
         "open": "Öppna",
         "reassign": "Tilldela om",
-        "breakLock": "Bryt lås"
+        "breakLock": "Bryt lås",
+        "takeOver": "Ta över"
       },
       "dialog": {
         "breakTitle": "Bryta låset?",
@@ -2942,10 +2945,15 @@
         "analyst": "Analytiker",
         "choose": "Välj en analytiker",
         "reassignConfirm": "Tilldela om",
-        "cancel": "Avbryt"
+        "cancel": "Avbryt",
+        "takeOverTitle": "Ta över ärendet",
+        "takeOverBody": "{case} hålls av {user}. Att ta över gör dig till innehavare direkt och noteras i ärendets journal.",
+        "takeOverReason": "Orsak (obligatorisk)",
+        "takeOverConfirm": "Ta över"
       },
       "broken": "Lås brutet",
-      "reassigned": "Ärendet omtilldelat"
+      "reassigned": "Ärendet omtilldelat",
+      "takenOver": "Ärendet övertaget"
     },
     "diary": {
       "title": "Dagbok",
@@ -3211,7 +3219,6 @@
       },
       "title": "Besluta",
       "heldByYou": "Innehas av dig",
-      "supervisor": "En arbetsledare kan bryta den här låsningen.",
       "noteTitle": "Lägg till en anteckning",
       "action": "Åtgärd",
       "choose": "Välj",
@@ -3323,6 +3330,20 @@
           "label": "Starta en process",
           "tip": "Starta en godkänd process på detta ärende"
         }
+      },
+      "takeOver": {
+        "label": "Ta över",
+        "tip": "Ta över det här ärendet från {user}. En orsak krävs och personen får veta det.",
+        "needsPermission": "Behörigheten Read Write Case Workflow krävs för att ta över ett ärende.",
+        "title": "Ta över {id}",
+        "body": "{id} hålls av {user}. Att ta över gör dig till innehavare direkt, utan någon stund då det är ledigt, och {user} får veta det. Orsaken sparas i ärendets journal.",
+        "stays": "Processteg som tilldelats {user} förblir tilldelade hen.",
+        "reason": "Orsak (obligatorisk)",
+        "confirm": "Ta över",
+        "done": "Du håller nu {id}. {user} har underrättats.",
+        "heldHint": "Hålls av {user}",
+        "heldTip": "Hålls av {user}. Ta över det för att göra detta.",
+        "stepAssigned": "Tilldelat {user}"
       }
     },
     "agent": {
@@ -4833,6 +4854,8 @@
     "addMapping": "Lägg till variabel"
   },
   "processTasks": {
+    "refresh": "Uppdatera",
+    "refreshTip": "Kontrollera nu igen om stegen i processen har ändrats",
     "title": "Uppgifter utan ärende",
     "hint": "Uppgifter som inte hör till något ärende, till exempel godkännanden av en ändring. Allt som hör till ett ärende utförs i ärendet, från Besluta, under Nästa steg.",
     "denied": "Du har inte behörighet att slutföra processuppgifter.",

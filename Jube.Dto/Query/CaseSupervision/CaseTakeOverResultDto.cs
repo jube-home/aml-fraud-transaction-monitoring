@@ -11,10 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-namespace Jube.Service.Exceptions.Repository.CaseResearch
+using System.ComponentModel;
+using MessagePack;
+
+// ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable NotAccessedPositionalProperty.Global
+// ReSharper disable RedundantAttributeUsageProperty
+
+namespace Jube.Dto.Query.CaseSupervision
 {
-    public sealed class CaseLockedException(string message) : ServiceException(message)
+    [Description("What a take over of a held case did.")]
+    [MessagePackObject]
+    public class CaseTakeOverResultDto
     {
-        public override string Code => "CaseLocked";
+        [Description("The user who held the case until it was taken over.")]
+        [Key(0)]
+        public string PreviousHolder { get; set; } = string.Empty;
     }
 }

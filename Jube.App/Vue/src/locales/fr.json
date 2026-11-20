@@ -298,7 +298,8 @@
       "1": "Le dossier {id} a dépassé son niveau de service : {dimension}",
       "unknown": "Une notification",
       "10": "{action} sur le dossier {id} : {outcome}. {detail}",
-      "11": "Une étape est en retard : {task}"
+      "11": "Une étape est en retard : {task}",
+      "12": "{user} a repris le dossier {id} : {reason}"
     },
     "dimensions": {
       "0": "inconnu",
@@ -2638,7 +2639,8 @@
       "assessmentRecorded": "Évaluation de l'analyste consignée",
       "assessmentWithdrawn": "Évaluation de l'analyste retirée",
       "caseLinked": "Dossier lié",
-      "caseUnlinked": "Dossier délié"
+      "caseUnlinked": "Dossier délié",
+      "caseTakenOver": "Dossier repris"
     },
     "headline": {
       "atRisk": "{n} à risque",
@@ -2930,7 +2932,8 @@
       "action": {
         "open": "Ouvrir",
         "reassign": "Réattribuer",
-        "breakLock": "Briser le verrou"
+        "breakLock": "Briser le verrou",
+        "takeOver": "Reprendre"
       },
       "dialog": {
         "breakTitle": "Briser le verrou ?",
@@ -2942,10 +2945,15 @@
         "analyst": "Analyste",
         "choose": "Choisir un analyste",
         "reassignConfirm": "Réattribuer",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "takeOverTitle": "Reprendre le dossier",
+        "takeOverBody": "{case} est détenu par {user}. Le reprendre vous en fait le détenteur immédiatement et est consigné dans le journal du dossier.",
+        "takeOverReason": "Motif (obligatoire)",
+        "takeOverConfirm": "Reprendre"
       },
       "broken": "Verrou brisé",
-      "reassigned": "Dossier réattribué"
+      "reassigned": "Dossier réattribué",
+      "takenOver": "Dossier repris"
     },
     "diary": {
       "title": "Échéancier",
@@ -3211,7 +3219,6 @@
       },
       "title": "Trancher",
       "heldByYou": "Détenu par vous",
-      "supervisor": "Un superviseur peut briser ce verrou.",
       "noteTitle": "Ajouter une note",
       "action": "Action",
       "choose": "Choisir",
@@ -3323,6 +3330,20 @@
           "label": "Démarrer un processus",
           "tip": "Démarrer un processus approuvé sur ce dossier"
         }
+      },
+      "takeOver": {
+        "label": "Reprendre",
+        "tip": "Reprendre ce dossier à {user}. Un motif est requis et la personne en est informée.",
+        "needsPermission": "Il faut l'autorisation Read Write Case Workflow pour reprendre un dossier.",
+        "title": "Reprendre {id}",
+        "body": "{id} est détenu par {user}. Le reprendre vous en fait le détenteur immédiatement, sans moment où il serait libre, et en informe {user}. Le motif est conservé dans le journal du dossier.",
+        "stays": "Les étapes de processus attribuées à {user} lui restent attribuées.",
+        "reason": "Motif (obligatoire)",
+        "confirm": "Reprendre",
+        "done": "Vous détenez maintenant {id}. {user} en a été informé.",
+        "heldHint": "Détenu par {user}",
+        "heldTip": "Détenu par {user}. Reprenez-le pour faire cela.",
+        "stepAssigned": "Attribuée à {user}"
       }
     },
     "agent": {
@@ -4833,6 +4854,8 @@
     "addMapping": "Ajouter une variable"
   },
   "processTasks": {
+    "refresh": "Actualiser",
+    "refreshTip": "Vérifier maintenant les changements des étapes du processus",
     "title": "Tâches sans dossier",
     "hint": "Tâches qui n'appartiennent à aucun dossier, comme l'approbation d'une modification. Tout ce qui appartient à un dossier se traite sur ce dossier, depuis Décider, sous Prochaine étape.",
     "denied": "Vous n'avez pas l'autorisation de terminer des tâches de processus.",

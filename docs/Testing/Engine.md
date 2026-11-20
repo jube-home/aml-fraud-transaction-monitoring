@@ -120,6 +120,20 @@ Category: Unit.
 |----------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
 | `ThePostBodyCarriesTheCaseItsPayloadAsContextAndTheStatusNameButNeverTheRawJson` | Fact | The post body carries the case its payload as context and the status name but never the raw json. |
 
+### CaseTakeOverServiceTests
+
+`Jube.Test.CaseSupervision.CaseTakeOverServiceTests` — 6 tests.
+Category: Service. Collection: Database. Run as the restricted application role.
+
+| Test                                                                                                       | Kind | Verifies                                                                                                                                                                           |
+|------------------------------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TakingOverAHeldCaseAssignsItToTheCallerInOneStepAndRecordsTheJournalAndNotifiesTheHolderAsync`            | Fact | A take over passes the case from the holder to the caller, writes one Case taken over event with the previous holder and the trimmed reason and no Lock broken event, notifies the holder once, and counts in the Taken column. |
+| `TwoSimultaneousTakeOversHaveExactlyOneWinnerAndTheLoserGetsAConflictAsync`                                | Fact | Two take overs started together leave exactly one winner and one conflict, one event, one notification and a holder equal to the winner.                                           |
+| `AClosedCaseACaseNobodyHoldsYourOwnCaseOrAMissingReasonAreRefusedAndChangeNothingAsync`                    | Fact | A closed case, a free case, the caller's own case, a missing, blank or oversize reason, a bad case id and an unknown case are all refused without any change, event or notification. |
+| `WithoutPermission18TheCallerIsRefusedWithAPlainMessageNamingThePermissionAsync`                           | Fact | A caller without permission 18 is refused with a message naming Read Write Case Workflow and the case is unchanged.                                                                |
+| `ASupervisorOfAnotherTenantCannotTakeOverTheCaseAsync`                                                     | Fact | A user of another tenant, with or without permission 18, finds no such case and nothing changes.                                                                                   |
+| `ProcessTasksClaimedByThePreviousHolderStayTheirsAfterATakeOverAsync`                                      | Fact | A process task claim of the previous holder is still theirs after the case is taken over.                                                                                          |
+
 ### CaseSupervisionServiceTests
 
 `Jube.Test.CaseSupervision.CaseSupervisionServiceTests` — 15 tests.
@@ -165,7 +179,7 @@ Category: Service. Collection: Database.
 | `SettingADiaryRecordsItsTypeAndDateAskForAFreshRankingAndLogsWhoDidItAsync`                       | Fact | Setting a diary records its type and date ask for a fresh ranking and logs who did it.                          |
 | `ChangingOnlyTheTypeOrOnlyTheDateLogsOnlyWhatChangedAndSettingTheSameAgainLogsNothingAsync`       | Fact | Changing only the type or only the date logs only what changed and setting the same again logs nothing.         |
 | `ClearingTurnsTheDiaryOffReturnsTheTypeToReviewAndLogsWhatWasClearedAsync`                        | Fact | Clearing turns the diary off returns the type to review and logs what was cleared.                              |
-| `OnlyAnOpenCaseTheCallerCanSeeAndIsNotHeldByAnotherCarriesATypedDiaryAsync`                       | Fact | Only an open case the caller can see and is not held by another carries a typed diary.                          |
+| `OnlyAnOpenCaseTheCallerCanSeeCarriesATypedDiaryWhoeverHoldsItAsync`                              | Fact | Only an open case the caller can see carries a typed diary, whoever holds it, and setting and clearing on a held case records the caller and leaves the holder.                          |
 | `TheRequestIsValidatedAndTheCallerMustHoldTheCasePermissionAsync`                                 | Fact | The request is validated and the caller must hold the case permission.                                          |
 | `ARegulatoryDeadlineAndAPaymentHoldRankTheCaseInTheirLanesAtTheNextSweepWithTheRightTriggerAsync` | Fact | A regulatory deadline and a payment hold rank the case in their lanes at the next sweep with the right trigger. |
 | `OnlyCasesWhoseDiaryExpiryChangesTheirStatusAreHandedToTheExpiryAutomationAsync`                  | Fact | Only cases whose diary expiry changes their status are handed to the expiry automation.                         |

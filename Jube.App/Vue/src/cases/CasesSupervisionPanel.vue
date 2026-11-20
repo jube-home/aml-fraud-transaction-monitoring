@@ -117,9 +117,10 @@ const stuckColumns = computed<GridColumn[]>(() => [
     title: t('cases.supervision.column.actions'),
     hiddenTitle: t('cases.supervision.column.actions'),
     pinned: true,
-    width: 230,
+    width: 300,
     actions: () => [
       {id: 'open', label: t('cases.supervision.action.open')},
+      {id: 'takeover', label: t('cases.supervision.action.takeOver')},
       {id: 'reassign', label: t('cases.supervision.action.reassign')},
       {id: 'break', label: t('cases.supervision.action.breakLock'), tone: 'error'},
     ],
@@ -131,7 +132,7 @@ function act(event: GridActionEvent): void {
 
   if (event.id === 'open') {
     go({...state.value, tab: 'queue', caseId: lock.caseId})
-  } else if (event.id === 'reassign' || event.id === 'break') {
+  } else if (event.id === 'reassign' || event.id === 'break' || event.id === 'takeover') {
     pending.value = {action: event.id, lock}
   }
 }

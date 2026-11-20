@@ -83,7 +83,7 @@ namespace Jube.Test.Service.Repository.CaseFile
         }
 
         [Fact]
-        public async Task AFileCannotBeUploadedToACaseLockedToSomeoneElseAsync()
+        public async Task AFileCanBeAttachedToACaseLockedToSomeoneElseAndTheUploaderIsRecordedAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var other = await seed.CreateUserAsync(fx.Seed.UserWithPermission, 1);
@@ -91,10 +91,12 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var act = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId);
+            var saved = await service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId);
 
-            await act.Should().ThrowAsync<CaseLockedException>();
-            (await dbContext.GetTable<Data.Poco.CaseFile>().CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
+            saved.Should().NotBeNull();
+            var stored = await dbContext.GetTable<Data.Poco.CaseFile>().Where(w => w.CaseId == seed.CaseId).ToListAsync();
+            stored.Should().ContainSingle().Which.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
+            (await dbContext.Case.FirstAsync(w => w.Id == seed.CaseId)).LockedUser.Should().Be(other);
         }
 
         [Fact]

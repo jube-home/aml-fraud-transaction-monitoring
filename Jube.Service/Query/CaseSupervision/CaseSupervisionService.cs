@@ -17,6 +17,7 @@ using Jube.CaseRisk.Analytics;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Query.CaseAnalytics;
 using Jube.Dto.Query.CaseSupervision;
 using Jube.Resources;
@@ -29,6 +30,7 @@ using Jube.Validations.Query.CaseSupervision;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
+using Newtonsoft.Json;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Query.CaseSupervision
@@ -40,8 +42,9 @@ namespace Jube.Service.Query.CaseSupervision
         public const int DefaultIdleMinutes = 120;
         public const int MaxStuckLocks = 200;
         public const int MaximumDays = 366;
+        public const string TakeOverDedupePrefix = "takeover:";
         private static readonly int[] permissions = [18];
-        private static readonly int[] takenEventTypes = [2, 6];
+        private static readonly int[] takenEventTypes = [2, 6, CaseEventRepository.CaseTakenOverEventTypeId];
         private readonly ILog auditLog;
         private readonly CaseSearchFilterRepository caseSearchFilterRepository;
         private readonly DbContext dbContext;
@@ -150,7 +153,8 @@ namespace Jube.Service.Query.CaseSupervision
                         join c in dbContext.Case on e.CaseId equals c.Id
                         where c.CaseWorkflowGuid == workflowGuid && e.CreatedDate >= start && e.CreatedDate <= end
                                                                  && (e.CaseEventTypeId == 2 || e.CaseEventTypeId == 6
-                                                                     || e.CaseEventTypeId == 16)
+                                                                     || e.CaseEventTypeId == 16
+                                                                     || e.CaseEventTypeId == CaseEventRepository.CaseTakenOverEventTypeId)
                         select new { User = e.CreatedUser, Type = e.CaseEventTypeId ?? 0 })
                     .ToListAsync(token).ConfigureAwait(false);
 
@@ -337,6 +341,113 @@ namespace Jube.Service.Query.CaseSupervision
 
                 op.Entity(existing.Id);
                 op.Updated();
+            }
+            catch (Exception ex) when (Classify(op, ex))
+            {
+                throw;
+            }
+        }
+
+        public async Task<CaseTakeOverResultDto> TakeOverAsync(CaseTakeOverDto? model, CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("CaseSupervision", "TakeOver", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                ArgumentNullException.ThrowIfNull(model);
+
+                if (!permissionValidation.Validate(permissions))
+                {
+                    throw new ForbiddenException(strings[CaseSupervisionResources.TakeOverPermissionDenied],
+                        permissions);
+                }
+
+                Validate(new CaseTakeOverDtoValidator(strings).Validate(model));
+
+                var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
+
+                if (existing.ClosedStatusId is not (0 or 1))
+                {
+                    throw new ConflictException(strings[CaseSupervisionResources.TakeOverNotOpen]);
+                }
+
+                var holder = existing.Locked == 1 ? existing.LockedUser : null;
+
+                if (string.IsNullOrEmpty(holder) || string.Equals(holder, userName, StringComparison.Ordinal))
+                {
+                    throw new ConflictException(strings[CaseSupervisionResources.TakeOverNothingToTake]);
+                }
+
+                var eligible = await EligibleAsync(existing.CaseWorkflowGuid, existing.CaseWorkflowStatusGuid, token)
+                    .ConfigureAwait(false);
+
+                if (!eligible.Contains(userName, StringComparer.Ordinal))
+                {
+                    throw new ConflictException(strings[CaseSupervisionResources.TakeOverNotEligible]);
+                }
+
+                var reason = model.Reason!.Trim();
+
+                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+                try
+                {
+                    var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.Locked == 1
+                                                                  && c.LockedUser == holder
+                                                                  && (c.ClosedStatusId == 0 || c.ClosedStatusId == 1))
+                        .Set(s => s.Locked, (byte?)1)
+                        .Set(s => s.LockedUser, userName)
+                        .Set(s => s.LockedDate, DateTime.UtcNow)
+                        .UpdateAsync(token).ConfigureAwait(false);
+
+                    if (changed == 0)
+                    {
+                        throw new ConflictException(strings[CaseSupervisionResources.CaseChanged]);
+                    }
+
+                    var journal = await new CaseEventRepository(dbContext, userName).InsertAsync(new CaseEvent
+                    {
+                        CaseId = existing.Id,
+                        CaseKey = existing.CaseKey,
+                        CaseKeyValue = existing.CaseKeyValue,
+                        CaseEventTypeId = CaseEventRepository.CaseTakenOverEventTypeId,
+                        Before = holder,
+                        After = reason
+                    }, token).ConfigureAwait(false);
+
+                    await new UserNotificationRepository(dbContext).InsertIfNewAsync(new UserNotification
+                    {
+                        Guid = Guid.NewGuid(),
+                        TenantRegistryId = tenantRegistryId,
+                        RecipientUser = holder,
+                        KindId = (short)NotificationKind.CaseTakenOver,
+                        PriorityId = (short)NotificationPriority.High,
+                        CaseId = existing.Id,
+                        ArgumentsJson = JsonConvert.SerializeObject(new
+                        {
+                            caseId = existing.Id,
+                            user = userName,
+                            reason
+                        }),
+                        ActorUser = userName,
+                        DedupeKey = $"{TakeOverDedupePrefix}{journal.Id}",
+                        CreatedDate = DateTime.UtcNow
+                    }, token).ConfigureAwait(false);
+
+                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                }
+                catch
+                {
+                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+
+                    throw;
+                }
+
+                op.Entity(existing.Id);
+                op.Updated();
+
+                return new CaseTakeOverResultDto { PreviousHolder = holder };
             }
             catch (Exception ex) when (Classify(op, ex))
             {

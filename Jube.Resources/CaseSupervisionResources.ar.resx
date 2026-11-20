@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>يلزم ذكر سبب لوضع الحالة تحت الحجز القانوني.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>السبب مطلوب لتولّي قضية.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>لا يمكن تولّي إلا قضية مفتوحة.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>القضية ليست بيد شخص آخر، فلا شيء لتولّيه.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>لا ترى هذه القضية من خلال دورك، لذلك لا يمكنك تولّيها.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>تحتاج إلى صلاحية «Read Write Case Workflow» لتولّي قضية.</value>
+  </data>
 </root>

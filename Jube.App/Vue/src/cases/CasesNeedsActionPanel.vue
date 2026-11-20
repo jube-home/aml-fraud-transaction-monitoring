@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
+import {useQuery, useQueryClient} from '@tanstack/vue-query'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import WaitingPanel from '../components/WaitingPanel.vue'
 import {instruction, instructionTitle, ordered, processName, taskHolder, type WaitingItem} from '../components/waitingGrid'
@@ -24,6 +24,8 @@ import {completePermission, taskApi, taskListKey, type ProcessTask} from '../pro
 const {t} = useI18n()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
+const client = useQueryClient()
+const refreshing = ref(false)
 const allowed = computed(() => hasPermission(me.data.value, completePermission))
 
 const tasks = useQuery({
@@ -60,6 +62,18 @@ const rows = computed<WaitingItem[]>(() =>
 
 const visible = computed(() => allowed.value && rows.value.length > 0)
 
+async function refresh(): Promise<void> {
+  if (refreshing.value) return
+
+  refreshing.value = true
+
+  try {
+    await client.invalidateQueries({queryKey: taskListKey}, {cancelRefetch: false})
+  } finally {
+    refreshing.value = false
+  }
+}
+
 function open(item: WaitingItem): void {
   const task = (tasks.data.value ?? []).find((candidate) => candidate.taskId === item.taskId)
 
@@ -70,5 +84,6 @@ function open(item: WaitingItem): void {
 <template>
   <WaitingPanel v-if="visible" :title="t('cases.needsAction.title')" mode="cases" :rows="rows"
                 count-testid="cases-needs-action-count" grid-testid="cases-needs-action"
-                toggle-testid="cases-needs-action-toggle" @open="open"/>
+                toggle-testid="cases-needs-action-toggle" refresh-testid="cases-needs-action-refresh"
+                :refreshing="refreshing" @open="open" @refresh="refresh"/>
 </template>

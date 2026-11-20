@@ -58,6 +58,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionStuckLocks");
 
             group.MapPost("BreakLock", BreakLockAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -82,7 +83,18 @@ namespace Jube.App.Endpoints.Query
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSupervisionLegalHold");
 
+            group.MapPost("TakeOver", TakeOverAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<CaseTakeOverResultDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Conflict)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.InternalServerError)
+                .WithName("CaseSupervisionTakeOver");
+
             group.MapPost("Reassign", ReassignAsync)
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -149,6 +161,16 @@ namespace Jube.App.Endpoints.Query
 
                     return TypedResults.NoContent();
                 }, token);
+        }
+
+        private static Task<IResult> TakeOverAsync([FromBody] CaseTakeOverDto model, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/TakeOver", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.TakeOverAsync(model, token)), token);
         }
 
         private static Task<IResult> ReassignAsync([FromBody] CaseReassignDto model, HttpContext httpContext,

@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>En orsak krävs för att lägga ett ärende under rättslig spärr.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>En orsak krävs för att ta över ett ärende.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Bara ett öppet ärende kan tas över.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>Ärendet hålls inte av någon annan, så det finns inget att ta över.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>Du kan inte se det här ärendet med din roll, så du kan inte ta över det.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>Du behöver behörigheten ”Read Write Case Workflow” för att ta över ett ärende.</value>
+  </data>
 </root>

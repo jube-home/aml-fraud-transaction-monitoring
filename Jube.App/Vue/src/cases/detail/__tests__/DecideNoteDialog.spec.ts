@@ -29,13 +29,16 @@ afterEach(() => {
   stub?.restore()
 })
 
-async function addNote(post: () => { status: number; body?: unknown }): Promise<void> {
+async function addNote(
+  post: () => { status: number; body?: unknown },
+  held: Record<string, unknown> = record,
+): Promise<void> {
   stub = stubApi([['POST', /^\/api\/CaseNote$/, post]])
   harness = await mountWith(
     DecideNoteDialog,
     {
       open: true,
-      detail: record as unknown as CaseDetail,
+      detail: held as unknown as CaseDetail,
       actions: [{id: 3, name: 'Contact customer'}],
       priorities: [{id: 1, name: 'Normal'}],
     },
@@ -76,5 +79,15 @@ describe('DecideNoteDialog', () => {
     await addNote(() => ({status: 200, body: {id: 12}}))
 
     expect(useToastStore().items.some((toast) => toast.kind === 'success')).toBe(true)
+  })
+
+  it('adds a note on a case another user holds, without asking for the lock', async () => {
+    await addNote(() => ({status: 200, body: {id: 13}}), {...record, lockedUser: 'sam'})
+
+    const post = stub?.calls.find((call) => call.method === 'POST' && call.path === '/api/CaseNote')
+
+    expect(post).toBeDefined()
+    expect(useToastStore().items.some((toast) => toast.kind === 'success')).toBe(true)
+    expect(useToastStore().items.some((toast) => toast.kind === 'error')).toBe(false)
   })
 })

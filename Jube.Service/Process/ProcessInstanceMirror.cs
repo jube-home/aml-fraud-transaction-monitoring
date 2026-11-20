@@ -23,7 +23,8 @@ using log4net;
 
 namespace Jube.Service.Process
 {
-    public sealed class ProcessInstanceMirror(DbContext dbContext, IProcessEngine engine, int tenantRegistryId, ILog log)
+    public sealed class ProcessInstanceMirror(DbContext dbContext, IProcessEngine engine, int tenantRegistryId, ILog log,
+        ProcessChangeAnnouncer? announcer = null)
     {
         public const int MaximumInstancesPerSweep = 1000;
         public const int MaximumEngineCallsPerSweep = 200;
@@ -101,6 +102,7 @@ namespace Jube.Service.Process
                                 .ConfigureAwait(false);
 
                             mirrored++;
+                            announcer?.AnnounceProcess(tenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
 
                             continue;
                         }
@@ -135,6 +137,7 @@ namespace Jube.Service.Process
 
                 await instances.ApplyMirrorAsync(row.Id, values, token).ConfigureAwait(false);
                 mirrored++;
+                announcer?.AnnounceProcess(tenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
             }
 
             if (untouched.Count > 0)

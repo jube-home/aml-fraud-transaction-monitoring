@@ -298,7 +298,8 @@
       "1": "Case {id} breached its service level: {dimension}",
       "unknown": "A notification",
       "10": "{action} on case {id}: {outcome}. {detail}",
-      "11": "A step is overdue: {task}"
+      "11": "A step is overdue: {task}",
+      "12": "{user} took over case {id}: {reason}"
     },
     "dimensions": {
       "0": "unknown",
@@ -2638,7 +2639,8 @@
       "assessmentRecorded": "Analyst assessment recorded",
       "assessmentWithdrawn": "Analyst assessment withdrawn",
       "caseLinked": "Case linked",
-      "caseUnlinked": "Case unlinked"
+      "caseUnlinked": "Case unlinked",
+      "caseTakenOver": "Case taken over"
     },
     "headline": {
       "atRisk": "{n} at risk",
@@ -2930,7 +2932,8 @@
       "action": {
         "open": "Open",
         "reassign": "Reassign",
-        "breakLock": "Break lock"
+        "breakLock": "Break lock",
+        "takeOver": "Take over"
       },
       "dialog": {
         "breakTitle": "Break the lock?",
@@ -2942,10 +2945,15 @@
         "analyst": "Analyst",
         "choose": "Choose an analyst",
         "reassignConfirm": "Reassign",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "takeOverTitle": "Take over the case",
+        "takeOverBody": "{case} is held by {user}. Taking it over makes you its holder at once and is recorded in the case journal.",
+        "takeOverReason": "Reason (required)",
+        "takeOverConfirm": "Take over"
       },
       "broken": "Lock broken",
-      "reassigned": "Case reassigned"
+      "reassigned": "Case reassigned",
+      "takenOver": "Case taken over"
     },
     "diary": {
       "title": "Diary",
@@ -3211,7 +3219,6 @@
       },
       "title": "Decide",
       "heldByYou": "Held by you",
-      "supervisor": "A supervisor can break this lock.",
       "noteTitle": "Add a note",
       "action": "Action",
       "choose": "Choose",
@@ -3323,6 +3330,20 @@
           "label": "Start a process",
           "tip": "Start an approved process on this case"
         }
+      },
+      "takeOver": {
+        "label": "Take over",
+        "tip": "Take this case from {user}. A reason is required and they are told.",
+        "needsPermission": "Needs the Read Write Case Workflow permission to take over a case.",
+        "title": "Take over {id}",
+        "body": "{id} is held by {user}. Taking it over makes you the holder at once, with no moment when it is free, and tells {user}. The reason is kept in the case journal.",
+        "stays": "Process steps assigned to {user} stay assigned to them.",
+        "reason": "Reason (required)",
+        "confirm": "Take over",
+        "done": "You now hold {id}. {user} has been told.",
+        "heldHint": "Held by {user}",
+        "heldTip": "Held by {user}. Take it over to do this.",
+        "stepAssigned": "Assigned to {user}"
       }
     },
     "agent": {
@@ -4833,6 +4854,8 @@
     "addMapping": "Add a variable"
   },
   "processTasks": {
+    "refresh": "Refresh",
+    "refreshTip": "Check again now for changes to the process steps",
     "title": "Tasks without a case",
     "hint": "Tasks that belong to no case, such as approvals of a change. Anything that belongs to a case is worked on that case, from Decide, under Next step.",
     "denied": "You do not have permission to complete process tasks.",

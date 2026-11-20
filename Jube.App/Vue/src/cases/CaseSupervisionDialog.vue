@@ -20,7 +20,7 @@ import {isolate} from './isolate'
 import {caseLabel} from './labels'
 import {supervisionApi, type StuckLock} from './supervisionApi'
 
-export type SupervisionAction = 'break' | 'reassign'
+export type SupervisionAction = 'break' | 'reassign' | 'takeover'
 
 const props = defineProps<{
   action: SupervisionAction | null
@@ -32,6 +32,30 @@ const emit = defineEmits<{ close: []; done: [] }>()
 
 const {t} = useI18n()
 const toasts = useToasts()
+
+const successKey = {
+  break: 'cases.supervision.broken',
+  reassign: 'cases.supervision.reassigned',
+  takeover: 'cases.supervision.takenOver',
+} as const
+
+const titleKey = {
+  break: 'cases.supervision.dialog.breakTitle',
+  reassign: 'cases.supervision.dialog.reassignTitle',
+  takeover: 'cases.supervision.dialog.takeOverTitle',
+} as const
+
+const bodyKey = {
+  break: 'cases.supervision.dialog.breakBody',
+  reassign: 'cases.supervision.dialog.reassignBody',
+  takeover: 'cases.supervision.dialog.takeOverBody',
+} as const
+
+const confirmKey = {
+  break: 'cases.supervision.dialog.breakConfirm',
+  reassign: 'cases.supervision.dialog.reassignConfirm',
+  takeover: 'cases.supervision.dialog.takeOverConfirm',
+} as const
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const reason = ref('')
@@ -57,18 +81,22 @@ const submit = useMutation({
   mutationFn: () =>
     props.action === 'break'
       ? supervisionApi.breakLock(props.lock!.caseId, reason.value)
-      : supervisionApi.reassign(props.lock!.caseId, analyst.value),
+      : props.action === 'takeover'
+        ? supervisionApi.takeOver(props.lock!.caseId, reason.value)
+        : supervisionApi.reassign(props.lock!.caseId, analyst.value),
   onSuccess: () => {
-    toasts.success(
-      t(props.action === 'break' ? 'cases.supervision.broken' : 'cases.supervision.reassigned'),
-    )
+    toasts.success(t(successKey[props.action ?? 'break']))
     emit('done')
   },
   onError: (error) => toasts.apiError(error),
 })
 
 const canSubmit = computed(
-  () => !submit.isPending.value && (props.action === 'break' || analyst.value !== ''),
+  () =>
+    !submit.isPending.value &&
+    (props.action === 'break' ||
+      (props.action === 'takeover' && reason.value.trim() !== '') ||
+      (props.action === 'reassign' && analyst.value !== '')),
 )
 </script>
 
@@ -81,35 +109,31 @@ const canSubmit = computed(
   >
     <form class="modal-box flex flex-col gap-3" @submit.prevent="submit.mutate()">
       <h3 class="text-lg font-bold">
-        {{
-          action === 'break'
-            ? t('cases.supervision.dialog.breakTitle')
-            : t('cases.supervision.dialog.reassignTitle')
-        }}
+        {{ t(titleKey[action ?? 'break']) }}
       </h3>
 
       <p v-if="lock" key="body" class="text-sm">
         {{
-          action === 'break'
-            ? t('cases.supervision.dialog.breakBody', {
-              case: isolate(caseLabel(lock.caseId)),
-              user: isolate(lock.lockedUser),
-            })
-            : t('cases.supervision.dialog.reassignBody', {
-              case: isolate(caseLabel(lock.caseId)),
-              user: isolate(lock.lockedUser),
-            })
+          t(bodyKey[action ?? 'break'], {
+            case: isolate(caseLabel(lock.caseId)),
+            user: isolate(lock.lockedUser),
+          })
         }}
       </p>
 
-      <fieldset v-if="action === 'break'" key="break" class="fieldset">
+      <fieldset v-if="action === 'break' || action === 'takeover'" key="break" class="fieldset">
         <label class="label" for="cases-supervision-reason">
-          {{ t('cases.supervision.dialog.reason') }}
+          {{
+            action === 'takeover'
+              ? t('cases.supervision.dialog.takeOverReason')
+              : t('cases.supervision.dialog.reason')
+          }}
         </label>
         <textarea
           id="cases-supervision-reason"
           v-model="reason"
           class="textarea w-full"
+          :required="action === 'takeover'"
           maxlength="500"
           rows="3"
           data-testid="cases-supervision-reason"
@@ -146,11 +170,7 @@ const canSubmit = computed(
           :disabled="!canSubmit"
           data-testid="cases-supervision-confirm"
         >
-          {{
-            action === 'break'
-              ? t('cases.supervision.dialog.breakConfirm')
-              : t('cases.supervision.dialog.reassignConfirm')
-          }}
+          {{ t(confirmKey[action ?? 'break']) }}
         </button>
       </div>
     </form>

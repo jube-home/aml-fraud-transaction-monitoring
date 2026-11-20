@@ -114,7 +114,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessHostTests
 
-`Jube.Test.Process.ProcessHostTests` — 24 tests. Category: Service.
+`Jube.Test.Process.ProcessHostTests` — 25 tests. Category: Service.
 
 | Test                                                                                          | Kind   | Verifies |
 |-----------------------------------------------------------------------------------------------|--------|----------|
@@ -133,6 +133,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ARepeatedlyFailingEventBacksOffAndEndsDeadWithAReasonCodeAsync`                              | Fact   | ARepeatedly failing event backs off and ends dead with areason code. |
 | `TheStartRateAndConcurrentInstanceCapsDeferInsteadOfDroppingAsync`                            | Fact   | The start rate and concurrent instance caps defer instead of dropping. |
 | `ACorrelatingHookDeliversTheMessageAndSkipsQuietlyWhenNothingIsWaitingAsync`                  | Fact   | ACorrelating hook delivers the message and skips quietly when nothing is waiting. |
+| `ACorrelatedMessageAndAHookStartAnnounceTheProcessChangesOnTheCaseAndAMissAnnouncesNothingAsync` | Fact | A hook that delivers a message to a waiting process, and a hook that starts one, announce the task, instance and search changes on the case's id for that tenant through the change bus, while a message that found nothing waiting announces nothing. The test runs as the restricted application role. |
 | `ARowAbandonedMidProcessingIsPickedUpAgainOnceItsLeaseExpiresAsync`                           | Fact   | ARow abandoned mid processing is picked up again once its lease expires. |
 | `TheDetailJoinsTheDiagramEngineHistoryIncidentsLedgerAndVariablesWithoutBookkeepingAsync`     | Fact   | The detail joins the diagram engine history incidents ledger and variables without bookkeeping. |
 | `AnInstanceOfAProcessTheCallerMayNotStartOrOfAnotherTenantIsNotFoundAsync`                    | Fact   | An instance of aprocess the caller may not start or of another tenant is not found. |
@@ -191,7 +192,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessTaskTests
 
-`Jube.Test.Process.ProcessTaskTests` — 14 tests. Category: Service.
+`Jube.Test.Process.ProcessTaskTests` — 15 tests. Category: Service.
 
 | Test                                                                                         | Kind   | Verifies |
 |----------------------------------------------------------------------------------------------|--------|----------|
@@ -203,6 +204,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ASubmissionForAnotherCaseOrFormOrNoneAtAllIsRefusedBeforeAnythingIsSavedAsync`              | Fact   | ASubmission for another case or form or none at all is refused before anything is saved. |
 | `ATaskWithNoFormCompletesWithoutASubmissionAndAnUnseenTaskIsNotFoundAsync`                   | Fact   | ATask with no form completes without asubmission and an unseen task is not found. |
 | `TheDiagramForATaskNamesItsWaitingActivityAndIsHiddenFromThoseWhoCannotSeeTheTaskAsync`      | Fact   | The diagram for atask names its waiting activity and is hidden from those who cannot see the task. |
+| `ClaimingAndReleasingATaskAnnounceTheChangeOnTheCaseSoOtherOpenPagesRefreshAsync` | Fact | Claiming and releasing a task each publish a ProcessTask change event naming the case, for the right tenant, so other open pages of the case refresh without being asked. The test runs as the restricted application role. |
 | `ClaimingATaskLocksTheCaseToTheClaimerAndTheListSaysWhoHasItAsync`                           | Fact   | Claiming atask locks the case to the claimer and the list says who has it. |
 | `AClaimThatTheEngineRefusesGivesTheCaseLockBackAsync`                                        | Fact   | AClaim that the engine refuses gives the case lock back. |
 | `OnlyTheClaimerCanCompleteAClaimedTaskAndCompletingAnUnclaimedOneClaimsItFirstAsync`         | Fact   | Only the claimer can complete aclaimed task and completing an unclaimed one claims it first. |
@@ -494,10 +496,12 @@ The open next step gate of the case: closing or moving a case is refused while a
 
 ### ProcessInstanceMirrorTests
 
-`Jube.Test.Process.ProcessInstanceMirrorTests` — 10 tests. Category: Service.
+`Jube.Test.Process.ProcessInstanceMirrorTests` — 12 tests. Category: Service.
 
 | Test                                                                                             | Kind   | Verifies |
 |--------------------------------------------------------------------------------------------------|--------|----------|
+| `ASweepThatFindsANewTaskAnnouncesItOnTheCaseAndAQuietSweepAnnouncesNothingAsync` | Fact | A notifier sweep that finds a new task announces ProcessTask, ProcessInstance and ProcessSearch changes naming the case for that tenant only, and a second sweep with nothing changed announces nothing. |
+| `ATimerThatMovesAnInstanceAndAnInstanceThatEndsAreAnnouncedByTheMirrorAsync` | Fact | An instance that moves to a timer wait, and one whose every activity has ended, are each announced by the mirror as instance and search changes on the case. |
 | `AnUnclaimedTaskIsMirroredAsWaitingOnItsRoleWithItsDueDateAndOverdueFlagAsync`                   | Fact   | An unclaimed task is mirrored as waiting on its role with its due date and overdue flag. |
 | `ATaskNotYetDueIsNotOverdueAndAClaimedTaskWaitsOnThePersonAsync`                                 | Fact   | A task not yet due is not overdue and a claimed task waits on the person. |
 | `ASecondSweepWithNothingNewKeepsTheLastChangeAndMovesTheMirroredTimeAsync`                       | Fact   | A second sweep with nothing new keeps the last change and moves the mirrored time. |
@@ -1003,3 +1007,29 @@ The same pages checked against a migrated database after the process library and
 | `EverySignerAScenarioNamesIsAnActiveUserOfTheDemonstrationTenantWithAPermittedRoleAsync` | Theory | Every signer a scenario names is an active user of the demonstration tenant with a permitted role. |
 | `EveryProcessAScenarioNamesIsInstalledForTheTenantAndWasApprovedOnInstallAsync` | Theory | Every process a scenario names is installed for the tenant and was approved on install. |
 | `EverySeededStartOfAScenarioCaseHasItsProcessInTheLibrary` | Theory | Every seeded start of a scenario case has its process in the library. |
+
+### ProcessChangeAnnouncementTests
+
+`Jube.Test.Process.ProcessChangeAnnouncementTests` — 6 tests. Category: Service.
+
+Each test runs the component under test as the restricted application role and records what it publishes on the change bus.
+
+| Test                                                                                       | Kind   | Verifies |
+|--------------------------------------------------------------------------------------------|--------|----------|
+| `ACompletedStepAnnouncesTheTaskInstanceAndSearchChangesOnItsCaseOnlyForItsTenantAsync`     | Fact   | A step the worker completes publishes one ProcessTask, ProcessInstance and ProcessSearch update naming the case and the tenant, and no decision change for a plain step. |
+| `AStepThatFailsAndAStepWhoseBusinessKeyIsNotACaseStillAnnounceTheProcessAreasAsync`        | Fact   | A step that throws, on a process whose business key is not a case, still announces the process areas, with no case named. |
+| `ADecisionStepAlsoAnnouncesTheCaseDecisionRequestAsync`                                    | Fact   | A step on a decision topic also publishes a CaseDecisionRequest change naming the case. |
+| `StartingAProcessAnnouncesTheInstanceAndTheTasksItWillCreateOnTheCaseAsync`                | Fact   | Starting a process announces the process areas on the case, and starting the same request again announces nothing. |
+| `ADecisionThatExpiresAnnouncesTheRequestAndTheProcessItEndedAsync`                         | Fact   | A pending decision whose time has passed is expired by the sweeper, which announces the decision request and the process it cancelled, and a second sweep announces nothing. |
+| `SendingACloseForReviewAnnouncesTheDecisionRequestAndTheProcessItStartedAsync`             | Fact   | Sending a close for review announces the new decision request and the process started for it on the case. |
+
+### ProcessChangeAnnouncerTests
+
+`Jube.Test.Process.ProcessChangeAnnouncerTests` — 4 tests. Category: Unit.
+
+| Test                                                                                   | Kind   | Verifies |
+|----------------------------------------------------------------------------------------|--------|----------|
+| `WithNoWindowEveryAnnouncementIsPublishedAtOnceAndScopedToItsTenant`                   | Fact   | With no window every announcement is published at once, carries its own tenant and case, and is attributed to the process engine. |
+| `ABurstInsideTheWindowIsPublishedOnceAtOnceAndOnceMoreWhenTheWindowClosesAsync`        | Fact   | Twenty five announcements in one window produce the first at once and one trailing announcement naming no case. |
+| `TenantsAndAreasAreCoalescedIndependentlyOfEachOtherAsync`                             | Fact   | A burst in one tenant or one area does not delay an announcement in another, and a trailing announcement for a single case still names it. |
+| `OnlyANumericBusinessKeyNamesACase`                                                    | Theory | Only a numeric business key names a case; an approval key, an empty key and no key name none. |

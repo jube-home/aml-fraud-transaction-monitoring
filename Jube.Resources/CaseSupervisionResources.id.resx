@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>Alasan diperlukan untuk menempatkan kasus dalam penahanan hukum.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>Alasan wajib diisi untuk mengambil alih kasus.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Hanya kasus yang terbuka yang dapat diambil alih.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>Kasus tidak dipegang orang lain, jadi tidak ada yang perlu diambil alih.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>Anda tidak dapat melihat kasus ini melalui peran Anda, sehingga tidak dapat mengambil alihnya.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>Anda memerlukan izin "Read Write Case Workflow" untuk mengambil alih kasus.</value>
+  </data>
 </root>

@@ -144,17 +144,6 @@ namespace Jube.Service.Repository.CaseResearch
                     throw new NotFoundException(strings[CaseResearchResources.CaseNotFound]);
                 }
 
-                if (CaseLockCheck.HeldByAnother(existingCase, userName))
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn($"CaseResearch.Create: caseId={model.CaseId} is locked to another user " +
-                                 $"user={userName}");
-                    }
-
-                    throw new CaseLockedException(strings[CaseResearchResources.CaseLocked]);
-                }
-
                 var now = DateTime.UtcNow;
 
                 var saved = await repository.InsertAsync(new RulePoco
@@ -196,11 +185,6 @@ namespace Jube.Service.Repository.CaseResearch
             catch (NotFoundException)
             {
                 op.Outcome("not_found");
-                throw;
-            }
-            catch (CaseLockedException)
-            {
-                op.Outcome("locked");
                 throw;
             }
             catch (OperationCanceledException)

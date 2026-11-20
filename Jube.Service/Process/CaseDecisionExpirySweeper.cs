@@ -22,7 +22,7 @@ using log4net;
 
 namespace Jube.Service.Process
 {
-    public sealed class CaseDecisionExpirySweeper(DbContext dbContext, IProcessEngine? engine, ILog log)
+    public sealed class CaseDecisionExpirySweeper(DbContext dbContext, IProcessEngine? engine, ILog log, ProcessChangeAnnouncer? announcer = null)
     {
         public const string Sweeper = "decision-sweeper";
         public const string Reason = "No decision was made in time.";
@@ -55,7 +55,10 @@ namespace Jube.Service.Process
 
                 expired++;
 
+                announcer?.AnnounceDecision(request.TenantRegistryId, request.CaseId);
+
                 await CancelAsync(request, token).ConfigureAwait(false);
+                announcer?.AnnounceProcess(request.TenantRegistryId, request.CaseId);
                 await CaseDecisionNotice.SendAsync(dbContext, request, CaseDecisionState.Expired, Reason, token)
                     .ConfigureAwait(false);
             }

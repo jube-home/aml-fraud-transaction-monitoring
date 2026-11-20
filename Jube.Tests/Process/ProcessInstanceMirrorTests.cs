@@ -22,6 +22,8 @@ using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;
+using Jube.Service.Reactivity.Models;
+using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -106,6 +108,71 @@ namespace Jube.Test.Process
             await using var dbContext = fx.GetDbContext();
 
             await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp).SweepOnceAsync();
+        }
+
+        private async Task SweepAnnouncingAsync(ProcessChangeAnnouncer announcer)
+        {
+            await using var dbContext = fx.GetApplicationDbContext();
+
+            await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp,
+                announcer: announcer).SweepOnceAsync();
+        }
+
+        [FactIfRestrictedApplicationRole]
+        public async Task ASweepThatFindsANewTaskAnnouncesItOnTheCaseAndAQuietSweepAnnouncesNothingAsync()
+        {
+            var world = await SeedAsync();
+
+            await InsertAsync(world);
+
+            var bus = new RecordingServiceChangeBus();
+            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+
+            var created = DateTime.UtcNow.AddMinutes(-10);
+
+            AddTask(world, await RoleOfAsync(world.Approver), null,
+                new DateTimeOffset(created.Ticks - created.Ticks % TimeSpan.TicksPerSecond, TimeSpan.Zero));
+            await SweepAnnouncingAsync(announcer);
+
+            foreach (var area in new[] { "ProcessTask", "ProcessInstance", "ProcessSearch" })
+            {
+                bus.Of(area).Should().Contain(e => e.TenantRegistryId == world.Tenant && e.EntityId == world.CaseId
+                                                   && e.Kind == ServiceChangeKind.Updated,
+                    $"a task the engine created on case {world.CaseId} must reach open pages through {area}");
+            }
+
+            bus.Events.Should().OnlyContain(e => e.TenantRegistryId == world.Tenant);
+
+            var announced = bus.Events.Count;
+
+            await SweepAnnouncingAsync(announcer);
+
+            bus.Events.Count.Should().Be(announced, "nothing changed, so nothing is announced");
+        }
+
+        [FactIfRestrictedApplicationRole]
+        public async Task ATimerThatMovesAnInstanceAndAnInstanceThatEndsAreAnnouncedByTheMirrorAsync()
+        {
+            var world = await SeedAsync();
+
+            await InsertAsync(world);
+
+            var bus = new RecordingServiceChangeBus();
+            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+
+            engine.Activities.Add(new ActivityHistoryItem("wait", "Wait a day", "intermediateTimer", false,
+                DateTimeOffset.UtcNow.AddHours(-1), null, null, null));
+            await SweepAnnouncingAsync(announcer);
+
+            bus.Of("ProcessInstance").Should().ContainSingle().Which.EntityId.Should().Be(world.CaseId);
+
+            engine.Activities.Clear();
+            engine.Activities.Add(new ActivityHistoryItem("end", "Done", "noneEndEvent", false,
+                DateTimeOffset.UtcNow.AddMinutes(-2), DateTimeOffset.UtcNow.AddMinutes(-1), null, null));
+            await SweepAnnouncingAsync(announcer);
+
+            bus.Of("ProcessInstance").Should().HaveCount(2, "the end of the instance is a change too");
+            bus.Of("ProcessSearch").Should().HaveCount(2);
         }
 
         private async Task<ProcessInstance> ReadAsync(long id)

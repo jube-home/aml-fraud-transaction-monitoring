@@ -30,6 +30,9 @@ using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.ProcessDefinition;
 using Jube.Service.Reactivity;
+using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Reactivity.Models;
+using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Service.Repository.ProcessInstance;
 using Jube.Service.Repository.ProcessTask;
 using Jube.Test.Infrastructure;
@@ -418,6 +421,33 @@ namespace Jube.Test.Process
             );
         }
 
+        [FactIfRestrictedApplicationRole]
+        public async Task ClaimingAndReleasingATaskAnnounceTheChangeOnTheCaseSoOtherOpenPagesRefreshAsync()
+        {
+            var world = await SeedAsync();
+            var engine = new RecordingProcessEngine();
+            var bus = new RecordingServiceChangeBus();
+            var instance = await StartAsync(world, engine, world.CaseId.ToString());
+
+            AddTask(engine, world, instance, "t1", world.Role, FormKey(world));
+
+            var (_, setLock) = LockRecorder();
+            var service = await TaskServiceAsync(world.Worker, engine, bus);
+
+            await service.ClaimAsync("t1", setLock);
+
+            var claimed = bus.Of("ProcessTask").Should().ContainSingle().Which;
+
+            claimed.EntityId.Should().Be(world.CaseId);
+            claimed.Kind.Should().Be(ServiceChangeKind.Updated);
+            claimed.TenantRegistryId.Should().Be(world.TenantId);
+
+            await service.ReleaseAsync("t1", setLock);
+
+            bus.Of("ProcessTask").Should().HaveCount(2);
+            bus.Of("ProcessTask").Should().OnlyContain(e => e.EntityId == world.CaseId);
+        }
+
         [Fact]
         public async Task ClaimingATaskLocksTheCaseToTheClaimerAndTheListSaysWhoHasItAsync()
         {
@@ -656,10 +686,11 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task<ProcessTaskService> TaskServiceAsync(string user, RecordingProcessEngine engine)
+        private async Task<ProcessTaskService> TaskServiceAsync(
+            string user, RecordingProcessEngine engine, IServiceChangeBus? bus = null)
         {
             return await ProcessTaskService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp,
-                new NullServiceChangeBus(), engine, new ProcessTenantMapper());
+                bus ?? new NullServiceChangeBus(), engine, new ProcessTenantMapper());
         }
 
         private async Task<World> SeedAsync(int[]? required = null, string content = "<x/>")

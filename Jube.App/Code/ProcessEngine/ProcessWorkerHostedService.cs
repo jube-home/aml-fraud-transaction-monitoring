@@ -87,7 +87,8 @@ namespace Jube.App.Code.ProcessEngine
             };
 
             var worker = new ProcessStepWorker(factory, source, tenantMapper,
-                new ProcessIdentityResolver(factory, log), handlers, options, log);
+                new ProcessIdentityResolver(factory, log), handlers, options, log,
+                ProcessChangeAnnouncer.For(applicationServices.GetRequiredService<IServiceChangeBus>()));
 
             while (!stoppingToken.IsCancellationRequested)
             {

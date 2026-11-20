@@ -32,6 +32,12 @@ export interface Supervision {
   analysts: AnalystWorkload[]
 }
 
+export interface TakeOverResult {
+  previousHolder: string
+}
+
+export const takeOverPermission = 18
+
 export interface StuckLock {
   caseId: number
   caseKey: string | null
@@ -70,6 +76,11 @@ export const supervisionApi = {
     useApi('/api/CaseSupervision/BreakLock', {
       method: 'POST',
       body: {caseId, reason: reason.trim() === '' ? null : reason.trim()},
+    }),
+  takeOver: (caseId: number, reason: string) =>
+    useApi<TakeOverResult>('/api/CaseSupervision/TakeOver', {
+      method: 'POST',
+      body: {caseId, reason: reason.trim()},
     }),
   reassign: (caseId: number, toUser: string) =>
     useApi('/api/CaseSupervision/Reassign', {method: 'POST', body: {caseId, toUser}}),

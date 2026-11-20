@@ -58,7 +58,7 @@ The following is enforced by the server, whatever the browser does:
 * The stored name is the last path segment only, with control characters, path separators, `<`, `>`, `"`, `|`, `:`, `*`, `?`, bidirectional override and isolate characters (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F, U+061C), zero width and byte order mark characters removed, leading dots and trailing dots or spaces trimmed and the length capped at 255. A name that is empty afterwards becomes `file`.
 * The content type the client declares is stored only when it is a well formed `type/subtype`, and anything else is stored as `application/octet-stream`. It is a label, not proof, as the server works out the real type from the first bytes of the file.
 * Two allow-lists decide what is accepted, both being [Environment Variables](../../../Concepts/EnvironmentVariables/index.html). `CaseFileAllowedExtensions` is checked against the extension of the stored name and `CaseFileAllowedContentTypes` against the type sniffed from the bytes. The defaults accept documents, spreadsheets, presentations, text and data files, images, archives, email formats and common audio and video. They refuse executables (including by their MZ, ELF and Mach-O headers), scripts, HTML, PHP and SVG both by extension and by content, so a file named `report.pdf` that is really an executable is refused, and so is a `.txt` that starts like HTML. A refusal is a 400 with error code `FileTypeNotAllowed` or `FileContentNotAllowed`, nothing is stored and no note is created, and the message is localised. Setting a list to `*` accepts anything.
-* Uploading a file to a case that is locked to another user is refused with a 409 `CaseLocked`. As assignment is the lock, an unlocked case is open to everyone with access, and the holder of the lock may always add files.
+* Attaching a file to a note is annotation and is not gated by the lock: it succeeds on a case held by another user, and the uploader is recorded. Removing a file is not annotation, and on a case locked to another user it is refused with a 409 `CaseLocked` unless the user holds permission 18.
 
 The messages that accompany the refusals are as follows:
 
@@ -70,7 +70,7 @@ The messages that accompany the refusals are as follows:
 | A scanner rejected the file                          | The file was rejected by the malware scan.                                                    |
 | A scanner failed                                     | The file could not be scanned, so it was not accepted.                                        |
 | Both a note and research were named                  | A file belongs to a note or to research, never both.                                          |
-| The case is held by another user                     | The case is locked by another user.                                                           |
+| Removing a file from a case held by another user     | The case is locked by another user.                                                           |
 | The file, or its case, cannot be seen                | The file or its Case was not found.                                                           |
 | Removal by a user not entitled                       | Only the user who uploaded this file, the user who holds the case or a supervisor can remove it. |
 

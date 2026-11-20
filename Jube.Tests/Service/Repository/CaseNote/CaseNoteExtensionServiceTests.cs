@@ -114,7 +114,7 @@ namespace Jube.Test.Service.Repository.CaseNote
         }
 
         [Fact]
-        public async Task ANoteCannotBeAddedOrMarkedOnACaseLockedToSomeoneElseButCanOnYourOwnOrAFreeOneAsync()
+        public async Task ANoteCanBeAddedToACaseLockedToSomeoneElseButMarkingItAsAFindingStaysWithTheHolderAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var other = await seed.CreateUserAsync(fx.Seed.UserWithPermission, 1);
@@ -124,13 +124,15 @@ namespace Jube.Test.Service.Repository.CaseNote
 
             await seed.LockToAsync(other);
 
-            await ((Func<Task>)(() => author.InsertAsync(Draft(seed, "refused"))))
-                .Should().ThrowAsync<CaseLockedException>();
+            var written = await author.InsertAsync(Draft(seed, "written on a held case"));
             await ((Func<Task>)(() => author.SetFindingAsync(new CaseNoteFindingRequestDto { Id = own.Id, IsFinding = true })))
                 .Should().ThrowAsync<CaseLockedException>();
 
-            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(1);
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(2);
+            (await dbContext.CaseNote.FirstAsync(w => w.Id == written.Id)).CreatedUser.Should()
+                .Be(fx.Seed.UserWithPermission);
             (await dbContext.CaseNote.FirstAsync(w => w.Id == own.Id)).IsFinding.Should().BeFalse();
+            (await dbContext.Case.FirstAsync(w => w.Id == seed.CaseId)).LockedUser.Should().Be(other);
 
             await seed.LockToAsync(fx.Seed.UserWithPermission);
             await author.InsertAsync(Draft(seed, "holder note"));
@@ -138,7 +140,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await seed.LockToAsync(null);
             await author.InsertAsync(Draft(seed, "free note"));
 
-            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(3);
+            (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(4);
         }
 
         [Fact]

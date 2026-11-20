@@ -12,7 +12,7 @@
  */
 
 import {describe, expect, it} from 'vitest'
-import {defaultIdle, idleChoices, idleOf} from '../supervisionApi'
+import {defaultIdle, idleChoices, idleOf, takeOverPermission} from '../supervisionApi'
 
 describe('idleOf', () => {
   it('accepts only the offered idle times and otherwise uses the default', () => {
@@ -26,5 +26,11 @@ describe('idleOf', () => {
 
   it('defaults to two hours', () => {
     expect(defaultIdle).toBe(120)
+  })
+})
+
+describe('take over', () => {
+  it('needs the Read Write Case Workflow permission, 18', () => {
+    expect(takeOverPermission).toBe(18)
   })
 })

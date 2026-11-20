@@ -23,6 +23,7 @@ using Jube.Dto.Validation;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Resources;
+using Jube.Service.Process;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
 using Jube.Service.CaseDispatch;
@@ -259,7 +260,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
 
                 if (gated && ProcessEventOrigin.Current is null)
                 {
-                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus));
                     var binding = await gate.FindBindingAsync(CaseDecisionKind.Form, caseWorkflowForm.Guid, token)
                         .ConfigureAwait(false);
 

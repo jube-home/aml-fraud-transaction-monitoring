@@ -22,6 +22,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Resources;
 using Jube.Dto.Options;
+using Jube.Service.Process;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Agent.Models;
 using Jube.Service.CaseDispatch;
@@ -196,7 +197,8 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
 
                 if (gated)
                 {
-                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus));
                     var binding = await gate.FindBindingAsync(CaseDecisionKind.Macro, caseWorkflowMacro.Guid, token)
                         .ConfigureAwait(false);
 

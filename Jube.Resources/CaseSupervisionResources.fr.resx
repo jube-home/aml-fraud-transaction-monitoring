@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>Un motif est requis pour placer un dossier sous conservation légale.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>Un motif est requis pour reprendre un dossier.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Seul un dossier ouvert peut être repris.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>Le dossier n'est détenu par personne d'autre, il n'y a donc rien à reprendre.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>Vous ne voyez pas ce dossier avec votre rôle, vous ne pouvez donc pas le reprendre.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>Il vous faut l'autorisation « Read Write Case Workflow » pour reprendre un dossier.</value>
+  </data>
 </root>

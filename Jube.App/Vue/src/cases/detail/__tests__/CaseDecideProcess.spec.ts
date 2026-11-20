@@ -17,6 +17,8 @@ import {createMemoryHistory, createRouter} from 'vue-router'
 import {installDialogStubs, mountWith, view, settle, stubApi, type Harness, type StubRoute} from '../../checklist/__tests__/support'
 import CaseDecide from '../CaseDecide.vue'
 import {useToastStore} from '../../../stores/toasts'
+import {startAppEvents, stopAppEvents} from '../../../events/appEvents'
+import {FakeEventSource, serviceChange} from '../../../test-support/fakeEventSource'
 import type {CaseDetail} from '../types'
 
 vi.mock('../../../datasource/TemplateForm.vue', () => ({
@@ -115,6 +117,48 @@ describe('CaseDecide process tiles', () => {
     expect(harness.byTestId('case-decide-actions')?.querySelector('button')).toBe(tile)
     expect(harness.byTestId('case-decide-tab-nextstep-x')).toBeNull()
     expect(harness.byTestId('case-decide-tab-process')).not.toBeNull()
+  })
+
+  it('shows a Next step tile the moment the push for a new task arrives, without a page refresh or a poll', async () => {
+    FakeEventSource.reset()
+    vi.stubGlobal('EventSource', FakeEventSource)
+
+    try {
+      const waiting: object[] = []
+
+      harness = await mount([83, 82], waiting)
+      startAppEvents({client: harness.client, onNotification: vi.fn(), onRevoked: vi.fn()})
+      FakeEventSource.instances[0]!.open()
+      await settle()
+
+      expect(harness.byTestId('case-decide-tab-nextstep-n1')).toBeNull()
+
+      waiting.push(task)
+      FakeEventSource.instances[0]!.emit('serviceChange', serviceChange('ProcessTask', 9041))
+      await settle()
+
+      expect(harness.byTestId('case-decide-tab-nextstep-n1')).not.toBeNull()
+    } finally {
+      stopAppEvents()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('has a Refresh button in the panel header that fetches the steps again', async () => {
+    const waiting: object[] = []
+
+    harness = await mount([83, 82], waiting)
+
+    const button = harness.byTestId('case-decide-refresh') as HTMLButtonElement
+
+    expect(button.getAttribute('aria-label')).toBe('Refresh')
+    expect(harness.byTestId('case-decide-tab-nextstep-n1')).toBeNull()
+
+    waiting.push(task)
+    button.click()
+    await settle()
+
+    expect(harness.byTestId('case-decide-tab-nextstep-n1')).not.toBeNull()
   })
 
   it('offers no Next step tile for a task held by someone else or without permission 83', async () => {

@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>საქმის სამართლებრივ შეჩერებაში მოსაქცევად მიზეზი სავალდებულოა.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>საქმის გადმოსაბარებლად მიზეზი სავალდებულოა.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>გადმოიბარება მხოლოდ ღია საქმე.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>საქმე სხვას არ უჭირავს, ამიტომ გადასაბარებელი არაფერია.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>თქვენი როლით ამ საქმეს ვერ ხედავთ, ამიტომ ვერ გადმოიბარებთ.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>საქმის გადმოსაბარებლად გჭირდებათ „Read Write Case Workflow“ ნებართვა.</value>
+  </data>
 </root>

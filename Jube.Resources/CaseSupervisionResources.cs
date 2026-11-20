@@ -16,5 +16,10 @@ namespace Jube.Resources
         public const string CaseChanged = nameof(CaseChanged);
         public const string PeriodInvalid = nameof(PeriodInvalid);
         public const string LegalHoldReasonRequired = nameof(LegalHoldReasonRequired);
+        public const string TakeOverReasonRequired = nameof(TakeOverReasonRequired);
+        public const string TakeOverNotOpen = nameof(TakeOverNotOpen);
+        public const string TakeOverNothingToTake = nameof(TakeOverNothingToTake);
+        public const string TakeOverNotEligible = nameof(TakeOverNotEligible);
+        public const string TakeOverPermissionDenied = nameof(TakeOverPermissionDenied);
     }
 }

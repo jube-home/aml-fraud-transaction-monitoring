@@ -66,7 +66,8 @@ namespace Jube.App.Code.ProcessEngine
                         dynamicEnvironment.AppSettings("ProcessTaskEmailLanguage") ?? "en");
 
                     await new ProcessTaskNotifier(dbContext, engine, tenantMapper, log,
-                            minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync, email)
+                            minutes > 0 ? TimeSpan.FromMinutes(minutes) : null, ReleaseCaseLockAsync, email,
+                            ProcessChangeAnnouncer.For(serviceChangeBus))
                         .SweepOnceAsync(stoppingToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)

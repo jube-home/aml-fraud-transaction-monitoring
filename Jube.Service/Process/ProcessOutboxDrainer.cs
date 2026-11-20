@@ -25,7 +25,8 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessOutboxDrainer(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log)
+        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
+        ProcessChangeAnnouncer? announcer = null)
     {
         public const int MaximumAttempts = 8;
         public static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
@@ -128,7 +129,7 @@ namespace Jube.Service.Process
             var kind = (ProcessEventKind)row.EventKindId;
             var available = ProcessEventVariables.Deserialise(row.VariablesJson);
             var instances = new ProcessInstanceRepository(dbContext, row.TenantRegistryId);
-            var starter = new ProcessStarter(dbContext, row.TenantRegistryId, engine, tenantMapper);
+            var starter = new ProcessStarter(dbContext, row.TenantRegistryId, engine, tenantMapper, announcer);
             var engineTenant = tenantMapper.ToEngineTenantId(row.TenantRegistryId);
             int matched = 0, fired = 0;
             var deferred = false;
@@ -158,6 +159,11 @@ namespace Jube.Service.Process
                         .ConfigureAwait(false);
 
                     outcome = delivered ? HookOutcome.Fired : HookOutcome.Skipped;
+
+                    if (delivered)
+                    {
+                        announcer?.AnnounceProcess(row.TenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
+                    }
                 }
                 else
                 {

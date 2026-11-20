@@ -409,6 +409,16 @@ Database.
 | `Get_ById_IsPermissionedAndObjectLevelAuthorisedAsync`          | Fact | Get by id is permissioned and object level authorised.           |
 | `Get_List_IsPermissionedAndTenantIsolatedAsync`                 | Fact | Get list is permissioned and tenant isolated.                    |
 
+### PenTestCaseTakeOver
+
+`Jube.Test.Security.Case.PenTestCaseTakeOver` — 3 tests. Category: PenTest. Collection: Database.
+
+| Test                                                                                          | Kind | Verifies                                                                                                                                                              |
+|-----------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TakeOver_AnonymousAndTokenlessCallersAreRefusedAndTheCaseIsUntouchedAsync`                   | Fact | An anonymous caller, a garbage bearer token and a cookie session without the antiforgery token are all refused and the held case is unchanged.                        |
+| `TakeOver_WithoutPermission18OrFromAnotherTenantIsRefusedAndTheCaseIsUntouchedAsync`          | Fact | A user without permission 18 gets 403, tenant B and a tenant A supervisor reaching a tenant B case get 404, a missing case gets 404 and no case changes.               |
+| `TakeOver_RejectsBadInputIgnoresExtraFieldsAndASecondTakeOverIsAConflictAsync`                | Fact | A missing, blank or oversize reason, a zero case id and a type-confused body get 400, extra body fields never reach the case, a replayed take over gets 409 and GET is refused. |
+
 ### PenTestCaseWorkspace
 
 `Jube.Test.Security.Case.PenTestCaseWorkspace` — 7 tests. Category: PenTest. Collection: Database.

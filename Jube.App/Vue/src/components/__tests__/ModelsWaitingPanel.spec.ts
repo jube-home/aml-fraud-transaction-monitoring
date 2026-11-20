@@ -235,4 +235,21 @@ describe('ModelsWaitingPanel', () => {
 
     expect(stub!.calls.filter((call) => call.path === '/api/ProcessTask').length).toBeGreaterThan(before)
   })
+
+  it('has a Refresh button in the header that fetches the tasks and the pending approvals again', async () => {
+    harness = await mount([task({})])
+
+    const count = (fragment: string) => stub!.calls.filter((call) => call.path.includes(fragment)).length
+    const tasksBefore = count('/api/ProcessTask')
+    const approvalsBefore = count('/api/EntityApproval/Pending')
+    const button = harness.byTestId('models-waiting-refresh')!
+
+    expect(button.getAttribute('aria-label')).toBe('Refresh')
+
+    button.click()
+    await harness.settle()
+
+    expect(count('/api/ProcessTask')).toBeGreaterThan(tasksBefore)
+    expect(count('/api/EntityApproval/Pending')).toBeGreaterThan(approvalsBefore)
+  })
 })

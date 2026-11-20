@@ -23,7 +23,8 @@ using Jube.Service.Repository.ProcessDefinition;
 namespace Jube.Service.Process
 {
     public sealed class ProcessStarter(
-        DbContext dbContext, int tenantRegistryId, IProcessEngine engine, IProcessTenantMapper tenantMapper)
+        DbContext dbContext, int tenantRegistryId, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+        ProcessChangeAnnouncer? announcer = null)
     {
         private readonly ProcessDefinitionRepository definitions = new(dbContext, tenantRegistryId, "process-starter");
         private readonly ProcessInstanceRepository instances = new(dbContext, tenantRegistryId);
@@ -120,6 +121,7 @@ namespace Jube.Service.Process
                 row.EngineInstanceId = engineInstanceId;
 
                 ProcessMetrics.InstanceStarted();
+                announcer?.AnnounceProcess(tenantRegistryId, ProcessChangeAnnouncer.CaseOf(command.BusinessKey));
 
                 return Describe(row, false);
             }

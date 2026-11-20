@@ -20,6 +20,8 @@ import {meQueryOptions} from '../../auth/me'
 import {formatWhen, instanceApi, instanceListKey, startPermission} from '../../process/instanceApi'
 import {searchApi, searchKey, type SearchRow} from '../../process/searchApi'
 import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
+import RefreshButton from '../../components/RefreshButton.vue'
+import {safetyNetMilliseconds, useProcessRefresh} from '../../process/liveRefresh'
 import CaseProcessCard from './CaseProcessCard.vue'
 
 const props = defineProps<{ caseId: number }>()
@@ -58,7 +60,7 @@ const tasks = useQuery({
   queryFn: () => taskApi.list(),
   enabled: mayComplete,
   staleTime: 10_000,
-  refetchInterval: (): number | false => (polling.value ? 4_000 : false),
+  refetchInterval: (): number | false => (polling.value ? 4_000 : safetyNetMilliseconds),
   retry: false,
 })
 
@@ -80,7 +82,7 @@ const waitingOn = useQuery({
   queryFn: () => searchApi.search({businessKey: key.value, state: 'running', limit: 20}),
   enabled: computed(() => allowed.value && runningRows.value.length > 0),
   staleTime: 10_000,
-  refetchInterval: (): number | false => (polling.value ? 4_000 : false),
+  refetchInterval: (): number | false => (polling.value ? 4_000 : safetyNetMilliseconds),
   retry: false,
 })
 
@@ -103,14 +105,21 @@ function startsOpen(instanceId: number): boolean {
 }
 
 const earlierOpen = ref(false)
+
+const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
 </script>
 
 <template>
   <section v-if="(allowed && rows.length > 0) || waiting.length > 0" class="flex min-w-0 flex-col gap-2 rounded-box border border-base-300 bg-base-100 px-4 py-3" data-testid="case-processes">
-    <h3 class="flex items-center gap-2 text-sm font-semibold">
-      <GitBranch class="size-4" aria-hidden="true"/>
-      {{ t('processInstances.caseCard') }}
-    </h3>
+    <div class="flex items-center gap-2">
+      <h3 class="flex items-center gap-2 text-sm font-semibold">
+        <GitBranch class="size-4" aria-hidden="true"/>
+        {{ t('processInstances.caseCard') }}
+      </h3>
+      <div class="ms-auto">
+        <RefreshButton :busy="refreshing" testid="case-processes-refresh" @refresh="refresh"/>
+      </div>
+    </div>
     <div v-if="first" class="flex min-w-0 flex-col gap-2 rounded-box border border-primary bg-base-200 p-3"
          data-testid="case-process-next">
       <h4 class="text-xs font-semibold uppercase">{{ t('processInstances.nextStepTitle') }}</h4>

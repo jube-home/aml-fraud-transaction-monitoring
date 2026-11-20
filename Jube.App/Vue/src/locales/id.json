@@ -298,7 +298,8 @@
       "1": "Kasus {id} melampaui tingkat layanan: {dimension}",
       "unknown": "Notifikasi",
       "10": "{action} pada kasus {id}: {outcome}. {detail}",
-      "11": "Sebuah langkah terlambat: {task}"
+      "11": "Sebuah langkah terlambat: {task}",
+      "12": "{user} mengambil alih kasus {id}: {reason}"
     },
     "dimensions": {
       "0": "tidak diketahui",
@@ -2638,7 +2639,8 @@
       "assessmentRecorded": "Penilaian analis dicatat",
       "assessmentWithdrawn": "Penilaian analis ditarik",
       "caseLinked": "Kasus ditautkan",
-      "caseUnlinked": "Tautan kasus dilepas"
+      "caseUnlinked": "Tautan kasus dilepas",
+      "caseTakenOver": "Kasus diambil alih"
     },
     "headline": {
       "atRisk": "{n} berisiko",
@@ -2930,7 +2932,8 @@
       "action": {
         "open": "Buka",
         "reassign": "Tugaskan ulang",
-        "breakLock": "Bobol kunci"
+        "breakLock": "Bobol kunci",
+        "takeOver": "Ambil alih"
       },
       "dialog": {
         "breakTitle": "Bobol kunci?",
@@ -2942,10 +2945,15 @@
         "analyst": "Analis",
         "choose": "Pilih analis",
         "reassignConfirm": "Tugaskan ulang",
-        "cancel": "Batal"
+        "cancel": "Batal",
+        "takeOverTitle": "Ambil alih kasus",
+        "takeOverBody": "{case} dipegang oleh {user}. Mengambil alih menjadikan Anda pemegangnya seketika dan dicatat di jurnal kasus.",
+        "takeOverReason": "Alasan (wajib)",
+        "takeOverConfirm": "Ambil alih"
       },
       "broken": "Kunci dibobol",
-      "reassigned": "Kasus ditugaskan ulang"
+      "reassigned": "Kasus ditugaskan ulang",
+      "takenOver": "Kasus diambil alih"
     },
     "diary": {
       "title": "Diari",
@@ -3211,7 +3219,6 @@
       },
       "title": "Putuskan",
       "heldByYou": "Dipegang oleh Anda",
-      "supervisor": "Seorang supervisor dapat membuka kunci ini.",
       "noteTitle": "Tambah catatan",
       "action": "Aksi",
       "choose": "Pilih",
@@ -3323,6 +3330,20 @@
           "label": "Mulai proses",
           "tip": "Mulai proses yang disetujui pada kasus ini"
         }
+      },
+      "takeOver": {
+        "label": "Ambil alih",
+        "tip": "Ambil alih kasus ini dari {user}. Alasan wajib diisi dan mereka akan diberi tahu.",
+        "needsPermission": "Perlu izin Read Write Case Workflow untuk mengambil alih kasus.",
+        "title": "Ambil alih {id}",
+        "body": "{id} dipegang oleh {user}. Mengambil alih menjadikan Anda pemegangnya seketika, tanpa saat ketika kasus bebas, dan memberi tahu {user}. Alasan disimpan di jurnal kasus.",
+        "stays": "Langkah proses yang ditugaskan kepada {user} tetap menjadi milik mereka.",
+        "reason": "Alasan (wajib)",
+        "confirm": "Ambil alih",
+        "done": "Sekarang Anda memegang {id}. {user} telah diberi tahu.",
+        "heldHint": "Dipegang oleh {user}",
+        "heldTip": "Dipegang oleh {user}. Ambil alih untuk melakukan ini.",
+        "stepAssigned": "Ditugaskan kepada {user}"
       }
     },
     "agent": {
@@ -4833,6 +4854,8 @@
     "addMapping": "Tambah variabel"
   },
   "processTasks": {
+    "refresh": "Segarkan",
+    "refreshTip": "Periksa kembali sekarang perubahan pada langkah proses",
     "title": "Tugas tanpa kasus",
     "hint": "Tugas yang tidak terkait kasus mana pun, seperti persetujuan perubahan. Semua yang terkait kasus dikerjakan pada kasus itu, dari Putuskan, di bawah Langkah berikutnya.",
     "denied": "Anda tidak memiliki izin untuk menyelesaikan tugas proses.",

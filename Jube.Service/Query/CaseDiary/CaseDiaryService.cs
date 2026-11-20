@@ -103,7 +103,7 @@ namespace Jube.Service.Query.CaseDiary
         [Description("Places a diary on an open case, or changes the one it has, saying what it is for and when it " +
                      "falls due. A regulatory deadline puts the case in the Mandatory lane and a payment hold in " +
                      "the Live money lane, so it is ranked ahead of everything else until it is cleared. The case " +
-                     "must be open, visible to the caller and not locked to someone else. The ranking is " +
+                     "must be open and visible to the caller, and it does not matter who holds it. The ranking is " +
                      "recomputed within one sweep of the case risk worker.")]
         [ServiceOperation("CaseDiarySet", OperationKind.Write, Idempotent = true)]
         public async Task SetAsync(CaseDiarySetDto? model, CancellationToken token = default)
@@ -125,10 +125,7 @@ namespace Jube.Service.Query.CaseDiary
                 var changedDate = !wasOn || !existing.DiaryDate.HasValue
                                   || TruncateToSecond(existing.DiaryDate.Value) != due;
 
-                var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.ClosedStatusId == 0
-                                                              && (c.Locked == null || c.Locked != 1
-                                                                  || c.LockedUser == null || c.LockedUser == ""
-                                                                  || c.LockedUser == userName))
+                var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.ClosedStatusId == 0)
                     .Set(s => s.Diary, (byte?)1)
                     .Set(s => s.DiaryDate, due)
                     .Set(s => s.DiaryTypeId, (byte)type)
@@ -180,7 +177,7 @@ namespace Jube.Service.Query.CaseDiary
         }
 
         [Description("Takes the diary off an open case, which returns it to ranking on its own merits. The case " +
-                     "must be open, visible to the caller, not locked to someone else and have a diary set.")]
+                     "must be open and visible to the caller, whoever holds it, and have a diary set.")]
         [ServiceOperation("CaseDiaryClear", OperationKind.Write, Idempotent = true)]
         public async Task ClearAsync(CaseDiaryClearDto? model, CancellationToken token = default)
         {
@@ -201,10 +198,7 @@ namespace Jube.Service.Query.CaseDiary
                 }
 
                 var changed = await dbContext.Case.Where(c => c.Id == existing.Id && c.ClosedStatusId == 0
-                                                              && c.Diary == 1
-                                                              && (c.Locked == null || c.Locked != 1
-                                                                  || c.LockedUser == null || c.LockedUser == ""
-                                                                  || c.LockedUser == userName))
+                                                              && c.Diary == 1)
                     .Set(s => s.Diary, (byte?)0)
                     .Set(s => s.DiaryTypeId, (byte)CaseDiaryType.Review)
                     .Set(s => s.RiskCheckedDate, (DateTime?)null)
@@ -262,12 +256,6 @@ namespace Jube.Service.Query.CaseDiary
             if (existing.ClosedStatusId != 0)
             {
                 throw new ConflictException(strings[CaseDiaryResources.CaseNotOpen]);
-            }
-
-            if (existing.Locked == 1 && !string.IsNullOrEmpty(existing.LockedUser)
-                                     && !string.Equals(existing.LockedUser, userName, StringComparison.Ordinal))
-            {
-                throw new ConflictException(strings[CaseDiaryResources.LockedByAnotherUser]);
             }
 
             return existing;

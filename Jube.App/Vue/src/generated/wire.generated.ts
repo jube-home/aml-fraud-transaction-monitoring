@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '4A7CFBD7A5118E36'
+export const typesHash = '8D036FFE87F0931B'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -5333,6 +5333,23 @@ function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionDto(value: unknown): un
     unassigned: a[3] ?? null,
     held: a[4] ?? null,
     analysts: ((v) => many(v, d_Jube_Dto_Query_CaseSupervision_CaseAnalystWorkloadDto))(a[5] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    reason: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    previousHolder: a[0] ?? null,
   }
 }
 
@@ -12111,6 +12128,8 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.CaseSupervision.CaseReassignDto': d_Jube_Dto_Query_CaseSupervision_CaseReassignDto,
   'Jube.Dto.Query.CaseSupervision.CaseStuckLockDto': d_Jube_Dto_Query_CaseSupervision_CaseStuckLockDto,
   'Jube.Dto.Query.CaseSupervision.CaseSupervisionDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionDto,
+  'Jube.Dto.Query.CaseSupervision.CaseTakeOverDto': d_Jube_Dto_Query_CaseSupervision_CaseTakeOverDto,
+  'Jube.Dto.Query.CaseSupervision.CaseTakeOverResultDto': d_Jube_Dto_Query_CaseSupervision_CaseTakeOverResultDto,
   'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidateTransactionDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidateTransactionDto,
   'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionInForceDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionInForceDto,
   'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionKeyDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionKeyDto,

@@ -61,7 +61,7 @@ The refusals of the server, each shown as a message on the page, are as follows:
 
 | Circumstance                                              | Message                                    |
 |-----------------------------------------------------------|--------------------------------------------|
-| The case is held by another user                          | The case is locked by another user.        |
+| Marking a note as a finding on a case held by another user | The case is locked by another user.       |
 | The case does not exist, or is not visible                | The case was not found or is not visible.  |
 | The Action is not one of the Case Workflow                | The case workflow action was not found.    |
 | No note is given, through the API                         | A note is required.                        |
@@ -106,4 +106,4 @@ The Topic is limited to 500 characters, the Findings to 4,000 with a count benea
 
 ## Permissions and security
 
-Reading and adding notes and research requires permission 1, Read Write Case. A note can be added only to a case that is visible to the roles of the user and not locked to another user, and a note whose Action is not granted to the roles of the user is not shown.
+Reading and adding notes and research requires permission 1, Read Write Case. A note can be added only to a case that is visible to the roles of the user and whoever holds it, because a note and a research item are annotations that the lock does not gate and the author is recorded on each; marking a note as a finding stays with the holder because it prompts the risk of the case to be assessed again. A note whose Action is not granted to the roles of the user is not shown.

@@ -28,6 +28,7 @@ const reportFeedback = 8
 const processTaskWaiting = 9
 const decisionSettled = 10
 const processTaskOverdue = 11
+const caseTakenOver = 12
 
 function numberArgument(argumentsJson: string | null, name: string): number {
   if (!argumentsJson) return 0
@@ -121,6 +122,21 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
         detail: stringArgument(item.argumentsJson, 'detail'),
       }),
       severity: state === 5 ? 'warning' : 'info',
+      at: item.createdDate,
+      read: item.read,
+      caseId: item.caseId ?? undefined,
+    }
+  }
+
+  if (item.kindId === caseTakenOver) {
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.12', {
+        user: stringArgument(item.argumentsJson, 'user'),
+        id: caseLabel(numberArgument(item.argumentsJson, 'caseId')),
+        reason: stringArgument(item.argumentsJson, 'reason'),
+      }),
+      severity: 'warning',
       at: item.createdDate,
       read: item.read,
       caseId: item.caseId ?? undefined,

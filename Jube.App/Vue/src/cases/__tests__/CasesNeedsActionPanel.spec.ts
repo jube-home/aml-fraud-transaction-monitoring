@@ -200,4 +200,18 @@ describe('CasesNeedsActionPanel', () => {
 
     expect(stub!.calls.filter((call) => call.path === '/api/ProcessTask').length).toBeGreaterThan(before)
   })
+
+  it('has a Refresh button in the header that fetches the tasks again', async () => {
+    harness = await mount([task({})])
+
+    const before = stub!.calls.filter((call) => call.path === '/api/ProcessTask').length
+    const button = harness.byTestId('cases-needs-action-refresh')!
+
+    expect(button.getAttribute('aria-label')).toBe('Refresh')
+
+    button.click()
+    await harness.settle()
+
+    expect(stub!.calls.filter((call) => call.path === '/api/ProcessTask').length).toBeGreaterThan(before)
+  })
 })

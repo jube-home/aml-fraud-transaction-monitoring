@@ -109,6 +109,7 @@ export const eventKeys: Record<number, string> = {
   35: 'cases.event.assessmentWithdrawn',
   36: 'cases.event.caseLinked',
   37: 'cases.event.caseUnlinked',
+  38: 'cases.event.caseTakenOver',
 }
 
 export const enterReasonKeys: Record<number, string> = {

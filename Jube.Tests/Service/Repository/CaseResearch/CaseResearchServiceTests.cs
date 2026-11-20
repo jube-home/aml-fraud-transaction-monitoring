@@ -59,7 +59,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
         };
 
         [Fact]
-        public async Task ResearchCannotBeRecordedOnACaseLockedToSomeoneElseAsync()
+        public async Task ResearchCanBeRecordedOnACaseLockedToSomeoneElseAndTheAuthorIsRecordedAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var other = await seed.CreateUserAsync(fx.Seed.UserWithPermission, 1);
@@ -67,14 +67,16 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            await ((Func<Task>)(() => service.CreateAsync(Draft(seed)))).Should().ThrowAsync<CaseLockedException>();
+            await service.CreateAsync(Draft(seed));
 
-            (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
+            var stored = await dbContext.CaseResearch.Where(w => w.CaseId == seed.CaseId).ToListAsync();
+            stored.Should().ContainSingle().Which.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
+            (await dbContext.Case.FirstAsync(w => w.Id == seed.CaseId)).LockedUser.Should().Be(other);
 
             await seed.LockToAsync(fx.Seed.UserWithPermission);
             await service.CreateAsync(Draft(seed));
 
-            (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(1);
+            (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(2);
         }
 
         [Fact]

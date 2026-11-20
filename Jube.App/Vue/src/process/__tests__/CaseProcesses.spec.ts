@@ -168,7 +168,7 @@ describe('CaseProcesses', () => {
 
     expect(harness.byTestId('case-process-do-from-decide')?.textContent).toContain('Decide')
     expect(harness.root.querySelectorAll('form, input, select, textarea')).toHaveLength(0)
-    expect(Array.from(harness.root.querySelectorAll('button')).every((button) => button.hasAttribute('aria-expanded'))).toBe(true)
+    expect(Array.from(harness.root.querySelectorAll('button:not([data-testid="case-processes-refresh"])')).every((button) => button.hasAttribute('aria-expanded'))).toBe(true)
     expect(harness.byTestId('case-process-start')).toBeNull()
   })
 

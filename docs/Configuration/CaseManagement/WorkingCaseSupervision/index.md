@@ -84,7 +84,7 @@ A stuck lock is an open case that is locked to someone and has had no activity f
 | Last activity  | The date and time of the last activity on the case.                     |
 | Idle for       | The time elapsed since the last activity.                               |
 | Priority       | The Priority of the case in its latest ranking assessment.              |
-| Actions        | Open, Reassign and Break lock.                                          |
+| Actions        | Open, Take over, Reassign and Break lock.                               |
 
 Open returns to the Results tab with the summary of the case presented, in the manner of Peek.
 
@@ -99,6 +99,10 @@ Break lock releases the lock so that anyone may take the case. Confirmation is s
 The dialog names the case and its holder, as "C-12 is locked to Analyst1. Breaking the lock lets anyone take it and is recorded in the case journal.", and offers Cancel and Break lock. Upon the lock being broken the message Lock broken is shown, the dialog closes, and the grids and counts are read again, so the case leaves the Stuck locks grid, Held falls by one and Nobody holds rises by one. The case itself is otherwise untouched, keeping its status, its diary and its notes, and on the case page it reads Not held.
 
 The case must be open and locked, and the request is refused where the lock changed while the request was being made.
+
+## Take over
+
+Take over makes the supervisor the holder of a case held by someone else, in one step with no moment when it is free, as described under Take over in [Working Lock, Allocation and Unlock](../WorkingLockAllocationUnlock/index.html). The dialog, headed Take over the case, asks for a Reason (required) of up to 500 characters and offers Cancel and Take over, the latter disabled until a reason is typed. A Case taken over event is written to the Events of the case with the previous holder as Before and the reason as After, the previous holder is notified, and the message Case taken over is shown. It is counted in the Taken column of the supervisor, and not as a Lock broken event.
 
 ## Reassign
 

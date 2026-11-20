@@ -16,7 +16,7 @@ import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {ListTodo} from 'lucide-vue-next'
-import {useQueries, useQuery} from '@tanstack/vue-query'
+import {useQueries, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {queryKeys} from '../api/queryKeys'
 import {analyticsApi} from '../askJoobyAnalytics/api'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
@@ -34,6 +34,8 @@ const approvalPermissions = [44, 45]
 const {t, te} = useI18n()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
+const client = useQueryClient()
+const refreshing = ref(false)
 const mayApprove = computed(() => hasPermission(me.data.value, ...approvalPermissions))
 const mayComplete = computed(() => hasPermission(me.data.value, completePermission))
 
@@ -156,6 +158,23 @@ function review(item: WaitingItem): void {
   openTaskId.value = item.taskId ?? ''
 }
 
+async function refresh(): Promise<void> {
+  if (refreshing.value) return
+
+  refreshing.value = true
+
+  try {
+    const options = {cancelRefetch: false}
+
+    await Promise.all([
+      client.invalidateQueries({queryKey: taskListKey}, options),
+      client.invalidateQueries({queryKey: ['integrity', 'pending']}, options),
+    ])
+  } finally {
+    refreshing.value = false
+  }
+}
+
 function close(): void {
   openTaskId.value = ''
 }
@@ -164,7 +183,8 @@ function close(): void {
 <template>
   <WaitingPanel v-if="visible" :title="t('models.waiting.title')" mode="models" :rows="rows"
                 count-testid="models-waiting-count" grid-testid="models-waiting"
-                toggle-testid="models-waiting-toggle" @open="review">
+                toggle-testid="models-waiting-toggle" refresh-testid="models-waiting-refresh"
+                :refreshing="refreshing" @open="review" @refresh="refresh">
     <p class="text-xs text-base-content/70">{{ t('models.waiting.hint') }}</p>
     <DecideDialog :open="open !== null" :title="open?.subject ?? open?.name ?? ''" :icon="ListTodo"
                   testid="models-waiting-dialog" wide @close="close">

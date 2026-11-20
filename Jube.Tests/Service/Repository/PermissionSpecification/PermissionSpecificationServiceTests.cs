@@ -254,15 +254,15 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
         }
 
         [Fact]
-        public async Task TheTelemetrySpecificationsAreLabelledRetiredBecauseTheRoutesAreLandlordOnlyAsync()
+        public async Task TheTelemetrySpecificationsAreLabelledDeletedBecauseTheRoutesAreLandlordOnlyAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             var all = await service.GetAsync();
 
-            all.Should().Contain(d => d.Id == 42 && d.Name.StartsWith("Retired"));
-            all.Should().Contain(d => d.Id == 43 && d.Name.StartsWith("Retired"));
+            all.Should().Contain(d => d.Id == 42 && d.Name.StartsWith("Deleted"));
+            all.Should().Contain(d => d.Id == 43 && d.Name.StartsWith("Deleted"));
         }
 
         [Fact]

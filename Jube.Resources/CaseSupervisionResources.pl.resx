@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>Aby objąć sprawę blokadą prawną, wymagany jest powód.</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>Aby przejąć sprawę, wymagany jest powód.</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>Przejąć można tylko otwartą sprawę.</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>Sprawy nie przetrzymuje nikt inny, więc nie ma czego przejmować.</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>Twoja rola nie pozwala widzieć tej sprawy, więc nie możesz jej przejąć.</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>Aby przejąć sprawę, potrzebujesz uprawnienia „Read Write Case Workflow”.</value>
+  </data>
 </root>

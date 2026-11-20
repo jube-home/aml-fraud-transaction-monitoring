@@ -87,10 +87,6 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.BadRequest(ex.Result);
             }
-            catch (CaseLockedException ex)
-            {
-                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
-            }
             catch (NotFoundException ex)
             {
                 return TypedResults.BadRequest(ex.Message);

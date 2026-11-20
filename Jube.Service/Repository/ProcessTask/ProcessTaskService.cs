@@ -167,6 +167,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 await ClaimCoreAsync(found, setCaseLock, token).ConfigureAwait(false);
 
+                op.Entity(found.Dto.CaseId ?? 0);
                 op.Updated();
 
                 found.Dto.Assignee = userName;
@@ -216,6 +217,7 @@ namespace Jube.Service.Repository.ProcessTask
                     }
                 }
 
+                op.Entity(found.Dto.CaseId ?? 0);
                 op.Updated();
 
                 found.Dto.Assignee = null;
@@ -320,6 +322,7 @@ namespace Jube.Service.Repository.ProcessTask
 
                 log.Info($"ProcessTask.Reassign: task {taskId} handed to {target} by {userName}: {why}");
 
+                op.Entity(int.TryParse(row.BusinessKey, out var reassignedCase) ? reassignedCase : 0);
                 op.Updated();
 
                 return new ProcessTaskDto

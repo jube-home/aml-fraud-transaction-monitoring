@@ -27,6 +27,7 @@ using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseHold;
 using Jube.Resources;
+using Jube.Service.Process;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.CaseHold;
 using Jube.Service.Observability;
@@ -272,7 +273,8 @@ namespace Jube.Service.Query.CaseHold
                 if (gated)
                 {
                     var kind = release ? CaseDecisionKind.HoldRelease : CaseDecisionKind.HoldRefuse;
-                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus));
                     var binding = await gate.FindBindingAsync(kind, existingCase.CaseWorkflowGuid, token)
                         .ConfigureAwait(false);
 

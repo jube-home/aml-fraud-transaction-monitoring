@@ -130,15 +130,6 @@ namespace Jube.App.Endpoints.Repository
 
                 return TypedResults.Forbid();
             }
-            catch (CaseLockedException ex)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"POST {Base}/Upload: 409 (case locked) user={user}");
-                }
-
-                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
-            }
             catch (NotVisibleException)
             {
                 if (log.IsWarnEnabled)

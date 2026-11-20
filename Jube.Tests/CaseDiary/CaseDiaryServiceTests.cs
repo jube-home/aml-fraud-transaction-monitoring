@@ -155,7 +155,7 @@ namespace Jube.Test.CaseDiary
         }
 
         [Fact]
-        public async Task OnlyAnOpenCaseTheCallerCanSeeAndIsNotHeldByAnotherCarriesATypedDiaryAsync()
+        public async Task OnlyAnOpenCaseTheCallerCanSeeCarriesATypedDiaryWhoeverHoldsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, caseId) = await OpenCaseAsync(dbContext);
@@ -174,11 +174,16 @@ namespace Jube.Test.CaseDiary
                 service.SetAsync(Set(suspended, CaseDiaryType.Review, due)))).Message.Should().Contain("open case");
             (await Assert.ThrowsAsync<ConflictException>(() =>
                 service.SetAsync(Set(closed, CaseDiaryType.Review, due)))).Message.Should().Contain("open case");
-            (await Assert.ThrowsAsync<ConflictException>(() => service.SetAsync(Set(held, CaseDiaryType.Review, due))))
-                .Message.Should().Contain("another user");
             await Assert.ThrowsAsync<NotFoundException>(() =>
                 service.SetAsync(Set(int.MaxValue, CaseDiaryType.Review, due)));
             await service.SetAsync(Set(mine, CaseDiaryType.Review, due));
+            await service.SetAsync(Set(held, CaseDiaryType.Review, due));
+            var heldAfter = await dbContext.Case.FirstAsync(w => w.Id == held);
+            heldAfter.Diary.Should().Be(1);
+            heldAfter.DiaryUser.Should().Be(Me);
+            heldAfter.LockedUser.Should().Be("someone-else");
+            await service.ClearAsync(new CaseDiaryClearDto { CaseId = held });
+            (await dbContext.Case.FirstAsync(w => w.Id == held)).Diary.Should().Be(0);
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await Assert.ThrowsAsync<NotFoundException>(() =>
@@ -187,7 +192,7 @@ namespace Jube.Test.CaseDiary
             await Assert.ThrowsAsync<NotFoundException>(() =>
                 ungranted.SetAsync(Set(caseId, CaseDiaryType.Review, due)));
 
-            foreach (var id in new[] { suspended, closed, held })
+            foreach (var id in new[] { suspended, closed })
             {
                 (await dbContext.Case.FirstAsync(w => w.Id == id)).Diary.Should().NotBe(1);
                 (await dbContext.CaseEvent.CountAsync(w => w.CaseId == id)).Should().Be(0);

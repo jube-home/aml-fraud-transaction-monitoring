@@ -21,7 +21,8 @@ namespace Jube.Test.Process
 {
     public sealed class ScriptedStepExecutor(
         Func<StepContext, CancellationToken, Task<StepOutcome>> body,
-        StepIdentityMode mode = StepIdentityMode.RunAs) : IStepExecutor
+        StepIdentityMode mode = StepIdentityMode.RunAs,
+        string prefix = "jube.step.") : IStepExecutor
     {
         private int runs;
 
@@ -31,7 +32,7 @@ namespace Jube.Test.Process
 
         public bool Handles(string topic)
         {
-            return topic.StartsWith("jube.step.", StringComparison.Ordinal);
+            return topic.StartsWith(prefix, StringComparison.Ordinal);
         }
 
         public Task<StepOutcome> ExecuteAsync(StepContext context, CancellationToken token)

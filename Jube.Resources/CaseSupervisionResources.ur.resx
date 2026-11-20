@@ -78,4 +78,19 @@
     <data name="LegalHoldReasonRequired" xml:space="preserve">
     <value>کسی کیس کو قانونی روک میں رکھنے کے لیے وجہ درکار ہے۔</value>
   </data>
+    <data name="TakeOverReasonRequired" xml:space="preserve">
+    <value>کیس سنبھالنے کے لیے وجہ درکار ہے۔</value>
+  </data>
+    <data name="TakeOverNotOpen" xml:space="preserve">
+    <value>صرف کھلا کیس سنبھالا جا سکتا ہے۔</value>
+  </data>
+    <data name="TakeOverNothingToTake" xml:space="preserve">
+    <value>کیس کسی اور کے پاس نہیں ہے، اس لیے سنبھالنے کو کچھ نہیں۔</value>
+  </data>
+    <data name="TakeOverNotEligible" xml:space="preserve">
+    <value>آپ کا کردار اس کیس کو نہیں دیکھ سکتا، اس لیے آپ اسے سنبھال نہیں سکتے۔</value>
+  </data>
+    <data name="TakeOverPermissionDenied" xml:space="preserve">
+    <value>کیس سنبھالنے کے لیے آپ کو "Read Write Case Workflow" کی اجازت درکار ہے۔</value>
+  </data>
 </root>

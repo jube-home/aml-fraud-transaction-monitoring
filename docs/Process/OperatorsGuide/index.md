@@ -246,6 +246,12 @@ notice is keyed by the task, so several nodes sweeping at once is harmless), and
 completed, or when someone else claims it. If the engine is unreachable the sweep for that tenant is skipped and tried
 again. There is nothing to configure; it runs whenever `EnableProcess` is on.
 
+### Live updates to open pages
+
+The case page, the Cases and Models waiting panels and the Process pages do not poll every few seconds. They listen to the change stream that every page already holds open (`/api/ServiceChange/Stream`), and the engine side announces to it whenever process state moves without a person doing it. The announcements are made, for the organisation concerned only, by the step worker after each step it finishes, when a process is started (by a person, a hook, a decision request or a demonstration), when a hook delivers a message to a waiting process, by the task sweep when a task appears or is resolved and when an instance moves, ends or becomes overdue (which covers timers), when a held claim is released for being idle, and when a decision request is expired by the sweeper or sent for review. They name the areas `ProcessTask`, `ProcessInstance`, `ProcessSearch` and `CaseDecisionRequest`, with the case as the entity where one is known, and carry no data: an open page that has the area on screen fetches it again under its own permissions. Claiming, releasing, reassigning and completing a task by a person announce the same way.
+
+A burst is coalesced for each organisation and area: the first announcement in a one second window goes out at once and everything else in the window is sent as a single one when it closes, naming no case when it covers several. Pages also fetch again when the stream reconnects and when the window regains focus, and keep a once-a-minute check as a safety net, so a lost announcement is never worse than a minute behind. On a single node the announcements stay in the process; with Garnet or Resp they reach every node.
+
 ### Overdue tasks, idle claims and approvals
 
 The same sweeper notices tasks past their due time (`jube.due`, or `jube.dueBusiness` when the step counts working hours) once each (bell notice kind 11, event 16) and resolves the notice

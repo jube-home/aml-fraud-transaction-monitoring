@@ -21,6 +21,7 @@ using Jube.Dto.Validation;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
 using Jube.Resources;
+using Jube.Service.Process;
 using Jube.Service.Agent;
 using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 using Jube.Dto.Options;
@@ -194,8 +195,6 @@ namespace Jube.Service.Repository.CaseNote
                     throw new NotFoundException(strings[CaseNoteResources.CaseNotFound]);
                 }
 
-                EnsureNotLockedByAnother(existingCase, "CaseNote.Insert");
-
                 var caseWorkflowAction = await caseWorkflowActionRepository
                     .GetByIdActiveOnlyAsync(model.ActionId, token).ConfigureAwait(false);
 
@@ -236,7 +235,8 @@ namespace Jube.Service.Repository.CaseNote
 
                 if (gated)
                 {
-                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log);
+                    var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus));
                     var binding = await gate.FindBindingAsync(CaseDecisionKind.Note, caseWorkflowAction.Guid, token)
                         .ConfigureAwait(false);
 
@@ -316,11 +316,6 @@ namespace Jube.Service.Repository.CaseNote
             catch (NotFoundException)
             {
                 op.Outcome("not_found");
-                throw;
-            }
-            catch (CaseLockedException)
-            {
-                op.Outcome("locked");
                 throw;
             }
             catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException)

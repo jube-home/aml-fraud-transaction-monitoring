@@ -33,7 +33,7 @@ namespace Jube.Service.Process
     public sealed class ProcessTaskNotifier(
         DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
         TimeSpan? idleRelease = null, Func<string, int, Task>? releaseCaseLock = null,
-        ProcessTaskEmailOptions? email = null)
+        ProcessTaskEmailOptions? email = null, ProcessChangeAnnouncer? announcer = null)
     {
         public const string DedupePrefix = "ptask:";
         public const string OverduePrefix = "ptaskdue:";
@@ -178,6 +178,8 @@ namespace Jube.Service.Process
                                  $"the case lock of {claim.ClaimedUser} was left for a supervisor ({ex.GetType().Name}).");
                     }
                 }
+
+                announcer?.AnnounceProcess(tenant, ProcessChangeAnnouncer.CaseOf(row?.BusinessKey));
 
                 log.Info($"ProcessTaskNotifier: task {task.Id} held by {claim.ClaimedUser} since " +
                          $"{claim.ClaimedDate:o} was released after the idle limit.");
@@ -397,11 +399,16 @@ namespace Jube.Service.Process
                 ? 0
                 : await notifications.ResolveAsync(stale, token).ConfigureAwait(false);
 
+            if (notified > 0 || resolved > 0)
+            {
+                announcer?.Announce(tenant, null, ProcessChangeAnnouncer.TaskArea, ProcessChangeAnnouncer.SearchArea);
+            }
+
             await ReleaseIdleAsync(tenant, open, instances, token).ConfigureAwait(false);
 
             try
             {
-                await new ProcessInstanceMirror(dbContext, engine, tenant, log).MirrorAsync(open, groups, token)
+                await new ProcessInstanceMirror(dbContext, engine, tenant, log, announcer).MirrorAsync(open, groups, token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

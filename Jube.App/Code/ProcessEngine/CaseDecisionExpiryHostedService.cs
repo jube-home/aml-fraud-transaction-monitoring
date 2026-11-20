@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
+using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using Microsoft.Extensions.Hosting;
 
@@ -25,7 +26,8 @@ namespace Jube.App.Code.ProcessEngine
     public sealed class CaseDecisionExpiryHostedService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        IProcessEngine engine) : BackgroundService
+        IProcessEngine engine,
+        IServiceChangeBus serviceChangeBus) : BackgroundService
     {
         private static readonly TimeSpan interval = TimeSpan.FromSeconds(60);
 
@@ -40,7 +42,8 @@ namespace Jube.App.Code.ProcessEngine
                     await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                    await new CaseDecisionExpirySweeper(dbContext, engine, log).SweepOnceAsync(stoppingToken)
+                    await new CaseDecisionExpirySweeper(dbContext, engine, log,
+                        ProcessChangeAnnouncer.For(serviceChangeBus)).SweepOnceAsync(stoppingToken)
                         .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
