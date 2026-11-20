@@ -624,4 +624,40 @@
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
         <value>قبل إرسال متخصص تُقارن مهمته بالمهام التي أُعطيت بالفعل لنفس النوع من المتخصصين في هذا الدور، كلمة بكلمة بعد تحويلها إلى أحرف صغيرة وحذف علامات الترقيم، بوصفها نسبة الكلمات المشتركة من مجموع الكلمات التي تستخدمها أي منهما. عند هذه النسبة أو فوقها لا يُرسل المتخصص مجدداً: يُبلَّغ الطالب بأنه قدّم تقريره بالفعل ويُعرض له مطلع ذلك التقرير. القيمة 1 تعني أن الصياغة المتطابقة وحدها تُحتسب؛ القيم الأقل تلتقط إعادة صياغة أوسع وتخاطر برفض مهمة مختلفة فعلاً.</value>
     </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>إبقاء المتابعة عند المتخصص نفسه</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>عند True تبقى الرسالة التي تُقرأ كمتابعة للدور الأخير عند المتخصص الذي أجاب ذلك الدور بدل توجيهها من جديد. وتُقرأ كمتابعة إذا كانت قصيرة، أو أحالت إلى الوراء ("نعم، افعل ذلك"، "وماذا عن النموذج الآخر؟")، أو قاربت في المعنى ما يتولاه ذلك المتخصص. أما الرسالة التي تنتقل بوضوح إلى موضوع آخر فتُوجَّه إلى متخصص ذلك الموضوع. عطّله لتوجيه كل رسالة على حدة.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>أطول رسالة تُعدّ متابعة قصيرة</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>تُعامل الرسالة التي لا تزيد على هذا العدد من الأحرف كمتابعة وتبقى عند المتخصص الذي أجاب الدور الأخير، ما لم تنتمِ بوضوح إلى موضوع مختلف. الردود القصيرة مثل "نعم" أو "تفضل" لا موضوع لها بذاتها، فتوجيهها وحدها يرسلها إلى المكان الخطأ.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>التشابه الذي يُبقي رسالة أطول عند آخر متخصص</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>الرسالة الأطول من أن تُعدّ قصيرة ولا تحيل إلى الدور الأخير تبقى مع ذلك عند المتخصص الذي أجاب إذا بلغ قربها في المعنى من أسئلة ذلك المتخصص النموذجية هذه الدرجة أو تجاوزها. وهي أدنى من الدرجة اللازمة لاختيار متخصص مباشرة، لأن المتابعة في الموضوع نفسه نادراً ما تكرر ألفاظه. القيم الأعلى تجعل التوجيه أقل التصاقاً.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>الرسائل الأخيرة المحفوظة حرفياً بعد الملخص</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>عند تلخيص محادثة طويلة تبقى أحدث هذه الأعداد من الرسائل في المحادثة كما كُتبت تماماً، بعد الملخص، بدل أن تُدمج فيه. وبذلك يبقى ما يشير إليه رد قصير مثل "نعم، افعل ذلك" أمام النموذج، وليس موصوفاً في ملخص فقط.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>كتابة الملخصات تحت عناوين ثابتة</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>عند True يُكتب ملخص المحادثة القديمة تحت ستة عناوين: الهدف الحالي، وقيود المستخدم وتعليماته، والوقائع الثابتة مع المعرّفات ومؤشرات البيانات التي تستند إليها، وما جُرّب وفشل، والمسائل المفتوحة والخطوة التالية، وآخر طلب للمستخدم حرفياً. عطّله للحصول على فقرة نثرية حرة واحدة.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>الوقت المسموح لتلخيص محادثة</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>أطول وقت يُمنح للنموذج لكتابة ملخص محادثة قديمة. إذا استغرق أطول، أو فشل، تُترك المحادثة كما كانت، ويُسجَّل الفشل، ويُدوَّن حدث فشل الملخص على الدور الذي أطلقه، فيظهر في شاشة المتابعة بدل أن يُتخطى بصمت. يحاول الدور التالي من جديد.</value>
+    </data>
 </root>

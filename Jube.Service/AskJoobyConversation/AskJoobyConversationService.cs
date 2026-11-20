@@ -44,6 +44,7 @@ using Jube.AskJooby.Rag;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Routing;
 using Jube.AskJooby.Routing.Interfaces;
+using Jube.AskJooby.Routing.Models;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Interfaces;
@@ -261,6 +262,8 @@ namespace Jube.Service.AskJoobyConversation
         private readonly Svirfd.Interfaces.ISvirfdLookup? svirfdLookup;
         private readonly int openCorporatesMaxResults;
         private IReadOnlyDictionary<string, IReadOnlyList<AgentToolDefinition>>? serviceBoundTools;
+
+        internal ExemplarEmbeddingCache? ExemplarCache { get; set; }
 
         private AskJoobyConversationService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
@@ -1256,6 +1259,9 @@ namespace Jube.Service.AskJoobyConversation
                 var persistedRouting = new AskJoobyPersistedRoutingLedger(routingRepository,
                     conversationId, tenantRegistryId, userName, text);
 
+                var conversationRouting = await BuildConversationRoutingAsync(conversationId, priorMessages, token)
+                    .ConfigureAwait(false);
+
                 var agentType = await AgentRouter
                     .RouteAsync(text, chatClient, embeddingGenerator, availableAgents, token,
                         BuildRoutingContext(priorMessages), UtilityChatOptions(),
@@ -1263,7 +1269,8 @@ namespace Jube.Service.AskJoobyConversation
                             ? persistedRouting
                             : new CompositeAgentRoutingLedger([persistedRouting, routingLedger]),
                         new AskJoobyRoutingContinuityClient(
-                            new GetAskJoobyWorkflowProgressQuery(dbContext, conversationId)))
+                            new GetAskJoobyWorkflowProgressQuery(dbContext, conversationId)),
+                        conversationRouting, ExemplarCache)
                     .ConfigureAwait(false);
 
                 routedAgentType = agentType;
@@ -1919,7 +1926,7 @@ namespace Jube.Service.AskJoobyConversation
             op.Entity(conversationId);
             op.Updated();
 
-            await ScheduleCompactionAsync(conversationId, token).ConfigureAwait(false);
+            await ScheduleCompactionAsync(conversationId, rootRunId, token).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {
@@ -3441,7 +3448,7 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        private async Task ScheduleCompactionAsync(int conversationId, CancellationToken token)
+        private async Task ScheduleCompactionAsync(int conversationId, int rootRunId, CancellationToken token)
         {
             if (string.IsNullOrWhiteSpace(connectionString) || embeddingGenerator is null)
             {
@@ -3469,107 +3476,183 @@ namespace Jube.Service.AskJoobyConversation
                 return;
             }
 
-            var lastCompact = messages.LastOrDefault(m => m.IsCompact == true);
+            var plan = CompactionPlanner.Plan(messages, settings.Int32("AskJoobyCompactionKeepVerbatimMessages"),
+                CompactionTriggerMessageCount, CompactionTriggerCharacterCount);
 
-            var sinceLastCompact = lastCompact is null
-                ? messages
-                : messages.Where(m => m.Id >= lastCompact.Id).ToList();
-
-            if (sinceLastCompact.Count == 0
-                || (sinceLastCompact.Count < CompactionTriggerMessageCount
-                    && sinceLastCompact.Sum(m => m.Content?.Length ?? 0) < CompactionTriggerCharacterCount))
+            if (plan is null)
             {
                 return;
             }
 
-            var anchorMessageId = sinceLastCompact[^1].Id;
-            var transcript = string.Join("\n\n", sinceLastCompact.Select(m => $"{RoleName(m.RoleId)}: {m.Content}"));
-            var count = sinceLastCompact.Count;
+            var structured = settings.Flag("AskJoobyStructuredSummary");
+            var timeoutSeconds = settings.Int32("AskJoobyCompactionTimeoutSeconds");
 
             _ = Task.Run(async () =>
             {
-                try
-                {
-                    await CompactAsync(conversationId, transcript, anchorMessageId, count)
-                        .ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    log.Error($"AskJoobyConversation.Compact: background compaction failed "
-                              + $"id={conversationId} user={userName}", ex);
-                }
+                await CompactAsync(conversationId, rootRunId, plan, structured, timeoutSeconds)
+                    .ConfigureAwait(false);
             }, CancellationToken.None);
         }
 
-        private async Task CompactAsync(int conversationId, string transcript, int anchorMessageId,
-            int messageCount)
+        private async Task CompactAsync(int conversationId, int rootRunId, CompactionPlan plan, bool structured,
+            int timeoutSeconds)
         {
-            var token = CancellationToken.None;
             var stopwatch = Stopwatch.StartNew();
-
-            await using var scopedDbContext = DataConnectionDbContext
-                .GetResilientDbContextDataConnection(connectionString, log);
-
-            var prompt = "Summarise the following conversation turns into a compact but complete brief " +
-                         "that preserves every fact, decision, and open thread someone would need to " +
-                         "continue this conversation -- plain prose, no preamble:\n\n" + transcript;
-
-            var response = await chatClient
-                .GetResponseAsync([new ChatMessage(ChatRole.User, prompt)], UtilityChatOptions(), token)
-                .ConfigureAwait(false);
-
-            var summary = response.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(summary))
-            {
-                return;
-            }
-
-            var embeddingText = await EmbedAsync(summary, token).ConfigureAwait(false);
-            var beforeEmbedding = await EmbedAsync(transcript, token).ConfigureAwait(false);
-
-            await scopedDbContext.BeginTransactionAsync(token).ConfigureAwait(false);
-
-            AskJoobyMessage compactMessage;
+            var failure = "Error";
 
             try
             {
-                compactMessage = await new AskJoobyMessageRepository(scopedDbContext).InsertWithEmbeddingAsync(
-                    new AskJoobyMessage
+                await using var scopedDbContext = DataConnectionDbContext
+                    .GetResilientDbContextDataConnection(connectionString, log);
+
+                string summary;
+
+                using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds)))
+                {
+                    try
                     {
-                        AskJoobyConversationId = conversationId, RoleId = (byte)AskJoobyMessageRole.System,
-                        Content = summary,
-                        IsCompact = true, CompactedToAskJoobyMessageId = anchorMessageId
-                    }, embeddingText, token).ConfigureAwait(false);
+                        var response = await chatClient
+                            .GetResponseAsync(
+                                [new ChatMessage(ChatRole.User,
+                                    CompactionSummary.BuildPrompt(plan.Transcript, structured))],
+                                UtilityChatOptions(), timeout.Token)
+                            .ConfigureAwait(false);
 
-                await new AskJoobyCompactionRepository(scopedDbContext, tenantRegistryId, userName)
-                    .InsertWithEmbeddingAsync(new AskJoobyCompaction
+                        summary = response.Text.Trim();
+                    }
+                    catch (OperationCanceledException) when (timeout.IsCancellationRequested)
                     {
-                        AskJoobyConversationId = conversationId,
-                        AskJoobyMessageId = compactMessage.Id,
-                        CompactedToAskJoobyMessageId = anchorMessageId,
-                        MessageCount = messageCount,
-                        BeforeCharacters = transcript.Length,
-                        AfterCharacters = summary.Length,
-                        Before = transcript,
-                        After = summary,
-                        DurationMs = stopwatch.ElapsedMilliseconds
-                    }, beforeEmbedding, token).ConfigureAwait(false);
+                        failure = "Timeout";
 
-                await scopedDbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                        throw;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(summary))
+                {
+                    failure = "EmptySummary";
+
+                    throw new InvalidOperationException("The model returned an empty summary.");
+                }
+
+                summary = CompactionSummary.Finish(summary, plan.LastAsk, structured);
+
+                var token = CancellationToken.None;
+                var embeddingText = await EmbedAsync(summary, token).ConfigureAwait(false);
+                var beforeEmbedding = await EmbedAsync(plan.Transcript, token).ConfigureAwait(false);
+
+                await scopedDbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+                try
+                {
+                    var compactMessage = await new AskJoobyMessageRepository(scopedDbContext).InsertWithEmbeddingAsync(
+                        new AskJoobyMessage
+                        {
+                            AskJoobyConversationId = conversationId, RoleId = (byte)AskJoobyMessageRole.System,
+                            Content = summary,
+                            IsCompact = true, CompactedToAskJoobyMessageId = plan.AnchorMessageId
+                        }, embeddingText, token).ConfigureAwait(false);
+
+                    await new AskJoobyCompactionRepository(scopedDbContext, tenantRegistryId, userName)
+                        .InsertWithEmbeddingAsync(new AskJoobyCompaction
+                        {
+                            AskJoobyConversationId = conversationId,
+                            AskJoobyMessageId = compactMessage.Id,
+                            CompactedToAskJoobyMessageId = plan.AnchorMessageId,
+                            MessageCount = plan.MessageCount,
+                            BeforeCharacters = plan.Transcript.Length,
+                            AfterCharacters = summary.Length,
+                            Before = plan.Transcript,
+                            After = summary,
+                            DurationMs = stopwatch.ElapsedMilliseconds
+                        }, beforeEmbedding, token).ConfigureAwait(false);
+
+                    await scopedDbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                }
+                catch
+                {
+                    await scopedDbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+
+                    throw;
+                }
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info($"AskJoobyConversation.Compact: compacted {plan.MessageCount} messages, "
+                             + $"{plan.Transcript.Length} characters to {summary.Length}, kept {plan.KeptCount} "
+                             + $"verbatim, anchor={plan.AnchorMessageId} id={conversationId} user={userName}");
+                }
+
+                await RecordCompactionEventAsync(scopedDbContext, rootRunId, AskJoobyTurnEventKind.Compacted,
+                    new
+                    {
+                        messages = plan.MessageCount,
+                        kept = plan.KeptCount,
+                        beforeCharacters = plan.Transcript.Length,
+                        afterCharacters = summary.Length,
+                        structured
+                    }).ConfigureAwait(false);
             }
-            catch
+            catch (Exception ex)
             {
-                await scopedDbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
-                throw;
+                log.Error($"AskJoobyConversation.Compact: compaction failed reason={failure} "
+                          + $"messages={plan.MessageCount} timeoutSeconds={timeoutSeconds} "
+                          + $"id={conversationId} user={userName}", ex);
+
+                try
+                {
+                    await using var eventContext = DataConnectionDbContext
+                        .GetResilientDbContextDataConnection(connectionString, log);
+
+                    await RecordCompactionEventAsync(eventContext, rootRunId,
+                        AskJoobyTurnEventKind.CompactionFailed,
+                        new { reason = failure, messages = plan.MessageCount, timeoutSeconds }).ConfigureAwait(false);
+                }
+                catch (Exception eventFailure)
+                {
+                    log.Warn($"AskJoobyConversation.Compact: could not record the failure event runId={rootRunId}",
+                        eventFailure);
+                }
+            }
+        }
+
+        private async Task RecordCompactionEventAsync(DbContext eventContext, int rootRunId,
+            AskJoobyTurnEventKind kind, object detail)
+        {
+            try
+            {
+                await new AskJoobyTurnEventRepository(eventContext).InsertAsync(tenantRegistryId, rootRunId, kind,
+                    JsonSerializer.Serialize(detail), userName, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"AskJoobyConversation.Compact: could not record the compaction event runId={rootRunId}",
+                    ex);
+            }
+        }
+
+        private async Task<ConversationRoutingContext> BuildConversationRoutingAsync(int conversationId,
+            List<AskJoobyMessage> priorMessages, CancellationToken token)
+        {
+            string? lastAgent = null;
+
+            try
+            {
+                lastAgent = (await routingRepository.ListByConversationAsync(conversationId, token)
+                    .ConfigureAwait(false)).LastOrDefault()?.AgentType;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Warn($"AskJoobyConversation: could not read the last routing id={conversationId}", ex);
             }
 
-            if (log.IsInfoEnabled)
-            {
-                log.Info($"AskJoobyConversation.Compact: compacted {messageCount} messages, "
-                         + $"{transcript.Length} characters to {summary.Length}, anchor={anchorMessageId} "
-                         + $"id={conversationId} user={userName}");
-            }
+            var lastReply = priorMessages
+                .LastOrDefault(m => m.RoleId == (byte)AskJoobyMessageRole.Assistant && m.IsCompact != true
+                                    && !string.IsNullOrWhiteSpace(m.Content))?.Content;
+
+            return new ConversationRoutingContext(lastAgent, lastReply, settings.Flag("AskJoobyStickyRouting"),
+                settings.Int32("AskJoobyStickyMaxMessageCharacters"),
+                settings.Real("AskJoobyStickyEmbeddingFloor"));
         }
 
         private static string? BuildRoutingContext(List<AskJoobyMessage> priorMessages)

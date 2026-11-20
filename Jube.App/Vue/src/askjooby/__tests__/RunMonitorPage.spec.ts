@@ -545,6 +545,27 @@ describe('RunDetailPage', () => {
     expect(harness!.byTestId('run-event-2')?.textContent).toContain('Stop requested')
   })
 
+  it('shows how the turn was routed and what a conversation summary did or failed to do', async () => {
+    await open(detail({
+      summary: row({agent: 'model-risk', routingStage: 'Conversation'}),
+      events: [
+        {id: 3, kind: 'Compacted', detail: '{"messages":64,"kept":6}', createdUser: 'analyst', createdDate: '2026-11-19T10:05:00Z'},
+        {id: 4, kind: 'CompactionFailed', detail: '{"reason":"Timeout","messages":64,"timeoutSeconds":60}', createdUser: 'analyst', createdDate: '2026-11-19T10:06:00Z'},
+        {id: 5, kind: 'CompactionFailed', detail: '{"reason":"EmptySummary","messages":64}', createdUser: 'analyst', createdDate: '2026-11-19T10:07:00Z'},
+      ],
+    }))
+
+    expect(harness!.byTestId('run-routing')?.textContent).toContain('Routed to model-risk as a follow up')
+
+    await click('run-tab-events')
+
+    expect(harness!.byTestId('run-event-3')?.textContent).toContain('Conversation summarised')
+    expect(harness!.byTestId('run-event-note-3')?.textContent).toContain('64 messages summarised, the last 6 kept word for word')
+    expect(harness!.byTestId('run-event-4')?.textContent).toContain('Summary failed')
+    expect(harness!.byTestId('run-event-note-4')?.textContent).toContain('longer than the 60 seconds allowed')
+    expect(harness!.byTestId('run-event-note-5')?.textContent).toContain('returned no summary')
+  })
+
   it('says the turn could not be loaded when the server refuses', async () => {
     me.mockResolvedValue({userName: 'x', permissions: [89], landlord: false})
     api = stubApi([['GET', /\/api\/AskJoobyRunMonitor\/11/, () => ({status: 404})]])

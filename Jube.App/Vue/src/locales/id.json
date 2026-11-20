@@ -5909,6 +5909,7 @@
     "categories": {
       "TurnLimits": "Batas giliran",
       "Retrieval": "Pencarian",
+      "RoutingAndContext": "Pengarahan dan konteks",
       "Validation": "Validasi dan saran",
       "ModelBehaviour": "Perilaku model",
       "RateLimits": "Batas laju",
@@ -6025,6 +6026,7 @@
       "Pattern": "pola",
       "Embedding": "kemiripan",
       "Continuity": "kelanjutan",
+      "Conversation": "lanjutan",
       "Model": "model",
       "Default": "bawaan",
       "NoCandidates": "tanpa kandidat"
@@ -6091,7 +6093,8 @@
       "runNumber": "(eksekusi {id})",
       "guard": "Penolakan penjaga selama giliran",
       "task": "Tugas",
-      "result": "Hasil"
+      "result": "Hasil",
+      "routedBy": "Diarahkan ke {agent} sebagai {stage}"
     },
     "path": {
       "noPlan": "Tidak ada rencana yang ditulis untuk giliran ini. Spesialis yang dikirim tercantum di bawah.",
@@ -6137,7 +6140,15 @@
       "none": "Tidak ada yang dilakukan dari luar terhadap giliran ini saat berjalan.",
       "UserStop": "Penghentian diminta",
       "UserSteer": "Arahan dikirim",
-      "WrapUp": "Diselesaikan dari bukti"
+      "WrapUp": "Diselesaikan dari bukti",
+      "Compacted": "Percakapan diringkas",
+      "CompactionFailed": "Ringkasan gagal",
+      "compactedNote": "{messages} pesan diringkas, {kept} terakhir dipertahankan apa adanya",
+      "failureReasons": {
+        "Timeout": "Ringkasan memakan waktu lebih dari {seconds} detik yang diizinkan, sehingga percakapan dibiarkan seperti semula.",
+        "Error": "Ringkasan tidak dapat ditulis atau disimpan, sehingga percakapan dibiarkan seperti semula.",
+        "EmptySummary": "Model tidak mengembalikan ringkasan, sehingga percakapan dibiarkan seperti semula."
+      }
     },
     "control": {
       "stop": "Hentikan",

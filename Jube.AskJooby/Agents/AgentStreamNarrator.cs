@@ -367,6 +367,9 @@ namespace Jube.AskJooby.Agents
                 AgentRoutingStage.Pattern => "a wording rule, matched outright",
                 AgentRoutingStage.Continuity => "continuity -- the workflow this conversation is in is unfinished, "
                                                 + "so the turn stayed with the agent already carrying it",
+                AgentRoutingStage.Conversation => "the conversation -- this reads as a follow up to the last turn and "
+                                                  + "nothing clearly points elsewhere, so it stayed with the agent "
+                                                  + "that answered that turn",
                 AgentRoutingStage.Embedding => "closest by meaning, against the routing exemplars",
                 AgentRoutingStage.Model => "a model, asked to choose between the candidates",
                 AgentRoutingStage.Default => "nothing matched, so the generalist kept it",

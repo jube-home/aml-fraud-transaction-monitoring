@@ -624,4 +624,40 @@
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
         <value>Sebelum spesialis dikirim, tugasnya dibandingkan dengan tugas yang sudah diberikan kepada jenis spesialis yang sama pada giliran ini, kata demi kata setelah diubah ke huruf kecil dan tanda baca dibuang, sebagai porsi kata yang sama dari semua kata yang dipakai keduanya. Pada atau di atas porsi ini spesialis tidak dikirim lagi: pemanggil diberi tahu bahwa ia sudah melapor dan diperlihatkan awal laporannya. 1 berarti hanya kata-kata yang identik yang dihitung; nilai lebih rendah menangkap penyusunan ulang yang lebih longgar dan berisiko menolak tugas yang memang berbeda.</value>
     </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Pertahankan pertanyaan lanjutan pada spesialis yang sama</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>Jika True, pesan yang terbaca sebagai lanjutan giliran terakhir tetap pada spesialis yang menjawab giliran itu, bukan diarahkan ulang. Pesan terbaca sebagai lanjutan bila singkat, bila merujuk ke belakang ("ya, lakukan itu", "bagaimana dengan model yang satunya?"), atau bila maknanya dekat dengan yang ditangani spesialis itu. Pesan yang jelas berpindah topik tetap diarahkan ke spesialis topik tersebut. Matikan untuk mengarahkan setiap pesan sendiri-sendiri.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Pesan terpanjang yang dihitung sebagai lanjutan singkat</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Pesan dengan sebanyak ini karakter atau kurang dianggap lanjutan dan tetap pada spesialis yang menjawab giliran terakhir, kecuali jelas termasuk topik lain. Balasan singkat seperti "ya" atau "lanjutkan" tidak punya topik sendiri, sehingga mengarahkannya sendiri mengirimnya ke tempat yang salah.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Kemiripan yang mempertahankan pesan lebih panjang pada spesialis terakhir</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Pesan yang terlalu panjang untuk dihitung singkat, dan tidak merujuk ke giliran terakhir, tetap pada spesialis yang menjawab bila kedekatan maknanya dengan contoh pertanyaan spesialis itu mencapai skor ini atau lebih. Nilainya lebih rendah daripada skor untuk langsung memilih spesialis, karena lanjutan pada topik yang sama jarang mengulang kata-katanya. Nilai lebih tinggi membuat pengarahan kurang melekat.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Pesan terbaru yang dipertahankan apa adanya setelah ringkasan</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>Saat percakapan panjang diringkas, sejumlah pesan terbaru ini tetap berada dalam percakapan persis seperti ditulis, setelah ringkasan, bukan dilebur ke dalamnya. Hal yang dirujuk balasan singkat seperti "ya, lakukan itu" pun tetap ada di depan model, bukan hanya dijelaskan dalam ringkasan.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Tulis ringkasan di bawah judul tetap</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>Jika True, ringkasan percakapan lama ditulis di bawah enam judul: tujuan saat ini, batasan dan instruksi dari pengguna, fakta yang telah mapan beserta pengenal dan penunjuk data yang mendasarinya, apa yang dicoba dan gagal, topik terbuka dan langkah berikutnya, serta permintaan terakhir pengguna kata demi kata. Matikan untuk satu paragraf prosa bebas.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Waktu untuk meringkas percakapan</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>Waktu terlama bagi model untuk menulis ringkasan percakapan lama. Jika lebih lama, atau gagal, percakapan dibiarkan seperti semula, kegagalan dicatat di log, dan peristiwa Ringkasan gagal direkam pada giliran yang memicunya, sehingga tampil di monitor eksekusi alih-alih dilewati diam-diam. Giliran berikutnya mencoba lagi.</value>
+    </data>
 </root>

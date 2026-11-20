@@ -5909,6 +5909,7 @@
     "categories": {
       "TurnLimits": "Turgränser",
       "Retrieval": "Sökning",
+      "RoutingAndContext": "Dirigering och sammanhang",
       "Validation": "Validering och förslag",
       "ModelBehaviour": "Modellens beteende",
       "RateLimits": "Hastighetsgränser",
@@ -6025,6 +6026,7 @@
       "Pattern": "mönster",
       "Embedding": "likhet",
       "Continuity": "fortsättning",
+      "Conversation": "uppföljning",
       "Model": "modell",
       "Default": "standard",
       "NoCandidates": "inga kandidater"
@@ -6091,7 +6093,8 @@
       "runNumber": "(körning {id})",
       "guard": "Vaktavslag under turen",
       "task": "Uppgift",
-      "result": "Resultat"
+      "result": "Resultat",
+      "routedBy": "Dirigerad till {agent} som {stage}"
     },
     "path": {
       "noPlan": "Ingen plan skrevs för den här turen. De specialister den skickade ut listas nedan.",
@@ -6137,7 +6140,15 @@
       "none": "Inget gjordes utifrån med den här turen medan den kördes.",
       "UserStop": "Stopp begärt",
       "UserSteer": "Vägledning skickad",
-      "WrapUp": "Avslutad utifrån underlaget"
+      "WrapUp": "Avslutad utifrån underlaget",
+      "Compacted": "Konversationen sammanfattad",
+      "CompactionFailed": "Sammanfattning misslyckades",
+      "compactedNote": "{messages} meddelanden sammanfattade, de sista {kept} behölls ordagrant",
+      "failureReasons": {
+        "Timeout": "Sammanfattningen tog längre tid än de tillåtna {seconds} sekunderna, så konversationen lämnades som den var.",
+        "Error": "Sammanfattningen kunde inte skrivas eller sparas, så konversationen lämnades som den var.",
+        "EmptySummary": "Modellen gav ingen sammanfattning, så konversationen lämnades som den var."
+      }
     },
     "control": {
       "stop": "Stoppa",

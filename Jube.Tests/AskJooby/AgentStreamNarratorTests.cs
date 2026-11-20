@@ -700,6 +700,7 @@ namespace Jube.Test.AskJooby
         [Theory]
         [InlineData(AgentRoutingStage.Pattern)]
         [InlineData(AgentRoutingStage.Continuity)]
+        [InlineData(AgentRoutingStage.Conversation)]
         [InlineData(AgentRoutingStage.Embedding)]
         [InlineData(AgentRoutingStage.Model)]
         [InlineData(AgentRoutingStage.Default)]

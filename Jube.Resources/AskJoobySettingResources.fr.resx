@@ -624,4 +624,40 @@
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
         <value>Avant l'envoi d'un spécialiste, sa tâche est comparée aux tâches déjà confiées au même type de spécialiste pendant ce tour, mot à mot après mise en minuscules et suppression de la ponctuation, comme la part de mots communs parmi tous les mots employés par l'une ou l'autre. À partir de cette part, le spécialiste n'est pas renvoyé : on indique qu'il a déjà rendu son rapport et on en montre le début. 1 signifie que seule une formulation identique compte ; des valeurs plus basses détectent des reformulations plus libres et risquent de refuser une tâche réellement différente.</value>
     </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Garder une relance avec le même spécialiste</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>Si Vrai, un message qui se lit comme la suite du dernier tour reste chez le spécialiste qui a répondu à ce tour au lieu d'être acheminé à neuf. Il se lit comme une suite lorsqu'il est court, lorsqu'il renvoie en arrière (« oui, fais cela », « et pour l'autre modèle ? ») ou lorsqu'il est proche par le sens de ce que traite ce spécialiste. Un message qui change nettement de sujet est toujours acheminé vers le spécialiste de ce sujet. Désactivez pour acheminer chaque message seul.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Message le plus long compté comme une courte relance</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Un message de ce nombre de caractères ou moins est traité comme une suite et reste chez le spécialiste qui a répondu au dernier tour, sauf s'il relève nettement d'un autre sujet. Des réponses brèves comme « oui » ou « vas-y » n'ont pas de sujet propre : les acheminer seules les envoie au mauvais endroit.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Similarité qui garde un message plus long chez le dernier spécialiste</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Un message trop long pour compter comme court, et qui ne renvoie pas au dernier tour, reste tout de même chez le spécialiste qui a répondu lorsque sa proximité de sens avec les questions d'exemple de ce spécialiste atteint ou dépasse ce score. Il est plus bas que le score requis pour choisir un spécialiste d'emblée, car une suite sur le même sujet reprend rarement les mêmes mots. Des valeurs plus hautes rendent l'acheminement moins collant.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Messages récents gardés mot pour mot après un résumé</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>Quand une longue conversation est résumée, les derniers messages de ce nombre restent dans la conversation tels qu'écrits, après le résumé, au lieu d'y être fondus. Ce à quoi renvoie une réponse brève comme « oui, fais cela » reste alors sous les yeux du modèle, et pas seulement décrit dans un résumé.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Écrire les résumés sous des rubriques fixes</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>Si Vrai, le résumé d'une ancienne conversation est écrit sous six rubriques : l'objectif actuel, les contraintes et consignes de l'utilisateur, les faits établis avec les identifiants et pointeurs de données sur lesquels ils reposent, ce qui a été tenté sans succès, les fils ouverts et la prochaine étape, et la dernière demande de l'utilisateur mot pour mot. Désactivez pour un seul paragraphe libre.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Temps accordé pour résumer une conversation</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>Le temps maximal dont le modèle dispose pour écrire le résumé d'une ancienne conversation. S'il est dépassé, ou en cas d'échec, la conversation reste telle quelle, l'échec est journalisé et un événement Résumé en échec est enregistré sur le tour qui l'a déclenché, de sorte qu'il apparaît dans le moniteur d'exécutions au lieu d'être ignoré en silence. Le tour suivant réessaie.</value>
+    </data>
 </root>

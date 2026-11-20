@@ -5909,6 +5909,7 @@
     "categories": {
       "TurnLimits": "Limites de tour",
       "Retrieval": "Recherche documentaire",
+      "RoutingAndContext": "Acheminement et contexte",
       "Validation": "Validation et suggestions",
       "ModelBehaviour": "Comportement du modèle",
       "RateLimits": "Limites de débit",
@@ -6025,6 +6026,7 @@
       "Pattern": "motif",
       "Embedding": "similarité",
       "Continuity": "continuité",
+      "Conversation": "relance",
       "Model": "modèle",
       "Default": "défaut",
       "NoCandidates": "aucun candidat"
@@ -6091,7 +6093,8 @@
       "runNumber": "(exécution {id})",
       "guard": "Rejets de la garde pendant le tour",
       "task": "Tâche",
-      "result": "Résultat"
+      "result": "Résultat",
+      "routedBy": "Acheminé vers {agent} comme {stage}"
     },
     "path": {
       "noPlan": "Aucun plan n'a été écrit pour ce tour. Les spécialistes envoyés sont listés ci-dessous.",
@@ -6137,7 +6140,15 @@
       "none": "Rien n'a été fait de l'extérieur sur ce tour pendant son exécution.",
       "UserStop": "Arrêt demandé",
       "UserSteer": "Consigne envoyée",
-      "WrapUp": "Conclu à partir des éléments"
+      "WrapUp": "Conclu à partir des éléments",
+      "Compacted": "Conversation résumée",
+      "CompactionFailed": "Résumé en échec",
+      "compactedNote": "{messages} messages résumés, les {kept} derniers gardés mot pour mot",
+      "failureReasons": {
+        "Timeout": "Le résumé a dépassé les {seconds} secondes accordées, la conversation est donc restée telle quelle.",
+        "Error": "Le résumé n'a pas pu être écrit ou enregistré, la conversation est donc restée telle quelle.",
+        "EmptySummary": "Le modèle n'a renvoyé aucun résumé, la conversation est donc restée telle quelle."
+      }
     },
     "control": {
       "stop": "Arrêter",

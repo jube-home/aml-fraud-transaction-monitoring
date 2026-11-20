@@ -30,6 +30,8 @@ namespace Jube.Test.AskJooby.Scenario
         private readonly Lock gate = new();
         private readonly List<(Func<ModelCallRecord, bool> Condition, ScriptStep Step)> rules = [];
         private readonly Func<int, ModelCallRecord, ScriptStep> script;
+        private readonly List<string> utilityPrompts = [];
+        private readonly List<(string Marker, string? Reply, bool Hang, bool Throw)> utilityRules = [];
         private int callsWithoutTools;
         private int streamingCalls;
         private int toolCalls;
@@ -51,6 +53,17 @@ namespace Jube.Test.AskJooby.Scenario
         public int StreamingCalls => Volatile.Read(ref streamingCalls);
 
         public int CallsWithoutTools => Volatile.Read(ref callsWithoutTools);
+
+        public IReadOnlyList<string> UtilityPrompts
+        {
+            get
+            {
+                lock (gate)
+                {
+                    return [.. utilityPrompts];
+                }
+            }
+        }
 
         public IReadOnlyList<ModelCallRecord> Calls
         {
@@ -84,6 +97,27 @@ namespace Jube.Test.AskJooby.Scenario
             });
         }
 
+        public ScriptedModelClient WhenUtilitySaw(string marker, string reply)
+        {
+            utilityRules.Add((marker, reply, false, false));
+
+            return this;
+        }
+
+        public ScriptedModelClient HangUtilityWhenSaw(string marker)
+        {
+            utilityRules.Add((marker, null, true, false));
+
+            return this;
+        }
+
+        public ScriptedModelClient FailUtilityWhenSaw(string marker)
+        {
+            utilityRules.Add((marker, null, false, true));
+
+            return this;
+        }
+
         public ScriptedModelClient When(Func<ModelCallRecord, bool> condition, ScriptStep step)
         {
             rules.Add((condition, step));
@@ -99,7 +133,33 @@ namespace Jube.Test.AskJooby.Scenario
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var wrapUp = messages.Any(m => (m.Text ?? string.Empty).Contains(WrapUpTrigger, StringComparison.Ordinal));
+            var all = string.Join("\n", messages.Select(m => m.Text ?? string.Empty));
+            var wrapUp = all.Contains(WrapUpTrigger, StringComparison.Ordinal);
+
+            lock (gate)
+            {
+                utilityPrompts.Add(all);
+            }
+
+            foreach (var (marker, reply, hang, fail) in utilityRules)
+            {
+                if (!all.Contains(marker, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (hang)
+                {
+                    return HangAsync(cancellationToken);
+                }
+
+                if (fail)
+                {
+                    throw new InvalidOperationException("Scripted utility failure.");
+                }
+
+                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
+            }
 
             if (wrapUp && WrapUpHangs)
             {

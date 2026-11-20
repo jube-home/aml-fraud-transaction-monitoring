@@ -5909,6 +5909,7 @@
     "categories": {
       "TurnLimits": "Limity tury",
       "Retrieval": "Wyszukiwanie",
+      "RoutingAndContext": "Kierowanie i kontekst",
       "Validation": "Walidacja i podpowiedzi",
       "ModelBehaviour": "Zachowanie modelu",
       "RateLimits": "Limity częstotliwości",
@@ -6025,6 +6026,7 @@
       "Pattern": "wzorzec",
       "Embedding": "podobieństwo",
       "Continuity": "kontynuacja",
+      "Conversation": "kontynuacja",
       "Model": "model",
       "Default": "domyślny",
       "NoCandidates": "brak kandydatów"
@@ -6091,7 +6093,8 @@
       "runNumber": "(przebieg {id})",
       "guard": "Odrzucenia straży podczas tury",
       "task": "Zadanie",
-      "result": "Wynik"
+      "result": "Wynik",
+      "routedBy": "Skierowano do {agent} jako {stage}"
     },
     "path": {
       "noPlan": "Dla tej tury nie napisano planu. Wysłani specjaliści są wymienieni poniżej.",
@@ -6137,7 +6140,15 @@
       "none": "Nic nie zrobiono z zewnątrz z tą turą w trakcie jej działania.",
       "UserStop": "Zażądano zatrzymania",
       "UserSteer": "Wysłano wskazówkę",
-      "WrapUp": "Zakończono na podstawie dowodów"
+      "WrapUp": "Zakończono na podstawie dowodów",
+      "Compacted": "Rozmowę streszczono",
+      "CompactionFailed": "Streszczenie nie powiodło się",
+      "compactedNote": "Streszczono {messages} wiadomości, ostatnie {kept} zachowano słowo w słowo",
+      "failureReasons": {
+        "Timeout": "Streszczenie trwało dłużej niż dozwolone {seconds} s, więc rozmowa została bez zmian.",
+        "Error": "Nie udało się napisać lub zapisać streszczenia, więc rozmowa została bez zmian.",
+        "EmptySummary": "Model nie zwrócił streszczenia, więc rozmowa została bez zmian."
+      }
     },
     "control": {
       "stop": "Zatrzymaj",

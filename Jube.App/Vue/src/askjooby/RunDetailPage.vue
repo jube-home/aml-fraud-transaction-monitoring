@@ -32,6 +32,7 @@ import {
   runsPermissions,
   stateClass,
   tokens,
+  type RunEvent,
   type RunToolCall,
 } from './askJoobyRunMonitorApi'
 
@@ -119,6 +120,20 @@ function shown(call: RunToolCall): RunToolCall {
   return full.value[call.id] ?? call
 }
 
+function eventNote(event: RunEvent): string {
+  if (event.kind !== 'Compacted' && event.kind !== 'CompactionFailed') return ''
+
+  try {
+    const detail = JSON.parse(event.detail ?? '{}') as {reason?: string; messages?: number; kept?: number; timeoutSeconds?: number}
+
+    return event.kind === 'Compacted'
+      ? t('askJoobyRuns.events.compactedNote', {messages: detail.messages ?? 0, kept: detail.kept ?? 0})
+      : t(`askJoobyRuns.events.failureReasons.${detail.reason ?? 'Error'}`, {seconds: detail.timeoutSeconds ?? 0})
+  } catch {
+    return ''
+  }
+}
+
 function when(value: string | null): string {
   if (value === null) return ''
 
@@ -150,6 +165,9 @@ function when(value: string | null): string {
           <span class="badge badge-sm" :class="stateClass(detail.summary.state)">{{ t(`askJoobyRuns.states.${detail.summary.state}`) }}</span>
           <span v-if="detail.summary.stopReason && detail.summary.state !== 'Completed'" class="text-sm" data-testid="run-stop-reason">
             {{ t(`askJoobyRuns.stopReasons.${detail.summary.stopReason}`) }}
+          </span>
+          <span v-if="detail.summary.routingStage && detail.summary.agent" class="text-sm" data-testid="run-routing">
+            {{ t('askJoobyRuns.detail.routedBy', {agent: detail.summary.agent, stage: t(`askJoobyRuns.stages.${detail.summary.routingStage}`)}) }}
           </span>
           <span class="text-sm">{{ when(detail.summary.createdDate) }}</span>
           <span class="text-sm">{{ detail.summary.createdUser }}</span>
@@ -279,6 +297,7 @@ function when(value: string | null): string {
               <span class="badge badge-sm badge-outline me-2">{{ t(`askJoobyRuns.events.${event.kind}`) }}</span>
               <span>{{ event.createdUser }}</span>
               <span class="text-base-content/70 ms-2">{{ when(event.createdDate) }}</span>
+              <span v-if="eventNote(event)" class="ms-2" :data-testid="`run-event-note-${event.id}`">{{ eventNote(event) }}</span>
             </p>
           </div>
 

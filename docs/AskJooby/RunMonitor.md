@@ -52,7 +52,7 @@ Each row is one turn, newest first. From left to right:
 |---|---|
 | Started | When the turn began, in the viewer's own language and local time, with the person who asked beneath it and, for a landlord, the tenant beneath that. |
 | Question | The first 200 characters of what was asked. It is a link to the turn. |
-| Agent | The agent the question was routed to, and beneath it how it was routed: by a pattern, by similarity to known questions, as a continuation, by asking the model, by default, or because there were no candidates. |
+| Agent | The agent the question was routed to, and beneath it how it was routed: by a pattern, by similarity to known questions, as a continuation of an unfinished workflow, as a follow up to the turn before (see [Routing and context](RoutingAndContext.html)), by asking the model, by default, or because there were no candidates. |
 | State | One of the states in the table below, and for a turn that was cut short the reason. |
 | Duration | How long the whole turn took. |
 | Tokens in / out / cached | Input, output and cached input tokens, summed over every model call of every run in the turn. |
@@ -110,7 +110,7 @@ A badge is raised by rules over the recorded runs, tool calls and model calls of
 | Guard block | One guard rule fired three or more times on the conversation while the turn ran. |
 | Effort without output | A run made three or more model calls and produced no result. |
 | Cut off | A model call ended because it reached the token limit or a safety filter, which often causes broken tool calls and the retries that follow. |
-| Routing fallback | The question fell through to the model or the no candidates tier of routing instead of matching a pattern, a similar known question or a continuation. |
+| Routing fallback | The question fell through to the model or the no candidates tier of routing instead of matching a pattern, a similar known question, a continuation or a follow up. |
 
 One name is reserved and never appears yet: Drift, for a turn that moved away from the request, which will light up when the drift detector is built, without the page changing. The badges Steered and Stopped by user are live: Steered appears on a turn that was sent guidance while it ran, and Stopped by user on a turn that someone stopped.
 
@@ -173,7 +173,7 @@ The Tool calls tab lists each tool call in time order with its tool, how it ende
 
 ### Events
 
-The Events tab lists what was done to the turn from outside while it ran, in order: each stop requested, each piece of guidance sent, and the moment the turn was wrapped up from the evidence. Each line says who did it and when. It never shows the text of guidance, which is in the conversation transcript where the user can read it.
+The Events tab lists what was done to the turn from outside while it ran, in order: each stop requested, each piece of guidance sent, and the moment the turn was wrapped up from the evidence. Each line says who did it, or whom the turn ran for, and when. It never shows the text of guidance, which is in the conversation transcript where the user can read it. It also lists, after the turn has ended, a conversation summary made because the conversation had grown long, or the failure of one: Conversation summarised, with how many messages were folded in and how many were kept word for word, and Summary failed, with the reason, a timeout, an error or an empty summary. They are described in [Routing and context](RoutingAndContext.html#a-summary-that-fails-is-seen-not-skipped).
 
 ## Stopping and steering a turn that is running
 

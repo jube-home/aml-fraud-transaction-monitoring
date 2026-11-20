@@ -624,4 +624,40 @@
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
         <value>Przed wysłaniem specjalisty jego zadanie jest porównywane z zadaniami już przekazanymi temu samemu rodzajowi specjalisty w tej turze, słowo po słowie po zamianie na małe litery i usunięciu interpunkcji, jako udział słów wspólnych we wszystkich słowach użytych przez któreś z nich. Przy tym udziale lub powyżej specjalista nie jest wysyłany ponownie: wywołujący dowiaduje się, że już złożył raport, i widzi jego początek. 1 oznacza, że liczy się tylko identyczne brzmienie; niższe wartości wychwytują luźniejsze przeformułowania i ryzykują odrzucenie zadania naprawdę innego.</value>
     </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Zatrzymaj kontynuację u tego samego specjalisty</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>Gdy włączone, wiadomość odczytywana jako kontynuacja ostatniej tury zostaje u specjalisty, który odpowiedział w tej turze, zamiast być kierowana od nowa. Jest odczytywana jako kontynuacja, gdy jest krótka, gdy odwołuje się wstecz („tak, zrób to”, „a dla drugiego modelu?”) lub gdy jest bliska znaczeniowo temu, czym zajmuje się ten specjalista. Wiadomość wyraźnie zmieniająca temat nadal trafia do specjalisty od tego tematu. Wyłącz, by kierować każdą wiadomość osobno.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Najdłuższa wiadomość uznawana za krótką kontynuację</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Wiadomość o tylu znakach lub krótsza jest traktowana jako kontynuacja i zostaje u specjalisty, który odpowiedział w ostatniej turze, chyba że wyraźnie należy do innego tematu. Krótkie odpowiedzi, takie jak „tak” czy „działaj”, nie mają własnego tematu, więc kierowanie ich osobno wysyła je w złe miejsce.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Podobieństwo zatrzymujące dłuższą wiadomość u ostatniego specjalisty</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Wiadomość zbyt długa, by uchodzić za krótką, i niewskazująca wstecz na ostatnią turę, nadal zostaje u specjalisty, który odpowiedział, gdy jej bliskość znaczeniowa do przykładowych pytań tego specjalisty wynosi co najmniej tyle. Jest niższe niż wynik potrzebny do wyboru specjalisty wprost, bo kontynuacja na ten sam temat rzadko powtarza słowa. Wyższe wartości sprawiają, że kierowanie mniej się trzyma.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Ostatnie wiadomości zachowane słowo w słowo po streszczeniu</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>Gdy długa rozmowa jest streszczana, tyle ostatnich wiadomości zostaje w rozmowie dokładnie tak, jak napisano, po streszczeniu, zamiast być w nie wtopionych. To, do czego odnosi się krótka odpowiedź jak „tak, zrób to”, jest wtedy nadal przed oczami modelu, a nie tylko opisane w streszczeniu.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Pisz streszczenia pod stałymi nagłówkami</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>Gdy włączone, streszczenie starej rozmowy jest pisane pod sześcioma nagłówkami: obecny cel, ograniczenia i polecenia użytkownika, ustalone fakty z identyfikatorami i wskaźnikami danych, na których się opierają, co próbowano bez powodzenia, otwarte wątki i następny krok oraz ostatnia prośba użytkownika słowo w słowo. Wyłącz, by dostać jeden akapit wolnej prozy.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Czas na streszczenie rozmowy</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>Najdłuższy czas, jaki model ma na napisanie streszczenia starej rozmowy. Jeśli trwa dłużej lub się nie uda, rozmowa zostaje jak była, błąd jest zapisywany w dzienniku, a przy turze, która to wywołała, zapisywane jest zdarzenie Streszczenie nie powiodło się, więc widać je w monitorze uruchomień zamiast po cichu je pomijać. Następna tura próbuje ponownie.</value>
+    </data>
 </root>

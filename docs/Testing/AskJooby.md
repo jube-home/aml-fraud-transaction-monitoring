@@ -10,7 +10,7 @@ parent: Testing
 Tests of the Ask Jooby conversational agent layer: agent routing, tool registration and permissions, conversation and
 memory services, guards, dynamic SQL table access and the streaming endpoints.
 
-Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJooby/Scenario`) plays a script of steps, one per model call: a tool call with its arguments, a text answer, a hang or a throw. A rule can branch on a marker in the messages it is given, such as the wording of a steer, and every call is recorded with the messages it saw so a test can assert what the model was shown at the second call or the ninth. `TurnScenario` seeds a tenant, a user with permission to use Ask Jooby and a conversation, runs one message through the real conversation service under the settings given, and returns the stream, the stop reason and the settings stamp of the root run, then removes what it created. The turn governor tests and the settings wiring tests are written on it, and the later turn management slices add their scenarios to it. `TurnNode` is one simulated server for the stop and steer tests: its own live turn registry, turn tracker and guidance exchange, its own change bus and its own database connections under the restricted application role, sharing the database (and, where a Resp server is configured, the Resp backed change bus) with the other node, so a test can start a turn on one node and stop or steer it from another. A `Gate` step holds a model call until the test releases it, and `WrapUpHangs` makes the wrap-up call hang.
+Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJooby/Scenario`) plays a script of steps, one per model call: a tool call with its arguments, a text answer, a hang or a throw. A rule can branch on a marker in the messages it is given, such as the wording of a steer, and every call is recorded with the messages it saw so a test can assert what the model was shown at the second call or the ninth. `TurnScenario` seeds a tenant, a user with permission to use Ask Jooby and a conversation, runs one message through the real conversation service under the settings given, and returns the stream, the stop reason and the settings stamp of the root run, then removes what it created. The turn governor tests and the settings wiring tests are written on it, and the later turn management slices add their scenarios to it. `TurnNode` is one simulated server for the stop and steer tests: its own live turn registry, turn tracker and guidance exchange, its own change bus and its own database connections under the restricted application role, sharing the database (and, where a Resp server is configured, the Resp backed change bus) with the other node, so a test can start a turn on one node and stop or steer it from another. A `Gate` step holds a model call until the test releases it, and `WrapUpHangs` makes the wrap-up call hang. `ScriptedEmbeddingGenerator` gives each ask a stated similarity to one specialist's routing exemplars, so a routing stage can be decided by scripted scores, and the scripted model records every utility call it is given, the routing and summary prompts, and can answer, hang on or fail one that carries a marker, which is how the routing and context scenarios assert what the router and the summariser were shown and how a failing or hanging summariser is handled.
 
 ## General
 
@@ -2334,3 +2334,90 @@ Category: Unit.
 | `AStepThatIsSettledIsNotMovedBackToReturned` | Theory | A step that is settled is not moved back to returned. |
 | `AMoveToTheStatusTheStepAlreadyHasOrOutsideThePlanDoesNothing` | Fact | A move to the status the step already has or outside the plan does nothing. |
 | `AReturnedStepIsTheCurrentOneUntilItIsCheckedButNeverCountsAsDone` | Fact | A returned step is the current one until it is checked but never counts as done. |
+
+### AnaphoricMessageTests
+
+`Jube.Test.AskJooby.RoutingAndContext.AnaphoricMessageTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AMessageThatPointsBackAtTheLastTurnIsAnaphoric` | Theory | A message that points back at the last turn is anaphoric. |
+| `AMessageThatCarriesItsOwnSubjectIsNotAnaphoric` | Theory | A message that carries its own subject is not anaphoric. |
+| `ANullMessageIsNotAnaphoric` | Fact | A null message is not anaphoric. |
+
+### ConversationRoutingTests
+
+`Jube.Test.AskJooby.RoutingAndContext.ConversationRoutingTests` — 12 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `WithStickyRoutingOffNothingIsKept` | Fact | With sticky routing off nothing is kept. |
+| `WithNoPreviousAgentNothingIsKept` | Fact | With no previous agent nothing is kept. |
+| `TheGeneralistIsNeverKeptBecauseItIsWhatRoutingFallsBackTo` | Fact | The generalist is never kept because it is what routing falls back to. |
+| `AnAgentThatIsNoLongerACandidateIsNotKept` | Fact | An agent that is no longer a candidate is not kept. |
+| `AShortMessageStaysWithTheLastAgentEvenWithoutEmbeddings` | Fact | A short message stays with the last agent even without embeddings. |
+| `AShortMessageThatClearlyBelongsElsewhereIsRoutedThere` | Fact | A short message that clearly belongs elsewhere is routed there. |
+| `AShortMessageWithOnlyWeakOtherScoresStays` | Fact | A short message with only weak other scores stays. |
+| `ALongMessageThatPointsBackStays` | Fact | A long message that points back stays. |
+| `ALongMessageCloseEnoughInMeaningToTheLastAgentStays` | Fact | A long message close enough in meaning to the last agent stays. |
+| `ALongMessageBelowTheFloorIsRoutedOnItsOwn` | Fact | A long message below the floor is routed on its own. |
+| `ALongMessageClearlyAboutAnotherSubjectIsRoutedThereEvenIfTheLastAgentIsAboveTheFloor` | Fact | A long message clearly about another subject is routed there even if the last agent is above the floor. |
+| `ALongSelfContainedMessageWithoutEmbeddingsIsRoutedOnItsOwn` | Fact | A long self contained message without embeddings is routed on its own. |
+
+### CompactionPlannerTests
+
+`Jube.Test.AskJooby.RoutingAndContext.CompactionPlannerTests` — 6 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `BelowBothTriggersNothingIsPlanned` | Fact | Below both triggers nothing is planned. |
+| `TheMessageTriggerFoldsEverythingExceptTheKeptTail` | Fact | The message trigger folds everything except the kept tail. |
+| `TheCharacterTriggerAlsoFires` | Fact | The character trigger also fires. |
+| `WhenEverythingIsKeptThereIsNothingToFoldAndNothingIsPlanned` | Fact | When everything is kept there is nothing to fold and nothing is planned. |
+| `AnEarlierSummaryIsCarriedIntoTheNextOneAndTheKeptTailIsNotRefolded` | Fact | An earlier summary is carried into the next one and the kept tail is not refolded. |
+| `AKeptCountOfZeroFoldsTheLot` | Fact | A kept count of zero folds the lot. |
+
+### CompactionSummaryTests
+
+`Jube.Test.AskJooby.RoutingAndContext.CompactionSummaryTests` — 8 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ThePromptNamesEverySectionExceptTheLastAskWhichCodeAdds` | Fact | The prompt names every section except the last ask which code adds. |
+| `TheUnstructuredPromptIsTheOldPlainProseOne` | Fact | The unstructured prompt is the old plain prose one. |
+| `AWellFormedSummaryKeepsItsSectionsAndTheLastAskIsReplacedByTheVerbatimOne` | Fact | A well formed summary keeps its sections and the last ask is replaced by the verbatim one. |
+| `AMissingHeadingIsAddedWithNoneRecordedRatherThanLeftOut` | Fact | A missing heading is added with none recorded rather than left out. |
+| `ProseWithoutAnyHeadingIsKeptUnderEstablishedFacts` | Fact | Prose without any heading is kept under established facts. |
+| `HeadingsWrittenWithNumbersAndColonsAreStillRecognised` | Fact | Headings written with numbers and colons are still recognised. |
+| `UnstructuredSummariesAreReturnedAsTheModelWroteThem` | Fact | Unstructured summaries are returned as the model wrote them. |
+| `AnEmptyLastAskIsRecordedAsNoneRecorded` | Fact | An empty last ask is recorded as none recorded. |
+
+### ConversationRouterTests
+
+`Jube.Test.AskJooby.RoutingAndContext.ConversationRouterTests` — 6 tests. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AFollowUpStaysWithTheLastAgentAndNoModelIsAskedAsync` | Fact | A follow up stays with the last agent and no model is asked. |
+| `AClearChangeOfSubjectIsStillRoutedToItsOwnAgentAsync` | Fact | A clear change of subject is still routed to its own agent. |
+| `WithStickyRoutingOffTheSameFollowUpFallsThroughToTheModelAsync` | Fact | With sticky routing off the same follow up falls through to the model. |
+| `TheModelStageIsToldWhichAgentAnsweredLastAndHowItsReplyBeganAsync` | Fact | The model stage is told which agent answered last and how its reply began. |
+| `TheModelStageSaysNothingAboutAPreviousTurnWhenThereWasNoneAsync` | Fact | The model stage says nothing about a previous turn when there was none. |
+| `ADomainAgentCanHandBackToTheGeneralistSoAGeneralFollowUpIsNotKeptAsync` | Fact | A domain agent can hand back to the generalist so a general follow up is not kept. |
+
+### RoutingAndContextScenarioTests
+
+`Jube.Test.AskJooby.RoutingAndContext.RoutingAndContextScenarioTests` — 10 tests. Category: AskJooby. Collection: Database.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `R1AFollowUpStaysWithTheLastAgentWithNoModelCallAndAClearChangeOfSubjectStillMovesAsync` | Fact | R1 a follow up stays with the last agent with no model call and a clear change of subject still moves. |
+| `R1TheFollowUpIsRecordedWithTheStageAndTheLastAgentsScoreAsync` | Fact | R1 the follow up is recorded with the stage and the last agents score. |
+| `R1WithStickyRoutingTurnedOffTheSameFollowUpGoesToTheModelAsync` | Fact | R1 with sticky routing turned off the same follow up goes to the model. |
+| `R2TheModelStageSeesTheFirstThreeHundredCharactersOfTheLastReplyAndTheLastAgentAsync` | Fact | R 2 the model stage sees the first three hundred characters of the last reply and the last agent. |
+| `C1AfterCompactionTheWindowIsTheSummaryPlusTheLastSixMessagesAndTheSummaryHasTheHeadingsAsync` | Fact | C1 after compaction the window is the summary plus the last six messages and the summary has the headings. |
+| `C1AFailingSummariserLeavesTheWindowUnchangedAndRecordsAnEventAsync` | Fact | C1 a failing summariser leaves the window unchanged and records an event. |
+| `C1ASummariserThatNeverAnswersTimesOutAndRecordsATimeoutEventAsync` | Fact | C1 a summariser that never answers times out and records a timeout event. |
+| `C1AnEmptySummaryIsAFailureEventAndNotASilentSkipAsync` | Fact | C1 an empty summary is a failure event and not a silent skip. |
+| `C1WithTheStructuredSummaryOffTheModelsProseIsStoredAsWrittenAsync` | Fact | C1 with the structured summary off the models prose is stored as written. |
+| `C1TheNumberOfMessagesKeptWordForWordFollowsTheSettingAsync` | Fact | C1 the number of messages kept word for word follows the setting. |

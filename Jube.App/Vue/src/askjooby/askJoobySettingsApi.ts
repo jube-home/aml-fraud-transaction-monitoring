@@ -20,6 +20,7 @@ export const settingsPermissions = [readSettingsPermission, writeSettingsPermiss
 export const settingCategories = [
   'TurnLimits',
   'Retrieval',
+  'RoutingAndContext',
   'Validation',
   'ModelBehaviour',
   'RateLimits',

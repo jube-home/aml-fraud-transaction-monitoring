@@ -11,8 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
 using Jube.AskJooby.Agents.Basic.Models;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Routing.Interfaces;
@@ -26,14 +27,15 @@ namespace Jube.AskJooby.Routing
     {
         private const string DefaultAgentType = "general";
         private const int EmbeddingTimeoutSeconds = 5;
-        private static readonly ConcurrentDictionary<string, float[]> exemplarEmbeddingsCache = new();
-
+        private const int ReplyExcerptCharacters = 300;
         public static async Task<string> RouteAsync(
             string task, IChatClient chatClient, IEmbeddingGenerator<string, Embedding<float>>? embedder,
             IReadOnlyDictionary<string, AgentDefinition> availableAgents, CancellationToken token = default,
             string? recentContext = null, ChatOptions? chatOptions = null,
-            IAgentRoutingLedger? ledger = null, IRoutingContinuityClient? continuity = null)
+            IAgentRoutingLedger? ledger = null, IRoutingContinuityClient? continuity = null,
+            ConversationRoutingContext? conversation = null, ExemplarEmbeddingCache? exemplarCache = null)
         {
+            var cache = exemplarCache ?? ExemplarEmbeddingCache.Shared;
             var stopwatch = Stopwatch.StartNew();
             var observed = new RoutingObservation();
 
@@ -72,22 +74,18 @@ namespace Jube.AskJooby.Routing
                 return await RecordAsync(AgentRoutingStage.Continuity, sticky).ConfigureAwait(false);
             }
 
+            EmbeddingScores? scores = null;
+
             if (embedder is not null)
             {
                 try
                 {
-                    var (embeddingMatch, bestScore, requests, values) =
-                        await RouteByEmbeddingAsync(task, embedder, candidates, token).ConfigureAwait(false);
+                    scores = await ScoreByEmbeddingAsync(task, embedder, candidates, cache, token)
+                        .ConfigureAwait(false);
 
-                    observed.EmbeddingRequests = requests;
-                    observed.EmbeddingValues = values;
-                    observed.Score = bestScore;
-
-                    if (embeddingMatch is not null)
-                    {
-                        return await RecordAsync(AgentRoutingStage.Embedding, embeddingMatch)
-                            .ConfigureAwait(false);
-                    }
+                    observed.EmbeddingRequests = scores.Requests;
+                    observed.EmbeddingValues = scores.Values;
+                    observed.Score = scores.Best().Score;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -95,7 +93,22 @@ namespace Jube.AskJooby.Routing
                 }
             }
 
-            var llmMatch = await RouteByLlmAsync(task, chatClient, candidates, recentContext, chatOptions, token)
+            if (ConversationRouting.Decide(task, conversation, candidates, scores) is { } conversational)
+            {
+                observed.Score = ConversationRouting.ScoreOf(scores, conversational) ?? observed.Score;
+
+                return await RecordAsync(AgentRoutingStage.Conversation, conversational).ConfigureAwait(false);
+            }
+
+            if (scores is not null
+                && scores.Best() is ({ } embeddingMatch, var bestScore)
+                && bestScore >= RoutingRules.EmbeddingConfidenceThreshold)
+            {
+                return await RecordAsync(AgentRoutingStage.Embedding, embeddingMatch).ConfigureAwait(false);
+            }
+
+            var llmMatch = await RouteByLlmAsync(task, chatClient, candidates, recentContext, chatOptions,
+                    conversation, token)
                 .ConfigureAwait(false);
 
             if (llmMatch is not null && availableAgents.ContainsKey(llmMatch))
@@ -107,8 +120,11 @@ namespace Jube.AskJooby.Routing
         }
 
         public static async Task<int> WarmExemplarCacheAsync(
-            IEmbeddingGenerator<string, Embedding<float>> embedder, CancellationToken token = default)
+            IEmbeddingGenerator<string, Embedding<float>> embedder, CancellationToken token = default,
+            ExemplarEmbeddingCache? exemplarCache = null)
         {
+            var exemplarEmbeddingsCache = (exemplarCache ?? ExemplarEmbeddingCache.Shared).Vectors;
+
             var uncached = RoutingRules.All
                 .SelectMany(rule => rule.Exemplars)
                 .Where(exemplar => !exemplarEmbeddingsCache.ContainsKey(exemplar))
@@ -160,11 +176,12 @@ namespace Jube.AskJooby.Routing
             }
         }
 
-        private static async Task<(string? AgentType, double Score, int Requests, int Values)>
-            RouteByEmbeddingAsync(
-                string task, IEmbeddingGenerator<string, Embedding<float>> embedder,
-                IReadOnlyList<RoutingRule> candidates, CancellationToken token)
+        private static async Task<EmbeddingScores> ScoreByEmbeddingAsync(
+            string task, IEmbeddingGenerator<string, Embedding<float>> embedder,
+            IReadOnlyList<RoutingRule> candidates, ExemplarEmbeddingCache cache, CancellationToken token)
         {
+            var exemplarEmbeddingsCache = cache.Vectors;
+
             var uncached = candidates
                 .SelectMany(rule => rule.Exemplars)
                 .Where(exemplar => !exemplarEmbeddingsCache.ContainsKey(exemplar))
@@ -184,7 +201,7 @@ namespace Jube.AskJooby.Routing
 
                 if (generated.Count != batch.Count)
                 {
-                    return (null, 0, 1, batch.Count);
+                    return new EmbeddingScores(new Dictionary<string, double>(), 1, batch.Count);
                 }
 
                 var taskEmbedding = generated[0].Vector.ToArray();
@@ -194,8 +211,7 @@ namespace Jube.AskJooby.Routing
                     exemplarEmbeddingsCache.TryAdd(uncached[index], generated[index + 1].Vector.ToArray());
                 }
 
-                string? bestAgentType = null;
-                var bestScore = 0.0;
+                var byAgent = new Dictionary<string, double>(StringComparer.Ordinal);
 
                 foreach (var rule in candidates)
                 {
@@ -208,26 +224,24 @@ namespace Jube.AskJooby.Routing
 
                         var score = CosineSimilarity(taskEmbedding, exemplarEmbedding);
 
-                        if (score > bestScore)
+                        if (!byAgent.TryGetValue(rule.AgentType, out var current) || score > current)
                         {
-                            bestScore = score;
-                            bestAgentType = rule.AgentType;
+                            byAgent[rule.AgentType] = score;
                         }
                     }
                 }
 
-                return (bestScore >= RoutingRules.EmbeddingConfidenceThreshold ? bestAgentType : null,
-                    bestScore, 1, batch.Count);
+                return new EmbeddingScores(byAgent, 1, batch.Count);
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
-                return (null, 0, 1, batch.Count);
+                return new EmbeddingScores(new Dictionary<string, double>(), 1, batch.Count);
             }
         }
 
         private static async Task<string?> RouteByLlmAsync(
             string task, IChatClient chatClient, IReadOnlyList<RoutingRule> candidates, string? recentContext,
-            ChatOptions? chatOptions, CancellationToken token)
+            ChatOptions? chatOptions, ConversationRoutingContext? conversation, CancellationToken token)
         {
             var options = string.Join(
                 "\n", candidates.Select(rule => $"- {rule.AgentType}: {rule.Description}"));
@@ -237,10 +251,12 @@ namespace Jube.AskJooby.Routing
                 : $"\n\nEarlier in this conversation the caller asked:\n{recentContext}\n\nUse that only to " +
                   "understand what the task below refers to. Route the task itself, not the earlier questions.";
 
+            var previous = DescribePreviousTurn(conversation);
+
             var prompt =
                 "You are routing a task to the right specialist. Reply with ONLY the specialist's name " +
                 $"below, or the word \"general\" if none of them genuinely fit -- no other text.\n\n{options}" +
-                $"{preceding}\n\nTask: {task}";
+                $"{preceding}{previous}\n\nTask: {task}";
 
             var response = await chatClient
                 .GetResponseAsync([new ChatMessage(ChatRole.User, prompt)], chatOptions, token)
@@ -257,8 +273,43 @@ namespace Jube.AskJooby.Routing
                 ?.AgentType;
         }
 
+        private static string DescribePreviousTurn(ConversationRoutingContext? conversation)
+        {
+            if (conversation is null || string.IsNullOrWhiteSpace(conversation.LastAgentType))
+            {
+                return string.Empty;
+            }
+
+            var builder = new StringBuilder();
+
+            builder.Append("\n\nThe previous turn of this conversation was handled by ")
+                .Append(conversation.LastAgentType).Append('.');
+
+            if (!string.IsNullOrWhiteSpace(conversation.LastReply))
+            {
+                var excerpt = Regex.Replace(conversation.LastReply.Trim(), @"\s+", " ");
+
+                if (excerpt.Length > ReplyExcerptCharacters)
+                {
+                    excerpt = excerpt[..ReplyExcerptCharacters];
+                }
+
+                builder.Append(" Its reply began: \"").Append(excerpt).Append("\".");
+            }
+
+            builder.Append(" If the task below follows on from that reply, such as agreeing, correcting it or " +
+                           "asking for more, choose the same specialist unless the subject has clearly changed.");
+
+            return builder.ToString();
+        }
+
         private static double CosineSimilarity(IReadOnlyList<float> left, IReadOnlyList<float> right)
         {
+            if (left.Count != right.Count)
+            {
+                return 0;
+            }
+
             double dot = 0;
             double leftMagnitude = 0;
             double rightMagnitude = 0;

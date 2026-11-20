@@ -5909,6 +5909,7 @@
     "categories": {
       "TurnLimits": "Turn limits",
       "Retrieval": "Retrieval",
+      "RoutingAndContext": "Routing and context",
       "Validation": "Validation and suggestions",
       "ModelBehaviour": "Model behaviour",
       "RateLimits": "Rate limits",
@@ -6025,6 +6026,7 @@
       "Pattern": "pattern",
       "Embedding": "similarity",
       "Continuity": "continuation",
+      "Conversation": "follow up",
       "Model": "model",
       "Default": "default",
       "NoCandidates": "no candidates"
@@ -6091,7 +6093,8 @@
       "runNumber": "(run {id})",
       "guard": "Guard rejections during the turn",
       "task": "Task",
-      "result": "Result"
+      "result": "Result",
+      "routedBy": "Routed to {agent} as a {stage}"
     },
     "path": {
       "noPlan": "No plan was written for this turn. Any specialists it sent out are listed below.",
@@ -6137,7 +6140,15 @@
       "none": "Nothing was done to this turn from outside while it ran.",
       "UserStop": "Stop requested",
       "UserSteer": "Guidance sent",
-      "WrapUp": "Wrapped up from evidence"
+      "WrapUp": "Wrapped up from evidence",
+      "Compacted": "Conversation summarised",
+      "CompactionFailed": "Summary failed",
+      "compactedNote": "{messages} messages summarised, the last {kept} kept word for word",
+      "failureReasons": {
+        "Timeout": "The summary took longer than the {seconds} seconds allowed, so the conversation was left as it was.",
+        "Error": "The summary could not be written or saved, so the conversation was left as it was.",
+        "EmptySummary": "The model returned no summary, so the conversation was left as it was."
+      }
     },
     "control": {
       "stop": "Stop",

@@ -216,7 +216,7 @@ export interface RunPath {
 
 export interface RunEvent {
   id: number
-  kind: 'UserStop' | 'UserSteer' | 'WrapUp'
+  kind: 'UserStop' | 'UserSteer' | 'WrapUp' | 'Compacted' | 'CompactionFailed'
   detail: string | null
   createdUser: string | null
   createdDate: string | null

@@ -27,6 +27,8 @@ namespace Jube.Data.Repository.Models
         Replan = 10,
         Refusal = 11,
         Resume = 12,
-        UserFlag = 13
+        UserFlag = 13,
+        CompactionFailed = 14,
+        Compacted = 15
     }
 }

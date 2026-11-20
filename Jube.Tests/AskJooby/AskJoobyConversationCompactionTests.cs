@@ -68,6 +68,7 @@ namespace Jube.Test.AskJooby
                     .Where(w => createdConversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .Select(w => w.Id).ToListAsync();
 
+                await dbContext.AskJoobyTurnEvent.Where(w => runIds.Contains(w.AskJoobyRunId)).DeleteAsync();
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyTurnCost.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyModelCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
@@ -136,7 +137,8 @@ namespace Jube.Test.AskJooby
                 "crossing the 60-message threshold on an ordinary send must actually trigger a background " +
                 "compaction, not just leave the trigger code unexercised");
 
-            compaction!.MessageCount.Should().BeGreaterThanOrEqualTo(60);
+            compaction!.MessageCount.Should().BeGreaterThanOrEqualTo(50,
+                "everything except the six most recent messages is folded into the summary");
             compaction.AskJoobyMessageId.Should().NotBeNull();
 
             await using var verifyContext = fx.GetDbContext();

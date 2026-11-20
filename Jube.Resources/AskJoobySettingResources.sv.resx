@@ -624,4 +624,40 @@
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
         <value>Innan en specialist skickas ut jämförs dess uppgift med de uppgifter som redan getts till samma sorts specialist under turen, ord för ord efter omvandling till gemener och borttagning av skiljetecken, som andelen gemensamma ord av alla ord som någon av dem använder. Vid eller över denna andel skickas specialisten inte igen: den som anropar får veta att den redan har rapporterat och får se början på rapporten. 1 betyder att bara identisk formulering räknas; lägre värden fångar friare omformuleringar och riskerar att neka en uppgift som verkligen är en annan.</value>
     </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Behåll en uppföljning hos samma specialist</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>När True stannar ett meddelande som läses som en uppföljning av senaste turen hos specialisten som svarade i den turen, i stället för att dirigeras på nytt. Det läses som en uppföljning när det är kort, när det hänvisar bakåt (”ja, gör det”, ”och för den andra modellen?”) eller när det ligger nära i betydelse det specialisten hanterar. Ett meddelande som tydligt byter ämne dirigeras fortfarande till specialisten för det ämnet. Stäng av för att dirigera varje meddelande för sig.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Längsta meddelande som räknas som en kort uppföljning</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Ett meddelande med så här många tecken eller färre behandlas som en uppföljning och stannar hos specialisten som svarade i senaste turen, om det inte tydligt hör till ett annat ämne. Korta svar som ”ja” eller ”kör” har inget eget ämne, så att dirigera dem för sig skickar dem fel.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Likhet som håller kvar ett längre meddelande hos senaste specialisten</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Ett meddelande som är för långt för att räknas som kort och som inte hänvisar tillbaka till senaste turen stannar ändå hos specialisten som svarade när dess närhet i betydelse till specialistens exempelfrågor är minst detta värde. Det är lägre än värdet som krävs för att välja en specialist direkt, eftersom en uppföljning i samma ämne sällan upprepar orden. Högre värden gör dirigeringen mindre kvarhängande.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Senaste meddelanden som behålls ordagrant efter en sammanfattning</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>När en lång konversation sammanfattas ligger så här många av de senaste meddelandena kvar i konversationen exakt som de skrevs, efter sammanfattningen, i stället för att vikas in i den. Det ett kort svar som ”ja, gör det” syftar på finns då kvar framför modellen och inte bara beskrivet i en sammanfattning.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Skriv sammanfattningar under fasta rubriker</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>När True skrivs sammanfattningen av en gammal konversation under sex rubriker: nuvarande mål, begränsningar och instruktioner från användaren, fastställda fakta med de identifierare och datapekare de vilar på, vad som provats och misslyckats, öppna trådar och nästa steg samt användarens senaste begäran ordagrant. Stäng av för ett enda stycke fri prosa.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Tid för att sammanfatta en konversation</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>Längsta tid modellen får på sig att skriva sammanfattningen av en gammal konversation. Tar det längre tid, eller misslyckas det, lämnas konversationen som den var, felet loggas och en händelse Sammanfattning misslyckades registreras på turen som utlöste den, så att den syns i körningsmonitorn i stället för att tyst hoppas över. Nästa tur försöker igen.</value>
+    </data>
 </root>

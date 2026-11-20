@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.AskJooby.Routing;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
@@ -28,6 +29,7 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -71,6 +73,10 @@ namespace Jube.Test.AskJooby.Scenario
                 await dbContext.AskJoobyToolCall.Where(w => runIds.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyRun.Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .DeleteAsync();
+                await dbContext.AskJoobyRouting.Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
+                    .DeleteAsync();
+                await dbContext.AskJoobyCompaction
+                    .Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
                 await dbContext.AskJoobyMessage.Where(w => conversationIds.Contains(w.AskJoobyConversationId!.Value))
                     .DeleteAsync();
                 await dbContext.AskJoobyDataCache
@@ -175,7 +181,9 @@ namespace Jube.Test.AskJooby.Scenario
 
         public async Task<TurnScenarioResult> RunAsync(ScriptedModelClient client,
             IReadOnlyDictionary<string, string> environment, string ask = DefaultAsk, int? tenantId = null,
-            string? userName = null, IAskJoobySettings? resolver = null)
+            string? userName = null, IAskJoobySettings? resolver = null,
+            IEmbeddingGenerator<string, Embedding<float>>? embedder = null, int? existingConversationId = null,
+            ExemplarEmbeddingCache? exemplarCache = null)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -184,7 +192,8 @@ namespace Jube.Test.AskJooby.Scenario
                 (tenantId, userName) = await SeedPermittedUserAsync(dbContext);
             }
 
-            var conversationId = await SeedConversationAsync(dbContext, tenantId.Value, userName);
+            var conversationId = existingConversationId
+                                 ?? await SeedConversationAsync(dbContext, tenantId.Value, userName);
 
             var dynamicEnvironment = TestDynamicEnvironment.Create(environment);
 
@@ -193,9 +202,11 @@ namespace Jube.Test.AskJooby.Scenario
                 : await resolver.SnapshotAsync(tenantId.Value);
 
             var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), client, null,
+                localizers, new NullServiceChangeBus(), client, embedder,
                 connectionString: connectionString,
                 dynamicEnvironment: dynamicEnvironment, settings: settings);
+
+            service.ExemplarCache = exemplarCache ?? new ExemplarEmbeddingCache();
 
             var kinds = new List<string>();
             var steps = new List<string>();
@@ -235,7 +246,8 @@ namespace Jube.Test.AskJooby.Scenario
 
             return new TurnScenarioResult(kinds, steps, string.Join("\n", text) + "\n" + saved,
                 rootRun?.StopReasonId, rootRun?.SettingsStamp, rootRun?.Id,
-                replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails);
+                replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails,
+                conversationId);
         }
 
         public IAskJoobySettings Resolver(IReadOnlyDictionary<string, string>? environment = null)

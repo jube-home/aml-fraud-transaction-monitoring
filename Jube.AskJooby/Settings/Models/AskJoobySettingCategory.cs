@@ -22,6 +22,7 @@ namespace Jube.AskJooby.Settings.Models
         RateLimits = 5,
         Tools = 6,
         ChatAudit = 7,
-        Infrastructure = 8
+        Infrastructure = 8,
+        RoutingAndContext = 9
     }
 }

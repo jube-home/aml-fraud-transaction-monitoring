@@ -1510,6 +1510,24 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyChildAskCharacters", "800"
                 },
                 {
+                    "AskJoobyStickyRouting", "True"
+                },
+                {
+                    "AskJoobyStickyMaxMessageCharacters", "60"
+                },
+                {
+                    "AskJoobyStickyEmbeddingFloor", "0.6"
+                },
+                {
+                    "AskJoobyCompactionKeepVerbatimMessages", "6"
+                },
+                {
+                    "AskJoobyStructuredSummary", "True"
+                },
+                {
+                    "AskJoobyCompactionTimeoutSeconds", "60"
+                },
+                {
                     "AskJoobyPlanningCallThinking", "False"
                 },
                 {

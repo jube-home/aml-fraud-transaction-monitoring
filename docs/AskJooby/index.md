@@ -50,6 +50,8 @@ Every one of these limits, and the rest of the turn limits, retrieval, validatio
 
 How a turn is kept on what was asked, by a plan whose steps carry a status and a reminder of the request added to the end of what the model reads, is in [The plan and the anchor](TurnPlan.html). How a specialist is held back from repeating a task, from being sent more than a set number of times by one agent, or from being sent when the plan did not ask for it, is in [Sending specialists out](Delegation.html).
 
+How a message that follows on from the last one is kept with the same specialist, and how a long conversation is summarised without losing the messages a short reply refers to, is in [Routing and context](RoutingAndContext.html).
+
 What each turn actually did, across every user and session, is seen under Administration, then Governance, then Ask Jooby runs: how each turn ended and what it cost, a badge for each known sign of trouble, the tree of specialists it sent out, and the path it took against the plan it wrote, including the point at which it left the plan. The page, what a reader can and cannot see, and how to use it to check the effect of changing a setting are in [The Ask Jooby runs monitor](RunMonitor.html).
 
 ## Sandboxed R
