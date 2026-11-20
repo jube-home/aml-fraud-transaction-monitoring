@@ -15,10 +15,12 @@ import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {createMemoryHistory, createRouter} from 'vue-router'
 import {installDialogStubs, mountWith, stubApi, type Harness, type StubRoute} from '../../cases/checklist/__tests__/support'
 import type {ProcessTask} from '../../process/taskApi'
+import {actionOf, cellOf, gridOrder, gridReady} from './waitingGridSupport'
 import ModelsWaitingPanel from '../ModelsWaitingPanel.vue'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
+let router: ReturnType<typeof createRouter> | undefined
 
 beforeEach(() => installDialogStubs())
 
@@ -85,7 +87,7 @@ async function mount(
 
   const page = {template: '<div></div>'}
 
-  const router = createRouter({
+  router = createRouter({
     history: createMemoryHistory(),
     routes: [
       {path: '/', component: page},
@@ -96,36 +98,48 @@ async function mount(
   await router.push('/')
   await router.isReady()
 
-  return mountWith(ModelsWaitingPanel, {}, [], [router])
+  const mounted = await mountWith(ModelsWaitingPanel, {}, [], [router])
+
+  await gridReady(mounted.settle)
+
+  return mounted
 }
 
-function ids(): string[] {
-  return [...harness!.root.querySelectorAll('[data-testid="models-waiting"] > li')].map((node) =>
-    node.getAttribute('data-testid')!,
-  )
-}
+const ids = gridOrder
 
 describe('ModelsWaitingPanel', () => {
   it('lists ordinary approvals with what, who and the model, and leaves out my own changes', async () => {
     harness = await mount([])
 
     expect(harness.root.textContent).toContain('Waiting for you')
-    expect(harness.byTestId('waiting-approval-1-3-7')!.textContent).toContain('amount')
-    expect(harness.byTestId('waiting-approval-1-3-7')!.textContent).toContain('version 2')
-    expect(harness.byTestId('waiting-approval-1-3-7')!.textContent).toContain('Fraud')
-    expect(harness.byTestId('waiting-approval-maker-1-3-7')!.textContent).toContain('sam')
-    expect(harness.byTestId('waiting-approval-1-3-8')).toBeNull()
-    expect(harness.byTestId('waiting-approval-2-3-9')!.textContent).toContain('deletion')
+    expect(cellOf('1-3-7', 'what').textContent).toContain('amount')
+    expect(cellOf('1-3-7', 'what').textContent).toContain('version 2')
+    expect(cellOf('1-3-7', 'key').textContent).toBe('Fraud')
+    expect(cellOf('1-3-7', 'who').textContent).toContain('sam')
+    expect(cellOf('1-3-7', 'process').textContent).toBe('Approval')
+    expect(ids()).not.toContain('1-3-8')
+    expect(cellOf('2-3-9', 'what').textContent).toContain('deletion')
     expect(harness.byTestId('models-waiting-count')!.textContent).toBe('2')
   })
 
-  it('links an approval to the integrity view of its model', async () => {
+  it('shows the kind of each approval beside its model', async () => {
     harness = await mount([])
 
-    const link = harness.byTestId('waiting-approval-open-1-3-7') as HTMLAnchorElement
+    expect(cellOf('1-3-7', 'kindLabel').textContent).not.toBe('')
+  })
+
+  it('opens the integrity view of the model from an approval row', async () => {
+    harness = await mount([])
+
+    const link = cellOf('1-3-7', 'key').querySelector('a') as HTMLAnchorElement
 
     expect(decodeURIComponent(link.getAttribute('href') ?? '')).toBe('/models?path=EntityAnalysisModel:1,~integrity')
-    expect(link.getAttribute('aria-label')).toContain('Review')
+    expect(actionOf('1-3-7').textContent).toBe('Review')
+
+    actionOf('1-3-7').click()
+    await harness.settle()
+
+    expect(decodeURIComponent(router!.currentRoute.value.fullPath)).toBe('/models?path=EntityAnalysisModel:1,~integrity')
   })
 
   it('lists tasks with a subject and no case with subject, due time and an Overdue badge, and leaves out case tasks', async () => {
@@ -137,10 +151,10 @@ describe('ModelsWaitingPanel', () => {
       [83],
     )
 
-    expect(harness.byTestId('waiting-task-late')!.textContent).toContain('Late change')
-    expect(harness.byTestId('waiting-task-overdue-late')!.textContent).toBe('Overdue')
-    expect(harness.byTestId('waiting-task-due-late')).not.toBeNull()
-    expect(harness.byTestId('waiting-task-case')).toBeNull()
+    expect(cellOf('late', 'what').textContent).toContain('Late change')
+    expect(cellOf('late', 'dueIso').querySelector('[data-testid="waiting-overdue-late"]')!.textContent).toBe('Overdue')
+    expect(cellOf('late', 'dueIso').querySelector('[data-testid="waiting-due-late"]')).not.toBeNull()
+    expect(ids()).toEqual(['late'])
     expect(stub!.calls.some((call) => call.path.startsWith('/api/EntityApproval'))).toBe(false)
   })
 
@@ -151,13 +165,13 @@ describe('ModelsWaitingPanel', () => {
       task({taskId: 'later', dueDate: '2026-11-30T09:00:00Z', subject: 'Later'}),
     ])
 
-    expect(ids()).toEqual([
-      'waiting-task-over',
-      'waiting-approval-1-3-7',
-      'waiting-approval-2-3-9',
-      'waiting-task-soon',
-      'waiting-task-later',
-    ])
+    expect(ids()).toEqual(['over', '1-3-7', '2-3-9', 'soon', 'later'])
+  })
+
+  it('says who holds a task claimed by someone else', async () => {
+    harness = await mount([task({assignee: 'sam', claimedByMe: false})], [83])
+
+    expect(cellOf('t1', 'who').textContent).toContain('Held by sam')
   })
 
   it('is hidden when both lists are empty', async () => {
@@ -175,13 +189,23 @@ describe('ModelsWaitingPanel', () => {
     expect(stub!.calls.some((call) => call.path === '/api/ProcessTask')).toBe(false)
   })
 
+  it('collapses and expands the grid while keeping the count', async () => {
+    harness = await mount([])
+
+    harness.byTestId('models-waiting-toggle')!.click()
+    await harness.settle()
+
+    expect(harness.byTestId('models-waiting')).toBeNull()
+    expect(harness.byTestId('models-waiting-count')!.textContent).toBe('2')
+  })
+
   it('opens a dialog hosting approve and reject for a task and sends the decision', async () => {
     harness = await mount([task({})], [83], {}, [
       ['POST', /\/api\/ProcessTask\/t1\/Complete$/, () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}})],
     ])
 
     expect(harness.byTestId('models-waiting-dialog')?.hasAttribute('open')).toBe(false)
-    harness.byTestId('waiting-task-open-t1')!.click()
+    actionOf('t1').click()
     await harness.settle()
 
     expect(harness.byTestId('models-waiting-dialog')?.hasAttribute('open')).toBe(true)

@@ -32,16 +32,16 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:decision-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Requested | Start | Requested |
+| Requested | Start | A decision request is made on a case and a binding starts this process for it. |
 | Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. |
 | Rejected? | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
 | P7D | Wait | Waits seven days for the review. If nobody has reviewed the request by then it expires. |
 | Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
 | Apply | Jube | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply) |
 | Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
-| Rejected | End | Rejected |
-| Applied | End | Applied |
-| Expired | End | Expired |
+| Rejected | End | The request was rejected and the person who made it was told. |
+| Applied | End | The request was approved and applied to the case. |
+| Expired | End | Nobody reviewed the request in seven days, so it expired. |
 <!-- /steps -->
 
 ## Walkthrough

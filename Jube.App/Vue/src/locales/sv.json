@@ -609,9 +609,9 @@
       "38": "Tillåt import och export av bevarande",
       "39": "Visa prestandaräknare",
       "40": "Visa stickprov av entitetsanalysmodeller",
-      "41": "Utgått - ingen effekt (granskningsstatus för aktiveringsregler har utgått)",
-      "42": "Utgått - ingen effekt (OpenTelemetrys loggräknare är endast för hyresvärden)",
-      "43": "Utgått - ingen effekt (OpenTelemetrys undantag är endast för hyresvärden)",
+      "41": "Borttaget - ingen effekt (granskningsstatus för aktiveringsregler har tagits bort)",
+      "42": "Borttaget - ingen effekt (OpenTelemetrys loggräknare är endast för hyresvärden)",
+      "43": "Borttaget - ingen effekt (OpenTelemetrys undantag är endast för hyresvärden)",
       "44": "Tillåt godkännande",
       "45": "Visa väntande godkännanden",
       "46": "Återkallning i avancerad analys",
@@ -2300,7 +2300,13 @@
       "deletion": "Godkänn borttagningen av {kind} {name} i {model}",
       "madeBy": "Gjord av {name}",
       "review": "Granska",
-      "reviewNamed": "Granska: {name}"
+      "column": {
+        "model": "Modell",
+        "kind": "Typ",
+        "who": "Innehas eller gjord av"
+      },
+      "approval": "Godkännande",
+      "task": "Processuppgift"
     }
   },
   "sanctions": {
@@ -2518,9 +2524,23 @@
     "needsAction": {
       "title": "Behöver din åtgärd",
       "count": "{count} väntar",
-      "due": "Förfaller {when}",
       "overdue": "Försenad",
-      "heldBy": "Innehas av {name}"
+      "heldBy": "Innehas av {name}",
+      "column": {
+        "case": "Ärende",
+        "what": "Att göra",
+        "process": "Process",
+        "due": "Förfaller",
+        "since": "Väntat sedan",
+        "holder": "Innehas av",
+        "actions": "Åtgärder"
+      },
+      "open": "Öppna",
+      "collapse": "Fäll ihop listan",
+      "expand": "Fäll ut listan",
+      "empty": "Inget väntar på dig.",
+      "ago": "{duration} sedan",
+      "justNow": "Nyss"
     },
     "bulk": {
       "select": "Välj ärende",
@@ -3465,6 +3485,11 @@
         "more": "+{n} till",
         "open": "inga checklistepunkter fortfarande öppna | 1 checklistepunkt fortfarande öppen | {n} checklistepunkter fortfarande öppna",
         "openChecklist": "Öppna checklistan",
+        "openSteps": "inga nästa steg fortfarande öppna | 1 nästa steg fortfarande öppet | {n} nästa steg fortfarande öppna",
+        "openStep": "Öppna nästa steg",
+        "step": "{step} i {process}",
+        "stepHeld": "{step} i {process}, hållet av {user}",
+        "stepsUnavailable": "Processmotorn kunde inte nås, så Jube kan inte avgöra om ärendet har öppna nästa steg. Försök igen om en stund.",
         "override": "Åsidosätt med orsak…",
         "refused": "Checklistan är inte komplett, så ärendet kan inte flyttas ännu."
       },
@@ -3509,6 +3534,7 @@
       "readOnly": {
         "closed": "Ärendet är stängt, så punkter kan inte ändras.",
         "free": "Ta ärendet för att bocka i punkter.",
+        "take": "Ta ärendet",
         "other": "Innehas av {user}. Bara innehavaren kan bocka i punkter."
       },
       "refused": "Den här punkten kunde inte bockas i.",
@@ -5015,8 +5041,6 @@
     "cancelReason": "Skäl",
     "cancel": "Avbryt processen",
     "cancelled": "Processen avbröts.",
-    "waitingOnOthers": "En process pågår och väntar på någon annan ({count})",
-    "caseDiagram": "Processdiagram: {process}",
     "startLabel": "Starta en process för det här ärendet",
     "startPlaceholder": "Välj en process att starta",
     "startAction": "Starta",
@@ -5033,6 +5057,23 @@
     "startFormMissing": "Processen ber om ett formulär som ärendets arbetsflöde inte har, så den kan inte startas härifrån.",
     "startFormFailed": "Formuläret kunde inte ritas upp.",
     "doFromDecide": "Gör det från Besluta: välj Nästa steg."
+  },
+  "caseProcess": {
+    "pathTitle": "Hur långt processen har kommit",
+    "now": "Nu",
+    "next": "Sedan",
+    "automatic": "Automatiskt",
+    "endsAs": "Slutar som: {name}",
+    "dueIn": "förfaller om {duration}",
+    "endedAgo": "för {duration} sedan",
+    "loading": "Läser in stegen...",
+    "noSteps": "Inga steg har registrerats för den här processen ännu.",
+    "showDiagram": "Visa diagram",
+    "hideDiagram": "Dölj diagram",
+    "openFull": "Öppna hela processsidan",
+    "showEarlier": "Tidigare processer ({count})",
+    "hideEarlier": "Dölj tidigare processer ({count})",
+    "preparing": "Startad, förbereder det första steget"
   },
   "processDiagram": {
     "hint": "Håll pekaren över ett steg eller ge det fokus för en kort förklaring. Välj ett steg, eller välj ett nedan, för att fästa dess detaljer.",
@@ -5145,13 +5186,15 @@
     "latest": "Senaste version",
     "approved": "Godkänd version",
     "open": "Öppna",
-    "retire": "Avveckla",
+    "retire": "Ta bort",
+    "deleteTitle": "Ta bort den här processen?",
+    "deleteBody": "Den godkända versionen tas bort och kan inte längre startas. Pågående instanser slutförs som de är, och historiken finns kvar.",
     "statuses": {
       "1": "Utkast",
       "2": "Väntar på godkännande",
       "3": "Godkänd",
       "4": "Avvisad",
-      "5": "Avvecklad",
+      "5": "Borttagen",
       "6": "Ersatt"
     },
     "upload": "Ladda upp en definition",
@@ -5188,7 +5231,7 @@
       "retract": "Tillbakadragen till utkast.",
       "approve": "Godkänd och driftsatt i motorn.",
       "reject": "Avvisad.",
-      "retire": "Avvecklad och avstängd i motorn."
+      "retire": "Borttagen. Inga nya instanser kan startas; pågående instanser slutförs."
     },
     "topics": "Använda ämnen",
     "calls": "Anrop",
@@ -5346,7 +5389,7 @@
     "modelHint": "Ärendeflödena för den här modellen och varje kopplad process, med senaste aktivitet.",
     "kinds": {
       "model": "Modell",
-      "workflow": "Flöde",
+      "workflow": "Ärendets arbetsflöde",
       "status": "Status",
       "form": "Formulär",
       "macro": "Makro",
@@ -5369,7 +5412,7 @@
     "emptyWorkflow": "Det här flödet har inga statusar, formulär, makron, åtgärder eller hooks att visa."
   },
   "processSearch": {
-    "title": "Processökning",
+    "title": "Processinstanser",
     "hint": "Hitta varje process som Jube startat, pågående eller avslutad, efter process, ärende, steg, vem den väntar på, ålder, förfallodatum eller incident. Siffrorna kommer från en kopia som släpar cirka 30 sekunder efter motorn. Du ser bara de processer du får starta.",
     "denied": "Du har inte behörighet att söka bland processer.",
     "failed": "Det gick inte att söka bland processerna.",
@@ -5463,11 +5506,11 @@
   "editor": {
     "titleNew": "Rita en process",
     "titleEdit": "Redigera en process",
-    "hint": "Rita processen på ritytan och beskriv varje steg med enkla ord i panelen till höger. Spara som ny version lagrar ritningen som ett utkast när driftsättningsvakten har kontrollerat den. Ett utkast måste fortfarande skickas in för godkännande, och en annan person måste godkänna det innan det kan startas. Att spara ändrar aldrig en version som redan körs. Du kan också ladda ner diagrammet, rita det i en annan BPMN-redigerare som Camunda Modeler och ladda upp det igen på sidan Processdefinitioner.",
+    "hint": "Rita processen på ytan och beskriv varje steg med enkla ord i panelen till höger. Sparandet skapar en ny utkastversion när driftsättningsvakten har granskat den. En annan person måste godkänna den innan den kan starta, och sparandet ändrar aldrig en version som redan körs.",
     "denied": "Du har inte behörighet att skapa processdefinitioner.",
-    "notBpmn": "Endast processer kan redigeras här. En beslutstabell kan laddas ner, ändras på annat håll och laddas upp igen från sidan Processdefinitioner.",
+    "notBpmn": "Bara processer kan redigeras här. En beslutstabell hanteras från sidan Processdefinitioner.",
     "loadFailed": "Versionen kunde inte läsas in.",
-    "drawFailed": "Diagrammet kunde inte ritas. Ladda ner det från sidan Processdefinitioner för att läsa källan.",
+    "drawFailed": "Diagrammet kunde inte ritas. Öppna versionen från sidan Processdefinitioner för att läsa dess källa.",
     "loading": "Förbereder ritytan…",
     "processName": "Processnamn",
     "processKey": "Nyckel",
@@ -5479,6 +5522,12 @@
     "fit": "Anpassa vyn",
     "back": "Tillbaka till processdefinitioner",
     "lockedNote": "Detta sparar en ny version av processen {key}. Namn och nyckel förblir oförändrade.",
+    "startFrom": "Börja från",
+    "startBlank": "Ett tomt diagram",
+    "startFromFailed": "Processen kunde inte kopieras.",
+    "more": "Mer",
+    "stateNew": "Inte sparad än",
+    "stateVersion": "Version {version}",
     "keyTaken": "Det finns redan en process med denna nyckel. Öppna den på sidan Processdefinitioner och redigera i stället en av dess versioner.",
     "keyInvalid": "Nyckeln måste börja med en liten bokstav och får bara innehålla små bokstäver, siffror och bindestreck, högst 64 tecken.",
     "nameInvalid": "Namnet måste börja med en bokstav eller siffra och får bara innehålla bokstäver, siffror, mellanslag, punkter, understreck och bindestreck, högst 100 tecken.",
@@ -5727,7 +5776,7 @@
     },
     "docs": {
       "heading": "Vad processen är till för",
-      "hint": "Texten följer med i filen, så att den som öppnar den, även i ett annat verktyg, ser vad den gör.",
+      "hint": "Den här texten sparas tillsammans med processen, så alla som öppnar den kan se vad den gör.",
       "purpose": "Syfte",
       "purposeHint": "En kort mening: vad är processen till för?",
       "startsWhen": "Startar när",
@@ -6060,7 +6109,6 @@
       "back": "Tillbaka till körningarna",
       "failed": "Turen kunde inte läsas in. Den finns kanske inte, eller så får du inte se den.",
       "tree": "Körningar i denna tur",
-      "tokens": "Tokens {input} in, {output} ut, {cached} cachade",
       "stamp": "Inställningsstämpel",
       "noFlags": "Inga hälsomärken höjdes för den här turen.",
       "noToolCalls": "Inga verktygsanrop.",

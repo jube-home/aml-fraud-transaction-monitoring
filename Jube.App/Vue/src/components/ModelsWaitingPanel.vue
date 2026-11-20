@@ -14,7 +14,7 @@
 <script setup vapor lang="ts">
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
+import {useRouter} from 'vue-router'
 import {ListTodo} from 'lucide-vue-next'
 import {useQueries, useQuery} from '@tanstack/vue-query'
 import {queryKeys} from '../api/queryKeys'
@@ -25,20 +25,14 @@ import {integrityApi} from '../integrity/api'
 import {approvalKindLabel} from '../integrity/labels'
 import {pendingGroups, type PendingEntity} from '../integrity/model'
 import TaskActions from '../process/TaskActions.vue'
-import {byUrgency, completePermission, heldByOther, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
-import PanelCard from './PanelCard.vue'
-import WaitingRow from './WaitingRow.vue'
+import {completePermission, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
+import WaitingPanel from './WaitingPanel.vue'
+import {instruction, instructionTitle, ordered, processName, taskHolder, type WaitingItem} from './waitingGrid'
 
 const approvalPermissions = [44, 45]
 
-interface Awaiting {
-  rowId: string
-  text: string
-  maker: string | null
-  modelId: number
-}
-
 const {t, te} = useI18n()
+const router = useRouter()
 const me = useQuery(meQueryOptions)
 const mayApprove = computed(() => hasPermission(me.data.value, ...approvalPermissions))
 const mayComplete = computed(() => hasPermission(me.data.value, completePermission))
@@ -82,7 +76,7 @@ function describe(entity: PendingEntity, modelName: string): string {
     : t('models.waiting.change', {kind, name: entity.name, version: entity.version, model: modelName})
 }
 
-const approvals = computed<Awaiting[]>(() => {
+const approvals = computed<WaitingItem[]>(() => {
   if (!mayApprove.value) return []
 
   return models.value.flatMap((model, index) => {
@@ -93,29 +87,73 @@ const approvals = computed<Awaiting[]>(() => {
       .filter((entity) => entity.makerUser !== me.data.value?.userName)
       .map((entity) => ({
         rowId: `${model.id}-${entity.kind}-${entity.entityId}`,
-        text: describe(entity, model.name),
-        maker: entity.makerUser,
+        kind: 'approval' as const,
+        key: model.name,
+        href: router.resolve(approvalRoute(model.id)).href,
+        what: describe(entity, model.name),
+        title: null,
+        kindLabel: approvalKindLabel(t, te, entity.kind, String(entity.kind)),
+        process: t('models.waiting.approval'),
+        dueIso: null,
+        overdue: false,
+        sinceIso: null,
+        who: entity.makerUser ? t('models.waiting.madeBy', {name: entity.makerUser}) : null,
+        taskId: null,
         modelId: model.id,
       }))
   })
 })
 
 const handled = computed<ProcessTask[]>(() =>
-  mayComplete.value
-    ? (tasks.data.value ?? []).filter((task) => task.subject !== null && task.caseId === null).sort(byUrgency)
-    : [],
+  mayComplete.value ? (tasks.data.value ?? []).filter((task) => task.subject !== null && task.caseId === null) : [],
 )
 
-const overdue = computed(() => handled.value.filter((task) => task.overdue))
-const later = computed(() => handled.value.filter((task) => !task.overdue))
-const total = computed(() => approvals.value.length + handled.value.length)
-const visible = computed(() => total.value > 0)
+function taskItem(task: ProcessTask): WaitingItem {
+  return {
+    rowId: task.taskId,
+    kind: 'task',
+    key: '',
+    href: null,
+    what: instruction(task),
+    title: instructionTitle(task),
+    kindLabel: t('models.waiting.task'),
+    process: processName(task),
+    dueIso: task.dueDate,
+    overdue: task.overdue,
+    sinceIso: task.created,
+    who: taskHolder(task, t),
+    taskId: task.taskId,
+    modelId: null,
+  }
+}
+
+const rows = computed<WaitingItem[]>(() => {
+  const sorted = ordered(handled.value)
+
+  return [
+    ...sorted.filter((task) => task.overdue).map(taskItem),
+    ...approvals.value,
+    ...sorted.filter((task) => !task.overdue).map(taskItem),
+  ]
+})
+
+const visible = computed(() => rows.value.length > 0)
+
+function approvalRoute(modelId: number) {
+  return {name: 'models', query: {path: `EntityAnalysisModel:${modelId},~integrity`}}
+}
 
 const openTaskId = ref('')
 const open = computed(() => handled.value.find((task) => task.taskId === openTaskId.value) ?? null)
 
-function review(task: ProcessTask): void {
-  openTaskId.value = task.taskId
+function review(item: WaitingItem): void {
+  if (item.kind === 'approval') {
+    void router.push(approvalRoute(item.modelId as number))
+
+    return
+  }
+
+  openTaskId.value = item.taskId ?? ''
 }
 
 function close(): void {
@@ -124,48 +162,13 @@ function close(): void {
 </script>
 
 <template>
-  <PanelCard v-if="visible" :title="t('models.waiting.title')" compact>
-    <template #actions>
-      <span class="badge badge-primary badge-sm" data-testid="models-waiting-count"
-            :aria-label="t('cases.needsAction.count', {count: total})">{{ total }}</span>
-    </template>
-    <p class="mb-2 text-xs text-base-content/70">{{ t('models.waiting.hint') }}</p>
-    <ul class="flex flex-col divide-y divide-base-300" data-testid="models-waiting">
-      <WaitingRow v-for="task in overdue" :key="task.taskId" prefix="waiting-task" :row-id="task.taskId"
-                  :text="task.subject ?? task.name" :overdue="task.overdue" :due-date="task.dueDate"
-                  :held-by="heldByOther(task) ? task.assignee : null">
-        <button type="button" class="btn btn-xs btn-primary" :data-testid="`waiting-task-open-${task.taskId}`"
-                :aria-label="t('models.waiting.reviewNamed', {name: task.subject ?? task.name})"
-                @click="review(task)">
-          {{ t('models.waiting.review') }}
-        </button>
-      </WaitingRow>
-      <WaitingRow v-for="item in approvals" :key="item.rowId" prefix="waiting-approval" :row-id="item.rowId"
-                  :text="item.text" :overdue="false" :due-date="null">
-        <span v-if="item.maker" class="text-xs text-base-content/70"
-              :data-testid="`waiting-approval-maker-${item.rowId}`">
-          {{ t('models.waiting.madeBy', {name: item.maker}) }}
-        </span>
-        <RouterLink class="btn btn-xs btn-primary"
-                    :to="{name: 'models', query: {path: `EntityAnalysisModel:${item.modelId},~integrity`}}"
-                    :aria-label="t('models.waiting.reviewNamed', {name: item.text})"
-                    :data-testid="`waiting-approval-open-${item.rowId}`">
-          {{ t('models.waiting.review') }}
-        </RouterLink>
-      </WaitingRow>
-      <WaitingRow v-for="task in later" :key="task.taskId" prefix="waiting-task" :row-id="task.taskId"
-                  :text="task.subject ?? task.name" :overdue="task.overdue" :due-date="task.dueDate"
-                  :held-by="heldByOther(task) ? task.assignee : null">
-        <button type="button" class="btn btn-xs btn-primary" :data-testid="`waiting-task-open-${task.taskId}`"
-                :aria-label="t('models.waiting.reviewNamed', {name: task.subject ?? task.name})"
-                @click="review(task)">
-          {{ t('models.waiting.review') }}
-        </button>
-      </WaitingRow>
-    </ul>
+  <WaitingPanel v-if="visible" :title="t('models.waiting.title')" mode="models" :rows="rows"
+                count-testid="models-waiting-count" grid-testid="models-waiting"
+                toggle-testid="models-waiting-toggle" @open="review">
+    <p class="text-xs text-base-content/70">{{ t('models.waiting.hint') }}</p>
     <DecideDialog :open="open !== null" :title="open?.subject ?? open?.name ?? ''" :icon="ListTodo"
                   testid="models-waiting-dialog" wide @close="close">
       <TaskActions v-if="open" :task="open" cancellable @done="close" @cancel="close"/>
     </DecideDialog>
-  </PanelCard>
+  </WaitingPanel>
 </template>

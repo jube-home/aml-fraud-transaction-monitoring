@@ -121,7 +121,7 @@ function span(seconds: number | null): string {
       {{ t('processStatus.denied') }}
     </p>
 
-    <p v-else-if="status.isError.value" role="alert" class="text-sm" data-testid="status-failed">
+    <p v-else-if="status.isError.value" role="alert" class="alert alert-error text-sm" data-testid="status-failed">
       {{ t('processStatus.loadFailed') }}
     </p>
 
@@ -167,7 +167,7 @@ function span(seconds: number | null): string {
         <p v-if="status.data.value.backlog.length === 0" class="text-base-content/70 text-sm">
           {{ t('processStatus.noBacklog') }}
         </p>
-        <div v-else class="min-w-0 overflow-auto">
+        <div v-else class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm">
             <thead class="text-base-content">
             <tr>
@@ -210,7 +210,7 @@ function span(seconds: number | null): string {
         <p v-if="(dead.data.value ?? []).length === 0" class="text-base-content/70 text-sm">
           {{ t('processStatus.noDead') }}
         </p>
-        <div v-else class="min-w-0 overflow-auto">
+        <div v-else class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm">
             <thead class="text-base-content">
             <tr>
@@ -269,7 +269,7 @@ function span(seconds: number | null): string {
         <p v-if="(emissions.data.value ?? []).length === 0" class="text-base-content/70 text-sm">
           {{ t('processStatus.noEmissionProblems') }}
         </p>
-        <div v-else class="min-w-0 overflow-auto">
+        <div v-else class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm">
             <thead class="text-base-content">
             <tr>
@@ -312,7 +312,7 @@ function span(seconds: number | null): string {
 
       <section class="flex min-w-0 flex-col gap-1" data-testid="status-definitions">
         <h2 class="text-base font-semibold">{{ t('processStatus.definitions') }}</h2>
-        <div class="min-w-0 overflow-auto">
+        <div class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm">
             <thead class="text-base-content">
             <tr>
@@ -336,13 +336,13 @@ function span(seconds: number | null): string {
 
       <section v-if="mayStatistics" class="flex min-w-0 flex-col gap-1" data-testid="status-processes">
         <h2 class="text-base font-semibold">{{ t('processStatus.processSteps') }}</h2>
-        <p v-if="statistics.isError.value" role="alert" class="text-sm" data-testid="status-processes-failed">
+        <p v-if="statistics.isError.value" role="alert" class="alert alert-error text-sm" data-testid="status-processes-failed">
           {{ t('processStatus.processStepsFailed') }}
         </p>
         <p v-else-if="(statistics.data.value ?? []).length === 0" class="text-base-content/70 text-sm">
           {{ t('processStatus.noProcessSteps') }}
         </p>
-        <div v-else class="min-w-0 overflow-auto">
+        <div v-else class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm">
             <thead class="text-base-content">
             <tr>

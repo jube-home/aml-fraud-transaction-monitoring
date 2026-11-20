@@ -61,7 +61,7 @@ namespace Jube.Dto.EntityAnalysisModelOverride
                      "consequences -- response elevation, case creation, notification and the Activation Watcher " +
                      "-- while the rule still evaluates. Force treats the rule as matched for this value without " +
                      "evaluating it, so its consequences fire, and works even where the Activation Rule has been " +
-                     "retired. Defaults to Suppress.")]
+                     "deleted. Defaults to Suppress.")]
         [Key(5)]
         public EntityAnalysisModelOverrideKind OverrideKind { get; set; }
 

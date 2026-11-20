@@ -31,23 +31,23 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:alert-backlog-escalation -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Alert waiting | Start | Alert waiting |
+| Alert waiting | Start | A person starts it by hand on a case, or a hook starts it from a case event. |
 | Pick up the alert | Person | Take the alert, read it and begin work on it, then press Done to say it has been picked up. |
-| Picked up | End | Picked up |
+| Picked up | End | An analyst picked the alert up. |
 | PT30M | Wait | Waits thirty minutes for someone to pick the alert up. If nobody has by then it goes to a supervisor. |
 | Reassign or escalate the alert | Person | Nobody has picked this alert up. Give it to an analyst with capacity, or escalate it to the head of fraud, and say what you did. |
 | Escalated? | Choice | Decides from the supervisor's choice. Escalation ends as escalated, anything else as reassigned. Arrows: Escalated to the head of fraud to Escalated; Reassigned to an analyst to Reassigned. |
-| Escalated | End | Escalated |
-| Reassigned | End | Reassigned |
+| Escalated | End | The alert was escalated to the head of fraud because nobody had picked it up. |
+| Reassigned | End | The alert was given to an analyst to work. |
 <!-- /steps -->
 
 <!-- steps:case-evidence-snapshot -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Snapshot requested | Start | Snapshot requested |
+| Snapshot requested | Start | A person starts it by hand on a case, or a hook starts it from a case event. |
 | Read the case summary | Jube | Reads the summary of the case so the snapshot records its state. (jube.tool.CaseSummaryGet) |
 | Look for similar cases | Jube | Finds cases that look like this one so the snapshot records what was alike. (jube.tool.CaseSimilarityGet) |
-| Snapshot taken | End | Snapshot taken |
+| Snapshot taken | End | The evidence snapshot was taken in full. |
 <!-- /steps -->
 
 ## Walkthrough

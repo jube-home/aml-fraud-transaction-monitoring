@@ -366,7 +366,7 @@ async function exportExcel(): Promise<void> {
         </button>
       </form>
 
-      <p v-if="result.isError.value" role="alert" class="text-sm" data-testid="search-failed">
+      <p v-if="result.isError.value" role="alert" class="alert alert-error text-sm" data-testid="search-failed">
         {{ t('processSearch.failed') }}
       </p>
 

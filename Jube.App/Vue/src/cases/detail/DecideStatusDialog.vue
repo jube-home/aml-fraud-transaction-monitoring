@@ -33,9 +33,10 @@ const props = defineProps<{
   editable: boolean
   userName: string
   canOverrideChecklist?: boolean
+  canOpenStep?: boolean
 }>()
 
-const emit = defineEmits<{ close: []; openChecklist: []; overrideChecklist: [] }>()
+const emit = defineEmits<{ close: []; openChecklist: []; openStep: []; overrideChecklist: [] }>()
 
 const {t} = useI18n()
 const toasts = useToasts()
@@ -114,11 +115,14 @@ function escalate(): void {
   >
     <ChecklistGateBanner
       :names="gate.names"
+      :steps="gate.steps"
+      :can-open-step="canOpenStep"
       :override="gate.override"
       :can-override="gate.canOverride"
       :own="gate.own"
       testid="case-status-gate"
       @open-checklist="emit('openChecklist')"
+      @open-step="emit('openStep')"
       @override="emit('overrideChecklist')"
     />
 

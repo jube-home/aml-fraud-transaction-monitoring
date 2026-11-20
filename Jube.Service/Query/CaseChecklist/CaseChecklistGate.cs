@@ -88,9 +88,42 @@ namespace Jube.Service.Query.CaseChecklist
             return moved ? null : grant;
         }
 
-        public async Task RecordBlockedAsync(int caseId, string actor, IReadOnlyList<OpenChecklistItem> open,
-            CancellationToken token = default)
+        public static string Describe(OpenProcessStep step)
         {
+            return step.Assignee is null
+                ? $"{step.StepName} ({step.ProcessName})"
+                : $"{step.StepName} ({step.ProcessName}, held by {step.Assignee})";
+        }
+
+        public static string Summarise(IReadOnlyList<OpenChecklistItem> open, IReadOnlyList<OpenProcessStep> steps)
+        {
+            if (steps.Count == 0)
+            {
+                return $"{open.Count} item(s) were still open: " + string.Join("; ", open.Select(s => s.Name));
+            }
+
+            var parts = new List<string>();
+
+            if (open.Count > 0)
+            {
+                parts.Add($"{open.Count} checklist item(s) were still open: " +
+                          string.Join("; ", open.Select(s => s.Name)));
+            }
+
+            if (steps.Count > 0)
+            {
+                parts.Add($"{steps.Count} process step(s) were still open: " +
+                          string.Join("; ", steps.Select(Describe)));
+            }
+
+            return string.Join(", and ", parts);
+        }
+
+        public async Task RecordBlockedAsync(int caseId, string actor, IReadOnlyList<OpenChecklistItem> open,
+            IReadOnlyList<OpenProcessStep>? steps = null, CancellationToken token = default)
+        {
+            var stepList = steps ?? [];
+
             try
             {
                 await using var audit = auditContextFactory();
@@ -111,9 +144,8 @@ namespace Jube.Service.Query.CaseChecklist
 
                 await new CaseChecklistAuditWriter(audit, tenantRegistryId.Value).WriteAsync(caseRow,
                     CaseChecklistAction.GateBlocked, actor, null, null,
-                    $"The move was refused while {open.Count} item(s) were still open: " +
-                    string.Join("; ", open.Select(s => s.Name)) + ".",
-                    CaseChecklistService.GateBlockedEventTypeId, $"{open.Count} open",
+                    $"The move was refused while {Summarise(open, stepList)}.",
+                    CaseChecklistService.GateBlockedEventTypeId, $"{open.Count + stepList.Count} open",
                     clock.GetUtcNow().UtcDateTime, token).ConfigureAwait(false);
             }
             catch (Exception e) when (e is not OperationCanceledException)

@@ -24,7 +24,7 @@ namespace Jube.Service.Query.CaseChecklist.Interfaces
             CancellationToken token = default);
 
         Task RecordBlockedAsync(int caseId, string actor, IReadOnlyList<OpenChecklistItem> open,
-            CancellationToken token = default);
+            IReadOnlyList<OpenProcessStep>? steps = null, CancellationToken token = default);
 
         Task ConsumeOverrideAsync(Jube.Data.Poco.CaseChecklistOverride grant, string mover,
             CancellationToken token = default);

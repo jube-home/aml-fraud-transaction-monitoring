@@ -31,13 +31,13 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:triage-new-case -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Case created | Start | Case created |
+| Case created | Start | A case is created and a hook starts this process. |
 | Find the queue | Decision table | Applies the decision table review_routing. |
 | Senior? | Choice | Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review. Arrows: Senior to Senior review; Standard to Review. |
 | Senior review | Person | This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done. |
 | Review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
-| Reviewed | End | Reviewed |
-| Reviewed | End | Reviewed |
+| Reviewed | End | The senior review was done. |
+| Reviewed | End | The standard review was done. |
 <!-- /steps -->
 
 The decision table *Review routing* (`review_routing`) is a decision table, not a diagram, and is read on the Process definitions page.

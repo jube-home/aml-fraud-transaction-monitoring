@@ -255,7 +255,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                 {
                     throw new ConflictException(
                         $"This document is identical to version {duplicate.VersionNumber}, which is already in " +
-                        "the catalogue and has not been rejected or retired.");
+                        "the catalogue and has not been rejected or deleted.");
                 }
 
                 var version = await repositories.Versions.InsertAsync(new ProcessDefinitionVersion
@@ -480,7 +480,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                 if (definition.KindId != (byte)ProcessDefinitionKind.Bpmn)
                 {
                     throw new ConflictException(
-                        "A decision table cannot be suspended in the engine, so it cannot be retired. Approve a " +
+                        "A decision table cannot be suspended in the engine, so it cannot be deleted. Approve a " +
                         "replacement version instead.");
                 }
 
@@ -489,7 +489,7 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 if (approved is null)
                 {
-                    throw new ConflictException("The definition has no approved version to retire.");
+                    throw new ConflictException("The definition has no approved version to delete.");
                 }
 
                 await engine.SuspendDefinitionAsync(tenantMapper.ToEngineTenantId(tenantRegistryId),

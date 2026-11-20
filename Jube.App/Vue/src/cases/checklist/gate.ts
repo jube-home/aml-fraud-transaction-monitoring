@@ -16,10 +16,12 @@ import {
   type ChecklistGate,
   type ChecklistGateContext,
   type ChecklistView,
+  type OpenStep,
 } from './types'
 
 const emptyGate: ChecklistGate = {
   names: [],
+  steps: [],
   blocked: false,
   override: null,
   own: false,
@@ -35,6 +37,10 @@ export function openItemNames(view: ChecklistView | undefined): string[] {
     .map((item) => item.name ?? '')
 }
 
+export function openSteps(view: ChecklistView | undefined): OpenStep[] {
+  return view?.openSteps ?? []
+}
+
 export function deriveGate(
   view: ChecklistView | undefined,
   context: ChecklistGateContext,
@@ -42,13 +48,16 @@ export function deriveGate(
   if (!view || !context.open) return emptyGate
 
   const names = openItemNames(view)
+  const steps = openSteps(view)
+  const holding = names.length + steps.length
   const override = view.override ?? null
-  const unresolved = names.length > 0 && override === null
+  const unresolved = holding > 0 && override === null
   const own = override !== null && override.grantedUser === context.userName
 
   return {
     names,
-    blocked: unresolved || (names.length > 0 && own),
+    steps,
+    blocked: unresolved || (holding > 0 && own),
     override,
     own,
     canOverride: unresolved && context.permitted && !context.mine,

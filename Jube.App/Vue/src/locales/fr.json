@@ -609,9 +609,9 @@
       "38": "Autoriser l'import et l'export de préservation",
       "39": "Consulter les compteurs de performance",
       "40": "Consulter l'échantillonnage des modèles d'analyse d'entité",
-      "41": "Retiré - sans effet (le statut de revue des règles d'activation est retiré)",
-      "42": "Retiré - sans effet (le compteur de journaux OpenTelemetry est réservé au propriétaire)",
-      "43": "Retiré - sans effet (l'exclusion OpenTelemetry est réservée au propriétaire)",
+      "41": "Supprimé - sans effet (le statut de revue des règles d'activation est supprimé)",
+      "42": "Supprimé - sans effet (le compteur de journaux OpenTelemetry est réservé au propriétaire)",
+      "43": "Supprimé - sans effet (l'exclusion OpenTelemetry est réservée au propriétaire)",
       "44": "Autoriser l'approbation",
       "45": "Consulter les approbations en attente",
       "46": "Rappel d'analyse avancée",
@@ -2300,7 +2300,13 @@
       "deletion": "Approuver la suppression de {kind} {name} dans {model}",
       "madeBy": "Fait par {name}",
       "review": "Examiner",
-      "reviewNamed": "Examiner : {name}"
+      "column": {
+        "model": "Modèle",
+        "kind": "Type",
+        "who": "Détenu ou fait par"
+      },
+      "approval": "Approbation",
+      "task": "Tâche de processus"
     }
   },
   "sanctions": {
@@ -2518,9 +2524,23 @@
     "needsAction": {
       "title": "À traiter par vous",
       "count": "{count} en attente",
-      "due": "Échéance {when}",
       "overdue": "En retard",
-      "heldBy": "Détenue par {name}"
+      "heldBy": "Détenue par {name}",
+      "column": {
+        "case": "Dossier",
+        "what": "À faire",
+        "process": "Processus",
+        "due": "Échéance",
+        "since": "En attente depuis",
+        "holder": "Détenu par",
+        "actions": "Actions"
+      },
+      "open": "Ouvrir",
+      "collapse": "Réduire la liste",
+      "expand": "Développer la liste",
+      "empty": "Rien n'attend votre action.",
+      "ago": "il y a {duration}",
+      "justNow": "À l'instant"
     },
     "bulk": {
       "select": "Sélectionner le dossier",
@@ -3465,6 +3485,11 @@
         "more": "+{n} de plus",
         "open": "aucun élément de liste de contrôle encore ouvert | 1 élément de liste de contrôle encore ouvert | {n} d'éléments de liste de contrôle encore ouverts | {n} éléments de liste de contrôle encore ouverts",
         "openChecklist": "Ouvrir la liste de contrôle",
+        "openSteps": "aucune prochaine étape encore ouverte | 1 prochaine étape encore ouverte | {n} de prochaines étapes encore ouvertes | {n} prochaines étapes encore ouvertes",
+        "openStep": "Ouvrir la prochaine étape",
+        "step": "{step} dans {process}",
+        "stepHeld": "{step} dans {process}, prise en charge par {user}",
+        "stepsUnavailable": "Le moteur de processus est injoignable, Jube ne peut donc pas savoir si ce dossier a encore des prochaines étapes ouvertes. Réessayez dans un instant.",
         "override": "Déroger avec un motif…",
         "refused": "La liste de contrôle n'est pas complète ; le dossier ne peut donc pas encore changer de statut."
       },
@@ -3509,6 +3534,7 @@
       "readOnly": {
         "closed": "Le dossier est clos ; les éléments ne peuvent donc pas être modifiés.",
         "free": "Prenez le dossier pour cocher les éléments.",
+        "take": "Prendre le dossier",
         "other": "Détenu par {user}. Seul le détenteur peut cocher les éléments."
       },
       "refused": "Cet élément n'a pas pu être coché.",
@@ -5015,8 +5041,6 @@
     "cancelReason": "Motif",
     "cancel": "Annuler le processus",
     "cancelled": "Le processus a été annulé.",
-    "waitingOnOthers": "Un processus est en cours et attend quelqu’un d’autre ({count})",
-    "caseDiagram": "Diagramme du processus : {process}",
     "startLabel": "Démarrer un processus sur ce dossier",
     "startPlaceholder": "Choisir un processus à démarrer",
     "startAction": "Démarrer",
@@ -5033,6 +5057,23 @@
     "startFormMissing": "Ce processus demande un formulaire que le workflow de ce dossier ne possède pas ; il ne peut donc pas être démarré d'ici.",
     "startFormFailed": "Le formulaire n'a pas pu être affiché.",
     "doFromDecide": "Faites-le depuis Décider : choisissez Prochaine étape."
+  },
+  "caseProcess": {
+    "pathTitle": "Où en est ce processus",
+    "now": "En cours",
+    "next": "Ensuite",
+    "automatic": "Automatique",
+    "endsAs": "Se termine par : {name}",
+    "dueIn": "échéance dans {duration}",
+    "endedAgo": "il y a {duration}",
+    "loading": "Chargement des étapes...",
+    "noSteps": "Aucune étape n'a encore été enregistrée pour ce processus.",
+    "showDiagram": "Afficher le diagramme",
+    "hideDiagram": "Masquer le diagramme",
+    "openFull": "Ouvrir la page complète du processus",
+    "showEarlier": "Processus précédents ({count})",
+    "hideEarlier": "Masquer les processus précédents ({count})",
+    "preparing": "Démarré, préparation de la première étape"
   },
   "processDiagram": {
     "hint": "Survolez une étape ou donnez-lui le focus pour obtenir une courte explication. Sélectionnez une étape, ou choisissez-en une ci-dessous, pour épingler ses détails.",
@@ -5145,13 +5186,15 @@
     "latest": "Dernière version",
     "approved": "Version approuvée",
     "open": "Ouvrir",
-    "retire": "Retirer",
+    "retire": "Supprimer",
+    "deleteTitle": "Supprimer ce processus ?",
+    "deleteBody": "La version approuvée est supprimée et ne peut plus être démarrée. Les instances en cours se terminent telles quelles et l'historique est conservé.",
     "statuses": {
       "1": "Brouillon",
       "2": "En attente d'approbation",
       "3": "Approuvée",
       "4": "Rejetée",
-      "5": "Retirée",
+      "5": "Supprimée",
       "6": "Remplacée"
     },
     "upload": "Envoyer une définition",
@@ -5188,7 +5231,7 @@
       "retract": "Revenue à l'état de brouillon.",
       "approve": "Approuvée et déployée sur le moteur.",
       "reject": "Rejetée.",
-      "retire": "Retirée et suspendue dans le moteur."
+      "retire": "Supprimée. Aucune nouvelle instance ne peut démarrer ; les instances en cours se terminent."
     },
     "topics": "Sujets utilisés",
     "calls": "Appels",
@@ -5346,7 +5389,7 @@
     "modelHint": "Les workflows de dossier de ce modèle et chaque processus rattaché, avec l’activité récente.",
     "kinds": {
       "model": "Modèle",
-      "workflow": "Workflow",
+      "workflow": "Flux de travail du dossier",
       "status": "Statut",
       "form": "Formulaire",
       "macro": "Macro",
@@ -5369,7 +5412,7 @@
     "emptyWorkflow": "Ce workflow n’a ni statut, ni formulaire, ni macro, ni action, ni hook à afficher."
   },
   "processSearch": {
-    "title": "Recherche de processus",
+    "title": "Instances de processus",
     "hint": "Retrouvez chaque processus lancé par Jube, en cours ou terminé, par processus, dossier, étape, personne attendue, ancienneté, échéance ou incident. Les chiffres viennent d'une copie qui retarde d'environ 30 secondes sur le moteur. Vous ne voyez que les processus que vous avez le droit de démarrer.",
     "denied": "Vous n'avez pas le droit de rechercher des processus.",
     "failed": "La recherche de processus a échoué.",
@@ -5463,11 +5506,11 @@
   "editor": {
     "titleNew": "Dessiner un processus",
     "titleEdit": "Modifier un processus",
-    "hint": "Dessinez le processus sur le canevas et décrivez chaque étape en mots simples dans le panneau de droite. « Enregistrer comme nouvelle version » conserve le dessin comme brouillon une fois qu'il a été vérifié par le garde de déploiement. Un brouillon doit encore être soumis à approbation, et une autre personne doit l'approuver avant qu'il puisse démarrer. L'enregistrement ne modifie jamais une version déjà en cours d'exécution. Vous pouvez aussi télécharger le diagramme, le dessiner dans un autre éditeur BPMN comme Camunda Modeler, puis le téléverser de nouveau sur la page Définitions de processus.",
+    "hint": "Dessinez le processus sur le canevas et décrivez chaque étape en mots simples dans le panneau de droite. L'enregistrement crée une nouvelle version brouillon une fois vérifiée par le garde de déploiement. Une autre personne doit l'approuver avant qu'elle puisse démarrer, et l'enregistrement ne modifie jamais une version déjà en cours.",
     "denied": "Vous n'avez pas l'autorisation de créer des définitions de processus.",
-    "notBpmn": "Seuls les processus peuvent être modifiés ici. Une table de décision peut être téléchargée, modifiée ailleurs puis téléversée de nouveau depuis la page Définitions de processus.",
+    "notBpmn": "Seuls les processus peuvent être modifiés ici. Une table de décision se gère depuis la page des définitions de processus.",
     "loadFailed": "La version n'a pas pu être chargée.",
-    "drawFailed": "Le diagramme n'a pas pu être dessiné. Téléchargez-le depuis la page Définitions de processus pour lire sa source.",
+    "drawFailed": "Le schéma n'a pas pu être dessiné. Ouvrez la version depuis la page des définitions de processus pour lire sa source.",
     "loading": "Préparation de la planche à dessin…",
     "processName": "Nom du processus",
     "processKey": "Clé",
@@ -5479,6 +5522,12 @@
     "fit": "Ajuster la vue",
     "back": "Retour aux définitions de processus",
     "lockedNote": "Ceci enregistre une nouvelle version du processus {key}. Son nom et sa clé restent inchangés.",
+    "startFrom": "Partir de",
+    "startBlank": "Un schéma vierge",
+    "startFromFailed": "Ce processus n'a pas pu être copié.",
+    "more": "Plus",
+    "stateNew": "Pas encore enregistré",
+    "stateVersion": "Version {version}",
     "keyTaken": "Un processus portant cette clé existe déjà. Ouvrez-le sur la page Définitions de processus et modifiez plutôt l'une de ses versions.",
     "keyInvalid": "La clé doit commencer par une lettre minuscule et n'utiliser que des lettres minuscules, des chiffres et des traits d'union, jusqu'à 64 caractères.",
     "nameInvalid": "Le nom doit commencer par une lettre ou un chiffre et n'utiliser que des lettres, des chiffres, des espaces, des points, des tirets bas et des traits d'union, jusqu'à 100 caractères.",
@@ -5727,7 +5776,7 @@
     },
     "docs": {
       "heading": "À quoi sert ce processus",
-      "hint": "Ce texte voyage dans le fichier : quiconque l'ouvre, même dans un autre outil, comprend ce qu'il fait.",
+      "hint": "Ce texte est conservé avec le processus, si bien que toute personne qui l'ouvre sait ce qu'il fait.",
       "purpose": "Objectif",
       "purposeHint": "Une phrase courte : à quoi sert ce processus ?",
       "startsWhen": "Démarre quand",
@@ -6060,7 +6109,6 @@
       "back": "Retour aux exécutions",
       "failed": "Ce tour n'a pas pu être chargé. Il n'existe peut-être pas, ou vous n'avez pas le droit de le voir.",
       "tree": "Exécutions de ce tour",
-      "tokens": "Jetons {input} en entrée, {output} en sortie, {cached} en cache",
       "stamp": "Empreinte des paramètres",
       "noFlags": "Aucun badge de santé n'a été levé pour ce tour.",
       "noToolCalls": "Aucun appel d'outil.",

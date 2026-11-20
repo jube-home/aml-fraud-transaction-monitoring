@@ -32,15 +32,15 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:approval-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Sent for approval | Start | Sent for approval |
+| Sent for approval | Start | A change to a model is sent for approval and a binding on the model starts this process for it. |
 | Review the change | Person | Check the change and its version. Approve it if it should go live, or reject it and say why. |
 | Rejected? | Choice | Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected to Reject; Approved to Approve. |
 | P7D | Wait | Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval. |
 | Reject | Jube | Rejects the change through the ordinary approval service. (jube.approval.reject) |
 | Approve | Jube | Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused. (jube.approval.approve) |
-| Left for ordinary approval | End | Left for ordinary approval |
-| Rejected | End | Rejected |
-| Approved | End | Approved |
+| Left for ordinary approval | End | Nobody reviewed the change in seven days, so the process ends and the change waits for ordinary approval. |
+| Rejected | End | The change was rejected and stays as it was. |
+| Approved | End | The change was approved and is now in force. |
 <!-- /steps -->
 
 ## Walkthrough

@@ -97,7 +97,17 @@ export function noteDecision(
   return true
 }
 
+export function stepGateUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 503 && record(error.body)?.code === 'ProcessStepGateUnavailable'
+}
+
 export function noteGateRefusal(error: unknown, notices: Notices, t: (key: string) => string): boolean {
+  if (stepGateUnavailable(error)) {
+    notices.error(t('caseDetail.checklist.gate.stepsUnavailable'))
+
+    return true
+  }
+
   if (!gateUnavailable(error)) return false
 
   notices.error(t('caseDetail.decision.unavailable'))

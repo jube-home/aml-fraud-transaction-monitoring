@@ -43,6 +43,33 @@ describe('openItemNames', () => {
 
 describe('deriveGate', () => {
   const context = {open: true, mine: true, permitted: false}
+  const step = {taskId: 't1', stepName: 'Review the alert', processName: 'Four-eyes close', assignee: null}
+
+  it('adds nothing and blocks nothing for a case with no process and no checklist items', () => {
+    const gate = deriveGate(view([]), {open: true, mine: false, permitted: true})
+
+    expect(gate).toEqual({names: [], steps: [], blocked: false, override: null, own: false, canOverride: false})
+  })
+
+  it('treats a view from a server that sends no open steps as having none', () => {
+    expect(deriveGate(view([item({stateId: itemState.done})]), context).steps).toEqual([])
+  })
+
+  it('blocks on an open process step alone and offers the override to a permitted non-holder', () => {
+    const gate = deriveGate(view([], {openSteps: [step]}), {open: true, mine: false, permitted: true})
+
+    expect(gate.blocked).toBe(true)
+    expect(gate.steps).toEqual([step])
+    expect(gate.names).toEqual([])
+    expect(gate.canOverride).toBe(true)
+  })
+
+  it('lets an override cover open steps as it covers open items', () => {
+    const gate = deriveGate(view([], {openSteps: [step], override}), {...context, userName: 'alex'})
+
+    expect(gate.blocked).toBe(false)
+    expect(gate.override?.grantedUser).toBe('sam')
+  })
 
   it('blocks while shown items are open', () => {
     const gate = deriveGate(view([item()]), context)

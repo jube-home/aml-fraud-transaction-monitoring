@@ -30,6 +30,7 @@ const props = defineProps<{
   markers?: { completed: string[]; active: string[]; incident: string[] }
   details?: Record<string, ElementDetail>
   partial?: boolean
+  quiet?: boolean
 }>()
 
 const {t, locale} = useI18n()
@@ -240,7 +241,7 @@ onBeforeUnmount(() => {
       :aria-label="t('process.previewLabel')"
     ></div>
     <div
-      v-if="hovered"
+      v-if="hovered && !quiet"
       role="tooltip"
       class="bg-neutral text-neutral-content pointer-events-none absolute z-10 max-w-xs rounded px-2 py-1 text-xs shadow"
       :style="{left: `${tooltipAt.left}px`, top: `${tooltipAt.top}px`}"
@@ -249,8 +250,8 @@ onBeforeUnmount(() => {
       {{ tooltipText }}
     </div>
     <p class="text-base-content/60 text-xs">{{ t('process.previewNote') }}</p>
-    <p class="text-base-content/60 text-xs">{{ t('processDiagram.hint') }}</p>
-    <label v-if="choices.length > 0" class="flex flex-wrap items-center gap-2 text-xs">
+    <p v-if="!quiet" class="text-base-content/60 text-xs">{{ t('processDiagram.hint') }}</p>
+    <label v-if="choices.length > 0 && !quiet" class="flex flex-wrap items-center gap-2 text-xs">
       <span>{{ t('processDiagram.choose') }}</span>
       <select class="select select-xs w-64" :value="pinned?.id ?? ''" data-testid="process-preview-choose"
               @change="choose">

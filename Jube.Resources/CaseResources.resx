@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>The case key is not a field flagged Archive Key on the workflow's model, so the last transaction of the key cannot be found.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>{0} next step(s) of a process must be finished before the case can leave this status or be closed: {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} in {1}, held by {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube could not reach the process engine, so it cannot tell whether this case still has next steps open. Try again in a moment.</value>
+  </data>
 </root>

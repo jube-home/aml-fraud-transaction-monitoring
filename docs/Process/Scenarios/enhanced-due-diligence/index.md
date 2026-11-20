@@ -33,17 +33,17 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:enhanced-due-diligence -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Enhanced due diligence triggered | Start | Enhanced due diligence triggered |
+| Enhanced due diligence triggered | Start | A person starts it by hand on a case about a high risk customer. |
 | Read the case summary | Jube | Reads the summary of the case so the review starts from what Jube already knows. (jube.tool.CaseSummaryGet) |
 | Collect the extra evidence | Person | Gather source of wealth, beneficial ownership and the purpose of the relationship, and attach each document to the case with a note, then press Done. |
 | Assess the customer risk | Person | Read the evidence. Choose Keep the relationship if the risk is acceptable, Keep with restrictions if it needs controls, or Exit the relationship, and say why for the last two. |
 | Outcome? | Choice | Decides from the assessment. An exit needs senior sign-off, restrictions end as restricted, and anything else keeps the relationship. Arrows: Exit the relationship to Senior sign-off of the exit; Keep with restrictions to Kept with restrictions; Keep the relationship to Relationship kept. |
 | Senior sign-off of the exit | Person | The assessor wants to exit the relationship. Agree only if the evidence supports it, and say why. You must be a different person from the assessor. |
-| Kept with restrictions | End | Kept with restrictions |
-| Relationship kept | End | Relationship kept |
+| Kept with restrictions | End | The relationship continues, with restrictions on the account. |
+| Relationship kept | End | The review concluded that the relationship stays as it is. |
 | Agreed? | Choice | Decides whether senior management agreed to the exit. If not, the relationship is kept with restrictions. Arrows: Do not exit to Exit declined, kept with restrictions; Agree to exit to Exit agreed. |
-| Exit declined, kept with restrictions | End | Exit declined, kept with restrictions |
-| Exit agreed | End | Exit agreed |
+| Exit declined, kept with restrictions | End | A supervisor did not agree to exit, so the relationship continues with restrictions. |
+| Exit agreed | End | A supervisor agreed that the relationship should end. |
 <!-- /steps -->
 
 ## Walkthrough

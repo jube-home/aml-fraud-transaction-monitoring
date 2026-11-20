@@ -28,7 +28,16 @@ describe('checklistRefusal', () => {
     expect(checklistRefusal(incomplete)).toEqual({
       message: 'Complete the checklist first.',
       openItems: ['Contact the customer', 'Check related cases'],
+      openSteps: [],
     })
+  })
+
+  it('reads the open process steps of a refusal', () => {
+    const step = {taskId: 't1', stepName: 'Review', processName: 'Four-eyes close', assignee: 'sam'}
+
+    expect(
+      checklistRefusal(new ApiError(409, {code: 'ChecklistIncomplete', message: 'm', openSteps: [step]}))?.openSteps,
+    ).toEqual([step])
   })
 
   it('ignores other conflicts and other errors', () => {

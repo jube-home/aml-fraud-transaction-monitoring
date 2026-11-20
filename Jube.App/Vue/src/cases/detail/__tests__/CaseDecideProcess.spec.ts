@@ -266,6 +266,27 @@ describe('CaseDecide process tiles', () => {
     expect(typeof body.requestId).toBe('string')
   })
 
+  it('asks for the waiting steps again once a process is started so its next step appears', async () => {
+    harness = await mount([82, 83], [], [
+      ['POST', /\/api\/ProcessInstance\/Start$/, () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}})],
+    ])
+    harness.byTestId('case-decide-tab-process')!.click()
+    await settle()
+
+    const listed = () => stub!.calls.filter((c) => c.method === 'GET' && /\/api\/ProcessTask$/.test(c.path)).length
+    const before = listed()
+
+    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
+
+    choice.value = 'request-information'
+    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    await settle()
+    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
+    await settle()
+
+    expect(listed()).toBeGreaterThan(before)
+  })
+
   const withForm = [
     {
       definitionKey: 'platform-health-review',

@@ -88,7 +88,7 @@ Reprocessing is divided across three permissions such that the running of a filt
 
 ## The catalogue
 
-The list of permissions is fixed. It is created by database migration and cannot be changed through the user interface or the API, the catalogue endpoint being read only. The catalogue is the same for every tenant, and the number of a permission is the number that every service checks. Two retired entries, 27 and 41, are not offered for granting, while 42 and 43 are offered yet have no effect.
+The list of permissions is fixed. It is created by database migration and cannot be changed through the user interface or the API, the catalogue endpoint being read only. The catalogue is the same for every tenant, and the number of a permission is the number that every service checks. Two deleted entries, 27 and 41, are not offered for granting, while 42 and 43 are offered yet have no effect.
 
 | Number | Name                                                             | Area           |
 |--------|------------------------------------------------------------------|----------------|
@@ -118,7 +118,7 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 24     | Read Write Cases Workflow Macro                                  | Cases          |
 | 25     | Read Write Cases Workflow Filter                                 | Cases          |
 | 26     | Read Write Reprocessing Rule                                     | Models         |
-| 27     | View Counter and Balance (retired, not offered)                  | Operations     |
+| 27     | View Counter and Balance (deleted, not offered)                  | Operations     |
 | 28     | View Visualisation Directory                                     | Visualisation  |
 | 29     | View Sanction                                                    | Lists and data |
 | 30     | View Watcher                                                     | Operations     |
@@ -132,9 +132,9 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 38     | Allow Preservation Import and Export                             | Operations     |
 | 39     | View Performance Counters                                        | Operations     |
 | 40     | View Entity Analysis Model Sampling                              | Models         |
-| 41     | Retired - no effect (the Activation Rule Review Status is retired), not offered | Operations     |
-| 42     | Retired - no effect (OpenTelemetry Log Counter is landlord only) | Operations     |
-| 43     | Retired - no effect (OpenTelemetry Exclude is landlord only)     | Operations     |
+| 41     | Deleted - no effect (the Activation Rule Review Status is deleted), not offered | Operations     |
+| 42     | Deleted - no effect (OpenTelemetry Log Counter is landlord only) | Operations     |
+| 43     | Deleted - no effect (OpenTelemetry Exclude is landlord only)     | Operations     |
 | 44     | Allow Approval                                                   | Cases          |
 | 45     | View Pending Approvals                                           | Cases          |
 | 46     | Advanced Analytics Recall                                        | Other          |

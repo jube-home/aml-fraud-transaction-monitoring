@@ -32,15 +32,15 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:suspicious-activity-report-filing -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Suspicion confirmed | Start | Suspicion confirmed |
+| Suspicion confirmed | Start | A person starts it by hand on a case where suspicion has been confirmed. |
 | Draft the report | Person | Write the narrative, name the parties and list the transactions on the case, attach the draft with a case note, then press Done. |
 | Approve the report for filing | Person | Read the draft. Choose Approve for filing, Send back for rework or Decide not to file, and say why for the last two. You must be a different person from the author. |
 | Decision? | Choice | Decides from the approver's choice. Rework returns to the draft, a decision not to file ends the process, and anything else goes to filing. Arrows: Send back for rework to Draft the report; Decide not to file to Decided not to file; Approve for filing to File the report with the authority. |
-| Decided not to file | End | Decided not to file |
+| Decided not to file | End | The decision was not to file, and the reason stays on the case. |
 | File the report with the authority | Person | Submit the approved report to the financial intelligence unit, then record the reference number in a case note and press Done. |
-| Report filed | End | Report filed |
+| Report filed | End | The report was filed with the authority. |
 | P2D | Wait | Waits two days for the filing to be recorded. If it has not been by then the filing is escalated. |
-| Escalated, filing at risk | End | Escalated, filing at risk |
+| Escalated, filing at risk | End | Filing was late, so it was escalated. |
 <!-- /steps -->
 
 ## Walkthrough

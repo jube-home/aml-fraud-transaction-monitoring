@@ -16,19 +16,21 @@ You need nothing new to work cases. If your administrators have not switched pro
 
 There is no menu item for tasks. What is waiting for you is on the **Cases** page, in the **Needs your action** panel,
 just above the approvals panel. It appears if your role holds the *Complete Process Tasks* permission and only while
-something is waiting; with nothing to do the panel is not there. It refreshes by itself. Each row gives the instruction
-first, then the case key as a link, the due time with an **Overdue** badge when the time has passed, and "Held by <name>"
-when someone else has taken it. Overdue work comes first, then the earliest due, then the oldest.
+something is waiting; with nothing to do the panel is not there. It refreshes by itself. The panel is a grid like the one
+on the case list, with the columns **Case** (the case key as a link), **What to do**, **Process**, **Due** (relative to now,
+with an **Overdue** badge when the time has passed), **Waiting since**, **Held by** (shown when someone else has taken the
+task) and an **Open** action. Overdue work comes first, then the earliest due, then the oldest; the grid shows ten rows at a
+time with a pager, so it stays compact however much is waiting, and the arrow beside the count collapses the panel.
 
-Choose the case key to open the case. You do the work there, from **Decide**, under **Next step**; the panel itself has no
-buttons. The panel lists only work that is about a case. Approvals of changes to a model are not shown here: they are on the
+Choose the case key, or **Open**, to open the case. You do the work there, from **Decide**, under **Next step**; the panel
+itself does not complete anything. The panel lists only work that is about a case. Approvals of changes to a model are not shown here: they are on the
 Models page, in a panel called **Waiting for you**, described under *Approving model changes from the Models page* below.
 
 {% comment %}SHOT id=process-needs-action
      route=/cases
      steps=none
      frame=section:Needs your action
-     state=the Cases page with the Needs your action panel listing waiting work, each row with its instruction, the case key as a link and its due time, an overdue row carrying a red Overdue badge and a row held by someone else saying who holds it
+     state=the Cases page with the Needs your action panel shown as a grid with the columns Case, What to do, Process, Due, Waiting since, Held by and an Open action, an overdue row carrying a red Overdue badge and a row held by someone else saying who holds it
      conveys=everything waiting for the person is in one panel on the Cases page that shows what to do, which case it is on, which is overdue and who holds it
      alt=The Needs your action panel on the Cases page listing waiting work with the case key as a link, due times, an overdue row marked with a red badge and a row held by another person{% endcomment %}
 
@@ -77,7 +79,7 @@ so and nothing is recorded.
      route=/models
      steps=none
      frame=section:Waiting for you
-     state=the Models page with the Waiting for you panel above the list of models, listing a change to a model awaiting approval with its made-by name and a Review button, and a step a process is handling with its due time and a red Overdue badge
+     state=the Models page with the Waiting for you panel above the list of models shown as a grid with the columns Model, Kind, What to do, Process, Due, Waiting since, Held by or made by and a Review action, listing a change to a model awaiting approval and a step a process is handling with its due time and a red Overdue badge
      conveys=changes to models that need the signed-in person's approval, whether ordinary or handled by a process, are in one panel on the Models page
      alt=The Waiting for you panel on the Models page listing a change awaiting approval with who made it and a Review button, and an overdue approval step with a red badge{% endcomment %}
 
@@ -85,7 +87,7 @@ so and nothing is recorded.
 
 Changes to models are approved by someone other than the person who made them, and the work that is waiting for you is on the
 Models page, not on the Cases page. Above the list of models, a **Waiting for you** panel appears while something needs your
-approval and is not there when nothing does. It refreshes by itself. It lists two kinds of row, with overdue work first.
+approval and is not there when nothing does. It refreshes by itself. It is a grid with the columns **Model**, **Kind**, **What to do**, **Process**, **Due**, **Waiting since**, **Held by or made by** and a **Review** action, ten rows to a page, and the arrow beside the count collapses it. It lists two kinds of row, with overdue work first.
 
 - **Changes awaiting approval.** If your role holds the approval permissions, each row says what is being approved, in which
   model, and who made the change. Changes you made yourself are not listed, because you cannot approve them. **Review** opens
@@ -123,11 +125,11 @@ Administration, then Processes, then Process instances is a search page for ever
      route=/administration/processes/instances
      steps=none
      frame=page
-     state=the Process search page with the Running, Completed and All chips each carrying a count, the filter bar, and the results table showing process, case, step, waiting on, age, due with an Overdue badge, started by and outcome
+     state=the Process instances page with the Running, Completed and All chips each carrying a count, the filter bar, and the results table showing process, case, step, waiting on, age, due with an Overdue badge, started by and outcome
      conveys=any process can be found by process, case, step, who it waits on, age, due date or incident, and each row opens its instance
-     alt=The Process search page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time{% endcomment %}
+     alt=The Process instances page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time{% endcomment %}
 
-![The Process search page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time](process-search-page.png)
+![The Process instances page with state chips and counts, a filter bar and a table of processes with their step, who they wait on, age and due time](process-search-page.png)
 
 - **State chips** switch between **Running**, **Completed** and **All**. The number beside each chip is how many processes match the other filters in that state.
 - **Process** and **Step** are chosen from the processes and steps that exist in the current results, with how many each holds.
@@ -144,19 +146,19 @@ On the Cases list, the **Process** filter also offers **Waiting on others**: cas
 
 ## Seeing where a case stands
 
-On the case page, the **Processes on this case** card is for reading: it never holds a button. When a task is waiting for
-you on this case it shows **Your next step**: the task name, a plain-language instruction when the process designer wrote
-one, when it is due with a red Overdue badge when it is late, and who holds it if someone else does. It ends with a
-reminder, "Do it from Decide: choose Next step." When nothing is waiting for you and a process is running, the card says
-what it is waiting for and who, for example "Waiting for the Reviewer role: Review the reply, for 3 hours", with an
-Overdue badge when the wait is late. Under that it lists the process instances for this case, each named by what the
-process is called (for example *Request information*) with its state, and the diagram with the current step highlighted.
+On the case page, the **Processes on this case** card is for reading: it never holds a button that acts on the process. It answers two questions in order: what happens next, and where each process is up to.
+
+When a task is waiting for you on this case it comes first as **Your next step**: the task name, a plain-language instruction when the process designer wrote one, when it is due with a red Overdue badge when it is late, and who holds it if someone else does. It ends with a reminder, "Do it from Decide: choose Next step."
+
+Under that, each process that is still running is one compact card with its name and one sentence about what it is waiting for and who, for example "Waiting for the Reviewer role: Review the reply, for 3 hours", with an Overdue badge when the wait is late. Select a card and it opens in place, without leaving the case, as a short list of where the process is up to: the steps that are **done** with a tick, the step it is **Now** at, and the few steps that come next, with the choices spelled out where the process is about to decide. Select any step in the list to read what it involves, in the words the process designer wrote on that step in the process itself. A step the designer left without a description shows a muted, generic sentence instead. When only one process is running and nothing is waiting for you, its card is already open.
+
+Processes that have finished or were stopped are not listed one by one. They sit under a single line, **Earlier processes** with their number, which opens in place; each shows how it ended and how long ago, in words rather than a timestamp. Two links at the foot of an open card are optional: **Show diagram** draws the process diagram with the current step highlighted, and **Open the full process page** opens the process instance in a new tab so the case stays where it was.
 
 {% comment %}SHOT id=process-case-strip
      route=/cases
      steps=open-demo-case, open-decide-tile:Start a process
      frame=page
-     state=the case page of the demonstration case with the Processes on this case card showing the running process instance and, when a task is waiting for the signed-in person, the Your next step block, and the Start a process lightbox opened from Decide with the list of approved processes by name and the Start button
+     state=the case page of the demonstration case with the Processes on this case card showing the running process as one compact card opened to its list of done, current and next steps and, when a task is waiting for the signed-in person, the Your next step block, and the Start a process lightbox opened from Decide with the list of approved processes by name and the Start button
      conveys=the case page names the next step for you and the Decide drawer is where you act on it or start a process
      alt=The case page with the Processes on this case card and the Start a process dialog opened from Decide listing approved processes by name{% endcomment %}
 
@@ -233,6 +235,10 @@ Some processes hold a case until they finish. If you try to close the case, or m
 started is still running, you are told which one and nothing changes. Let it finish; the hold lifts as soon as it does. If
 it is stuck, ask an administrator of process incidents to cancel it.
 
+### When a next step is still open
+
+A case cannot be closed, or moved to another status, while a process still has a next step open on it, even one that someone else holds. The Close confirmation and the Status lightbox show the same banner as for open checklist items, listing each step with its process and, where somebody has taken it, who. Choose **Open next step** to finish the step, if it is yours to finish. If the case must move regardless, a supervisor who may override the gate can allow it once, with a reason, which covers open items and open steps together. Steps that only wait for a timer or a message do not hold the case, and finishing the step lifts the hold at once. If Jube cannot reach the process engine it says so and the case stays as it is until you try again.
+
 ### Seeing the decisions on a case
 
 The **Decisions on this case** list, under Messages on the case page, shows every request made on the case, waiting or
@@ -248,7 +254,7 @@ When a process decides something with a decision table, for example routing a ca
 
 ## Reading a process diagram
 
-Every process diagram in the product explains itself, on the case page, on the *Tasks without a case* page, on the instance page and in the definitions preview.
+Every process diagram in the product explains itself, on the *Tasks without a case* page, on the instance page and in the definitions preview. On the case page the diagram is optional, behind **Show diagram** on an open process card, and its explanation is the list of steps above it: click a step in the diagram to pin its details panel; the hover tooltip and the **Explain a step** list are left out there.
 
 - **Hover** over a step, or choose it from the **Explain a step** list under the diagram if you use the keyboard, and a one-line explanation appears: the step's name, what kind of step it is and, where the diagram belongs to a running process, where it stands.
 - **Click** a step to pin a details panel under the diagram. It shows the step's name, what kind of step it is, **What to do** when the designer wrote an instruction, who is asked and when it is due, where the step stands, and **What happens next**. Escape or the close button dismisses it.

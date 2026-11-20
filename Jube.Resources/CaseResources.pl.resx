@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>Klucz sprawy nie jest polem oznaczonym jako Archive Key w modelu przepływu pracy, więc nie można znaleźć ostatniej transakcji dla tego klucza.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>Następujące kroki procesu (liczba: {0}) trzeba zakończyć, zanim sprawa będzie mogła opuścić ten status lub zostać zamknięta: {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} w procesie {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} w procesie {1}, przejęty przez {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube nie mógł połączyć się z silnikiem procesów, więc nie wie, czy sprawa ma jeszcze otwarte kolejne kroki. Spróbuj ponownie za chwilę.</value>
+  </data>
 </root>

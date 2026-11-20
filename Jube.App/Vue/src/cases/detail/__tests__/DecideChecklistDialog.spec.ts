@@ -219,6 +219,18 @@ describe('DecideChecklistDialog read-only', () => {
     expect(harness.byTestId('checklist-readonly')!.textContent).toContain('Take the case')
   })
 
+  it('offers to take a free case right where the items are', async () => {
+    harness = await mount({locked: false, lockedUser: null})
+
+    expect(harness.byTestId('checklist-take')).not.toBeNull()
+  })
+
+  it('does not offer to take a case someone else holds', async () => {
+    harness = await mount({lockedUser: 'sam'})
+
+    expect(harness.byTestId('checklist-take')).toBeNull()
+  })
+
   it('cannot be changed on a closed case', async () => {
     harness = await mount({closedStatusId: 3})
 

@@ -104,7 +104,7 @@ The evaluation, activation and forced activation counters are owned by the serve
 
 Two fields formerly in this form are no longer present:
 
-* The Activation Rule Review Status, whereby only the Approved By Review status allowed the rule to be activated, has been retired alongside its permission. The purpose it served, "Maker Checker", is now accomplished for every child object by approval, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html), in that a rule can be constructed, yet is not taken up by the engine until approved by a second user.
+* The Activation Rule Review Status, whereby only the Approved By Review status allowed the rule to be activated, has been deleted alongside its permission. The purpose it served, "Maker Checker", is now accomplished for every child object by approval, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html), in that a rule can be constructed, yet is not taken up by the engine until approved by a second user.
 * The Notification fields have been removed from the Activation Rule, and are configured on a Response Elevation Range instead, as described in [Activation Rule Notifications](../ActivationRuleNotifications/index.html).
 
 ## Validation
@@ -207,7 +207,7 @@ A new or retuned Activation Rule can be run against live traffic without consequ
 
 A shadow match is shown in the [Case Key Journal](../../CaseManagement/WorkingCaseKeyJournal/index.html) marked as Shadow, beside Forced, on the Rules lens, the activation cards and the What fired drawer. Overrides (suppress or force) are not applied to the recorded matches of a shadow rule.
 
-To promote the rule, Shadow is switched off and the change approved in the usual way, such that the rule is live from the next synchronisation. To retire it, the rule is deactivated.
+To promote the rule, Shadow is switched off and the change approved in the usual way, such that the rule is live from the next synchronisation. To delete it, the rule is deactivated.
 
 The archive already holds everything needed to judge a shadow rule. For example, the matches per day of a shadow rule named `HighAmount`, and how many belonged to a case key whose case was confirmed, can be read with the AskJooby SQL tool or the Visualisation registry from the Archive table using `"Json" -> 'shadowActivation' ? 'HighAmount'` as the predicate and the case key of the model as the join to the Case table. There is at present no report page for shadow rules, henceforth the report is a query.
 
@@ -215,4 +215,4 @@ The archive already holds everything needed to judge a shadow rule. For example,
 
 Reading and writing Activation Rules requires permission 17, Read Write Activation Rule. A user without it receives 403, and an unauthenticated request receives 401. Every mutation also needs the antiforgery token for cookie sessions. Activation Rules are scoped to the tenant of the caller through the parent Model.
 
-Permission 41, which formerly governed the Activation Rule Review Status under the name Allow Approved By Review, is retired and has no effect, and is named Retired - no effect (the Activation Rule Review Status is retired).
+Permission 41, which formerly governed the Activation Rule Review Status under the name Allow Approved By Review, is deleted and has no effect, and is named Deleted - no effect (the Activation Rule Review Status is deleted).

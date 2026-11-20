@@ -142,6 +142,47 @@ namespace Jube.Test.Process
         }
 
         [Fact]
+        public async Task TheDocumentedBpmnOfEveryLibraryProcessInstallsAsTheNextVersionWithTheOldSupersededAndNoHooksDuplicatedAsync()
+        {
+            var world = await SeedAsync(bind: false);
+
+            await using var work = fx.GetDbContext();
+            var installer = new ProcessLibraryInstaller(work, guard, TestLog.NoOp);
+
+            await installer.InstallTenantAsync(world.Tenant);
+
+            var keys = ProcessLibrary.Definitions.Select(d => d.Key).ToList();
+
+            foreach (var key in keys)
+            {
+                await AgeAsync(work, world.Tenant, key, null);
+            }
+
+            var hooksBefore = await work.ProcessHook.CountAsync(w => w.TenantRegistryId == world.Tenant);
+            var bindingsBefore = await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == world.Tenant);
+
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(keys.Count);
+            (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0);
+
+            foreach (var library in ProcessLibrary.Definitions)
+            {
+                var versions = await VersionsAsync(work, world.Tenant, library.Key);
+
+                versions.Select(v => (v.VersionNumber, v.StatusId)).Should().Equal(
+                    (1, (byte)ProcessDefinitionVersionStatus.Superseded),
+                    (2, (byte)ProcessDefinitionVersionStatus.Approved));
+                versions[1].Content.Should().Be(library.Xml);
+                versions[0].Content.Should().NotBeNullOrEmpty("the retired version is kept, not deleted");
+            }
+
+            (await work.ProcessDefinitionVersion.Where(w => work.ProcessDefinition.Any(d =>
+                    d.Id == w.ProcessDefinitionId && d.TenantRegistryId == world.Tenant && d.Deleted != 0)).CountAsync())
+                .Should().Be(0);
+            (await work.ProcessHook.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(hooksBefore);
+            (await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(bindingsBefore);
+        }
+
+        [Fact]
         public async Task AVersionATenantEditedIsNeverReplacedByTheLibraryAsync()
         {
             var world = await SeedAsync(bind: false);

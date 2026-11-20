@@ -89,7 +89,7 @@ namespace Jube.Migrations.Branches.Process
                 + "service tasks act as, and RequiredPermissions are the permissions a user must hold to start it.");
 
             Comment("ProcessDefinitionVersion", "StatusId",
-                "1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 retired, 6 superseded by a "
+                "1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 deleted, 6 superseded by a "
                 + "later approved version. A draft or rejected version can be replaced by uploading again; an "
                 + "approved version is never edited.");
 

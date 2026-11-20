@@ -16,7 +16,7 @@ import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink, useRoute} from 'vue-router'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ListTree, Send, Square} from 'lucide-vue-next'
+import {ArrowLeft, ListTree, Send, Square} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
 import {useToasts} from '../stores/toasts'
@@ -206,33 +206,54 @@ function when(value: string | null): string {
       <FieldHelp :label="t('askJoobyRuns.title')" :text="t('askJoobyRuns.detail.hint')"/>
     </h1>
 
-    <RouterLink class="link text-sm" :to="{name: 'adminAskJoobyRuns'}" data-testid="run-back">{{ t('askJoobyRuns.detail.back') }}</RouterLink>
+    <div>
+      <RouterLink class="btn btn-sm" :to="{name: 'adminAskJoobyRuns'}" data-testid="run-back">
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
+        {{ t('askJoobyRuns.detail.back') }}
+      </RouterLink>
+    </div>
 
     <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="run-denied">{{ t('askJoobyRuns.denied') }}</p>
 
-    <p v-else-if="loaded.isError.value" role="alert" class="text-sm" data-testid="run-failed">{{ t('askJoobyRuns.detail.failed') }}</p>
+    <p v-else-if="loaded.isError.value" role="alert" class="alert alert-error text-sm" data-testid="run-failed">{{ t('askJoobyRuns.detail.failed') }}</p>
 
     <template v-else-if="detail">
       <div class="border-base-300 flex flex-col gap-2 rounded-lg border p-3" data-testid="run-summary">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="badge badge-sm" :class="stateClass(detail.summary.state)">{{ t(`askJoobyRuns.states.${detail.summary.state}`) }}</span>
-          <span v-if="detail.summary.stopReason && detail.summary.state !== 'Completed'" class="text-sm" data-testid="run-stop-reason">
-            {{ t(`askJoobyRuns.stopReasons.${detail.summary.stopReason}`) }}
-          </span>
-          <span v-if="detail.summary.routingStage && detail.summary.agent" class="text-sm" data-testid="run-routing">
-            {{ t('askJoobyRuns.detail.routedBy', {agent: detail.summary.agent, stage: t(`askJoobyRuns.stages.${detail.summary.routingStage}`)}) }}
-          </span>
-          <span class="text-sm">{{ when(detail.summary.createdDate) }}</span>
-          <span class="text-sm">{{ detail.summary.createdUser }}</span>
-          <span class="text-sm">{{ duration(detail.summary.durationMs) }}</span>
-          <span class="text-sm" data-testid="run-tokens">
-            {{ t('askJoobyRuns.detail.tokens', {input: tokens(detail.summary.inputTokens), output: tokens(detail.summary.outputTokens), cached: tokens(detail.summary.cachedInputTokens)}) }}
-          </span>
-          <span v-if="detail.summary.cost !== null" class="text-sm">{{ detail.summary.cost.toFixed(4) }}</span>
-          <span v-if="detail.summary.settingsStamp" class="text-sm" data-testid="run-stamp">
-            {{ t('askJoobyRuns.detail.stamp') }} <code>{{ detail.summary.settingsStamp }}</code>
-          </span>
-        </div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.state') }}</dt>
+            <dd class="flex flex-wrap items-center gap-1">
+              <span class="badge badge-sm whitespace-nowrap" :class="stateClass(detail.summary.state)">{{ t(`askJoobyRuns.states.${detail.summary.state}`) }}</span>
+              <span v-if="detail.summary.stopReason && detail.summary.state !== 'Completed'" data-testid="run-stop-reason">
+                {{ t(`askJoobyRuns.stopReasons.${detail.summary.stopReason}`) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.started') }}</dt>
+            <dd>{{ when(detail.summary.createdDate) }}<span class="text-base-content/70 block text-xs">{{ detail.summary.createdUser }}</span></dd>
+          </div>
+          <div>
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.duration') }}</dt>
+            <dd>{{ duration(detail.summary.durationMs) }}</dd>
+          </div>
+          <div data-testid="run-tokens">
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.tokens') }}</dt>
+            <dd>{{ tokens(detail.summary.inputTokens) }} / {{ tokens(detail.summary.outputTokens) }} / {{ tokens(detail.summary.cachedInputTokens) }}</dd>
+          </div>
+          <div v-if="detail.summary.cost !== null">
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.cost') }}</dt>
+            <dd>{{ detail.summary.cost.toFixed(4) }}</dd>
+          </div>
+          <div v-if="detail.summary.routingStage && detail.summary.agent" data-testid="run-routing">
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.col.agent') }}</dt>
+            <dd>{{ t('askJoobyRuns.detail.routedBy', {agent: detail.summary.agent, stage: t(`askJoobyRuns.stages.${detail.summary.routingStage}`)}) }}</dd>
+          </div>
+          <div v-if="detail.summary.settingsStamp" data-testid="run-stamp">
+            <dt class="text-base-content/60 text-xs">{{ t('askJoobyRuns.detail.stamp') }}</dt>
+            <dd><code>{{ detail.summary.settingsStamp }}</code></dd>
+          </div>
+        </dl>
         <p class="text-sm">{{ detail.summary.ask }}</p>
         <ul v-if="detail.summary.health.length > 0" class="flex flex-col gap-1" data-testid="run-health">
           <li v-for="flag in detail.summary.health" :key="flag" class="flex flex-wrap items-center gap-2 text-sm">

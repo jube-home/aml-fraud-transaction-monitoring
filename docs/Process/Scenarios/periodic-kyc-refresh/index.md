@@ -32,19 +32,19 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:periodic-kyc-refresh -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Review date reached | Start | Review date reached |
+| Review date reached | Start | A person starts it by hand on a case when a review date is reached. A case note wakes it through the Information received hook. |
 | Request refreshed documents | Person | Ask the customer for current identification, proof of address and confirmation of the nature of their business. Record the request and date in a case note, then press Done. |
 | Documents? | Choice | Waits for whichever happens first: a case note records the documents arriving, or fourteen days pass in silence. Arrows: (unnamed) to Documents received; (unnamed) to 14 days. |
-| Documents received | Wait |  |
+| Documents received | Wait | The process carries on as soon as the customer sends the documents. |
 | 14 days | Wait | Waits fourteen days for the documents. If none have arrived by then the customer is chased. |
 | Update the customer profile | Person | Compare the documents with the profile. Choose Nothing has changed, Details changed once you have updated the profile, or Risk rating changed if the change affects the risk, and say why for the last. |
 | Chase the customer for the documents | Person | The documents are overdue. Contact the customer again and record it in a case note, then press Done. |
 | Risk changed? | Choice | Decides from the update. A change to the risk rating goes to a supervisor, a changed profile ends as updated, and anything else ends as unchanged. Arrows: Risk rating changed to Re-rate the customer; Details changed to Profile updated; Nothing has changed to Profile confirmed unchanged. |
-| Chased | End | Chased |
+| Chased | End | No documents arrived in time and the customer was chased, so the process ends. |
 | Re-rate the customer | Person | Read the changes and set the customer's risk rating in line with policy, noting the new rating in a case note, then press Done. |
-| Profile updated | End | Profile updated |
-| Profile confirmed unchanged | End | Profile confirmed unchanged |
-| Customer re-rated | End | Customer re-rated |
+| Profile updated | End | The customer details were updated. |
+| Profile confirmed unchanged | End | The reviewer confirmed that nothing about the customer has changed. |
+| Customer re-rated | End | The customer was given a new risk rating. |
 <!-- /steps -->
 
 ## Walkthrough

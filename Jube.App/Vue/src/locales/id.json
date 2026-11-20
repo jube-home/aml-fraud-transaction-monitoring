@@ -609,9 +609,9 @@
       "38": "Izinkan Impor dan Ekspor Pelestarian",
       "39": "Lihat Penghitung Kinerja",
       "40": "Lihat Pengambilan Sampel Model Analisis Entitas",
-      "41": "Dihentikan - tanpa efek (Status Tinjauan Aturan Aktivasi sudah dihentikan)",
-      "42": "Dihentikan - tanpa efek (Penghitung Log OpenTelemetry hanya untuk landlord)",
-      "43": "Dihentikan - tanpa efek (Pengecualian OpenTelemetry hanya untuk landlord)",
+      "41": "Dihapus - tanpa efek (Status Tinjauan Aturan Aktivasi sudah dihapus)",
+      "42": "Dihapus - tanpa efek (Penghitung Log OpenTelemetry hanya untuk landlord)",
+      "43": "Dihapus - tanpa efek (Pengecualian OpenTelemetry hanya untuk landlord)",
       "44": "Izinkan Persetujuan",
       "45": "Lihat Persetujuan Tertunda",
       "46": "Pemanggilan Ulang Analitik Lanjutan",
@@ -2300,7 +2300,13 @@
       "deletion": "Setujui penghapusan {kind} {name} di {model}",
       "madeBy": "Dibuat oleh {name}",
       "review": "Tinjau",
-      "reviewNamed": "Tinjau: {name}"
+      "column": {
+        "model": "Model",
+        "kind": "Jenis",
+        "who": "Dipegang atau dibuat oleh"
+      },
+      "approval": "Persetujuan",
+      "task": "Tugas proses"
     }
   },
   "sanctions": {
@@ -2518,9 +2524,23 @@
     "needsAction": {
       "title": "Perlu tindakan Anda",
       "count": "{count} menunggu",
-      "due": "Jatuh tempo {when}",
       "overdue": "Terlambat",
-      "heldBy": "Dipegang {name}"
+      "heldBy": "Dipegang {name}",
+      "column": {
+        "case": "Kasus",
+        "what": "Yang perlu dilakukan",
+        "process": "Proses",
+        "due": "Jatuh tempo",
+        "since": "Menunggu sejak",
+        "holder": "Dipegang oleh",
+        "actions": "Tindakan"
+      },
+      "open": "Buka",
+      "collapse": "Ciutkan daftar",
+      "expand": "Bentangkan daftar",
+      "empty": "Tidak ada yang menunggu tindakan Anda.",
+      "ago": "{duration} lalu",
+      "justNow": "Baru saja"
     },
     "bulk": {
       "select": "Pilih kasus",
@@ -3465,6 +3485,11 @@
         "more": "+{n} lagi",
         "open": "tidak ada item daftar periksa yang masih terbuka | {n} item daftar periksa masih terbuka",
         "openChecklist": "Buka daftar periksa",
+        "openSteps": "tidak ada langkah berikutnya yang masih terbuka | {n} langkah berikutnya masih terbuka",
+        "openStep": "Buka langkah berikutnya",
+        "step": "{step} dalam {process}",
+        "stepHeld": "{step} dalam {process}, dipegang oleh {user}",
+        "stepsUnavailable": "Mesin proses tidak dapat dihubungi, sehingga Jube tidak dapat memastikan apakah kasus ini memiliki langkah berikutnya yang terbuka. Coba lagi sebentar lagi.",
         "override": "Kesampingkan dengan alasan…",
         "refused": "Daftar periksa belum lengkap, sehingga kasus belum dapat dipindahkan."
       },
@@ -3509,6 +3534,7 @@
       "readOnly": {
         "closed": "Kasus sudah ditutup, sehingga item tidak dapat diubah.",
         "free": "Ambil kasus untuk mencentang item.",
+        "take": "Ambil kasus",
         "other": "Dipegang oleh {user}. Hanya pemegang yang dapat mencentang item."
       },
       "refused": "Item ini tidak dapat dicentang.",
@@ -5015,8 +5041,6 @@
     "cancelReason": "Alasan",
     "cancel": "Batalkan proses",
     "cancelled": "Proses dibatalkan.",
-    "waitingOnOthers": "Sebuah proses berjalan dan menunggu orang lain ({count})",
-    "caseDiagram": "Diagram proses: {process}",
     "startLabel": "Mulai proses pada kasus ini",
     "startPlaceholder": "Pilih proses untuk dimulai",
     "startAction": "Mulai",
@@ -5033,6 +5057,23 @@
     "startFormMissing": "Proses ini meminta formulir yang tidak dimiliki alur kerja kasus ini, sehingga tidak dapat dimulai dari sini.",
     "startFormFailed": "Formulir tidak dapat ditampilkan.",
     "doFromDecide": "Kerjakan dari Putuskan: pilih Langkah berikutnya."
+  },
+  "caseProcess": {
+    "pathTitle": "Sampai mana proses ini",
+    "now": "Sekarang",
+    "next": "Berikutnya",
+    "automatic": "Otomatis",
+    "endsAs": "Berakhir sebagai: {name}",
+    "dueIn": "jatuh tempo dalam {duration}",
+    "endedAgo": "{duration} yang lalu",
+    "loading": "Memuat langkah...",
+    "noSteps": "Belum ada langkah yang tercatat untuk proses ini.",
+    "showDiagram": "Tampilkan diagram",
+    "hideDiagram": "Sembunyikan diagram",
+    "openFull": "Buka halaman proses lengkap",
+    "showEarlier": "Proses sebelumnya ({count})",
+    "hideEarlier": "Sembunyikan proses sebelumnya ({count})",
+    "preparing": "Dimulai, menyiapkan langkah pertama"
   },
   "processDiagram": {
     "hint": "Arahkan kursor ke sebuah langkah atau fokuskan untuk melihat penjelasan singkat. Pilih langkah, atau pilih satu di bawah, untuk menyematkan rinciannya.",
@@ -5145,13 +5186,15 @@
     "latest": "Versi terbaru",
     "approved": "Versi disetujui",
     "open": "Buka",
-    "retire": "Pensiunkan",
+    "retire": "Hapus",
+    "deleteTitle": "Hapus proses ini?",
+    "deleteBody": "Versi yang disetujui dihapus dan tidak dapat dimulai lagi. Instans yang sedang berjalan diselesaikan apa adanya, dan riwayat tetap disimpan.",
     "statuses": {
       "1": "Draf",
       "2": "Menunggu persetujuan",
       "3": "Disetujui",
       "4": "Ditolak",
-      "5": "Dipensiunkan",
+      "5": "Dihapus",
       "6": "Digantikan"
     },
     "upload": "Unggah definisi",
@@ -5188,7 +5231,7 @@
       "retract": "Ditarik kembali menjadi draf.",
       "approve": "Disetujui dan diterapkan ke mesin.",
       "reject": "Ditolak.",
-      "retire": "Dipensiunkan dan ditangguhkan di mesin."
+      "retire": "Dihapus. Instans baru tidak dapat dimulai; instans yang berjalan diselesaikan."
     },
     "topics": "Topik yang digunakan",
     "calls": "Panggilan",
@@ -5346,7 +5389,7 @@
     "modelHint": "Alur kasus model ini dan setiap proses yang melekat, beserta aktivitas terbaru.",
     "kinds": {
       "model": "Model",
-      "workflow": "Alur",
+      "workflow": "Alur kerja kasus",
       "status": "Status",
       "form": "Formulir",
       "macro": "Makro",
@@ -5369,7 +5412,7 @@
     "emptyWorkflow": "Alur ini tidak memiliki status, formulir, makro, tindakan, atau hook untuk ditampilkan."
   },
   "processSearch": {
-    "title": "Pencarian proses",
+    "title": "Instans proses",
     "hint": "Temukan setiap proses yang dimulai Jube, berjalan atau selesai, menurut proses, kasus, langkah, pihak yang ditunggu, usia, tenggat atau insiden. Angka berasal dari salinan yang tertinggal sekitar 30 detik dari mesin. Anda hanya melihat proses yang boleh Anda mulai.",
     "denied": "Anda tidak memiliki izin untuk mencari proses.",
     "failed": "Proses tidak dapat dicari.",
@@ -5463,11 +5506,11 @@
   "editor": {
     "titleNew": "Gambar proses",
     "titleEdit": "Ubah proses",
-    "hint": "Gambar proses di kanvas dan jelaskan setiap langkah dengan kata-kata sederhana di panel sebelah kanan. Simpan sebagai versi baru menyimpan gambar sebagai draf setelah diperiksa oleh penjaga penerapan. Draf tetap harus diajukan untuk persetujuan, dan orang lain harus menyetujuinya sebelum draf dapat dimulai. Menyimpan tidak pernah mengubah versi yang sudah berjalan. Anda juga dapat mengunduh diagram, menggambarnya di editor BPMN lain seperti Camunda Modeler, lalu mengunggahnya kembali di halaman Definisi proses.",
+    "hint": "Gambar proses di kanvas dan jelaskan setiap langkah dengan kata sederhana di panel sebelah kanan. Menyimpan membuat versi draf baru setelah diperiksa penjaga penerapan. Orang lain harus menyetujuinya sebelum dapat dimulai, dan menyimpan tidak pernah mengubah versi yang sudah berjalan.",
     "denied": "Anda tidak memiliki izin untuk membuat definisi proses.",
-    "notBpmn": "Hanya proses yang dapat diubah di sini. Tabel keputusan dapat diunduh, diubah di tempat lain, dan diunggah kembali dari halaman Definisi proses.",
+    "notBpmn": "Hanya proses yang dapat diedit di sini. Tabel keputusan dikelola dari halaman Definisi proses.",
     "loadFailed": "Versi tidak dapat dimuat.",
-    "drawFailed": "Diagram tidak dapat digambar. Unduh dari halaman Definisi proses untuk membaca sumbernya.",
+    "drawFailed": "Diagram tidak dapat digambar. Buka versi dari halaman Definisi proses untuk membaca sumbernya.",
     "loading": "Menyiapkan papan gambar…",
     "processName": "Nama proses",
     "processKey": "Kunci",
@@ -5479,6 +5522,12 @@
     "fit": "Sesuaikan tampilan",
     "back": "Kembali ke definisi proses",
     "lockedNote": "Ini menyimpan versi baru dari proses {key}. Nama dan kuncinya tidak berubah.",
+    "startFrom": "Mulai dari",
+    "startBlank": "Diagram kosong",
+    "startFromFailed": "Proses itu tidak dapat disalin.",
+    "more": "Lainnya",
+    "stateNew": "Belum disimpan",
+    "stateVersion": "Versi {version}",
     "keyTaken": "Proses dengan kunci ini sudah ada. Buka di halaman Definisi proses dan ubah salah satu versinya.",
     "keyInvalid": "Kunci harus diawali huruf kecil dan hanya memakai huruf kecil, angka, dan tanda hubung, maksimal 64 karakter.",
     "nameInvalid": "Nama harus diawali huruf atau angka dan hanya memakai huruf, angka, spasi, titik, garis bawah, dan tanda hubung, maksimal 100 karakter.",
@@ -5727,7 +5776,7 @@
     },
     "docs": {
       "heading": "Untuk apa proses ini",
-      "hint": "Teks ini ikut berpindah di dalam berkas, sehingga siapa pun yang membukanya, bahkan di alat lain, tahu apa fungsinya.",
+      "hint": "Teks ini disimpan bersama proses, sehingga siapa pun yang membukanya dapat memahami fungsinya.",
       "purpose": "Tujuan",
       "purposeHint": "Satu kalimat pendek: untuk apa proses ini?",
       "startsWhen": "Dimulai ketika",
@@ -6060,7 +6109,6 @@
       "back": "Kembali ke eksekusi",
       "failed": "Giliran ini tidak dapat dimuat. Mungkin tidak ada atau Anda tidak diizinkan melihatnya.",
       "tree": "Eksekusi dalam giliran ini",
-      "tokens": "Token {input} masuk, {output} keluar, {cached} cache",
       "stamp": "Cap pengaturan",
       "noFlags": "Tidak ada lencana kesehatan untuk giliran ini.",
       "noToolCalls": "Tidak ada panggilan alat.",

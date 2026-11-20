@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using Jube.Data.Concurrency;
 using System;
 using System.Net;
@@ -421,10 +422,22 @@ namespace Jube.App.Endpoints.Repository
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"PUT {Base}: 409 (checklist incomplete) user={user} open={ex.OpenItems.Count}");
+                    log.Warn($"PUT {Base}: 409 (checklist incomplete) user={user} open={ex.OpenItems.Count} steps={ex.OpenSteps.Count}");
                 }
 
-                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message, openItems = ex.OpenItems });
+                return TypedResults.Conflict(new
+                {
+                    code = ex.Code,
+                    message = ex.Message,
+                    openItems = ex.OpenItems,
+                    openSteps = ex.OpenSteps.Select(step => new
+                    {
+                        taskId = step.TaskId,
+                        stepName = step.StepName,
+                        processName = step.ProcessName,
+                        assignee = step.Assignee
+                    })
+                });
             }
             catch (ProcessBlocksActionException ex)
             {
@@ -451,6 +464,16 @@ namespace Jube.App.Endpoints.Repository
                 return TypedResults.Json(
                     new { code = ex.Code, message = ex.Message, requestId = ex.RequestId, kind = ex.Kind },
                     statusCode: StatusCodes.Status202Accepted);
+            }
+            catch (ProcessStepGateUnavailableException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"PUT {Base}: 503 (process step gate unavailable) user={user}");
+                }
+
+                return TypedResults.Json(new { code = ex.Code, message = ex.Message },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
             }
             catch (DecisionGateUnavailableException ex)
             {

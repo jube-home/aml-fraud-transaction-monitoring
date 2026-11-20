@@ -32,15 +32,15 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:dormant-account-reactivation -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Dormant account active | Start | Dormant account active |
+| Dormant account active | Start | A person starts it by hand on a case raised by activity on a dormant account. |
 | Read the case checklist | Jube | Reads the checklist of the case so the verifier sees which checks are already done. (jube.tool.CaseChecklistGet) |
 | Verify the customer's identity | Person | Contact the customer and verify their identity against the file. Choose Identity verified, or Could not verify and say why. |
 | Verified? | Choice | Decides from the verification. If identity could not be verified the account stays dormant, anything else goes to approval. Arrows: Could not verify to Identity not verified, kept dormant; Identity verified to Approve reactivation. |
-| Identity not verified, kept dormant | End | Identity not verified, kept dormant |
+| Identity not verified, kept dormant | End | The customer could not be verified, so the account stays dormant. |
 | Approve reactivation | Person | Read the verification and the activity that triggered this. Choose Reactivate or Keep dormant, and say why for the second. You must be a different person from the verifier. |
 | Reactivate? | Choice | Decides whether the supervisor approved. If not, the account stays dormant. Arrows: Keep dormant to Kept dormant; Reactivate the account to Account reactivated. |
-| Kept dormant | End | Kept dormant |
-| Account reactivated | End | Account reactivated |
+| Kept dormant | End | The account stays dormant. |
+| Account reactivated | End | The account was reactivated. |
 <!-- /steps -->
 
 ## Walkthrough

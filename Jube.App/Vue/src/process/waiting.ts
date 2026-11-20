@@ -25,3 +25,9 @@ export function waitingDuration(since: string | null, locale: string, now: numbe
 
   return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'}).format(value)
 }
+
+export function untilDuration(due: string | null, locale: string, now: number = Date.now()): string {
+  if (due === null) return ''
+
+  return waitingDuration(new Date(now).toISOString(), locale, new Date(due).getTime())
+}

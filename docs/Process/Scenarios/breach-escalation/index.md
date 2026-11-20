@@ -31,11 +31,11 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:escalate-on-breach -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Service level missed | Start | Service level missed |
+| Service level missed | Start | A case checklist item breaches its service level and a hook starts this process. |
 | Review the breach | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
 | Escalate? | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated. |
-| Reviewed | End | Reviewed |
-| Escalated | End | Escalated |
+| Reviewed | End | The reviewer found the breach resolved, so nothing more is needed. |
+| Escalated | End | The reviewer escalated the breach. |
 <!-- /steps -->
 
 ## Walkthrough

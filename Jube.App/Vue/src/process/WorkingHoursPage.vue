@@ -113,7 +113,7 @@ function submit(): void {
     </p>
 
     <template v-else-if="allowed">
-      <p v-if="loaded.isError.value" role="alert" class="text-sm" data-testid="hours-failed">
+      <p v-if="loaded.isError.value" role="alert" class="alert alert-error text-sm" data-testid="hours-failed">
         {{ t('workingHours.failed') }}
       </p>
 

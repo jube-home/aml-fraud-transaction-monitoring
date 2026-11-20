@@ -15,10 +15,12 @@ import {afterEach, describe, expect, it} from 'vitest'
 import {createMemoryHistory, createRouter} from 'vue-router'
 import {mountWith, stubApi, type Harness, type StubRoute} from '../checklist/__tests__/support'
 import CasesNeedsActionPanel from '../CasesNeedsActionPanel.vue'
+import {actionOf, cellOf, gridOrder, gridReady} from '../../components/__tests__/waitingGridSupport'
 import {taskListKey, type ProcessTask} from '../../process/taskApi'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
+let router: ReturnType<typeof createRouter> | undefined
 
 afterEach(() => {
   harness?.unmount()
@@ -58,7 +60,7 @@ async function mount(tasks: ProcessTask[], permissions: number[] = [83]): Promis
 
   stub = stubApi(routes)
 
-  const router = createRouter({
+  router = createRouter({
     history: createMemoryHistory(),
     routes: [
       {path: '/', component: {template: '<div></div>'}},
@@ -70,14 +72,14 @@ async function mount(tasks: ProcessTask[], permissions: number[] = [83]): Promis
   await router.push('/')
   await router.isReady()
 
-  return mountWith(CasesNeedsActionPanel, {}, [], [router])
+  const mounted = await mountWith(CasesNeedsActionPanel, {}, [], [router])
+
+  await gridReady(mounted.settle)
+
+  return mounted
 }
 
-function ids(): string[] {
-  return [...harness!.root.querySelectorAll('[data-testid^="needs-action-t"]')].map((node) =>
-    node.getAttribute('data-testid')!.replace('needs-action-', ''),
-  )
-}
+const ids = gridOrder
 
 describe('CasesNeedsActionPanel', () => {
   it('is hidden without permission 83 and does not ask for tasks', async () => {
@@ -111,8 +113,8 @@ describe('CasesNeedsActionPanel', () => {
     ])
 
     expect(ids()).toEqual(['t-over', 't-soon', 't-late', 't-old', 't-new'])
-    expect(harness.byTestId('needs-action-overdue-t-over')!.textContent).toBe('Overdue')
-    expect(harness.byTestId('needs-action-overdue-t-soon')).toBeNull()
+    expect(cellOf('t-over', 'dueIso').querySelector('[data-testid="waiting-overdue-t-over"]')!.textContent).toBe('Overdue')
+    expect(cellOf('t-soon', 'dueIso').querySelector('[data-testid="waiting-overdue-t-soon"]')).toBeNull()
   })
 
   it('uses the instruction as the text and falls back to the task name', async () => {
@@ -121,18 +123,31 @@ describe('CasesNeedsActionPanel', () => {
       task({taskId: 't-b', description: null, name: 'Review the case'}),
     ])
 
-    expect(harness.byTestId('needs-action-t-a')!.textContent).toContain('Call the customer back')
-    expect(harness.byTestId('needs-action-t-b')!.textContent).toContain('Review the case')
+    expect(cellOf('t-a', 'what').textContent).toContain('Call the customer back')
+    expect(cellOf('t-a', 'what').textContent).toContain('Review the case')
+    expect(cellOf('t-b', 'what').textContent).toBe('Review the case')
   })
 
-  it('links the case key value to the case page and offers no buttons', async () => {
+  it('shows the process, and when the task has been waiting', async () => {
+    harness = await mount([task({definitionName: 'Breach review'})])
+
+    expect(cellOf('t1', 'process').textContent).toBe('Breach review')
+    expect(cellOf('t1', 'sinceIso').textContent).toContain('ago')
+  })
+
+  it('links the case key value to the case page and opens the case from the row action', async () => {
     harness = await mount([task({})])
 
-    const link = harness.byTestId('needs-action-case-t1') as HTMLAnchorElement
+    const link = cellOf('t1', 'key').querySelector('a') as HTMLAnchorElement
 
     expect(link.textContent?.trim()).toBe('ACC-9041')
     expect(link.getAttribute('href')).toBe('/cases/9041')
-    expect(harness.root.querySelectorAll('button').length).toBe(0)
+    expect(actionOf('t1').textContent).toBe('Open')
+
+    actionOf('t1').click()
+    await harness.settle()
+
+    expect(router!.currentRoute.value.path).toBe('/cases/9041')
   })
 
   it('leaves out tasks that belong to no case and counts only case tasks', async () => {
@@ -155,8 +170,24 @@ describe('CasesNeedsActionPanel', () => {
       task({taskId: 't-m', assignee: 'alex', claimedByMe: true}),
     ])
 
-    expect(harness.byTestId('needs-action-held-t-o')!.textContent).toContain('Held by sam')
-    expect(harness.byTestId('needs-action-held-t-m')).toBeNull()
+    expect(cellOf('t-o', 'who').textContent).toContain('Held by sam')
+    expect(cellOf('t-m', 'who').textContent).toBe('')
+  })
+
+  it('collapses and expands the grid while keeping the count', async () => {
+    harness = await mount([task({}), task({taskId: 't2'})])
+
+    harness.byTestId('cases-needs-action-toggle')!.click()
+    await harness.settle()
+
+    expect(harness.byTestId('cases-needs-action')).toBeNull()
+    expect(harness.byTestId('cases-needs-action-count')!.textContent).toBe('2')
+    expect(harness.byTestId('cases-needs-action-toggle')!.getAttribute('aria-expanded')).toBe('false')
+
+    harness.byTestId('cases-needs-action-toggle')!.click()
+    await harness.settle()
+
+    expect(ids()).toHaveLength(2)
   })
 
   it('reloads when the task queries are invalidated', async () => {

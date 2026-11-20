@@ -32,15 +32,15 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:case-qa-sampling -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Case sampled | Start | Case sampled |
+| Case sampled | Start | A person starts it by hand on a case chosen for quality sampling. |
 | Read the case summary | Jube | Reads the summary of the case so the scorer sees what was decided and why. (jube.tool.CaseSummaryGet) |
 | Score the case | Person | Read the notes, the evidence and the decision. Choose Meets the standard, Pass with coaching, or Fails the standard, and say what was wrong for the last two. |
 | Score? | Choice | Decides from the score. A failure goes back for correction, coaching is recorded, and anything else passes. Arrows: Fails the standard to Correct the case; Pass with coaching to Record the coaching; Meets the standard to Meets the standard. |
 | Correct the case | Person | The case failed the standard. Correct what the scorer found wrong, record it in a case note and press Done. |
 | Record the coaching | Person | Talk the analyst through what could be better, record what you said in a case note and press Done. |
-| Meets the standard | End | Meets the standard |
-| Corrected | End | Corrected |
-| Passed with coaching | End | Passed with coaching |
+| Meets the standard | End | The case meets the quality standard. |
+| Corrected | End | The case was corrected. |
+| Passed with coaching | End | The case passed and coaching was recorded for the analyst. |
 <!-- /steps -->
 
 ## Walkthrough

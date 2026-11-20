@@ -22,6 +22,7 @@ import FieldHelp from '../components/FieldHelp.vue'
 import BpmnPreview from './BpmnPreview.vue'
 import {definitionLabel} from './definitionName'
 import {definitionFileName, downloadText} from './download'
+import {useConfirmStore} from '../stores/confirm'
 import {useToasts} from '../stores/toasts'
 import {
   approvePermission,
@@ -187,7 +188,9 @@ const act = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
-const retire = useMutation({
+const confirm = useConfirmStore()
+
+const deleteDefinition = useMutation({
   mutationFn: (definition: ProcessDefinition) => processApi.retire(definition.id),
   onSuccess: () => {
     toasts.success(t('process.done.retire'))
@@ -195,6 +198,17 @@ const retire = useMutation({
   },
   onError: (error) => toasts.apiError(error),
 })
+
+async function askDelete(definition: ProcessDefinition): Promise<void> {
+  const proceed = await confirm.ask({
+    title: t('process.deleteTitle'),
+    body: t('process.deleteBody'),
+    confirmLabel: t('process.retire'),
+    cancelLabel: t('process.cancel'),
+  })
+
+  if (proceed) deleteDefinition.mutate(definition)
+}
 
 function startAction(action: VersionAction, version: ProcessVersion): void {
   if (action === 'submit') {
@@ -245,7 +259,7 @@ async function download(version: ProcessVersion): Promise<void> {
     </p>
 
     <template v-else-if="allowed">
-      <p v-if="definitions.isError.value" role="alert" class="text-sm" data-testid="process-failed">
+      <p v-if="definitions.isError.value" role="alert" class="alert alert-error text-sm" data-testid="process-failed">
         {{ t('process.failed') }}
       </p>
 
@@ -261,14 +275,14 @@ async function download(version: ProcessVersion): Promise<void> {
         {{ t('process.none') }}
       </p>
 
-      <div v-if="(definitions.data.value ?? []).length > 0" class="min-w-0 overflow-auto">
+      <div v-if="(definitions.data.value ?? []).length > 0" class="max-w-full min-w-0 overflow-x-auto">
         <table class="table table-sm" data-testid="process-table">
           <thead class="text-base-content">
           <tr>
             <th>{{ t('process.name') }}</th>
-            <th>{{ t('process.kind') }}</th>
+            <th class="max-sm:hidden">{{ t('process.kind') }}</th>
             <th>{{ t('process.latest') }}</th>
-            <th>{{ t('process.approved') }}</th>
+            <th class="max-sm:hidden">{{ t('process.approved') }}</th>
             <th><span class="sr-only">{{ t('process.open') }}</span></th>
           </tr>
           </thead>
@@ -278,15 +292,16 @@ async function download(version: ProcessVersion): Promise<void> {
               {{ definitionLabel(row.name, row.definitionKey) }}
               <span class="text-base-content/60 block text-xs">{{ row.definitionKey }}</span>
             </td>
-            <td>{{ t(`process.kinds.${row.kind}`) }}</td>
+            <td class="max-sm:hidden">{{ t(`process.kinds.${row.kind}`) }}</td>
             <td>
               {{ row.latestVersionNumber }}
               <span class="badge badge-sm" :class="statusClass(row.latestStatus)">{{
                   t(`process.statuses.${row.latestStatus}`)
                 }}</span>
             </td>
-            <td>{{ row.approvedVersionNumber ?? '' }}</td>
-            <td class="flex gap-1">
+            <td class="max-sm:hidden">{{ row.approvedVersionNumber ?? '' }}</td>
+            <td>
+              <div class="flex justify-end gap-1">
               <button
                 type="button"
                 class="btn btn-xs"
@@ -298,13 +313,14 @@ async function download(version: ProcessVersion): Promise<void> {
               <button
                 v-if="canRetire(row, caller)"
                 type="button"
-                class="btn btn-xs btn-warning"
-                :disabled="retire.isPending.value"
+                class="btn btn-xs btn-error btn-outline"
+                :disabled="deleteDefinition.isPending.value"
                 :data-testid="`process-retire-${row.id}`"
-                @click="retire.mutate(row)"
+                @click="askDelete(row)"
               >
                 {{ t('process.retire') }}
               </button>
+              </div>
             </td>
           </tr>
           </tbody>
@@ -317,8 +333,9 @@ async function download(version: ProcessVersion): Promise<void> {
         </RouterLink>
       </div>
 
-      <fieldset v-if="mayAuthor" class="fieldset" data-testid="process-upload">
-        <legend class="fieldset-legend">{{ t('process.upload') }}</legend>
+      <details v-if="mayAuthor" class="collapse collapse-arrow border-base-300 bg-base-100 border" data-testid="process-upload-section">
+        <summary class="collapse-title text-sm font-semibold">{{ t('process.upload') }}</summary>
+      <fieldset class="fieldset collapse-content" data-testid="process-upload">
         <div class="flex flex-wrap items-end gap-2">
           <select v-model.number="kind" class="select select-sm" :aria-label="t('process.kind')"
                   data-testid="process-upload-kind">
@@ -380,11 +397,12 @@ async function download(version: ProcessVersion): Promise<void> {
           </ul>
         </div>
       </fieldset>
+      </details>
 
       <section v-if="selected" class="flex min-w-0 flex-col gap-2" data-testid="process-detail">
         <h2 class="text-base font-semibold">{{ definitionLabel(selected.name, selected.definitionKey) }}: {{ t('process.versions') }}</h2>
 
-        <div class="min-w-0 overflow-auto">
+        <div class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm" data-testid="process-versions">
             <thead class="text-base-content">
             <tr>

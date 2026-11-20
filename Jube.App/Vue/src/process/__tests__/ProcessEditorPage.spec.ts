@@ -396,6 +396,7 @@ describe('ProcessEditorPage', () => {
     expect((harness.byTestId('editor-key') as HTMLInputElement).readOnly).toBe(true)
     expect((harness.byTestId('editor-name') as HTMLInputElement).value).toBe('Review')
     expect(harness.byTestId('editor-locked')).not.toBeNull()
+    expect(harness.byTestId('editor-state')?.textContent?.trim()).not.toBe('')
 
     ;(harness.byTestId('editor-save') as HTMLElement).click()
     await vi.waitFor(() => expect(push).toHaveBeenCalled())

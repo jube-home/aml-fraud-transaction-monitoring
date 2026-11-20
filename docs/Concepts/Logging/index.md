@@ -115,9 +115,9 @@ Navigate through the menu to Administration, then Platform, then Telemetry setti
 
 ![The Telemetry settings page showing the Log counters and Exclusions tabs, with the Log counters tab listing two rules by name, regular expression and active state](concepts-logging-telemetry-settings.png)
 
-Both are restricted to users of the Landlord tenant on every route and verb, and the page presents the alert "Only the landlord can manage telemetry settings." to anyone else. A tenant administrator holding every permission is still refused with 403. It follows that the permissions Read Write OpenTelemetry Log Counter (42) and Read Write OpenTelemetry Exclude (43) are retired, as the routes were never gated by them (the service checks only the Landlord tenant, and the service tool catalogue lists no required permission), henceforth a migration relabels them "Retired - no effect" and granting them does nothing. They are relabelled rather than removed because existing roles reference them.
+Both are restricted to users of the Landlord tenant on every route and verb, and the page presents the alert "Only the landlord can manage telemetry settings." to anyone else. A tenant administrator holding every permission is still refused with 403. It follows that the permissions Read Write OpenTelemetry Log Counter (42) and Read Write OpenTelemetry Exclude (43) are deleted, as the routes were never gated by them (the service checks only the Landlord tenant, and the service tool catalogue lists no required permission), henceforth a migration relabels them "Deleted - no effect" and granting them does nothing. They are relabelled rather than removed because existing roles reference them.
 
-{% comment %}TODO(verify): owner to confirm whether the retired permissions 42 and 43 may be deleted outright in a later release{% endcomment %}
+{% comment %}TODO(verify): owner to confirm whether the deleted permissions 42 and 43 may be deleted outright in a later release{% endcomment %}
 
 ### Validation
 

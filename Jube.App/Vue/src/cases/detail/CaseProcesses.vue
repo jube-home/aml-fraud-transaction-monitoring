@@ -12,27 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
 import {useQuery} from '@tanstack/vue-query'
-import {GitBranch} from 'lucide-vue-next'
+import {ChevronDown, ChevronRight, GitBranch} from 'lucide-vue-next'
 import {meQueryOptions} from '../../auth/me'
-import BpmnPreview from '../../process/BpmnPreview.vue'
-import {definitionLabel} from '../../process/definitionName'
-import {useDiagramDetails} from '../../process/useDiagramDetails'
-import {
-  formatWhen,
-  historyMarkers,
-  instanceApi,
-  instanceDetailKey,
-  instanceListKey,
-  startPermission,
-  stateClass,
-} from '../../process/instanceApi'
-import {searchApi, searchKey, waitKinds, type SearchRow} from '../../process/searchApi'
+import {formatWhen, instanceApi, instanceListKey, startPermission} from '../../process/instanceApi'
+import {searchApi, searchKey, type SearchRow} from '../../process/searchApi'
 import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
-import {waitingDuration} from '../../process/waiting'
+import CaseProcessCard from './CaseProcessCard.vue'
 
 const props = defineProps<{ caseId: number }>()
 
@@ -63,71 +51,58 @@ const mayComplete = computed(() => {
   return Array.isArray(permissions) && permissions.includes(completePermission)
 })
 
+const polling = ref(false)
+
 const tasks = useQuery({
   queryKey: taskListKey,
   queryFn: () => taskApi.list(),
   enabled: mayComplete,
   staleTime: 10_000,
+  refetchInterval: (): number | false => (polling.value ? 4_000 : false),
   retry: false,
 })
 
-const waiting = computed(() =>
-  (Array.isArray(tasks.data.value) ? tasks.data.value : []).filter((task) => task.caseId === props.caseId),
-)
+const allTasks = computed(() => (Array.isArray(tasks.data.value) ? tasks.data.value : []))
+const waiting = computed(() => allTasks.value.filter((task) => task.caseId === props.caseId))
 
 const runningRows = computed(() => rows.value.filter((row) => row.state === 'ACTIVE'))
+
+const earlierRows = computed(() =>
+  rows.value.filter((row) => row.state !== 'ACTIVE').sort((a, b) => b.createdDate.localeCompare(a.createdDate)),
+)
+
 const first = computed(() => waiting.value.find((task) => !heldByOther(task)) ?? waiting.value[0] ?? null)
 const others = computed(() => waiting.value.filter((task) => task !== first.value))
 const mine = computed(() => first.value !== null && !heldByOther(first.value))
-const shown = computed(() => runningRows.value[0] ?? rows.value[0] ?? null)
-
-const detail = useQuery({
-  queryKey: computed(() => instanceDetailKey(shown.value?.instanceId ?? 0)),
-  queryFn: () => instanceApi.get(shown.value!.instanceId),
-  enabled: computed(() => allowed.value && shown.value !== null),
-  refetchInterval: 15_000,
-  retry: false,
-})
 
 const waitingOn = useQuery({
   queryKey: computed(() => [...searchKey, 'case', props.caseId] as const),
-  queryFn: () => searchApi.search({businessKey: key.value, state: 'running', limit: 5}),
-  enabled: computed(() => allowed.value && runningRows.value.length > 0 && first.value === null),
+  queryFn: () => searchApi.search({businessKey: key.value, state: 'running', limit: 20}),
+  enabled: computed(() => allowed.value && runningRows.value.length > 0),
   staleTime: 10_000,
+  refetchInterval: (): number | false => (polling.value ? 4_000 : false),
   retry: false,
 })
 
-const waitingRows = computed(() =>
+const waitingRows = computed((): SearchRow[] =>
   Array.isArray(waitingOn.data.value?.rows) ? waitingOn.data.value.rows.filter((row) => row.state === 'RUNNING') : [],
 )
 
-function sentence(row: SearchRow): string {
-  const who =
-    row.waitingOnKind === waitKinds.role
-      ? t('processInstances.waitingRole', {name: row.waitingOnName ?? ''})
-      : row.waitingOnKind === waitKinds.person
-        ? t('processInstances.waitingPerson', {name: row.waitingOnName ?? ''})
-        : row.waitingOnKind === waitKinds.timer
-          ? t('processInstances.waitingTimer')
-          : row.waitingOnKind === waitKinds.message
-            ? t('processInstances.waitingMessage')
-            : t('processInstances.waitingNothing')
+const preparing = computed((): boolean =>
+  runningRows.value.some((row) => !waitingRows.value.some((found) => found.instanceId === row.instanceId)),
+)
 
-  const step = row.stepName ? `: ${row.stepName}` : ''
-  const since = waitingDuration(row.waitingSince, locale.value)
+watch(preparing, (next) => (polling.value = next), {immediate: true})
 
-  return `${who}${step}${since === '' ? '' : `, ${t('processInstances.waitingFor', {duration: since})}`}`
+function searchRowOf(instanceId: number): SearchRow | null {
+  return waitingRows.value.find((row) => row.instanceId === instanceId) ?? null
 }
 
-const details = useDiagramDetails(
-  () => detail.data.value,
-  () => (Array.isArray(tasks.data.value) ? tasks.data.value : undefined),
-  () => waitingRows.value.find((row) => row.instanceId === shown.value?.instanceId) ?? null,
-)
+function startsOpen(instanceId: number): boolean {
+  return first.value === null && runningRows.value.length === 1 && runningRows.value[0]?.instanceId === instanceId
+}
 
-const markers = computed(() =>
-  detail.data.value ? historyMarkers(detail.data.value) : {completed: [], active: [], incident: []},
-)
+const earlierOpen = ref(false)
 </script>
 
 <template>
@@ -166,35 +141,23 @@ const markers = computed(() =>
         </span>
       </li>
     </ul>
-    <ul v-if="!first && waitingRows.length > 0" class="flex flex-col gap-1 text-sm" data-testid="case-process-waiting-on">
-      <li v-for="row in waitingRows" :key="row.instanceId" class="flex flex-wrap items-center gap-2">
-        <span>{{ sentence(row) }}</span>
-        <span v-if="row.overdue" class="badge badge-error badge-sm">{{ t('processTasks.overdue') }}</span>
+    <ul v-if="runningRows.length > 0" class="flex flex-col gap-2" data-testid="case-process-active">
+      <li v-for="row in runningRows" :key="row.instanceId">
+        <CaseProcessCard :row="row" :search-row="searchRowOf(row.instanceId)" :tasks="allTasks"
+                         :open="startsOpen(row.instanceId)"/>
       </li>
     </ul>
-    <p v-else-if="!first && runningRows.length > 0" class="text-base-content/70 text-sm" data-testid="case-process-others">
-      {{ t('processInstances.waitingOnOthers', {count: runningRows.length}) }}
-    </p>
-    <ul class="flex flex-col gap-1 text-sm">
-      <li v-for="row in rows" :key="row.instanceId" class="flex flex-wrap items-center gap-2">
-        <RouterLink class="link" :to="{name: 'adminProcessInstance', params: {id: row.instanceId}}"
-                    :title="row.definitionKey" :data-testid="`case-process-${row.instanceId}`">
-          {{ definitionLabel(row.definitionName, row.definitionKey) }}
-        </RouterLink>
-        <span class="badge badge-sm" :class="stateClass(row.state)">{{
-            t(`processInstances.states.${row.state}`)
-          }}</span>
-        <span class="text-base-content/60 text-xs">{{ formatWhen(row.createdDate, locale) }}</span>
-      </li>
-    </ul>
-    <details v-if="detail.data.value?.diagramXml" open class="collapse collapse-arrow rounded-box border border-base-300 bg-base-200"
-             data-testid="case-process-diagram">
-      <summary class="collapse-title text-sm font-semibold">
-        {{ t('processInstances.caseDiagram', {process: definitionLabel(detail.data.value.instance.definitionName, detail.data.value.instance.definitionKey)}) }}
-      </summary>
-      <div class="collapse-content min-w-0">
-        <BpmnPreview :xml="detail.data.value.diagramXml" :markers="markers" :details="details"/>
-      </div>
-    </details>
+    <div v-if="earlierRows.length > 0" class="flex min-w-0 flex-col gap-2" data-testid="case-process-earlier">
+      <button type="button" class="text-base-content/70 flex items-center gap-1 self-start text-xs hover:underline"
+              :aria-expanded="earlierOpen" data-testid="case-process-earlier-toggle" @click="earlierOpen = !earlierOpen">
+        <component :is="earlierOpen ? ChevronDown : ChevronRight" class="size-4" aria-hidden="true"/>
+        {{ earlierOpen ? t('caseProcess.hideEarlier', {count: earlierRows.length}) : t('caseProcess.showEarlier', {count: earlierRows.length}) }}
+      </button>
+      <ul v-if="earlierOpen" class="flex flex-col gap-2" data-testid="case-process-earlier-list">
+        <li v-for="row in earlierRows" :key="row.instanceId">
+          <CaseProcessCard :row="row" :search-row="null" :tasks="allTasks" :open="false"/>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>

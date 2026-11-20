@@ -327,6 +327,29 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Date(item, "created"))).ToList();
         }
 
+        public async Task<IReadOnlyList<ProcessTask>> ListOpenTasksAsync(
+            string tenantId, string businessKey, int maxResults, CancellationToken token = default)
+        {
+            var query = FluxnovaJson.Query([
+                new KeyValuePair<string, string?>("tenantIdIn", tenantId),
+                new KeyValuePair<string, string?>("processInstanceBusinessKey", businessKey),
+                new KeyValuePair<string, string?>("active", "true"),
+                new KeyValuePair<string, string?>("maxResults", maxResults.ToString())
+            ]);
+
+            var response = await client.GetAsync("task" + query, token).ConfigureAwait(false);
+
+            return (response as JArray ?? []).Select(item => new ProcessTask(
+                FluxnovaJson.Text(item, "id") ?? string.Empty,
+                FluxnovaJson.Text(item, "name") ?? string.Empty,
+                FluxnovaJson.Text(item, "assignee"),
+                FluxnovaJson.Text(item, "taskDefinitionKey") ?? string.Empty,
+                FluxnovaJson.Text(item, "processInstanceId") ?? string.Empty,
+                FluxnovaJson.Text(item, "tenantId"),
+                FluxnovaJson.Text(item, "formKey"),
+                FluxnovaJson.Date(item, "created"))).ToList();
+        }
+
         public async Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(
             string tenantId, IReadOnlyCollection<string> assignees, int maxResults, CancellationToken token = default)
         {

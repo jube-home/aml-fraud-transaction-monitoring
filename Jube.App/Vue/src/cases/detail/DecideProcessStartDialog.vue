@@ -24,6 +24,7 @@ import {definitionLabel} from '../../process/definitionName'
 import {instanceApi, instanceKey} from '../../process/instanceApi'
 import {offerKey, type OfferedProcess} from '../../process/offerApi'
 import {searchKey} from '../../process/searchApi'
+import {taskListKey} from '../../process/taskApi'
 import {useToasts} from '../../stores/toasts'
 import DecideDialog from './DecideDialog.vue'
 import {operationsApi} from './operationsApi'
@@ -74,6 +75,20 @@ const rendered = useQuery({
   retry: false,
 })
 
+const nextStepRefreshDelays = [800, 2500, 6000]
+
+function refreshNextStep(): void {
+  void client.invalidateQueries({queryKey: taskListKey})
+
+  for (const delay of nextStepRefreshDelays) {
+    setTimeout(() => {
+      void client.invalidateQueries({queryKey: taskListKey})
+      void client.invalidateQueries({queryKey: searchKey})
+      void client.invalidateQueries({queryKey: instanceKey})
+    }, delay)
+  }
+}
+
 const start = useMutation({
   mutationFn: () =>
     instanceApi.start(
@@ -95,6 +110,7 @@ const start = useMutation({
     void client.invalidateQueries({queryKey: instanceKey})
     void client.invalidateQueries({queryKey: searchKey})
     void client.invalidateQueries({queryKey: ['service', 'Case']})
+    refreshNextStep()
     emit('close')
   },
   onError: (error) => {

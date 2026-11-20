@@ -74,7 +74,7 @@ import DecideTile from './DecideTile.vue'
 import {caseLabel} from '../labels'
 import type {CaseRow} from '../types'
 import {caseDetailApi} from './api'
-import {decisionKey, decisionPending, gateUnavailable, noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
+import {decisionKey, decisionPending, noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
 import {closedStatus, holdState, operationsApi} from './operationsApi'
 import type {CaseDetail} from './types'
 
@@ -287,6 +287,19 @@ function refresh(): void {
   void client.invalidateQueries({queryKey: checklistKeys.all})
 }
 
+const gateStep = computed(
+  () => nextSteps.value.find((task) => gate.value.steps.some((open) => open.taskId === task.taskId)) ?? null,
+)
+
+function openGateStep(): void {
+  const task = gateStep.value
+
+  if (task === null) return
+
+  confirmClose.value = false
+  openStep(task)
+}
+
 function openChecklist(): void {
   confirmClose.value = false
   panel.value = 'checklist'
@@ -313,11 +326,7 @@ const change = useMutation({
   onError: (error) => {
     if (noteBlocked(error, toasts, t)) return
 
-    if (gateUnavailable(error)) {
-      toasts.error(t('caseDetail.decision.unavailable'))
-
-      return
-    }
+    if (noteGateRefusal(error, toasts, t)) return
 
     const handled = handleChecklistRefusal(error, {
       client,
@@ -622,8 +631,10 @@ function reopen(): void {
       :editable="open"
       :user-name="userName"
       :can-override-checklist="canOverrideChecklist"
+      :can-open-step="gateStep !== null"
       @close="panel = null"
       @open-checklist="openChecklist()"
+      @open-step="openGateStep()"
       @override-checklist="openOverride()"
     />
     <DecideChecklistDialog
@@ -631,6 +642,7 @@ function reopen(): void {
       :detail="detail"
       :user-name="userName"
       @close="panel = null"
+      @take="take()"
     />
     <ChecklistOverrideDialog
       :open="panel === 'override'"
@@ -702,11 +714,14 @@ function reopen(): void {
       </div>
       <ChecklistGateBanner
         :names="gate.names"
+        :steps="gate.steps"
+        :can-open-step="gateStep !== null"
         :override="gate.override"
         :can-override="gate.canOverride"
         :own="gate.own"
         testid="case-close-gate"
         @open-checklist="openChecklist()"
+        @open-step="openGateStep()"
         @override="openOverride()"
       />
     </ConfirmDialog>

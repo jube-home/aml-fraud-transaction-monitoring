@@ -43,7 +43,7 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Key(4)]
         public int VersionNumber { get; set; }
 
-        [Description("1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 retired, 6 superseded. " +
+        [Description("1 draft, 2 pending approval, 3 approved and deployed, 4 rejected, 5 deleted, 6 superseded. " +
                      "Read-only.")]
         [Key(5)]
         public int Status { get; set; }

@@ -31,18 +31,18 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:card-fraud-customer-confirmation -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Card transaction flagged | Start | Card transaction flagged |
+| Card transaction flagged | Start | A person starts it by hand on a case about a flagged card transaction. |
 | Read the transaction details | Jube | Reads the summary of the case so the caller can quote the amount, merchant and time to the cardholder. (jube.tool.CaseSummaryGet) |
 | Contact the cardholder | Person | Call the cardholder on the number held on file and quote the transaction. Choose Cardholder confirms it was them, Cardholder denies it, or No answer. |
 | Answer? | Choice | Decides from the call. A denial blocks the card, no answer waits and tries again, and anything else clears the case. Arrows: Cardholder denies it to Block the card and raise a dispute; No answer to 2 hours; Cardholder confirms it was them to Cleared by the cardholder. |
 | Block the card and raise a dispute | Person | The cardholder denies the transaction. Block the card in the card system, raise a dispute and record both in a case note, then press Done. |
 | 2 hours | Wait | Waits two hours before the cardholder is tried again. |
-| Cleared by the cardholder | End | Cleared by the cardholder |
-| Card blocked | End | Card blocked |
+| Cleared by the cardholder | End | The cardholder confirmed the payments were theirs. |
+| Card blocked | End | The card was blocked and a dispute was raised. |
 | Try the cardholder again | Person | Try the cardholder again, by text message or a second number if you can. Choose Cardholder confirms it was them, Cardholder denies it, or Escalate to a supervisor. |
 | Answer? | Choice | Decides from the second call. A denial blocks the card, escalation ends with a supervisor, and anything else clears the case. Arrows: Cardholder denies it to Block the card and raise a dispute; Escalate to a supervisor to Cardholder unreachable, escalated; Cardholder confirms it was them to Cleared by the cardholder on the second try. |
-| Cardholder unreachable, escalated | End | Cardholder unreachable, escalated |
-| Cleared by the cardholder on the second try | End | Cleared by the cardholder on the second try |
+| Cardholder unreachable, escalated | End | The cardholder could not be reached, so a supervisor takes over. |
+| Cleared by the cardholder on the second try | End | The cardholder confirmed the payments on the second try. |
 <!-- /steps -->
 
 ## Walkthrough

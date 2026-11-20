@@ -14,14 +14,15 @@
 <script setup vapor lang="ts">
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
+import {useRouter} from 'vue-router'
 import {useQuery} from '@tanstack/vue-query'
 import {hasPermission, meQueryOptions} from '../auth/me'
-import PanelCard from '../components/PanelCard.vue'
-import WaitingRow from '../components/WaitingRow.vue'
-import {completePermission, byUrgency, heldByOther, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
+import WaitingPanel from '../components/WaitingPanel.vue'
+import {instruction, instructionTitle, ordered, processName, taskHolder, type WaitingItem} from '../components/waitingGrid'
+import {completePermission, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
 
 const {t} = useI18n()
+const router = useRouter()
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, completePermission))
 
@@ -34,33 +35,40 @@ const tasks = useQuery({
   retry: false,
 })
 
-const ordered = computed<ProcessTask[]>(() =>
-  (tasks.data.value ?? []).filter((task) => task.caseId !== null).sort(byUrgency),
+function caseRoute(task: ProcessTask) {
+  return {name: 'caseDetail', params: {caseId: task.caseId as number}}
+}
+
+const rows = computed<WaitingItem[]>(() =>
+  ordered((tasks.data.value ?? []).filter((task) => task.caseId !== null)).map((task) => ({
+    rowId: task.taskId,
+    kind: 'task',
+    key: task.caseKeyValue ?? String(task.caseId),
+    href: router.resolve(caseRoute(task)).href,
+    what: instruction(task),
+    title: instructionTitle(task),
+    kindLabel: '',
+    process: processName(task),
+    dueIso: task.dueDate,
+    overdue: task.overdue,
+    sinceIso: task.created,
+    who: taskHolder(task, t),
+    taskId: task.taskId,
+    modelId: null,
+  })),
 )
 
-const visible = computed(() => allowed.value && ordered.value.length > 0)
+const visible = computed(() => allowed.value && rows.value.length > 0)
 
-function instruction(task: ProcessTask): string {
-  return task.description && task.description.trim() !== '' ? task.description : task.name
+function open(item: WaitingItem): void {
+  const task = (tasks.data.value ?? []).find((candidate) => candidate.taskId === item.taskId)
+
+  if (task) void router.push(caseRoute(task))
 }
 </script>
 
 <template>
-  <PanelCard v-if="visible" :title="t('cases.needsAction.title')" compact>
-    <template #actions>
-      <span class="badge badge-primary badge-sm" data-testid="cases-needs-action-count"
-            :aria-label="t('cases.needsAction.count', {count: ordered.length})">{{ ordered.length }}</span>
-    </template>
-    <ul class="flex flex-col divide-y divide-base-300" data-testid="cases-needs-action">
-      <WaitingRow v-for="task in ordered" :key="task.taskId" :row-id="task.taskId" :text="instruction(task)" :title="task.description && task.description.trim() !== '' ? task.name : null"
-                  :overdue="task.overdue" :due-date="task.dueDate"
-                  :held-by="heldByOther(task) ? task.assignee : null">
-        <RouterLink class="link link-primary font-mono text-sm"
-                    :to="{name: 'caseDetail', params: {caseId: task.caseId as number}}"
-                    :data-testid="`needs-action-case-${task.taskId}`">
-          {{ task.caseKeyValue ?? task.caseId }}
-        </RouterLink>
-      </WaitingRow>
-    </ul>
-  </PanelCard>
+  <WaitingPanel v-if="visible" :title="t('cases.needsAction.title')" mode="cases" :rows="rows"
+                count-testid="cases-needs-action-count" grid-testid="cases-needs-action"
+                toggle-testid="cases-needs-action-toggle" @open="open"/>
 </template>

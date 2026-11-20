@@ -13,7 +13,7 @@ approve.
 
 ## The life of a definition
 
-1. **Draw** a BPMN diagram in Jube itself, on the Process editor page (see *Drawing a process in Jube* below), or in an editor you prefer, such as the Camunda Modeler, and upload the file. A decision table is a DMN document and is uploaded. The diagram's process
+1. **Draw** a BPMN diagram in Jube itself, on the Process editor page (see *Drawing a process in Jube* below). A decision table is a DMN document and is uploaded. The diagram's process
    id is its **key**, for example `review-alert`.
 2. **Submit** it on the Process definitions page. The guard runs immediately. If it refuses, you are told which
    element or attribute and why, and nothing is saved as approvable.
@@ -23,7 +23,7 @@ approve.
 4. On approval the version is deployed to the engine under the tenant's own engine tenant (`jube-<tenant id>`), so
    one tenant's definitions are invisible to another's.
 
-The screens show a process by its **name**, the name given when the definition was uploaded (for example *Approve a change*), and keep the key as a small hint beside it or in a tooltip. Hooks and bindings are pointed at a process by picking it from a list of the approved BPMN processes by name, never by typing the key. A process that has no name falls back to showing its key. The name is set when a definition is first uploaded; the Process definitions page has no rename.
+The screens show a process by its **name**, the name given when the definition was created (for example *Approve a change*), and keep the key as a small hint beside it or in a tooltip. Hooks and bindings are pointed at a process by picking it from a list of the approved BPMN processes by name, never by typing the key. A process that has no name falls back to showing its key. The name is set when a definition is first uploaded; the Process definitions page has no rename.
 
 Each save is a new numbered version, and the version history keeps every diagram. Only an approved version can be
 started; editing never changes what is already running.
@@ -34,19 +34,19 @@ You can draw a process without leaving Jube. On the Process definitions page cho
 
 {% comment %}SHOT id=process-editor-page
      route=/administration/processes
-     steps=none
+     steps=click:New process
      frame=page
-     state=the Process definitions page with the process table and the New process button that opens the Process editor, where a start, a person step and an end are drawn on a canvas with a palette on its left and a plain-language panel on its right
+     state=the Process editor for a new process, with the name, key and Start from fields, the Try it and Save as new version buttons and the More menu above a canvas with a palette on its left, a plain-language panel on its right and the Checks and Try it tabs underneath
      conveys=a process is drawn on a canvas with only the steps Jube can run, and each step is described in plain words in a panel beside it
-     alt=The Process definitions page with the New process button that opens the editor for drawing a process{% endcomment %}
+     alt=The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the More menu{% endcomment %}
 
-![The Process definitions page with the New process button that opens the editor for drawing a process](process-editor-page.png)
+![The Process editor for a new process with the canvas, the step panel, the Checks and Try it tabs and the More menu](process-editor-page.png)
 
-The page has the drawing on the left, a panel for the selected step on the right and a list of checks underneath.
+The page has the drawing on the left, a panel for the selected step on the right, and under the drawing a dock with the **Checks** and **Try it** tabs. The header always shows the state of the process (*Not saved yet* for a new one, or the state and version of the one you are editing) beside the **Try it** and **Save as new version** buttons. Everything else, including downloading the drawing, is under **More**.
 
 **The palette offers only what the guard allows.** Start and end events, a wait for a time or for a message, a person step (user task), a Jube step (service task), a decision table step, another process (call activity), a group of steps (sub-process) and the exclusive, parallel and event-based gateways. Select a step and the icons beside it add the next step, attach a timer, message or error path to it, connect it or delete it. Nothing the guard refuses, such as script tasks, manual tasks, send and receive tasks, signals, data objects or pools, can be drawn. The small bpmn.io logo in the corner of the canvas is part of the drawing library's licence and stays.
 
-**Name and key.** The **Process name** is what every screen shows. A new process takes a key from its name, which you can change before the first save: lowercase letters, digits and hyphens, starting with a letter. The key of a saved process cannot be changed, and neither can its name, so the page shows both as fixed when you edit one of its versions. A key that already belongs to a process is refused on the new process page: open that process and edit one of its versions instead. With nothing selected the panel also sets how many days the engine keeps the history of finished runs, which the guard requires.
+**Name and key.** The **Process name** is what every screen shows. A new process takes a key from its name, which you can change before the first save. **Start from** offers a blank diagram, or a copy of the latest approved version of any approved process, which is then saved under the new name and key: lowercase letters, digits and hyphens, starting with a letter. The key of a saved process cannot be changed, and neither can its name, so the page shows both as fixed when you edit one of its versions. A key that already belongs to a process is refused on the new process page: open that process and edit one of its versions instead. With nothing selected the panel also sets how many days the engine keeps the history of finished runs, which the guard requires.
 
 **Describing a step.** Select a step and the panel shows plain-language fields instead of attributes:
 
@@ -57,11 +57,11 @@ The page has the drawing on the left, a panel for the selected step on the right
 - **A gateway** that chooses one way lists the arrows that leave it. Give each a condition, or make one the default. **Fill in a common condition** writes the condition for a person step's outcome, for example `${!empty review_outcome && review_outcome == 'reject'}`, or for the verdict of an agent step.
 - **A wait** takes a number and a unit, or the name of the message that wakes the process. **Another process** is chosen from the approved processes by name.
 
-**Checks.** The list under the drawing is live: it names every step that is missing something, such as an instruction, a role, a duration, a topic or an error path, and clicking a check selects the step and brings it into view. **Save as new version** sends the drawing through the same guard as an upload. If the guard refuses it, its findings are listed under *What the deployment guard said*, errors before warnings, and a finding that is about a step selects that step when clicked. Nothing is stored when the guard refuses. When it accepts, the drawing is stored as a draft version and you are taken to the version list.
+**Checks and Try it.** Under the drawing a **Checks** tab and a **Try it** tab share one dock. The Checks tab is live: it names every step that is missing something, such as an instruction, a role, a duration, a topic or an error path, and clicking a check selects the step and brings it into view. **Save as new version** sends the drawing through the same guard as an upload. If the guard refuses it, its findings are listed under *What the deployment guard said*, errors before warnings, and a finding that is about a step selects that step when clicked. Nothing is stored when the guard refuses. When it accepts, the drawing is stored as a draft version and you are taken to the version list.
 
 **Submit and approval are unchanged.** A saved drawing is a draft. Submit it for approval from the version list, choosing the run-as user and the permissions needed to start it. The run-as user may hold no permission that you, the person submitting, do not hold: a run-as user with wider rights is refused, so a process cannot be a way to act with more authority than its author has. The check is made again at approval against the person who submitted. Processes the library installs are exempt. A different person must approve it before it is deployed, and the guard runs again on approval. Saving never changes a version that is already running.
 
-**Download and upload.** **Download BPMN** on the editor saves the drawing as `<key>.bpmn`. On the Process definitions page every version row and the version viewer have **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A designer who prefers the Camunda Modeler can download a version, change it there and upload it again on the same page with the same process id; it is stored as the next version of that process. The Jube element templates (**Download element templates** on the same page) show the Jube steps in the Camunda Modeler's panel.
+**Moving a definition between systems.** Drawing, checking, trying and saving all happen in the editor, and nothing needs a file. To move a single definition to another system, **More**, then **Download BPMN** on the editor saves the drawing as `<key>.bpmn`; moving a whole environment is the job of Preservation. On the Process definitions page every version row and the version viewer have **Download BPMN** (or **Download DMN** for a decision table), which saves that version as `<key>-v<number>.bpmn`. A downloaded version can be uploaded again from the collapsed **Upload a definition** section of the same page, and with the same process id it is stored as the next version of that process. The Jube element templates (**Download element templates** in that section) are for anyone who opens a downloaded file in another BPMN tool.
 
 ## Calling a Jube tool
 
@@ -148,7 +148,7 @@ With the permission to administer hooks (85) the panel also adds a hook. Choose 
 
 ## Documenting a process
 
-A diagram travels: it is downloaded, uploaded and opened in the Camunda Modeler. So it explains itself.
+A diagram carries its own documentation, so it explains itself wherever it is kept.
 
 - **The process** carries a **purpose statement** as documentation on the process: *Purpose:* (a short sentence), and optionally *Starts when:*, *Produces:* and *Owner:* on their own lines. The editor shows four boxes for them when nothing is selected. A version with no purpose statement can be uploaded and submitted, with a warning, but **cannot be approved**.
 - **Every Jube step** carries a plain sentence (documentation), for example *Adds a note to a case.*, **every gateway** says what it decides, **every timer** says what it waits for, **every end** is named or documented with the outcome, and **every arrow leaving an exclusive or inclusive gateway has a name** saying when it is followed. The guard reports each missing one as a warning that names the element (`StepNeedsDocumentation`, `GatewayNeedsDocumentation`, `TimerNeedsDocumentation`, `EndEventNeedsOutcome`, `GatewayFlowNeedsName`), and so does the list under the drawing as you draw.
@@ -530,16 +530,16 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:decision-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Requested | Start | Requested |
+| Requested | Start | A decision request is made on a case and a binding starts this process for it. |
 | Review the request | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. |
 | Rejected? | Choice | Decides whether the reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected to Reject; Approved to Apply. |
 | P7D | Wait | Waits seven days for the review. If nobody has reviewed the request by then it expires. |
 | Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
 | Apply | Jube | Applies the requested decision to the case, once enough people other than the requester have approved it. (jube.decision.apply) |
 | Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
-| Rejected | End | Rejected |
-| Applied | End | Applied |
-| Expired | End | Expired |
+| Rejected | End | The request was rejected and the person who made it was told. |
+| Applied | End | The request was approved and applied to the case. |
+| Expired | End | Nobody reviewed the request in seven days, so it expired. |
 <!-- /steps -->
 
 **Two reviews then decide** (`decision-two-reviews`)
@@ -547,19 +547,19 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:decision-two-reviews -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Requested | Start | Requested |
+| Requested | Start | A decision request is made on a case and a binding that asks for two approvers starts this process for it. |
 | First review | Person | Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you. |
 | Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject; Approved by the first reviewer to Second review. |
 | P7D | Wait | Waits seven days for the first review. If nobody has reviewed the request by then it expires. |
 | Reject | Jube | Rejects the request and tells the person who made it. (jube.decision.reject) |
 | Second review | Person | Read the request and its reason. The first reviewer approved it. Approve it if the action should go ahead, or reject it and say why. |
 | Expire | Jube | Expires the request because nobody reviewed it in time. (jube.decision.expire) |
-| Rejected | End | Rejected |
+| Rejected | End | A reviewer rejected the request and the person who made it was told. |
 | Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject; Approved by both reviewers to Apply. |
 | P7D | Wait | Waits seven days for the second review. If nobody has reviewed the request by then it expires. |
-| Expired | End | Expired |
+| Expired | End | Nobody reviewed the request in time, so it expired. |
 | Apply | Jube | Applies the requested decision to the case, once both reviewers have approved it. (jube.decision.apply) |
-| Applied | End | Applied |
+| Applied | End | Both reviewers approved and the request was applied to the case. |
 <!-- /steps -->
 
 **Approve a change** (`approval-review`)
@@ -567,15 +567,15 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:approval-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Sent for approval | Start | Sent for approval |
+| Sent for approval | Start | A change to a model is sent for approval and a binding on the model starts this process for it. |
 | Review the change | Person | Check the change and its version. Approve it if it should go live, or reject it and say why. |
 | Rejected? | Choice | Decides whether the reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected to Reject; Approved to Approve. |
 | P7D | Wait | Waits seven days for the review. If nobody has reviewed the change by then it is left for ordinary approval. |
 | Reject | Jube | Rejects the change through the ordinary approval service. (jube.approval.reject) |
 | Approve | Jube | Records the approval as each reviewer, through the ordinary approval service, so a stale version or a maker is refused. (jube.approval.approve) |
-| Left for ordinary approval | End | Left for ordinary approval |
-| Rejected | End | Rejected |
-| Approved | End | Approved |
+| Left for ordinary approval | End | Nobody reviewed the change in seven days, so the process ends and the change waits for ordinary approval. |
+| Rejected | End | The change was rejected and stays as it was. |
+| Approved | End | The change was approved and is now in force. |
 <!-- /steps -->
 
 **Escalate on breach** (`escalate-on-breach`)
@@ -583,11 +583,11 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:escalate-on-breach -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Service level missed | Start | Service level missed |
+| Service level missed | Start | A case checklist item breaches its service level and a hook starts this process. |
 | Review the breach | Person | A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over. |
 | Escalate? | Choice | Decides whether the reviewer chose to escalate. Escalate goes to a supervisor, anything else ends as reviewed. Arrows: Resolved to Reviewed; Escalate to Escalated. |
-| Reviewed | End | Reviewed |
-| Escalated | End | Escalated |
+| Reviewed | End | The reviewer found the breach resolved, so nothing more is needed. |
+| Escalated | End | The reviewer escalated the breach. |
 <!-- /steps -->
 
 **Request information** (`request-information`)
@@ -595,16 +595,16 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:request-information -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Information needed | Start | Information needed |
+| Information needed | Start | A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply. |
 | Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done. |
 | Reply? | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days. |
-| Reply received | Wait |  |
+| Reply received | Wait | The process carries on as soon as the reply arrives, which is the information-received message sent when a note is added to the case. |
 | 3 days | Wait | Waits three days for the reply. If none has arrived by then the information is chased. |
 | Review the reply | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome. |
 | Chase the information | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done. |
 | Answered? | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
-| Chased | End | Chased |
-| Reviewed | End | Reviewed |
+| Chased | End | Three days passed without a reply and the chase task was done, so the process ends. |
+| Reviewed | End | The reply was checked and no further chase is needed. |
 <!-- /steps -->
 
 **Platform health review** (`platform-health-review`)
@@ -612,18 +612,18 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:platform-health-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Health check requested | Start | Health check requested |
+| Health check requested | Start | A person starts it from a case with Start a process, naming who to tell if there is a problem. |
 | Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
 | Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
-| No action needed | End | No action needed |
+| No action needed | End | The platform is healthy, so no action is needed. |
 | Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
 | Review the platform summary | Person | Read the evidence. Fix what you can, then say what you did. |
 | Escalate? | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged. |
 | PT30M | Wait | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated. |
 | Tell engineering it is escalated | Jube | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email) |
-| False alarm | End | False alarm |
-| Acknowledged | End | Acknowledged |
-| Escalated | End | Escalated |
+| False alarm | End | The summary was read and judged a false alarm. |
+| Acknowledged | End | The summary was read and acknowledged. |
+| Escalated | End | The review was escalated and engineering was told. |
 <!-- /steps -->
 
 **Triage a new case** (`triage-new-case`)
@@ -631,13 +631,13 @@ These tables are generated from the documentation inside each diagram, so the fi
 <!-- steps:triage-new-case -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Case created | Start | Case created |
+| Case created | Start | A case is created and a hook starts this process. |
 | Find the queue | Decision table | Applies the decision table review_routing. |
 | Senior? | Choice | Decides from the review queue the routing table named. Senior goes to a senior review, anything else to a standard review. Arrows: Senior to Senior review; Standard to Review. |
 | Senior review | Person | This is a senior case. Review it now, decide what happens next and record the decision in a case note, then press Done. |
 | Review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
-| Reviewed | End | Reviewed |
-| Reviewed | End | Reviewed |
+| Reviewed | End | The senior review was done. |
+| Reviewed | End | The standard review was done. |
 <!-- /steps -->
 
 ## Approving a model's changes with a process

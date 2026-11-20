@@ -125,7 +125,7 @@ export async function stubHierarchy(page: Page) {
         {
           id: 7,
           guid: 'w7',
-          name: 'Retired',
+          name: 'Deleted',
           entityAnalysisModelId: 12,
           active: false,
           locked: false,

@@ -155,14 +155,14 @@ function when(value: string | null): string {
         <button type="button" class="btn btn-sm" data-testid="runs-clear" @click="clear">{{ t('askJoobyRuns.filters.clear') }}</button>
       </form>
 
-      <p v-if="loaded.isError.value" role="alert" class="text-sm" data-testid="runs-failed">{{ t('askJoobyRuns.failed') }}</p>
+      <p v-if="loaded.isError.value" role="alert" class="alert alert-error text-sm" data-testid="runs-failed">{{ t('askJoobyRuns.failed') }}</p>
 
       <template v-else-if="loaded.data.value">
         <p class="text-sm font-medium" data-testid="runs-live-count">{{ t('askJoobyRuns.liveCount', {count: loaded.data.value.liveCount}) }}</p>
 
         <p v-if="rows.length === 0" class="text-base-content/70 text-sm" data-testid="runs-empty">{{ t('askJoobyRuns.empty') }}</p>
 
-        <div v-else class="min-w-0 overflow-auto">
+        <div v-else class="max-w-full min-w-0 overflow-x-auto">
           <table class="table table-sm" data-testid="runs-table">
             <thead class="text-base-content">
             <tr>
@@ -215,7 +215,7 @@ function when(value: string | null): string {
               </td>
               <td>
                 <div class="flex flex-wrap gap-1">
-                  <span v-for="flag in row.health" :key="flag" class="badge badge-sm" :class="healthClass(flag)"
+                  <span v-for="flag in row.health" :key="flag" class="badge badge-sm whitespace-nowrap" :class="healthClass(flag)"
                         :data-testid="`runs-health-${row.rootRunId}-${flag}`">
                     {{ t(`askJoobyRuns.health.${flag}`) }}
                   </span>

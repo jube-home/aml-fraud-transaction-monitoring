@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>საქმის გასაღები არ არის სამუშაო პროცესის მოდელში Archive Key-ად მონიშნული ველი, ამიტომ გასაღების ბოლო ტრანზაქცია ვერ მოიძებნა.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>სანამ საქმე ამ სტატუსს დატოვებს ან დაიხურება, უნდა დასრულდეს პროცესის შემდეგი ნაბიჯები (რაოდენობა: {0}): {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} პროცესში {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} პროცესში {1}, ახორციელებს {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube-მ ვერ დაუკავშირდა პროცესების ძრავას, ამიტომ ვერ ადგენს, აქვს თუ არა ამ საქმეს ღია შემდეგი ნაბიჯები. სცადეთ ცოტა ხანში ხელახლა.</value>
+  </data>
 </root>

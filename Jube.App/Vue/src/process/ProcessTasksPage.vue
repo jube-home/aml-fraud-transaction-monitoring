@@ -139,7 +139,7 @@ function finished(): void {
     </p>
 
     <template v-else-if="allowed">
-      <p v-if="tasks.isError.value" role="alert" class="text-sm" data-testid="tasks-failed">
+      <p v-if="tasks.isError.value" role="alert" class="alert alert-error text-sm" data-testid="tasks-failed">
         {{ t('processTasks.failed') }}
       </p>
 
@@ -148,7 +148,7 @@ function finished(): void {
         {{ t('processTasks.none') }}
       </p>
 
-      <div v-if="(tasks.data.value ?? []).length > 0" class="min-w-0 overflow-auto">
+      <div v-if="(tasks.data.value ?? []).length > 0" class="max-w-full min-w-0 overflow-x-auto">
         <table class="table table-sm" data-testid="tasks-table">
           <thead class="text-base-content">
           <tr>
@@ -164,7 +164,7 @@ function finished(): void {
           <tbody>
           <tr v-for="row in tasks.data.value" :key="row.taskId">
             <td>
-              <RouterLink v-if="row.caseId !== null" class="btn btn-xs btn-primary h-auto min-h-6 whitespace-normal text-start"
+              <RouterLink v-if="row.caseId !== null" class="link link-hover text-start"
                           :to="{name: 'caseDetail', params: {caseId: row.caseId}}" :data-testid="`task-case-${row.taskId}`">
                 {{ t('processTasks.openCaseTask', {task: row.name, key: row.caseKeyValue ?? row.caseId}) }}
               </RouterLink>

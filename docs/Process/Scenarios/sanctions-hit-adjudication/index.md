@@ -32,16 +32,16 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:sanctions-hit-adjudication -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Hit raised | Start | Hit raised |
+| Hit raised | Start | A person starts it by hand on a case that carries a screening hit. |
 | Read the case summary | Jube | Reads the summary of the case so the adjudicator starts with the facts in front of them. (jube.tool.CaseSummaryGet) |
 | Adjudicate the hit | Person | Compare the name, date of birth and country on the hit with the customer on the case. Choose Not the sanctioned party if they differ, Confirmed match if they agree, or Need more information, and say why. |
 | Decision? | Choice | Decides from the adjudicator's choice. A confirmed match goes to a second person, a request for more information ends the process, and anything else is cleared. Arrows: Confirmed match to Confirm the match; Need more information to More information needed; Not the sanctioned party to Cleared as not the sanctioned party. |
 | Confirm the match | Person | A colleague has confirmed a sanctions match. Check their reasoning and the evidence on the case, then choose Match confirmed or Not a match, and say why. You must be a different person from the adjudicator. |
-| More information needed | End | More information needed |
-| Cleared as not the sanctioned party | End | Cleared as not the sanctioned party |
+| More information needed | End | The analyst could not decide and asked for more information on the case. |
+| Cleared as not the sanctioned party | End | The analyst decided the customer is not the sanctioned party, so the hit is cleared. |
 | Confirmed? | Choice | Decides whether the second person agreed. Overturned ends as cleared, anything else is a confirmed match. Arrows: Not a match to Cleared after a second look; Match confirmed to Match confirmed, hand to compliance. |
-| Cleared after a second look | End | Cleared after a second look |
-| Match confirmed, hand to compliance | End | Match confirmed, hand to compliance |
+| Cleared after a second look | End | A second person looked again and found it is not a match, so the hit is cleared. |
+| Match confirmed, hand to compliance | End | The match was confirmed by a second person and the case is handed to compliance. |
 <!-- /steps -->
 
 ## Walkthrough

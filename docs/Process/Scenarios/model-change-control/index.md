@@ -32,18 +32,18 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:model-change-control -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Sent for approval | Start | Sent for approval |
+| Sent for approval | Start | A change to a model is sent for approval and a binding on the model starts this process for it. |
 | Technical review | Person | Check what the change does, its version and its effect on the rest of the model. Approve it if it is sound, or reject it and say why. |
 | Rejected? | Choice | Decides whether the technical reviewer rejected the change. A rejection goes to Reject, anything else goes to the risk sign-off. Arrows: Rejected by the technical reviewer to Reject the change; Approved by the technical reviewer to Risk sign-off. |
 | P7D | Wait | Waits seven days for the technical review. If nobody has reviewed the change by then it is left for ordinary approval. |
 | Reject the change | Jube | Rejects the change through the ordinary approval service with the reviewer's reason. (jube.tool.ApprovalReject) |
 | Risk sign-off | Person | Check the change against the risk appetite and the model's purpose. Approve it if it may go live, or reject it and say why. You must be a different person from the technical reviewer. |
-| Left for ordinary approval | End | Left for ordinary approval |
-| Rejected | End | Rejected |
+| Left for ordinary approval | End | Nobody reviewed the change in time, so it is left for ordinary approval. |
+| Rejected | End | The change was rejected and stays as it was. |
 | Rejected? | Choice | Decides whether the risk reviewer rejected the change. A rejection goes to Reject, anything else is approved. Arrows: Rejected by the risk reviewer to Reject the change; Approved by both reviewers to Approve the change. |
 | P7D | Wait | Waits seven days for the risk sign-off. If nobody has signed it off by then it is left for ordinary approval. |
 | Approve the change | Jube | Records the approval as each reviewer through the ordinary approval service, so a maker, a stale version or too few reviewers is refused. (jube.tool.ApprovalApprove) |
-| Approved | End | Approved |
+| Approved | End | The change was approved and is now in force. |
 <!-- /steps -->
 
 ## Walkthrough

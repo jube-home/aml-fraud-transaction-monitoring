@@ -31,18 +31,18 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:platform-health-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Health check requested | Start | Health check requested |
+| Health check requested | Start | A person starts it from a case with Start a process, naming who to tell if there is a problem. |
 | Assess the platform | Jube | Asks the Platform Ops agent to review the engine, database, cache, logs and containers, and to begin its reply with a verdict of OK, DEGRADED or CRITICAL. (jube.agent.platform-ops) |
 | Verdict? | Choice | Decides from the agent's verdict. OK ends the process, CRITICAL emails engineering first, and anything else goes to a person to review. Arrows: OK to No action needed; Critical to Tell engineering it is critical; Degraded or unclear to Review the platform summary. |
-| No action needed | End | No action needed |
+| No action needed | End | The platform is healthy, so no action is needed. |
 | Tell engineering it is critical | Jube | Emails the people named when the process was started to say the platform review found a critical problem. (jube.notify.email) |
 | Review the platform summary | Person | Read the evidence. Fix what you can, then say what you did. |
 | Escalate? | Choice | Decides from the reviewer's outcome. Escalate emails engineering, false alarm ends as a false alarm, and anything else ends as acknowledged. Arrows: Escalate to Tell engineering it is escalated; False alarm to False alarm; Acknowledged to Acknowledged. |
 | PT30M | Wait | Waits thirty minutes for a person to review the summary. If nobody has, it is escalated. |
 | Tell engineering it is escalated | Jube | Emails the people named when the process was started to say the review was escalated or went unanswered. (jube.notify.email) |
-| False alarm | End | False alarm |
-| Acknowledged | End | Acknowledged |
-| Escalated | End | Escalated |
+| False alarm | End | The summary was read and judged a false alarm. |
+| Acknowledged | End | The summary was read and acknowledged. |
+| Escalated | End | The review was escalated and engineering was told. |
 <!-- /steps -->
 
 ## Walkthrough

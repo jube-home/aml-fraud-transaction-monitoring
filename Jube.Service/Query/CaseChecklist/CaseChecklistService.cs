@@ -496,6 +496,7 @@ namespace Jube.Service.Query.CaseChecklist
 
                 CaseChecklistOverride granted;
                 IReadOnlyList<OpenChecklistItem> open;
+                IReadOnlyList<OpenProcessStep> steps;
 
                 await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
@@ -506,7 +507,12 @@ namespace Jube.Service.Query.CaseChecklist
                     var gate = new CaseChecklistGate(dbContext, reconciler, () => dbContext, clock, log);
                     open = await gate.EvaluateAsync(caseId, userName, token).ConfigureAwait(false);
 
-                    if (open.Count == 0)
+                    var stepResult = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
+                        .EvaluateAsync(caseId, null, token).ConfigureAwait(false);
+
+                    steps = stepResult.Steps;
+
+                    if (open.Count == 0 && steps.Count == 0)
                     {
                         throw new ConflictException(strings[CaseChecklistResources.OverrideNothingOpen]);
                     }
@@ -526,15 +532,15 @@ namespace Jube.Service.Query.CaseChecklist
                         CaseId = caseId,
                         CaseWorkflowStatusGuid = caseRow.CaseWorkflowStatusGuid,
                         Reason = reason,
-                        OpenItemsJson = JsonSerializer.Serialize(open.Select(s => new { s.Id, s.Name })),
+                        OpenItemsJson = JsonSerializer.Serialize(open.Select(s => new { s.Id, s.Name })
+                            .Concat(steps.Select(s => new { Id = 0L, Name = CaseChecklistGate.Describe(s) }))),
                         GrantedUser = userName,
                         GrantedDate = now
                     }, token).ConfigureAwait(false);
 
                     await new CaseChecklistAuditWriter(dbContext, tenantRegistryId).WriteAsync(caseRow,
                         CaseChecklistAction.GateOverridden, userName, null, null,
-                        $"{userName} overrode the gate for {open.Count} open item(s): " +
-                        string.Join("; ", open.Select(s => s.Name)) + $". Reason: {reason}",
+                        $"{userName} overrode the gate for {CaseChecklistGate.Summarise(open, steps)}. Reason: {reason}",
                         GateOverriddenEventTypeId, reason.Length > 200 ? reason[..200] : reason, now, token)
                         .ConfigureAwait(false);
 
@@ -556,7 +562,7 @@ namespace Jube.Service.Query.CaseChecklist
                     Reason = granted.Reason,
                     GrantedUser = granted.GrantedUser,
                     GrantedDate = CaseSearchMapper.Utc(granted.GrantedDate),
-                    OpenItems = open.Select(s => s.Name).ToList()
+                    OpenItems = open.Select(s => s.Name).Concat(steps.Select(CaseChecklistGate.Describe)).ToList()
                 };
             }
             catch (Exception ex)
@@ -594,6 +600,16 @@ namespace Jube.Service.Query.CaseChecklist
                     .GetOpenAsync(caseId, current, token).ConfigureAwait(false);
 
             snapshot.Override = grant == null ? null : OverrideView(caseId, grant);
+
+            var stepGate = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
+                .EvaluateAsync(caseId, null, token).ConfigureAwait(false);
+
+            snapshot.OpenSteps = stepGate.Steps.Select(s => new CaseOpenStepDto
+            {
+                TaskId = s.TaskId, StepName = s.StepName, ProcessName = s.ProcessName, Assignee = s.Assignee
+            }).ToList();
+
+            snapshot.OpenStepsUnavailable = stepGate.Unavailable;
 
             return snapshot;
         }

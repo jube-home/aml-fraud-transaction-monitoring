@@ -351,3 +351,72 @@ export function inputFromElement(element: DiagramElement): ElementInput {
     })),
   }
 }
+
+function xmlAttribute(element: Element, name: string): string | null {
+  return element.getAttribute(`camunda:${name}`) ?? element.getAttribute(name)
+}
+
+function childElements(element: Element): Element[] {
+  return Array.from(element.children)
+}
+
+function referencedName(element: Element, reference: string | null): string | null {
+  if (reference === null) return null
+
+  const found = Array.from(element.ownerDocument.getElementsByTagName('*')).find(
+    (candidate) =>
+      (candidate.localName === 'message' || candidate.localName === 'signal') &&
+      candidate.getAttribute('id') === reference,
+  )
+
+  return found?.getAttribute('name') ?? null
+}
+
+export function inputFromXmlElement(element: Element): ElementInput {
+  const properties: Record<string, string> = {}
+
+  for (const child of childElements(element)) {
+    if (child.localName !== 'extensionElements') continue
+
+    for (const property of Array.from(child.getElementsByTagName('*'))) {
+      const name = property.getAttribute('name')
+      const value = property.getAttribute('value')
+
+      if (property.localName === 'property' && name !== null && value !== null) properties[name] = value
+    }
+  }
+
+  const definition = childElements(element).find((child) => child.localName.endsWith('EventDefinition'))
+  const definitionType = definition?.localName ?? ''
+
+  const eventKind = /timer/i.test(definitionType)
+    ? 'timer'
+    : /message/i.test(definitionType)
+      ? 'message'
+      : /signal/i.test(definitionType)
+        ? 'signal'
+        : /error/i.test(definitionType)
+          ? 'error'
+          : definition === undefined
+            ? null
+            : 'other'
+
+  const timerNode = definition === undefined ? undefined : childElements(definition).find((child) => /^time/.test(child.localName))
+  const documentation = childElements(element).find((child) => child.localName === 'documentation')?.textContent ?? null
+  const type = `bpmn:${element.localName.charAt(0).toUpperCase()}${element.localName.slice(1)}`
+
+  return {
+    type,
+    name: element.getAttribute('name'),
+    documentation,
+    properties,
+    topic: xmlAttribute(element, 'topic'),
+    candidateGroups: xmlAttribute(element, 'candidateGroups'),
+    assignee: xmlAttribute(element, 'assignee'),
+    eventKind,
+    timer: timerNode?.textContent?.trim() ?? null,
+    messageName: referencedName(element, definition?.getAttribute('messageRef') ?? definition?.getAttribute('signalRef') ?? null),
+    calledElement: xmlAttribute(element, 'calledElement'),
+    outgoing: [],
+  }
+}

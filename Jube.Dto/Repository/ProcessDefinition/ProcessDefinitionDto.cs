@@ -44,7 +44,7 @@ namespace Jube.Dto.Repository.ProcessDefinition
         public int LatestVersionNumber { get; set; }
 
         [Description("State of the newest version: 1 draft, 2 pending approval, 3 approved, 4 rejected, " +
-                     "5 retired, 6 superseded. Read-only.")]
+                     "5 deleted, 6 superseded. Read-only.")]
         [Key(5)]
         public int LatestStatus { get; set; }
 

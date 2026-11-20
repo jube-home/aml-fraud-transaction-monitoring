@@ -921,7 +921,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
                      "by EntityAnalysisModelGuid/OverrideKey/OverrideKeyValue/EntityAnalysisModelActivationRuleName in the caller's tenant. " +
                      "Suppress mutes the bound Activation Rules' consequences; Force treats them as " +
                      "matched without evaluating them, which also applies where the Activation Rule " +
-                     "has been retired. Idempotent beyond incrementing Version.")]
+                     "has been deleted. Idempotent beyond incrementing Version.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind", OperationKind.Write,
             Idempotent = true)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> UpdateOverrideKindAsync(

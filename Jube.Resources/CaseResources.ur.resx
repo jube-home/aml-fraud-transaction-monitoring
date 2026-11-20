@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>کیس کلید ورک فلو کے ماڈل میں ⁨Archive Key⁩ کے طور پر نشان زد فیلڈ نہیں ہے، اس لیے کلید کی آخری ٹرانزیکشن نہیں مل سکتی۔</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>کیس کو اس حالت سے نکلنے یا بند ہونے سے پہلے کسی عمل کے {0} اگلے مراحل مکمل کرنے ہوں گے: {1}۔</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{1} میں {0}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{1} میں {0}، {2} کے پاس</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube عمل کے انجن تک نہیں پہنچ سکا، اس لیے وہ نہیں بتا سکتا کہ اس کیس کے اگلے مراحل ابھی کھلے ہیں یا نہیں۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</value>
+  </data>
 </root>

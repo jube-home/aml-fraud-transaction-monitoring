@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Service.Query.CaseChecklist.Models;
+
 namespace Jube.Service.Exceptions.Repository.Case
 {
-    public sealed class ChecklistIncompleteException(string message, IReadOnlyList<string> openItems)
-        : ServiceException(message)
+    public sealed class ChecklistIncompleteException(string message, IReadOnlyList<string> openItems,
+        IReadOnlyList<OpenProcessStep>? openSteps = null) : ServiceException(message)
     {
         public override string Code => "ChecklistIncomplete";
         public IReadOnlyList<string> OpenItems { get; } = openItems;
+        public IReadOnlyList<OpenProcessStep> OpenSteps { get; } = openSteps ?? [];
     }
 }

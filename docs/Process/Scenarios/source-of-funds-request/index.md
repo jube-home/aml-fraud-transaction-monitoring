@@ -32,18 +32,18 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:source-of-funds-request -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Source of funds needed | Start | Source of funds needed |
+| Source of funds needed | Start | A person starts it by hand on a case. A case note wakes it through the Information received hook. |
 | Send the request | Person | Write to the customer asking for evidence of where the funds came from, such as payslips, a sale contract or statements. Record what you asked for and when in a case note, then press Done. |
 | Reply? | Choice | Waits for whichever happens first: a case note records the reply, or five days pass in silence. Arrows: (unnamed) to Evidence received; (unnamed) to 5 days. |
-| Evidence received | Wait |  |
+| Evidence received | Wait | The process carries on as soon as the customer sends the evidence. |
 | 5 days | Wait | Waits five days for the evidence. If none has arrived by then the customer is chased. |
 | Look for similar cases | Jube | Finds cases that look like this one so the assessor can see how earlier ones were settled. (jube.tool.CaseSimilarityGet) |
 | Chase the customer | Person | The customer has not replied in five days. Contact them again, record it in a case note, then press Done. |
 | Assess the evidence | Person | Read the evidence recorded on the case and the similar cases. Choose Source explained if it accounts for the funds, or Not explained and say what is missing. |
-| Chased | End | Chased |
+| Chased | End | No evidence arrived in time and the customer was chased, so the process ends. |
 | Explained? | Choice | Decides whether the evidence explained the funds. If it did not, the case is referred to the reporting officer. Arrows: Source explained to Source of funds accepted; Not explained to Not explained, referred to the reporting officer. |
-| Source of funds accepted | End | Source of funds accepted |
-| Not explained, referred to the reporting officer | End | Not explained, referred to the reporting officer |
+| Source of funds accepted | End | The source of funds was explained to the satisfaction of the reviewer. |
+| Not explained, referred to the reporting officer | End | The source of funds was not explained, so the case is referred to the reporting officer. |
 <!-- /steps -->
 
 ## Walkthrough

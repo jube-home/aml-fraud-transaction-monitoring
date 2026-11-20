@@ -32,18 +32,18 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:adverse-media-and-pep-review -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Findings to review | Start | Findings to review |
+| Findings to review | Start | A person starts it by hand on a case that carries screening findings. |
 | Look for similar cases | Jube | Finds cases that look like this one so the reviewer can see how earlier findings were treated. (jube.tool.CaseSimilarityGet) |
 | Review the media and PEP findings | Person | Read each finding and its source. Choose Nothing adverse if none applies, Adverse media found for negative coverage, or Politically exposed person, and say why for the last two. |
 | Finding? | Choice | Decides from the reviewer's choice. Adverse media goes to a seriousness check, political exposure goes straight to senior approval, and anything else ends with nothing adverse. Arrows: Adverse media found to Assess how serious the finding is; Politically exposed person to Senior approval of the relationship; Nothing adverse to Nothing adverse. |
 | Assess how serious the finding is | Person | Judge how recent, reliable and relevant the coverage is. Choose Minor, note it, or Serious, escalate, and say why for the second. |
 | Senior approval of the relationship | Person | Read the findings and decide whether the relationship may continue. You must be a different person from the reviewer. |
-| Nothing adverse | End | Nothing adverse |
+| Nothing adverse | End | The search found nothing adverse. |
 | Serious? | Choice | Decides whether the finding is serious. A serious one goes to senior approval, anything else is noted. Arrows: Serious to Senior approval of the relationship; Minor to Minor finding noted. |
 | Continue? | Choice | Decides whether senior management allowed the relationship to continue. Arrows: Decline the relationship to Relationship declined; Continue the relationship to Relationship continues. |
-| Minor finding noted | End | Minor finding noted |
-| Relationship declined | End | Relationship declined |
-| Relationship continues | End | Relationship continues |
+| Minor finding noted | End | A minor finding was recorded on the case and nothing more is needed. |
+| Relationship declined | End | A supervisor decided the relationship should be declined. |
+| Relationship continues | End | A supervisor approved continuing the relationship. |
 <!-- /steps -->
 
 ## Walkthrough

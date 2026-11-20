@@ -68,6 +68,13 @@ export interface ChecklistOverride {
   openItems: string[]
 }
 
+export interface OpenStep {
+  taskId: string
+  stepName: string
+  processName: string
+  assignee: string | null
+}
+
 export interface ChecklistView {
   caseId: number
   checklists: ChecklistGroup[]
@@ -78,6 +85,8 @@ export interface ChecklistView {
   reconciledDate: string | null
   override: ChecklistOverride | null
   complete: boolean
+  openSteps?: OpenStep[]
+  openStepsUnavailable?: boolean
 }
 
 export interface ChecklistHistoryEntry {
@@ -91,6 +100,7 @@ export interface ChecklistHistoryEntry {
 
 export interface ChecklistGate {
   names: string[]
+  steps: OpenStep[]
   blocked: boolean
   override: ChecklistOverride | null
   own: boolean

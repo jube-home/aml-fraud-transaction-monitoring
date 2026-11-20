@@ -32,7 +32,7 @@ const props = defineProps<{
   userName: string
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; take: [] }>()
 
 const {t} = useI18n()
 const toasts = useToasts()
@@ -118,14 +118,24 @@ function toggle(item: ChecklistItem, checked: boolean): void {
     @close="emit('close')"
   >
     <div class="flex flex-col gap-4" data-testid="checklist-items">
-      <p
+      <div
         v-if="readOnlyReason"
         key="readonly"
-        class="text-sm text-base-content/70"
-        data-testid="checklist-readonly"
+        role="status"
+        class="alert alert-warning alert-soft flex flex-wrap items-center justify-between gap-2 text-sm"
       >
-        {{ readOnlyReason }}
-      </p>
+        <span data-testid="checklist-readonly">{{ readOnlyReason }}</span>
+        <button
+          v-if="caseOpen && !props.detail.locked"
+          key="take"
+          type="button"
+          class="btn btn-primary btn-sm"
+          data-testid="checklist-take"
+          @click="emit('take')"
+        >
+          {{ t('caseDetail.checklist.readOnly.take') }}
+        </button>
+      </div>
 
       <p
         v-if="groups.length === 0"

@@ -128,6 +128,10 @@ namespace Jube.Service.Query.CaseBulk
                 {
                     items.Add(Skip(id, CaseBulkSkipReason.DecisionUnavailable));
                 }
+                catch (CaseExceptions.ProcessStepGateUnavailableException)
+                {
+                    items.Add(Skip(id, CaseBulkSkipReason.DecisionUnavailable));
+                }
                 catch (CaseExceptions.ConflictException)
                 {
                     items.Add(Skip(id, CaseBulkSkipReason.Conflict));

@@ -31,10 +31,10 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:case-evidence-snapshot -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Snapshot requested | Start | Snapshot requested |
+| Snapshot requested | Start | A person starts it by hand on a case, or a hook starts it from a case event. |
 | Read the case summary | Jube | Reads the summary of the case so the snapshot records its state. (jube.tool.CaseSummaryGet) |
 | Look for similar cases | Jube | Finds cases that look like this one so the snapshot records what was alike. (jube.tool.CaseSimilarityGet) |
-| Snapshot taken | End | Snapshot taken |
+| Snapshot taken | End | The evidence snapshot was taken in full. |
 <!-- /steps -->
 
 ## Walkthrough

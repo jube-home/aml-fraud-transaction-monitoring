@@ -46,7 +46,7 @@ const map = useQuery({
 
     <template v-else>
       <div v-if="map.isPending.value" class="skeleton h-64 w-full"></div>
-      <p v-else-if="map.isError.value" role="alert" class="text-sm">{{ t('processMap.failed') }}</p>
+      <p v-else-if="map.isError.value" role="alert" class="alert alert-error text-sm">{{ t('processMap.failed') }}</p>
       <p v-else-if="(map.data.value?.nodes ?? []).length === 0" class="text-sm" data-testid="process-map-empty">
         {{ t('processMap.none') }}
       </p>

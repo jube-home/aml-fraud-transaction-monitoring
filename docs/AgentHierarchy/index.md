@@ -1030,7 +1030,7 @@ it holds no change at all.
 - **Semantic Persona:** Owns the process slice end to end: the BPMN processes and DMN decision tables in the catalogue
   with their versions and approval state, the hooks that start a process when a platform event happens, and the
   instances that have been started. It holds one mutating tool, starting an instance, so a confirmation is required
-  before it runs. It never uploads, approves or retires a definition.
+  before it runs. It never uploads, approves or deletes a definition.
 - **Semantic Routing Keywords:** process, BPMN, DMN, decision table, hook, instance, workflow engine, Fluxnova, start
 - **Toolbox (Max 15):**
     * `ProcessDefinitionList`: Lists the BPMN processes and DMN decision tables in the catalogue with their newest version, its approval state and the version currently approved. _(permissions from `ProcessDefinitionService.RequiredPermissions`)_

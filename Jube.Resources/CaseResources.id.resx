@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>Kunci kasus bukan bidang yang ditandai Archive Key pada model alur kerja, sehingga transaksi terakhir dari kunci tersebut tidak dapat ditemukan.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>{0} langkah berikutnya dari sebuah proses harus diselesaikan sebelum kasus dapat meninggalkan status ini atau ditutup: {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} dalam {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} dalam {1}, dipegang oleh {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube tidak dapat menghubungi mesin proses, sehingga tidak dapat memastikan apakah kasus ini masih memiliki langkah berikutnya yang terbuka. Coba lagi sebentar lagi.</value>
+  </data>
 </root>

@@ -31,16 +31,16 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:request-information -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Information needed | Start | Information needed |
+| Information needed | Start | A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply. |
 | Ask for the information | Person | Contact the person who holds the information, record what you asked for and when in a case note, then press Done. |
 | Reply? | Choice | Waits for whichever happens first: the reply message arrives, or three days pass in silence. Arrows: (unnamed) to Reply received; (unnamed) to 3 days. |
-| Reply received | Wait |  |
+| Reply received | Wait | The process carries on as soon as the reply arrives, which is the information-received message sent when a note is added to the case. |
 | 3 days | Wait | Waits three days for the reply. If none has arrived by then the information is chased. |
 | Review the reply | Person | Read the reply that arrived as a case note and decide whether it answers the question, then choose one outcome. |
 | Chase the information | Person | The reply is overdue. Contact the person again and record it in a case note, then press Done. |
 | Answered? | Choice | Decides whether the reply answers the question. If it does not, the information is chased. Arrows: Answered to Reviewed; Not answered to Chase the information. |
-| Chased | End | Chased |
-| Reviewed | End | Reviewed |
+| Chased | End | Three days passed without a reply and the chase task was done, so the process ends. |
+| Reviewed | End | The reply was checked and no further chase is needed. |
 <!-- /steps -->
 
 ## Walkthrough

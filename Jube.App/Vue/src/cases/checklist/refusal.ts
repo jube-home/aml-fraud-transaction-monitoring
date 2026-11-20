@@ -14,10 +14,12 @@
 import type {QueryClient} from '@tanstack/vue-query'
 import {ApiError} from '../../api/useApi'
 import {checklistKeys} from './api'
+import type {OpenStep} from './types'
 
 export interface ChecklistRefusal {
   message: string
   openItems: string[]
+  openSteps: OpenStep[]
 }
 
 export interface RefusalDependencies {
@@ -39,7 +41,9 @@ export function checklistRefusal(error: unknown): ChecklistRefusal | null {
 
   const items = Array.isArray(body.openItems) ? body.openItems.map(String) : []
 
-  return {message: typeof body.message === 'string' ? body.message : '', openItems: items}
+  const steps = Array.isArray(body.openSteps) ? (body.openSteps as OpenStep[]) : []
+
+  return {message: typeof body.message === 'string' ? body.message : '', openItems: items, openSteps: steps}
 }
 
 export function serverMessage(error: unknown): string | null {

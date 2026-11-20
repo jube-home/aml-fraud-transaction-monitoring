@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>Ärendenyckeln är inte ett fält markerat som Archive Key i arbetsflödets modell, så nyckelns senaste transaktion kan inte hittas.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>{0} nästa steg i en process måste slutföras innan ärendet kan lämna den här statusen eller stängas: {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} i {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} i {1}, hållet av {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube kunde inte nå processmotorn och kan därför inte avgöra om ärendet fortfarande har öppna nästa steg. Försök igen om en stund.</value>
+  </data>
 </root>

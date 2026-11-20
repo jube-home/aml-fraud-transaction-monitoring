@@ -32,16 +32,16 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:rule-tuning-approval -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Tuning proposed | Start | Tuning proposed |
+| Tuning proposed | Start | A person starts it by hand on a case that records a proposed rule change. |
 | Read the case summary | Jube | Reads the summary of the case so the evidence is recorded against what the proposal says. (jube.tool.CaseSummaryGet) |
 | Record the backtest evidence | Person | Run a backtest of the proposed threshold on the model, then record the alerts it would have added and removed, and the fraud it would have caught or missed, in a case note. Press Done. |
 | Decide on the tuning | Person | Read the evidence. Choose Approve the tuning, Approve a trial in shadow, or Reject the tuning, and say why for the last two. You must be a different person from the proposer. |
 | Decision? | Choice | Decides from the supervisor's choice. A trial goes to a shadow trial, a rejection ends the process, and anything else is made. Arrows: Approve a trial in shadow to Run the trial in shadow; Reject the tuning to Tuning rejected; Approve the tuning to Make the change. |
 | Run the trial in shadow | Person | Put the proposed rule in shadow beside the live one, watch it for a week and record what you saw in a case note. Press Done. |
-| Tuning rejected | End | Tuning rejected |
+| Tuning rejected | End | The tuning was rejected and nothing changed. |
 | Make the change | Person | Make the approved change to the rule under the ordinary approval rules, note the version in a case note and press Done. |
-| Trial run in shadow | End | Trial run in shadow |
-| Tuning made | End | Tuning made |
+| Trial run in shadow | End | The tuning is running in shadow so its effect can be seen before it goes live. |
+| Tuning made | End | The tuning was approved and made. |
 <!-- /steps -->
 
 ## Walkthrough

@@ -133,6 +133,19 @@ namespace Jube.Data.Repository
                     }).ToListAsync(token);
         }
 
+        public async Task<Dictionary<string, string>> ListRunningForBusinessKeyAsync(
+            string businessKey, CancellationToken token = default)
+        {
+            var rows = await dbContext.ProcessInstance
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.BusinessKey == businessKey && w.StateId == 1
+                            && w.EngineInstanceId != null)
+                .Select(s => new { s.EngineInstanceId, s.DefinitionKey })
+                .ToListAsync(token);
+
+            return rows.GroupBy(g => g.EngineInstanceId, StringComparer.Ordinal)
+                .ToDictionary(k => k.Key, v => v.First().DefinitionKey, StringComparer.Ordinal);
+        }
+
         public Task<int> MarkEndedAsync(long id, short state, string endedUser, string note,
             CancellationToken token = default)
         {

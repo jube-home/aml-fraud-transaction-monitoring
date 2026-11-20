@@ -118,7 +118,7 @@ namespace Jube.Service.Process.Library
 
             foreach (var node in nodes)
             {
-                xml.Append(node.ElementXml).Append('\n');
+                xml.Append(Documented(node)).Append('\n');
             }
 
             foreach (var flow in flows)
@@ -184,6 +184,62 @@ namespace Jube.Service.Process.Library
             xml.Append("</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>\n</bpmn:definitions>");
 
             return xml.ToString();
+        }
+
+        private string Documented(DiagramNode node)
+        {
+            if (node.ElementXml.Contains("<bpmn:documentation>", StringComparison.Ordinal))
+            {
+                return node.ElementXml;
+            }
+
+            var note = NoteFor(node);
+
+            if (note is null)
+            {
+                return node.ElementXml;
+            }
+
+            var documentation = $"<bpmn:documentation>{System.Security.SecurityElement.Escape(note)}</bpmn:documentation>";
+            var trimmed = node.ElementXml.TrimEnd();
+
+            if (trimmed.EndsWith("/>", StringComparison.Ordinal) && !trimmed.Contains("</bpmn:", StringComparison.Ordinal))
+            {
+                var open = trimmed[..^2];
+                var name = open[1..].Split(' ', 2)[0];
+
+                return $"{open}>{documentation}</{name}>";
+            }
+
+            var close = trimmed.IndexOf('>', StringComparison.Ordinal);
+
+            return trimmed[..(close + 1)] + documentation + trimmed[(close + 1)..];
+        }
+
+        private string? NoteFor(DiagramNode node)
+        {
+            var authored = ProcessLibraryNotes.For(processId, node.Id);
+
+            if (authored is not null)
+            {
+                return authored;
+            }
+
+            if (node.Kind == "boundaryEvent" && node.ElementXml.Contains("<bpmn:errorEventDefinition", StringComparison.Ordinal))
+            {
+                return ProcessLibraryNotes.StepFailed;
+            }
+
+            const string label = "Starts when:";
+
+            if (node.Kind != "startEvent" || purpose is null)
+            {
+                return null;
+            }
+
+            var line = purpose.Split('\n').FirstOrDefault(l => l.StartsWith(label, StringComparison.Ordinal));
+
+            return line is null ? null : line[label.Length..].Trim();
         }
 
         private static string Point(int x, int y)

@@ -58,8 +58,19 @@ namespace Jube.Dto.Query.CaseChecklist
         [Key(7)]
         public CaseChecklistOverrideDto? Override { get; set; }
 
-        [Description("True when no shown item is still open, so nothing here stops the case leaving the status.")]
+        [Description("True when no shown item is still open. Open process steps are listed apart in OpenSteps and also hold the case.")]
         [Key(8)]
         public bool Complete { get; set; }
+
+        [Description("The next steps of processes started for this case that are still open, whether held by someone or not. " +
+                     "Timers, message waits and the steps of a suspended or stopped process are not listed. " +
+                     "They hold the case from being closed or leaving its status exactly as open items do.")]
+        [Key(9)]
+        public List<CaseOpenStepDto> OpenSteps { get; set; } = [];
+
+        [Description("True when the process engine could not be asked, so the open steps are not known and a close " +
+                     "or status change is refused until it can.")]
+        [Key(10)]
+        public bool OpenStepsUnavailable { get; set; }
     }
 }

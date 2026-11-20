@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = 'E9B6D48900F02FD9'
+export const typesHash = 'CD8B22D11CB4D686'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -3998,6 +3998,8 @@ function d_Jube_Dto_Query_CaseChecklist_CaseChecklistDto(value: unknown): unknow
     reconciledDate: a[6] ?? null,
     override: d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideDto(a[7] ?? null),
     complete: a[8] ?? null,
+    openSteps: ((v) => many(v, d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto))(a[9] ?? null),
+    openStepsUnavailable: a[10] ?? null,
   }
 }
 
@@ -4062,6 +4064,17 @@ function d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideRequestDto(value: u
   const a = value as unknown[]
   return {
     reason: a[0] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    taskId: a[0] ?? null,
+    stepName: a[1] ?? null,
+    processName: a[2] ?? null,
+    assignee: a[3] ?? null,
   }
 }
 
@@ -11972,6 +11985,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.CaseChecklist.CaseChecklistItemDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistItemDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideRequestDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideRequestDto,
+  'Jube.Dto.Query.CaseChecklist.CaseOpenStepDto': d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto,
   'Jube.Dto.Query.CaseDiary.CaseDiaryClearDto': d_Jube_Dto_Query_CaseDiary_CaseDiaryClearDto,
   'Jube.Dto.Query.CaseDiary.CaseDiarySetDto': d_Jube_Dto_Query_CaseDiary_CaseDiarySetDto,
   'Jube.Dto.Query.CaseEventByCaseKeyValue.CaseEventByCaseKeyValueDto': d_Jube_Dto_Query_CaseEventByCaseKeyValue_CaseEventByCaseKeyValueDto,

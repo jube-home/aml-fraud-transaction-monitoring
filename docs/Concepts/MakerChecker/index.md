@@ -215,7 +215,7 @@ The migrations add the approval table and its permission rows, and then:
 
 Without the back-fill, an upgrade would leave every model empty, because unapproved entities are not loaded.
 
-## Approved by Review is retired
+## Approved by Review is deleted
 
 Activation rules no longer have a review status. The review status column, its DTO and validation, its permission grant and its page control are removed. Permission 41, formerly Allow Approved By Review, is kept as a row for referential integrity and is excluded from the permission listing. The archive serialisation keeps the positions of the removed fields unused, so existing archives still decode into the right fields.
 

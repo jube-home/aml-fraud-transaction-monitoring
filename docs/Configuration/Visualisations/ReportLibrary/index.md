@@ -79,7 +79,7 @@ Tiles:
 
 ### Rules: Overlap and Redundancy
 
-Which rules fire on the same transactions, the alerts only one rule raised, the share of each rule's alerts also caught by another rule, and the pairs of rules that overlap most, which are the candidates to retire.
+Which rules fire on the same transactions, the alerts only one rule raised, the share of each rule's alerts also caught by another rule, and the pairs of rules that overlap most, which are the candidates to delete.
 
 Parameters:
 

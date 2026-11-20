@@ -105,8 +105,8 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ADocumentTheGuardNoLongerAcceptsCannotBeApprovedAsync`                                           | Fact   | ADocument the guard no longer accepts cannot be approved. |
 | `ADefinitionThatCallsAnUnapprovedProcessOrDecisionCannotBeApprovedAsync`                          | Fact   | ADefinition that calls an unapproved process or decision cannot be approved. |
 | `RejectionNeedsAReasonAndASubmitterCanRetractButNobodyElseCanAsync`                               | Fact   | Rejection needs areason and asubmitter can retract but nobody else can. |
-| `RetiringSuspendsTheProcessInTheEngineAndMarksItsApprovedVersionRetiredAsync`                     | Fact   | Retiring suspends the process in the engine and marks its approved version retired. |
-| `ADecisionTableCannotBeRetiredBecauseTheEngineCannotSuspendItAsync`                               | Fact   | ADecision table cannot be retired because the engine cannot suspend it. |
+| `RetiringSuspendsTheProcessInTheEngineAndMarksItsApprovedVersionRetiredAsync`                     | Fact   | Deleting suspends the process in the engine and marks its approved version deleted. |
+| `ADecisionTableCannotBeRetiredBecauseTheEngineCannotSuspendItAsync`                               | Fact   | ADecision table cannot be deleted because the engine cannot suspend it. |
 | `AnApprovedDefinitionMissingFromTheEngineIsRedeployedFromTheCatalogueAsync`                       | Fact   | An approved definition missing from the engine is redeployed from the catalogue. |
 | `AnApprovedDefinitionAlreadyInTheEngineIsLeftAloneAsync`                                          | Fact   | An approved definition already in the engine is left alone. |
 | `AnApprovedDefinitionThatNoLongerPassesTheGuardIsSuspendedAndNeverRunAgainAsync`                  | Fact   | An approved definition that no longer passes the guard is suspended and never run again. |
@@ -321,6 +321,32 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `EachDecisionHasItsOwnBindingAndOnlyValidCombinationsAreAcceptedAsync`     | Fact   | Each decision has its own binding and only valid combinations are accepted. |
 | `EveryUngatedApplyIsReachedOnlyFromTheDecisionStep`                        | Fact   | Every ungated apply is reached only from the decision step. |
 
+### CaseOpenStepGateTests
+
+`Jube.Test.Process.CaseOpenStepGateTests` — 17 tests. Category: Service. Collection: Database.
+
+The open next step gate of the case: closing or moving a case is refused while a running process of the case has an open person task, with the same refusal, banner data, override and audit as open checklist items. The tests run the case service under the restricted application role against a recording engine.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `ACaseWithAnOpenUnclaimedStepCannotBeClosedAndTheRefusalNamesTheStepAndTheProcessAsync` | Fact | Closing a case that has an unclaimed open person task is refused with ChecklistIncomplete, the open step is returned with its step name and process name, the message names both, the case stays open and one Move blocked audit row names the step. |
+| `AStepHeldByAnotherPersonStillBlocksAndTheMessageSaysWhoHoldsItAsync` | Fact | A task held by a different person still blocks, and both the refusal and its message say who holds it. |
+| `ChangingTheStatusIsRefusedWhileAStepIsOpenExactlyAsClosingIsAsync` | Fact | Moving the case to another status is refused for an open step exactly as closing is, and the status does not change. |
+| `TheGateClearsTheMomentTheTaskIsCompletedWithNoWaitAsync` | Fact | The same close that was refused succeeds as soon as the engine reports the task completed, with no refresh in between. |
+| `TheGateClearsWhenTheProcessEndsAsync` | Fact | The gate clears when the process instance ends, because the open task is then no longer in the engine. |
+| `TheTasksOfASuspendedProcessInstanceDoNotBlockAsync` | Fact | The tasks of a suspended process instance do not hold the case. |
+| `ARunningProcessWaitingOnATimerOrAMessageHasNoUserTaskAndDoesNotBlockAsync` | Fact | A running process with no person task, as when it waits on a timer or a message, does not hold the case. |
+| `OnlyTheStepsOfThisCaseBlockItAsync` | Fact | An open step on another case, even in the same tenant, does not hold this one. |
+| `AProcessStepThatClosesTheCaseIsNotBlockedByItsOwnOpenTaskButAnotherProcessIsAsync` | Fact | A close made on behalf of one process instance ignores that instance's own open task but is still refused for the open steps of any other instance, and an unrelated origin is held by all of them. |
+| `TheProcessEngineClosingTheCaseThroughTheCaseCloseStepIsNotDeadlockedByItsOwnTaskAsync` | Fact | The real case close step of the engine, run as the process user under the restricted role, is refused when it comes from a different instance and closes the case when it comes from the instance whose own task is open. |
+| `WhenTheEngineCannotBeAskedWhileAProcessIsRunningTheMoveIsRefusedAndTheCaseStaysOpenAsync` | Fact | With a running process and an engine that cannot be asked, the move is refused with ProcessStepGateUnavailable and the case stays open, and it closes once the engine answers again. |
+| `WithNoEngineEnabledTheGateNeverCallsItAndNeverFailsClosedEvenIfAStaleInstanceRowExistsAsync` | Fact | With no engine registered the gate never calls the engine and never fails closed, even when a process instance row exists for the case. |
+| `TheMinimalCaseWithNoProcessNoBindingAndNoChecklistIsTakenNotedEscalatedAndClosedAsBeforeAsync` | Fact | A case with no process, no binding and no checklist items is taken, moved to another status and closed under the restricted role with no refusal, no gate audit row and no open steps reported. |
+| `ACaseThatNeverRanAProcessClosesEvenWhenNoEngineIsConfiguredAsync` | Fact | A case that never ran a process closes without the engine being asked, even when the engine would fail. |
+| `TheChecklistViewListsTheOpenStepsAndSaysWhenTheEngineCouldNotBeAskedAsync` | Fact | The checklist view lists each open step with its task, step, process and holder, and reports that the steps are unknown, listing none, when the engine cannot be asked. |
+| `ASupervisorWithThePermissionCanOverrideOpenStepsWithAReasonAndTheMoveThenSucceedsOnceAsync` | Fact | A person without permission 71 cannot override, a supervisor with it can grant one override that names the open step, the move then succeeds, the override is consumed and an override audit row is written. |
+| `AnOverrideNeedsSomethingOpenAndOpenStepsAloneCountAsSomethingAsync` | Fact | An override is refused when nothing is open and is accepted when only a process step is open. |
+
 ### CaseCompletionPolicyAndExpiryTests
 
 `Jube.Test.Process.CaseCompletionPolicyAndExpiryTests` — 13 tests. Category: Service.
@@ -343,7 +369,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 
 ### ProcessLibraryAndOutcomeTests
 
-`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 13 tests. Category: Service.
+`Jube.Test.Process.ProcessLibraryAndOutcomeTests` — 14 tests. Category: Service.
 
 | Test                                                                                   | Kind   | Verifies |
 |----------------------------------------------------------------------------------------|--------|----------|
@@ -351,6 +377,7 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `ThePlatformHealthReviewUsesTheAgentAndEmailTopicsAndTheAgentIsOneThatExists`          | Fact   | The platform health review uses the agent and email topics and the agent is one that exists. |
 | `ALibraryProcessAddedLaterIsInstalledForATenantThatAlreadyHasTheLibraryAsync`          | Fact   | A library process added later is installed for a tenant that already has the library. |
 | `AnOldInstallerVersionIsUpgradedToANewApprovedOneAndTheOldIsSupersededAsync`           | Fact   | An old installer version is upgraded to a new approved one and the old is superseded. |
+| `TheDocumentedBpmnOfEveryLibraryProcessInstallsAsTheNextVersionWithTheOldSupersededAndNoHooksDuplicatedAsync` | Fact | With every library process aged to an older content hash, installing again adds version 2 of each as approved with the documented diagram, supersedes version 1 without deleting it, a second install adds nothing, and the hooks and bindings of the tenant are not duplicated. |
 | `AVersionATenantEditedIsNeverReplacedByTheLibraryAsync`                                | Fact   | A version a tenant edited is never replaced by the library. |
 | `TheLibraryIsInstalledOncePerTenantApprovedAndReadyToBindAsync`                        | Fact   | The library is installed once per tenant approved and ready to bind. |
 | `RenamingADemonstrationHookDoesNotBringTheOriginalBackAsync`                             | Fact   | Renaming a demonstration hook does not bring the original back. |
@@ -695,6 +722,16 @@ The walk changes the seeded cases, so a second run needs the seeds back: remove 
 | `EveryLibraryProcessStatesItsPurposeStartAndProductInLabelledLines`     | Fact   | Every library process states its purpose start and product in labelled lines. |
 | `TheStepsTableIsGeneratedFromTheDiagramDocumentationAndIsDeterministic` | Fact   | The steps table is generated from the diagram documentation and is deterministic. |
 | `TheDesignersGuideEmbedsTheSameStepsTableForEveryLibraryProcess`        | Fact   | The designers guide embeds the same steps table for every library process. |
+
+### ProcessLibraryStepNotesTests
+
+`Jube.Test.Process.ProcessLibraryStepNotesTests` — 3 tests. Category: Unit.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryStepOfEveryLibraryProcessExplainsItselfInTheDiagram` | Fact | Every start, end, task, gateway, timer, catch event and failure route of every library process carries documentation of at most 600 characters, so the case page step list never has to fall back to a generic sentence. |
+| `AFailureRouteSaysItIsAFailureRouteAndAStartSaysWhatStartsIt` | Fact | A failure route carries the shared failure sentence and a start event carries the Starts when line of the process purpose. |
+| `AnEndingNamesWhatHappenedInThePlainWordsOfTheAuthor` | Fact | An ending carries the author's sentence for that outcome. |
 
 ### ProcessScenarioTests
 

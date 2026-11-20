@@ -175,6 +175,28 @@ namespace Jube.Test.Process
             return Task.FromResult(found);
         }
 
+        public Exception? OpenTaskFailure { get; set; }
+
+        public Task<IReadOnlyList<ProcessTask>> ListOpenTasksAsync(string tenantId, string businessKey,
+            int maxResults, CancellationToken token = default)
+        {
+            if (OpenTaskFailure is not null)
+            {
+                throw OpenTaskFailure;
+            }
+
+            IReadOnlyList<ProcessTask> found =
+            [
+                .. Tasks.Where(t => t.Task.TenantId == tenantId
+                                    && !CompletedTasks.Any(c => c.TaskId == t.Task.Id)
+                                    && Instances.Any(i => i.Id == t.Task.ProcessInstanceId
+                                                          && i.BusinessKey == businessKey && i.State == "ACTIVE"))
+                    .Select(t => t.Task).Take(maxResults)
+            ];
+
+            return Task.FromResult(found);
+        }
+
         public Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(string tenantId,
             IReadOnlyCollection<string> assignees, int maxResults, CancellationToken token = default)
         {

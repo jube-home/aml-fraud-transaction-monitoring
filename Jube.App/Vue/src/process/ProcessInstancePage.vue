@@ -16,7 +16,7 @@ import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink, useRoute} from 'vue-router'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {GitBranch} from 'lucide-vue-next'
+import {ArrowLeft, GitBranch} from 'lucide-vue-next'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import {useToasts} from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
@@ -116,13 +116,18 @@ const retry = useMutation({
       {{ t('processInstances.detailTitle') }}
     </h1>
 
-    <RouterLink class="link text-sm" :to="{name: 'adminProcessInstances'}">{{ t('processInstances.back') }}</RouterLink>
+    <div>
+      <RouterLink class="btn btn-sm" :to="{name: 'adminProcessInstances'}" data-testid="instance-back">
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
+        {{ t('processInstances.back') }}
+      </RouterLink>
+    </div>
 
     <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="instance-denied">
       {{ t('processInstances.denied') }}
     </p>
 
-    <p v-else-if="detail.isError.value" role="alert" class="text-sm" data-testid="instance-failed">
+    <p v-else-if="detail.isError.value" role="alert" class="alert alert-error text-sm" data-testid="instance-failed">
       {{ t('processInstances.failed') }}
     </p>
 

@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>مفتاح الحالة ليس حقلًا موسومًا بـ ⁨Archive Key⁩ في نموذج سير العمل، لذلك تعذر العثور على آخر معاملة للمفتاح.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>يجب إنهاء {0} من الخطوات التالية في عملية قبل أن تتمكن القضية من مغادرة هذه الحالة أو أن تُغلق: {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} في {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} في {1}، بحوزة {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>تعذّر على Jube الوصول إلى محرك العمليات، لذلك لا يمكنه معرفة ما إذا كانت لهذه القضية خطوات تالية ما زالت مفتوحة. حاول مرة أخرى بعد قليل.</value>
+  </data>
 </root>

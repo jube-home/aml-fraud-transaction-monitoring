@@ -609,9 +609,9 @@
       "38": "Zezwalaj na import i eksport archiwizacji",
       "39": "Podgląd liczników wydajności",
       "40": "Podgląd próbkowania modeli analizy jednostek",
-      "41": "Wycofane - bez efektu (status przeglądu reguły aktywacji został wycofany)",
-      "42": "Wycofane - bez efektu (licznik dziennika OpenTelemetry jest tylko dla landlorda)",
-      "43": "Wycofane - bez efektu (wykluczenie OpenTelemetry jest tylko dla landlorda)",
+      "41": "Usunięte - bez efektu (status przeglądu reguły aktywacji został usunięty)",
+      "42": "Usunięte - bez efektu (licznik dziennika OpenTelemetry jest tylko dla landlorda)",
+      "43": "Usunięte - bez efektu (wykluczenie OpenTelemetry jest tylko dla landlorda)",
       "44": "Zezwalaj na zatwierdzanie",
       "45": "Podgląd oczekujących zatwierdzeń",
       "46": "Przywołanie zaawansowanej analityki",
@@ -2300,7 +2300,13 @@
       "deletion": "Zatwierdź usunięcie {kind} {name} w modelu {model}",
       "madeBy": "Wprowadził(a) {name}",
       "review": "Przejrzyj",
-      "reviewNamed": "Przejrzyj: {name}"
+      "column": {
+        "model": "Model",
+        "kind": "Rodzaj",
+        "who": "Przejęte lub wykonane przez"
+      },
+      "approval": "Zatwierdzenie",
+      "task": "Zadanie procesu"
     }
   },
   "sanctions": {
@@ -2518,9 +2524,23 @@
     "needsAction": {
       "title": "Wymaga Twojego działania",
       "count": "Oczekuje: {count}",
-      "due": "Termin {when}",
       "overdue": "Po terminie",
-      "heldBy": "Przejął(a) {name}"
+      "heldBy": "Przejął(a) {name}",
+      "column": {
+        "case": "Sprawa",
+        "what": "Do zrobienia",
+        "process": "Proces",
+        "due": "Termin",
+        "since": "Oczekuje od",
+        "holder": "Przejęte przez",
+        "actions": "Akcje"
+      },
+      "open": "Otwórz",
+      "collapse": "Zwiń listę",
+      "expand": "Rozwiń listę",
+      "empty": "Nic nie czeka na Twoje działanie.",
+      "ago": "{duration} temu",
+      "justNow": "Przed chwilą"
     },
     "bulk": {
       "select": "Wybierz sprawę",
@@ -3465,6 +3485,11 @@
         "more": "+{n} więcej",
         "open": "brak otwartych pozycji listy kontrolnej | 1 otwarta pozycja listy kontrolnej | {n} otwarte pozycje listy kontrolnej | {n} otwartych pozycji listy kontrolnej | {n} otwartej pozycji listy kontrolnej",
         "openChecklist": "Otwórz listę kontrolną",
+        "openSteps": "brak otwartych kolejnych kroków | 1 otwarty kolejny krok | {n} otwarte kolejne kroki | {n} otwartych kolejnych kroków | {n} otwartego kolejnego kroku",
+        "openStep": "Otwórz kolejny krok",
+        "step": "{step} w procesie {process}",
+        "stepHeld": "{step} w procesie {process}, przejęty przez {user}",
+        "stepsUnavailable": "Nie można połączyć się z silnikiem procesów, więc Jube nie wie, czy sprawa ma otwarte kolejne kroki. Spróbuj ponownie za chwilę.",
         "override": "Zezwól wyjątkowo, podając powód…",
         "refused": "Lista kontrolna nie jest ukończona, więc sprawy nie można jeszcze przenieść."
       },
@@ -3509,6 +3534,7 @@
       "readOnly": {
         "closed": "Sprawa jest zamknięta, więc pozycji nie można zmieniać.",
         "free": "Przejmij sprawę, aby zaznaczać pozycje.",
+        "take": "Przejmij sprawę",
         "other": "Sprawę prowadzi {user}. Tylko ta osoba może zaznaczać pozycje."
       },
       "refused": "Nie udało się zaznaczyć tej pozycji.",
@@ -5015,8 +5041,6 @@
     "cancelReason": "Powód",
     "cancel": "Anuluj proces",
     "cancelled": "Proces został anulowany.",
-    "waitingOnOthers": "Proces trwa i czeka na kogoś innego ({count})",
-    "caseDiagram": "Diagram procesu: {process}",
     "startLabel": "Uruchom proces dla tej sprawy",
     "startPlaceholder": "Wybierz proces do uruchomienia",
     "startAction": "Uruchom",
@@ -5033,6 +5057,23 @@
     "startFormMissing": "Ten proces wymaga formularza, którego nie ma przepływ pracy tej sprawy, więc nie można go stąd uruchomić.",
     "startFormFailed": "Nie udało się wyświetlić formularza.",
     "doFromDecide": "Zrób to w panelu Decyzja: wybierz Następny krok."
+  },
+  "caseProcess": {
+    "pathTitle": "Na jakim etapie jest ten proces",
+    "now": "Teraz",
+    "next": "Dalej",
+    "automatic": "Automatycznie",
+    "endsAs": "Kończy się jako: {name}",
+    "dueIn": "termin za {duration}",
+    "endedAgo": "{duration} temu",
+    "loading": "Wczytywanie kroków...",
+    "noSteps": "Dla tego procesu nie zapisano jeszcze żadnych kroków.",
+    "showDiagram": "Pokaż diagram",
+    "hideDiagram": "Ukryj diagram",
+    "openFull": "Otwórz pełną stronę procesu",
+    "showEarlier": "Wcześniejsze procesy ({count})",
+    "hideEarlier": "Ukryj wcześniejsze procesy ({count})",
+    "preparing": "Uruchomiony, przygotowywanie pierwszego kroku"
   },
   "processDiagram": {
     "hint": "Najedź na krok lub ustaw na nim fokus, aby zobaczyć krótkie wyjaśnienie. Wybierz krok albo wskaż go poniżej, aby przypiąć jego szczegóły.",
@@ -5145,13 +5186,15 @@
     "latest": "Najnowsza wersja",
     "approved": "Zatwierdzona wersja",
     "open": "Otwórz",
-    "retire": "Wycofaj",
+    "retire": "Usuń",
+    "deleteTitle": "Usunąć ten proces?",
+    "deleteBody": "Zatwierdzona wersja zostaje usunięta i nie można jej już uruchomić. Działające instancje kończą się bez zmian, a historia jest zachowana.",
     "statuses": {
       "1": "Wersja robocza",
       "2": "Oczekuje na zatwierdzenie",
       "3": "Zatwierdzona",
       "4": "Odrzucona",
-      "5": "Wycofana",
+      "5": "Usunięta",
       "6": "Zastąpiona"
     },
     "upload": "Prześlij definicję",
@@ -5188,7 +5231,7 @@
       "retract": "Cofnięto do wersji roboczej.",
       "approve": "Zatwierdzono i wdrożono na silniku.",
       "reject": "Odrzucono.",
-      "retire": "Wycofano i zawieszono na silniku."
+      "retire": "Usunięto. Nie można uruchamiać nowych instancji; uruchomione instancje kończą działanie."
     },
     "topics": "Używane tematy",
     "calls": "Wywołania",
@@ -5346,7 +5389,7 @@
     "modelHint": "Przepływy spraw tego modelu i każdy przypisany proces, z ostatnią aktywnością.",
     "kinds": {
       "model": "Model",
-      "workflow": "Przepływ",
+      "workflow": "Przepływ pracy sprawy",
       "status": "Status",
       "form": "Formularz",
       "macro": "Makro",
@@ -5369,7 +5412,7 @@
     "emptyWorkflow": "Ten przepływ nie ma statusów, formularzy, makr, akcji ani haków do pokazania."
   },
   "processSearch": {
-    "title": "Wyszukiwanie procesów",
+    "title": "Instancje procesów",
     "hint": "Znajdź każdy proces uruchomiony przez Jube, trwający lub zakończony, według procesu, sprawy, kroku, osoby, na którą czeka, wieku, terminu lub incydentu. Dane pochodzą z kopii opóźnionej względem silnika o około 30 sekund. Widzisz tylko procesy, które wolno ci uruchamiać.",
     "denied": "Nie masz uprawnień do wyszukiwania procesów.",
     "failed": "Nie udało się przeszukać procesów.",
@@ -5463,11 +5506,11 @@
   "editor": {
     "titleNew": "Narysuj proces",
     "titleEdit": "Edytuj proces",
-    "hint": "Narysuj proces na płótnie i opisz każdy krok prostymi słowami w panelu po prawej. „Zapisz jako nową wersję” zapisuje rysunek jako wersję roboczą po sprawdzeniu przez strażnika wdrożeń. Wersję roboczą trzeba jeszcze przesłać do zatwierdzenia, a zatwierdzić ją musi inna osoba, zanim będzie można ją uruchomić. Zapis nigdy nie zmienia wersji, która już działa. Możesz też pobrać diagram, narysować go w innym edytorze BPMN, na przykład Camunda Modeler, i ponownie przesłać na stronie Definicje procesów.",
+    "hint": "Narysuj proces na płótnie i opisz każdy krok prostymi słowami w panelu po prawej. Zapis tworzy nową wersję roboczą po sprawdzeniu przez strażnika wdrożeń. Inna osoba musi ją zatwierdzić, zanim będzie można ją uruchomić, a zapis nigdy nie zmienia wersji, która już działa.",
     "denied": "Nie masz uprawnień do tworzenia definicji procesów.",
-    "notBpmn": "Tutaj można edytować tylko procesy. Tabelę decyzyjną można pobrać, zmienić gdzie indziej i ponownie przesłać ze strony Definicje procesów.",
+    "notBpmn": "Tutaj można edytować tylko procesy. Tabelą decyzyjną zarządza się na stronie definicji procesów.",
     "loadFailed": "Nie udało się wczytać wersji.",
-    "drawFailed": "Nie udało się narysować diagramu. Pobierz go ze strony Definicje procesów, aby przeczytać jego źródło.",
+    "drawFailed": "Nie udało się narysować diagramu. Otwórz wersję na stronie definicji procesów, aby przeczytać jej źródło.",
     "loading": "Przygotowywanie tablicy do rysowania…",
     "processName": "Nazwa procesu",
     "processKey": "Klucz",
@@ -5479,6 +5522,12 @@
     "fit": "Dopasuj widok",
     "back": "Wróć do definicji procesów",
     "lockedNote": "Zapisuje to nową wersję procesu {key}. Jego nazwa i klucz pozostają bez zmian.",
+    "startFrom": "Zacznij od",
+    "startBlank": "Pusty diagram",
+    "startFromFailed": "Nie udało się skopiować tego procesu.",
+    "more": "Więcej",
+    "stateNew": "Jeszcze nie zapisano",
+    "stateVersion": "Wersja {version}",
     "keyTaken": "Proces o tym kluczu już istnieje. Otwórz go na stronie Definicje procesów i zamiast tego edytuj jedną z jego wersji.",
     "keyInvalid": "Klucz musi zaczynać się od małej litery i zawierać tylko małe litery, cyfry i myślniki, do 64 znaków.",
     "nameInvalid": "Nazwa musi zaczynać się od litery lub cyfry i zawierać tylko litery, cyfry, spacje, kropki, podkreślenia i myślniki, do 100 znaków.",
@@ -5727,7 +5776,7 @@
     },
     "docs": {
       "heading": "Do czego służy ten proces",
-      "hint": "Ten tekst podróżuje w pliku, więc każdy, kto go otworzy, nawet w innym narzędziu, zobaczy, co robi.",
+      "hint": "Ten tekst jest przechowywany razem z procesem, więc każdy, kto go otworzy, wie, co on robi.",
       "purpose": "Cel",
       "purposeHint": "Jedno krótkie zdanie: do czego służy ten proces?",
       "startsWhen": "Zaczyna się, gdy",
@@ -6060,7 +6109,6 @@
       "back": "Powrót do przebiegów",
       "failed": "Nie udało się wczytać tej tury. Może nie istnieje lub nie masz prawa jej widzieć.",
       "tree": "Przebiegi w tej turze",
-      "tokens": "Tokeny {input} wej., {output} wyj., {cached} z pamięci podr.",
       "stamp": "Stempel ustawień",
       "noFlags": "Dla tej tury nie zgłoszono żadnych znaczników kondycji.",
       "noToolCalls": "Brak wywołań narzędzi.",

@@ -34,6 +34,7 @@ using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseChecklist;
 using Jube.Service.Query.CaseChecklist.Interfaces;
+using Jube.Service.Query.CaseChecklist.Models;
 using Jube.Service.Process;
 using Jube.Service.Query.CaseSupervision;
 using Jube.Service.Repository.CaseDecisionRequest;
@@ -785,6 +786,7 @@ namespace Jube.Service.Repository.Case
 
                 CaseChecklistOverride? overrideToConsume = null;
                 ICaseChecklistGate? checklistGate = null;
+                var stepsUnavailable = false;
                 var leavingStatus = existing.CaseWorkflowStatusGuid != model.CaseWorkflowStatusGuid;
                 var closing = existing.ClosedStatusId is 0 or 1 or 2 && model.ClosedStatusId == 3;
 
@@ -799,21 +801,24 @@ namespace Jube.Service.Repository.Case
 
                     var open = await checklistGate.EvaluateAsync(existing.Id, userName, token).ConfigureAwait(false);
 
-                    if (open.Count > 0)
+                    var stepGate = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
+                        .EvaluateAsync(existing.Id, ProcessEventOrigin.Current, token).ConfigureAwait(false);
+
+                    stepsUnavailable = stepGate.Unavailable;
+
+                    if (open.Count > 0 || stepGate.Steps.Count > 0)
                     {
                         overrideToConsume = await checklistGate.FindLiveOverrideAsync(existing.Id,
                             existing.CaseWorkflowStatusGuid, userName, token).ConfigureAwait(false);
 
                         if (overrideToConsume == null)
                         {
-                            await checklistGate.RecordBlockedAsync(existing.Id, userName, open, token)
+                            await checklistGate.RecordBlockedAsync(existing.Id, userName, open, stepGate.Steps, token)
                                 .ConfigureAwait(false);
 
-                            var names = open.Take(5).Select(s => s.Name).ToList();
-
                             throw new ChecklistIncompleteException(
-                                strings[CaseResources.ChecklistIncomplete, open.Count, string.Join(", ", names)],
-                                open.Select(s => s.Name).ToList());
+                                RefusalMessage(open, stepGate.Steps),
+                                open.Select(s => s.Name).ToList(), stepGate.Steps);
                         }
                     }
                 }
@@ -825,6 +830,11 @@ namespace Jube.Service.Repository.Case
                     await new ProcessCompletionPolicy(dbContext, tenantRegistryId, log)
                         .EnsureAllowedAsync(existing.Id, existing.CaseWorkflowStatusGuid, closing, leavingNow, token)
                         .ConfigureAwait(false);
+                }
+
+                if (stepsUnavailable)
+                {
+                    throw new ProcessStepGateUnavailableException(strings[CaseResources.ProcessStepsUnavailable]);
                 }
 
                 if (gated)
@@ -1234,6 +1244,11 @@ namespace Jube.Service.Repository.Case
                 op.Outcome("refused");
                 throw;
             }
+            catch (ProcessStepGateUnavailableException)
+            {
+                op.Outcome("refused");
+                throw;
+            }
             catch (ConflictException)
             {
                 op.Outcome("conflict");
@@ -1262,6 +1277,32 @@ namespace Jube.Service.Repository.Case
                 log.Error($"Case.Update: unexpected failure id={model?.Id} user={userName}", ex);
                 throw;
             }
+        }
+
+        private string RefusalMessage(IReadOnlyList<OpenChecklistItem> open, IReadOnlyList<OpenProcessStep> steps)
+        {
+            var parts = new List<string>();
+
+            if (open.Count > 0)
+            {
+                parts.Add(strings[CaseResources.ChecklistIncomplete, open.Count,
+                    string.Join(", ", open.Take(5).Select(s => s.Name))]);
+            }
+
+            if (steps.Count > 0)
+            {
+                parts.Add(strings[CaseResources.ProcessStepsOpen, steps.Count,
+                    string.Join(", ", steps.Take(5).Select(StepText))]);
+            }
+
+            return string.Join(" ", parts);
+        }
+
+        private string StepText(OpenProcessStep step)
+        {
+            return step.Assignee is null
+                ? strings[CaseResources.ProcessStepOpen, step.StepName, step.ProcessName]
+                : strings[CaseResources.ProcessStepHeld, step.StepName, step.ProcessName, step.Assignee];
         }
 
         private async Task ReconcileChecklistAsync(int caseId, string trigger, CancellationToken token)

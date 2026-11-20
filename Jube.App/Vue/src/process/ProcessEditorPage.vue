@@ -16,7 +16,7 @@ import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {RouterLink, useRoute, useRouter} from 'vue-router'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Workflow} from 'lucide-vue-next'
+import {ArrowLeft, ChevronDown, Workflow} from 'lucide-vue-next'
 import {queryKeys} from '../api/queryKeys'
 import {hasPermission, meQueryOptions} from '../auth/me'
 import FieldHelp from '../components/FieldHelp.vue'
@@ -40,6 +40,8 @@ import {
   processCaseFormsKey,
   processListKey,
   processVersionKey,
+  statusApproved,
+  statusClass,
 } from './processApi'
 
 const {t} = useI18n()
@@ -297,16 +299,73 @@ function show(finding: EditorFinding): void {
   if (finding.elementId !== null) handle.focus(finding.elementId)
 }
 
+const startFrom = ref('')
+const starting = ref(false)
+
+async function chooseStart(): Promise<void> {
+  if (editing.value || starting.value) return
+
+  starting.value = true
+
+  try {
+    let xml = blankDiagram(placeholderKey, '')
+
+    if (startFrom.value !== '') {
+      const definition = catalogue.value.find((item) => item.definitionKey === startFrom.value)
+      const versions = definition === undefined ? [] : await processApi.versions(definition.id)
+      const approved = versions.filter((item) => item.status === statusApproved).sort((a, b) => b.versionNumber - a.versionNumber)[0]
+      const full = approved === undefined ? undefined : await processApi.version(approved.id)
+
+      if (full?.content === null || full?.content === undefined) {
+        toasts.info(t('editor.startFromFailed'))
+        startFrom.value = ''
+
+        return
+      }
+
+      xml = full.content
+    }
+
+    if (!(await handle.load(xml))) return
+
+    const services = handle.services()
+    const root = handle.root.value
+
+    if (services === null || root === null) return
+
+    writeProcessProps(services, root, {id: keyValid.value ? key.value : placeholderKey, name: name.value.trim() === '' ? '' : name.value.trim()})
+  } catch {
+    toasts.info(t('editor.startFromFailed'))
+    startFrom.value = ''
+  } finally {
+    starting.value = false
+  }
+}
+
+const versionLabel = computed(() =>
+  version.data.value === undefined ? '' : t('editor.stateVersion', {version: version.data.value.versionNumber}),
+)
+
 const heading = computed(() => (editing.value ? t('editor.titleEdit') : t('editor.titleNew')))
 const rootName = computed(() => (handle.root.value === null ? '' : readName(handle.root.value)))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-3" data-testid="adminProcessEditor-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
+    <h1 class="flex flex-wrap items-center gap-2 text-lg font-semibold">
       <Workflow class="size-4" aria-hidden="true"/>
       {{ heading }}
       <FieldHelp :label="heading" :text="t('editor.hint')"/>
+      <template v-if="allowed">
+        <span v-if="editing && version.data.value !== undefined" class="badge badge-sm whitespace-nowrap"
+              :class="statusClass(version.data.value.status)" data-testid="editor-state">
+          {{ t(`process.statuses.${version.data.value.status}`) }}
+        </span>
+        <span v-if="editing && version.data.value !== undefined" class="text-base-content/70 text-sm font-normal">{{ versionLabel }}</span>
+        <span v-else-if="!editing" class="badge badge-sm badge-ghost whitespace-nowrap" data-testid="editor-state">
+          {{ t('editor.stateNew') }}
+        </span>
+      </template>
     </h1>
 
     <p v-if="me.isSuccess.value && !allowed" role="alert" class="text-sm" data-testid="editor-denied">
@@ -314,11 +373,11 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
     </p>
 
     <template v-else-if="allowed">
-      <p v-if="notBpmn" role="alert" class="text-sm" data-testid="editor-not-bpmn">{{ t('editor.notBpmn') }}</p>
-      <p v-if="version.isError.value" role="alert" class="text-sm" data-testid="editor-load-failed">
+      <p v-if="notBpmn" role="alert" class="alert alert-warning text-sm" data-testid="editor-not-bpmn">{{ t('editor.notBpmn') }}</p>
+      <p v-if="version.isError.value" role="alert" class="alert alert-error text-sm" data-testid="editor-load-failed">
         {{ t('editor.loadFailed') }}
       </p>
-      <p v-if="handle.failed.value" role="alert" class="text-sm" data-testid="editor-draw-failed">
+      <p v-if="handle.failed.value" role="alert" class="alert alert-error text-sm" data-testid="editor-draw-failed">
         {{ t('editor.drawFailed') }}
       </p>
 
@@ -335,33 +394,56 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                  :readonly="editing" :aria-invalid="key !== '' && (!keyValid || keyTaken)" data-testid="editor-key"
                  @input="keyTouched = true" @change="commitKey"/>
         </label>
-        <div role="toolbar" :aria-label="t('editor.toolbar')" class="flex flex-wrap items-center gap-1">
-          <button type="button" class="btn btn-sm btn-primary" :disabled="!canSave || save.isPending.value"
-                  data-testid="editor-save" @click="save.mutate()">{{ t('editor.save') }}
-          </button>
-          <button type="button" class="btn btn-sm" :disabled="!ready" data-testid="editor-download"
-                  @click="download">{{ t('editor.download') }}
-          </button>
-          <button type="button" class="btn btn-sm" :disabled="!handle.canUndo.value" data-testid="editor-undo"
-                  @click="handle.undo()">{{ t('editor.undo') }}
-          </button>
-          <button type="button" class="btn btn-sm" :disabled="!handle.canRedo.value" data-testid="editor-redo"
-                  @click="handle.redo()">{{ t('editor.redo') }}
-          </button>
-          <button type="button" class="btn btn-sm" :disabled="!ready" data-testid="editor-fit"
-                  @click="handle.fit()">{{ t('editor.fit') }}
-          </button>
-          <button type="button" class="btn btn-sm" :class="{'btn-active': showNotes}" :disabled="!ready"
-                  :aria-pressed="showNotes" data-testid="editor-notes" @click="showNotes = !showNotes">
-            {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
-          </button>
-          <button type="button" class="btn btn-sm" :class="{'btn-active': tryOpen}" :disabled="!ready"
+        <label v-if="!editing" class="flex flex-col gap-1 text-sm">
+          <span class="font-semibold">{{ t('editor.startFrom') }}</span>
+          <select v-model="startFrom" class="select select-sm w-56" :disabled="!ready || starting"
+                  data-testid="editor-start-from" @change="chooseStart">
+            <option value="">{{ t('editor.startBlank') }}</option>
+            <option v-for="process in processes" :key="process.key" :value="process.key">{{ process.name }}</option>
+          </select>
+        </label>
+        <div role="toolbar" :aria-label="t('editor.toolbar')" class="ms-auto flex flex-wrap items-center gap-2">
+          <div class="join">
+            <button type="button" class="btn btn-sm join-item" :disabled="!handle.canUndo.value" data-testid="editor-undo"
+                    @click="handle.undo()">{{ t('editor.undo') }}
+            </button>
+            <button type="button" class="btn btn-sm join-item" :disabled="!handle.canRedo.value" data-testid="editor-redo"
+                    @click="handle.redo()">{{ t('editor.redo') }}
+            </button>
+            <button type="button" class="btn btn-sm join-item" :disabled="!ready" data-testid="editor-fit"
+                    @click="handle.fit()">{{ t('editor.fit') }}
+            </button>
+            <button type="button" class="btn btn-sm join-item" :class="{'btn-active': showNotes}" :disabled="!ready"
+                    :aria-pressed="showNotes" data-testid="editor-notes" @click="showNotes = !showNotes">
+              {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
+            </button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" :class="{'btn-active': tryOpen}" :disabled="!ready"
                   :aria-pressed="tryOpen" data-testid="editor-try-it-open" @click="tryOpen = !tryOpen">
             {{ t('editor.tryIt.button') }}
           </button>
-          <RouterLink class="btn btn-sm btn-ghost" :to="{name: 'adminProcesses'}" data-testid="editor-back">
-            {{ t('editor.back') }}
-          </RouterLink>
+          <button type="button" class="btn btn-sm btn-primary" :disabled="!canSave || save.isPending.value"
+                  data-testid="editor-save" @click="save.mutate()">{{ t('editor.save') }}
+          </button>
+          <button type="button" class="btn btn-sm" popovertarget="editor-more-menu" style="anchor-name:--editor-more"
+                  data-testid="editor-more">
+            {{ t('editor.more') }}
+            <ChevronDown class="size-4" aria-hidden="true"/>
+          </button>
+          <ul id="editor-more-menu" class="dropdown dropdown-end menu bg-base-100 rounded-box z-10 w-60 p-2 shadow-sm" popover
+              style="position-anchor:--editor-more">
+            <li>
+              <button type="button" :disabled="!ready" data-testid="editor-download" @click="download">
+                {{ t('editor.download') }}
+              </button>
+            </li>
+            <li>
+              <RouterLink :to="{name: 'adminProcesses'}" data-testid="editor-back">
+                <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
+                {{ t('editor.back') }}
+              </RouterLink>
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -378,19 +460,74 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
         {{ t('editor.nameInvalid') }}
       </p>
 
-      <div class="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div class="flex min-w-0 flex-col gap-1">
-          <p v-if="handle.loading.value" class="text-base-content/70 text-sm" role="status">{{ t('editor.loading') }}</p>
-          <div
-            ref="container"
-            class="border-base-300 bg-base-100 h-[34rem] min-w-0 overflow-hidden rounded border"
-            role="application"
-            :aria-label="t('editor.canvas', {name: rootName})"
-            data-testid="editor-canvas"
-          ></div>
-          <p class="text-base-content/60 text-xs">{{ t('editor.canvasHint') }}</p>
+      <div class="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="flex min-w-0 flex-col gap-3">
+          <div class="flex min-w-0 flex-col gap-1">
+            <p v-if="handle.loading.value" class="text-base-content/70 text-sm" role="status">{{ t('editor.loading') }}</p>
+            <div
+              ref="container"
+              class="border-base-300 bg-base-100 h-[min(34rem,65vh)] min-h-80 min-w-0 overflow-hidden rounded border"
+              role="application"
+              :aria-label="t('editor.canvas', {name: rootName})"
+              data-testid="editor-canvas"
+            ></div>
+            <p class="text-base-content/60 text-xs">{{ t('editor.canvasHint') }}</p>
+          </div>
+
+          <section class="flex min-w-0 flex-col gap-2" :aria-label="t('editor.findings')" data-testid="editor-findings">
+            <div role="tablist" class="tabs tabs-border">
+              <button type="button" role="tab" class="tab" :class="{'tab-active': !tryOpen}" :aria-selected="!tryOpen"
+                      data-testid="editor-tab-checks" @click="tryOpen = false">
+                {{ t('editor.findings') }}
+                <span v-if="localFindings.length + guardFindings.length > 0" class="badge badge-sm badge-warning ms-2">
+                  {{ localFindings.length + guardFindings.length }}
+                </span>
+              </button>
+              <button type="button" role="tab" class="tab" :class="{'tab-active': tryOpen}" :aria-selected="tryOpen"
+                      :disabled="!ready" data-testid="editor-tab-try" @click="tryOpen = true">
+                {{ t('editor.tryIt.button') }}
+              </button>
+            </div>
+
+            <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false"/>
+
+            <template v-else>
+              <p v-if="localFindings.length === 0" class="text-base-content/70 text-sm" data-testid="editor-findings-none">
+                {{ t('editor.findingsNone') }}
+              </p>
+              <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
+                <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
+                  <span class="badge badge-sm whitespace-nowrap" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
+                    {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
+                  </span>
+                  <button v-if="finding.elementId !== null" type="button" class="link text-start"
+                          :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">{{ findingText(finding) }}
+                  </button>
+                  <span v-else>{{ findingText(finding) }}</span>
+                </li>
+              </ul>
+
+              <div v-if="guardFindings.length > 0" role="alert" class="alert alert-error alert-soft flex-col items-start text-sm"
+                   data-testid="editor-guard-findings">
+                <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
+                <ul class="flex flex-col gap-1">
+                  <li v-for="finding in guardFindings" :key="finding.id" class="flex items-start gap-2">
+                    <span class="badge badge-sm whitespace-nowrap" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
+                      {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
+                    </span>
+                    <button v-if="finding.elementId !== null" type="button" class="link text-start"
+                            :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">
+                      <code>{{ finding.code }}</code> {{ findingText(finding) }}
+                    </button>
+                    <span v-else><code>{{ finding.code }}</code> {{ findingText(finding) }}</span>
+                  </li>
+                </ul>
+              </div>
+            </template>
+          </section>
         </div>
-        <aside class="border-base-300 min-w-0 overflow-auto rounded border p-3" data-testid="editor-aside">
+
+        <aside class="border-base-300 min-w-0 self-start overflow-auto rounded border p-3 lg:max-h-[calc(100vh-12rem)]" data-testid="editor-aside">
           <ElementPropertiesPanel
             v-if="panelServices !== null && current !== null"
             :key="current.id"
@@ -411,43 +548,6 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           />
         </aside>
       </div>
-
-      <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false"/>
-
-      <section class="flex min-w-0 flex-col gap-2" :aria-label="t('editor.findings')" data-testid="editor-findings">
-        <h2 class="text-base font-semibold">{{ t('editor.findings') }}</h2>
-        <p v-if="localFindings.length === 0" class="text-base-content/70 text-sm" data-testid="editor-findings-none">
-          {{ t('editor.findingsNone') }}
-        </p>
-        <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
-          <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
-            <span class="badge badge-sm" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
-              {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
-            </span>
-            <button v-if="finding.elementId !== null" type="button" class="link text-start"
-                    :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">{{ findingText(finding) }}
-            </button>
-            <span v-else>{{ findingText(finding) }}</span>
-          </li>
-        </ul>
-
-        <div v-if="guardFindings.length > 0" role="alert" class="border-error rounded border p-2 text-sm"
-             data-testid="editor-guard-findings">
-          <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
-          <ul class="flex flex-col gap-1">
-            <li v-for="finding in guardFindings" :key="finding.id" class="flex items-start gap-2">
-              <span class="badge badge-sm" :class="finding.isWarning ? 'badge-warning' : 'badge-error'">
-                {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
-              </span>
-              <button v-if="finding.elementId !== null" type="button" class="link text-start"
-                      :data-testid="`editor-finding-${finding.id}`" @click="show(finding)">
-                <code>{{ finding.code }}</code> {{ findingText(finding) }}
-              </button>
-              <span v-else><code>{{ finding.code }}</code> {{ findingText(finding) }}</span>
-            </li>
-          </ul>
-        </div>
-      </section>
     </template>
   </section>
 </template>

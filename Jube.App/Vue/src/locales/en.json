@@ -609,9 +609,9 @@
       "38": "Allow Preservation Import and Export",
       "39": "View Performance Counters",
       "40": "View Entity Analysis Model Sampling",
-      "41": "Retired - no effect (the Activation Rule Review Status is retired)",
-      "42": "Retired - no effect (OpenTelemetry Log Counter is landlord only)",
-      "43": "Retired - no effect (OpenTelemetry Exclude is landlord only)",
+      "41": "Deleted - no effect (the Activation Rule Review Status is deleted)",
+      "42": "Deleted - no effect (OpenTelemetry Log Counter is landlord only)",
+      "43": "Deleted - no effect (OpenTelemetry Exclude is landlord only)",
       "44": "Allow Approval",
       "45": "View Pending Approvals",
       "46": "Advanced Analytics Recall",
@@ -2300,7 +2300,13 @@
       "deletion": "Approve the deletion of {kind} {name} in {model}",
       "madeBy": "Made by {name}",
       "review": "Review",
-      "reviewNamed": "Review: {name}"
+      "column": {
+        "model": "Model",
+        "kind": "Kind",
+        "who": "Held by or made by"
+      },
+      "approval": "Approval",
+      "task": "Process task"
     }
   },
   "sanctions": {
@@ -2518,9 +2524,23 @@
     "needsAction": {
       "title": "Needs your action",
       "count": "{count} waiting",
-      "due": "Due {when}",
       "overdue": "Overdue",
-      "heldBy": "Held by {name}"
+      "heldBy": "Held by {name}",
+      "column": {
+        "case": "Case",
+        "what": "What to do",
+        "process": "Process",
+        "due": "Due",
+        "since": "Waiting since",
+        "holder": "Held by",
+        "actions": "Actions"
+      },
+      "open": "Open",
+      "collapse": "Collapse the list",
+      "expand": "Expand the list",
+      "empty": "Nothing is waiting for you.",
+      "ago": "{duration} ago",
+      "justNow": "Just now"
     },
     "bulk": {
       "select": "Select case",
@@ -3465,6 +3485,11 @@
         "more": "+{n} more",
         "open": "no checklist items still open | 1 checklist item still open | {n} checklist items still open",
         "openChecklist": "Open checklist",
+        "openSteps": "no next steps still open | 1 next step still open | {n} next steps still open",
+        "openStep": "Open next step",
+        "step": "{step} in {process}",
+        "stepHeld": "{step} in {process}, held by {user}",
+        "stepsUnavailable": "The process engine could not be reached, so Jube cannot tell whether this case has next steps open. Try again in a moment.",
         "override": "Override with reason…",
         "refused": "The checklist is not complete, so the case cannot move yet."
       },
@@ -3509,6 +3534,7 @@
       "readOnly": {
         "closed": "The case is closed, so items cannot be changed.",
         "free": "Take the case to tick items.",
+        "take": "Take the case",
         "other": "Held by {user}. Only the holder can tick items."
       },
       "refused": "This item could not be ticked.",
@@ -5015,8 +5041,6 @@
     "cancelReason": "Reason",
     "cancel": "Cancel process",
     "cancelled": "The process was cancelled.",
-    "waitingOnOthers": "A process is running and is waiting on someone else ({count})",
-    "caseDiagram": "The process diagram: {process}",
     "startLabel": "Start a process on this case",
     "startPlaceholder": "Choose a process to start",
     "startAction": "Start",
@@ -5033,6 +5057,23 @@
     "startFormMissing": "This process asks for a form that this case's workflow does not have, so it cannot be started from here.",
     "startFormFailed": "The form could not be drawn.",
     "doFromDecide": "Do it from Decide: choose Next step."
+  },
+  "caseProcess": {
+    "pathTitle": "Where this process is up to",
+    "now": "Now",
+    "next": "Next",
+    "automatic": "Automatic",
+    "endsAs": "Ends as: {name}",
+    "dueIn": "due in {duration}",
+    "endedAgo": "{duration} ago",
+    "loading": "Loading the steps...",
+    "noSteps": "No steps have been recorded for this process yet.",
+    "showDiagram": "Show diagram",
+    "hideDiagram": "Hide diagram",
+    "openFull": "Open the full process page",
+    "showEarlier": "Earlier processes ({count})",
+    "hideEarlier": "Hide earlier processes ({count})",
+    "preparing": "Started, preparing the first step"
   },
   "processDiagram": {
     "hint": "Hover over or focus a step for a short explanation. Select a step, or choose one below, to pin its details.",
@@ -5145,13 +5186,15 @@
     "latest": "Latest version",
     "approved": "Approved version",
     "open": "Open",
-    "retire": "Retire",
+    "retire": "Delete",
+    "deleteTitle": "Delete this process?",
+    "deleteBody": "The approved version is deleted and can no longer be started. Instances that are running finish as they are, and the history is kept.",
     "statuses": {
       "1": "Draft",
       "2": "Pending approval",
       "3": "Approved",
       "4": "Rejected",
-      "5": "Retired",
+      "5": "Deleted",
       "6": "Superseded"
     },
     "upload": "Upload a definition",
@@ -5188,7 +5231,7 @@
       "retract": "Retracted to draft.",
       "approve": "Approved and deployed to the engine.",
       "reject": "Rejected.",
-      "retire": "Retired and suspended in the engine."
+      "retire": "Deleted. No new instances can start; running instances finish."
     },
     "topics": "Topics used",
     "calls": "Calls",
@@ -5346,7 +5389,7 @@
     "modelHint": "The case workflows of this model and every process attached to them, with recent activity.",
     "kinds": {
       "model": "Model",
-      "workflow": "Workflow",
+      "workflow": "Case workflow",
       "status": "Status",
       "form": "Form",
       "macro": "Macro",
@@ -5369,7 +5412,7 @@
     "emptyWorkflow": "This workflow has no statuses, forms, macros, actions or hooks to show."
   },
   "processSearch": {
-    "title": "Process search",
+    "title": "Process instances",
     "hint": "Find every process Jube started, running or finished, by process, case, step, who it is waiting on, age, due date or incident. Figures come from a copy that trails the engine by about 30 seconds. You see only the processes you are permitted to start.",
     "denied": "You do not have permission to search processes.",
     "failed": "The processes could not be searched.",
@@ -5463,11 +5506,11 @@
   "editor": {
     "titleNew": "Draw a process",
     "titleEdit": "Edit a process",
-    "hint": "Draw the process on the canvas and describe each step in plain words in the panel on the right. Save as new version stores the drawing as a draft once the deployment guard has checked it. A draft still has to be submitted for approval, and a different person must approve it before it can start. Saving never changes a version that is already running. You can also download the diagram, draw it in another BPMN editor such as the Camunda Modeler, and upload it again on the Process definitions page.",
+    "hint": "Draw the process on the canvas and describe each step in plain words in the panel on the right. Saving stores a new draft version once the deployment guard has checked it. A different person must approve it before it can start, and saving never changes a version that is already running.",
     "denied": "You do not have permission to author process definitions.",
-    "notBpmn": "Only processes can be edited here. A decision table can be downloaded, changed elsewhere and uploaded again from the Process definitions page.",
+    "notBpmn": "Only processes can be edited here. A decision table is managed from the Process definitions page.",
     "loadFailed": "The version could not be loaded.",
-    "drawFailed": "The diagram could not be drawn. Download it from the Process definitions page to read its source.",
+    "drawFailed": "The diagram could not be drawn. Open the version from the Process definitions page to read its source.",
     "loading": "Preparing the drawing board…",
     "processName": "Process name",
     "processKey": "Key",
@@ -5479,6 +5522,12 @@
     "fit": "Fit view",
     "back": "Back to process definitions",
     "lockedNote": "This saves a new version of the process {key}. Its name and key stay as they are.",
+    "startFrom": "Start from",
+    "startBlank": "A blank diagram",
+    "startFromFailed": "That process could not be copied.",
+    "more": "More",
+    "stateNew": "Not saved yet",
+    "stateVersion": "Version {version}",
     "keyTaken": "A process with this key already exists. Open it on the Process definitions page and edit one of its versions instead.",
     "keyInvalid": "The key must start with a lowercase letter and use only lowercase letters, digits and hyphens, up to 64 characters.",
     "nameInvalid": "The name must start with a letter or digit and use only letters, digits, spaces, dots, underscores and hyphens, up to 100 characters.",
@@ -5727,7 +5776,7 @@
     },
     "docs": {
       "heading": "What this process is for",
-      "hint": "This text travels inside the file, so anyone who opens it, even in another tool, can tell what it does.",
+      "hint": "This text is kept with the process, so anyone who opens it can tell what it does.",
       "purpose": "Purpose",
       "purposeHint": "One short sentence: what is this process for?",
       "startsWhen": "Starts when",
@@ -6060,7 +6109,6 @@
       "back": "Back to the runs",
       "failed": "This turn could not be loaded. It may not exist or you may not be allowed to see it.",
       "tree": "Runs in this turn",
-      "tokens": "Tokens {input} in, {output} out, {cached} cached",
       "stamp": "Settings stamp",
       "noFlags": "No health badges were raised for this turn.",
       "noToolCalls": "No tool calls.",

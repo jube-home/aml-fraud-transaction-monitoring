@@ -32,13 +32,13 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:intake-form-routing -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Intake needed | Start | Intake needed |
+| Intake needed | Start | A person starts it by hand on a case. |
 | Complete the intake form | Person | Open the form, record whether you reached the customer and how urgent the case is, summarise what you learned, and submit it. |
 | Urgent? | Choice | Decides from the urgency recorded on the form. Urgent goes to an urgent review, anything else to a routine review. Arrows: Urgent to Urgent review; Routine to Routine review. |
 | Urgent review | Person | The intake form says this case is urgent. Review it now, decide what happens next and record the decision in a case note, then press Done. |
 | Routine review | Person | Review the case, decide what happens next and record the decision in a case note, then press Done. |
-| Urgent review done | End | Urgent review done |
-| Routine review done | End | Routine review done |
+| Urgent review done | End | The urgent review was done. |
+| Routine review done | End | The routine review was done. |
 <!-- /steps -->
 
 ## Walkthrough

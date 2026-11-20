@@ -32,20 +32,20 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:chargeback-handling -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Chargeback received | Start | Chargeback received |
+| Chargeback received | Start | A person starts it by hand on a case about a chargeback. A case note wakes it through the Information received hook. |
 | Read the case summary | Jube | Reads the summary of the case so the assessor starts from the original transaction. (jube.tool.CaseSummaryGet) |
 | Assess the chargeback | Person | Compare the chargeback reason with the original transaction and any delivery or authorisation evidence. Choose Dispute it if there is a defence, or Accept the chargeback, and say why for a dispute. |
 | Dispute? | Choice | Decides from the assessment. A dispute goes to evidence gathering, anything else accepts the chargeback. Arrows: Dispute it to Assemble the evidence; Accept the chargeback to Chargeback accepted. |
 | Assemble the evidence | Person | Gather proof of authorisation, delivery and customer contact, attach each to the case with a note, submit the dispute to the card scheme and press Done. |
-| Chargeback accepted | End | Chargeback accepted |
+| Chargeback accepted | End | The chargeback was accepted without a dispute. |
 | Response? | Choice | Waits for whichever happens first: a case note records the scheme's response, or fourteen days pass. Arrows: (unnamed) to Response received; (unnamed) to 14 days. |
-| Response received | Wait |  |
+| Response received | Wait | The process carries on as soon as the response arrives. |
 | 14 days | Wait | Waits fourteen days for the scheme to respond. If it has not by then the case is treated as lost. |
 | Decide the outcome | Person | Read the scheme's response on the case. Choose Dispute won or Dispute lost, and say why. |
-| No response, treated as lost | End | No response, treated as lost |
+| No response, treated as lost | End | No response came in fourteen days, so the dispute is treated as lost. |
 | Won? | Choice | Decides from the outcome recorded. A lost dispute ends as lost, anything else ends as won. Arrows: Dispute lost to Dispute lost; Dispute won to Dispute won. |
-| Dispute lost | End | Dispute lost |
-| Dispute won | End | Dispute won |
+| Dispute lost | End | The dispute was lost. |
+| Dispute won | End | The dispute was won. |
 <!-- /steps -->
 
 ## Walkthrough

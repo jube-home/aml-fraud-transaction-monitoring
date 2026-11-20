@@ -20,6 +20,7 @@ namespace Jube.Validations.ProcessHook
     public sealed class ProcessHookDtoValidator : AbstractValidator<ProcessHookDto>
     {
         public const int MaximumNameCharacters = 100;
+        public const int MaximumDefinitionKeyCharacters = 64;
         public const int MaximumMessageNameCharacters = 100;
         public const int MaximumStartsPerMinute = 10_000;
         public const int MaximumConcurrentInstances = 100_000;
@@ -31,7 +32,8 @@ namespace Jube.Validations.ProcessHook
                 .MaximumLength(MaximumNameCharacters);
 
             RuleFor(p => p.DefinitionKey)
-                .NotEmpty();
+                .NotEmpty()
+                .MaximumLength(MaximumDefinitionKeyCharacters);
 
             RuleFor(p => p.MessageName)
                 .NotEmpty()

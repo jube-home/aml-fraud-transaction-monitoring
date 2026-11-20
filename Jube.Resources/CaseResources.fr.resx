@@ -99,4 +99,16 @@
     <data name="LockedByAnotherUser" xml:space="preserve">
     <value>Le dossier est verrouillé par un autre utilisateur.</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>{0} prochaine(s) étape(s) d'un processus doivent être terminées avant que le dossier puisse quitter ce statut ou être clos : {1}.</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{0} dans {1}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{0} dans {1}, prise en charge par {2}</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube n'a pas pu joindre le moteur de processus et ne peut donc pas savoir si ce dossier a encore des prochaines étapes ouvertes. Réessayez dans un instant.</value>
+  </data>
 </root>

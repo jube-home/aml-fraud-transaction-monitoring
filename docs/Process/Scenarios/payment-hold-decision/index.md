@@ -33,7 +33,7 @@ This table is generated from the documentation inside the process diagram itself
 <!-- steps:payment-hold-decision -->
 | Step | Kind | What happens |
 |------|------|--------------|
-| Hold decision requested | Start | Hold decision requested |
+| Hold decision requested | Start | Someone asks to release or refuse a held payment and a binding on the case workflow starts this process for it. |
 | List the held payments | Jube | Lists the payments held on the case, with the range that held each and its deadline, so both reviewers see the same facts. (jube.tool.CaseHoldList) |
 | First review | Person | Read the held payment, its deadline and the reason given. Approve if the decision should go ahead, or reject it and say why. A second person reviews it after you. |
 | Rejected? | Choice | Decides whether the first reviewer rejected the request. A rejection goes to Reject, anything else goes to the second review. Arrows: Rejected by the first reviewer to Reject the request; Approved by the first reviewer to Second review. |
@@ -41,12 +41,12 @@ This table is generated from the documentation inside the process diagram itself
 | Reject the request | Jube | Rejects the request and tells the person who made it. The payment stays held. (jube.tool.DecisionReject) |
 | Second review | Person | The first reviewer approved the request. Read the held payment again and approve if it should go ahead, or reject it and say why. |
 | Expire the request | Jube | Expires the request because nobody reviewed it in time. The payment stays held. (jube.decision.expire) |
-| Rejected | End | Rejected |
+| Rejected | End | The request was rejected and the person who made it was told. |
 | Rejected? | Choice | Decides whether the second reviewer rejected the request. A rejection goes to Reject, anything else is applied. Arrows: Rejected by the second reviewer to Reject the request; Approved by both reviewers to Apply the decision. |
 | PT8H | Wait | Waits eight hours for the second review. If nobody has reviewed the request by then it expires and the payment stays held. |
-| Expired | End | Expired |
+| Expired | End | Nobody reviewed the request in time, so it expired. |
 | Apply the decision | Jube | Applies the release or refusal to the held payment once two people other than the requester have approved it. (jube.tool.DecisionApply) |
-| Applied | End | Applied |
+| Applied | End | The decision was applied and the payment hold was dealt with. |
 <!-- /steps -->
 
 ## Walkthrough

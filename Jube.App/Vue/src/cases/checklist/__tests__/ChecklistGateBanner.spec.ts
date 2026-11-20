@@ -71,6 +71,44 @@ describe('ChecklistGateBanner', () => {
     expect(harness.mounted.emitted.openChecklist).toHaveLength(1)
   })
 
+  it('lists open process steps with their process and who holds them', async () => {
+    harness = await mountWith(
+      ChecklistGateBanner,
+      props({
+        names: [],
+        steps: [
+          {taskId: 't1', stepName: 'Review the alert', processName: 'Four-eyes close', assignee: null},
+          {taskId: 't2', stepName: 'Sign off', processName: 'Four-eyes close', assignee: 'sam'},
+        ],
+      }),
+    )
+
+    expect(harness.byTestId('gate-step-count')!.textContent).toContain('2 next steps still open')
+    expect(harness.byTestId('gate-steps')!.textContent).toContain('Review the alert in Four-eyes close')
+    expect(harness.byTestId('gate-steps')!.textContent).toContain('Sign off in Four-eyes close, held by sam')
+    expect(harness.byTestId('gate-count')).toBeNull()
+    expect(harness.byTestId('gate-open')).toBeNull()
+  })
+
+  it('offers Open next step only when a step can be opened and emits it', async () => {
+    const steps = [{taskId: 't1', stepName: 'Review', processName: 'P', assignee: null}]
+
+    harness = await mountWith(ChecklistGateBanner, props({names: [], steps, canOpenStep: false}))
+    expect(harness.byTestId('gate-open-step')).toBeNull()
+    harness.unmount()
+
+    harness = await mountWith(ChecklistGateBanner, props({names: [], steps, canOpenStep: true}), ['openStep'])
+    harness.byTestId('gate-open-step')!.click()
+
+    expect(harness.mounted.emitted.openStep).toHaveLength(1)
+  })
+
+  it('shows nothing for a case with no open items and no open steps', async () => {
+    harness = await mountWith(ChecklistGateBanner, props({names: [], steps: []}))
+
+    expect(harness.byTestId('gate')).toBeNull()
+  })
+
   it('offers the override only when allowed', async () => {
     harness = await mountWith(ChecklistGateBanner, props({canOverride: false}))
     expect(harness.byTestId('gate-override-action')).toBeNull()

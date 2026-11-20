@@ -189,7 +189,7 @@ class Walk {
   async needsAction(task: string, key: string): Promise<void> {
     await this.openCases()
 
-    const row = this.page.getByTestId('cases-needs-action').locator('li').filter({hasText: task})
+    const row = this.page.getByTestId('cases-needs-action').locator('.tabulator-row').filter({hasText: task})
       .filter({hasText: key === '' ? this.caseKey : key})
 
     await expect(async () => {

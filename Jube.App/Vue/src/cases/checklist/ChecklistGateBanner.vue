@@ -15,22 +15,37 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {ListChecks, ShieldAlert} from 'lucide-vue-next'
-import type {ChecklistOverride} from './types'
+import type {ChecklistOverride, OpenStep} from './types'
 
 const props = defineProps<{
   names: string[]
+  steps?: OpenStep[]
+  canOpenStep?: boolean
   override: ChecklistOverride | null
   canOverride: boolean
   own?: boolean
   testid: string
 }>()
 
-const emit = defineEmits<{ openChecklist: []; override: [] }>()
+const emit = defineEmits<{ openChecklist: []; openStep: []; override: [] }>()
 
 const {t} = useI18n()
 
 const shown = computed(() => props.names.slice(0, 5))
 const hidden = computed(() => Math.max(0, props.names.length - shown.value.length))
+const openSteps = computed(() => props.steps ?? [])
+const shownSteps = computed(() => openSteps.value.slice(0, 5))
+const hiddenSteps = computed(() => Math.max(0, openSteps.value.length - shownSteps.value.length))
+
+function stepText(step: OpenStep): string {
+  return step.assignee === null
+    ? t('caseDetail.checklist.gate.step', {step: step.stepName, process: step.processName})
+    : t('caseDetail.checklist.gate.stepHeld', {
+        step: step.stepName,
+        process: step.processName,
+        user: step.assignee,
+      })
+}
 </script>
 
 <template>
@@ -55,7 +70,7 @@ const hidden = computed(() => Math.max(0, props.names.length - shown.value.lengt
     </span>
   </div>
   <div
-    v-else-if="names.length > 0"
+    v-else-if="names.length > 0 || openSteps.length > 0"
     key="open"
     role="alert"
     class="alert alert-warning alert-soft alert-vertical text-sm sm:alert-horizontal"
@@ -63,10 +78,10 @@ const hidden = computed(() => Math.max(0, props.names.length - shown.value.lengt
   >
     <ListChecks class="size-5 shrink-0" aria-hidden="true"/>
     <div class="flex min-w-0 flex-col gap-1">
-      <span class="font-medium" :data-testid="`${testid}-count`">
+      <span v-if="names.length > 0" key="items" class="font-medium" :data-testid="`${testid}-count`">
         {{ t('caseDetail.checklist.gate.open', {n: names.length}, names.length) }}
       </span>
-      <ul class="flex flex-col gap-0.5 text-xs" :data-testid="`${testid}-names`">
+      <ul v-if="names.length > 0" key="itemList" class="flex flex-col gap-0.5 text-xs" :data-testid="`${testid}-names`">
         <li v-for="name in shown" :key="name" class="before:me-1.5 before:content-['•']">
           {{ name }}
         </li>
@@ -74,15 +89,52 @@ const hidden = computed(() => Math.max(0, props.names.length - shown.value.lengt
           {{ t('caseDetail.checklist.gate.more', {n: hidden}) }}
         </li>
       </ul>
+      <span
+        v-if="openSteps.length > 0"
+        key="steps"
+        class="font-medium"
+        :data-testid="`${testid}-step-count`"
+      >
+        {{ t('caseDetail.checklist.gate.openSteps', {n: openSteps.length}, openSteps.length) }}
+      </span>
+      <ul
+        v-if="openSteps.length > 0"
+        key="stepList"
+        class="flex flex-col gap-0.5 text-xs"
+        :data-testid="`${testid}-steps`"
+      >
+        <li
+          v-for="step in shownSteps"
+          :key="step.taskId"
+          class="before:me-1.5 before:content-['•']"
+        >
+          {{ stepText(step) }}
+        </li>
+        <li v-if="hiddenSteps > 0" key="moreSteps">
+          {{ t('caseDetail.checklist.gate.more', {n: hiddenSteps}) }}
+        </li>
+      </ul>
     </div>
     <div class="flex flex-wrap gap-2">
       <button
+        v-if="names.length > 0"
+        key="openChecklist"
         type="button"
         class="btn btn-sm"
         :data-testid="`${testid}-open`"
         @click="emit('openChecklist')"
       >
         {{ t('caseDetail.checklist.gate.openChecklist') }}
+      </button>
+      <button
+        v-if="openSteps.length > 0 && canOpenStep"
+        key="openStep"
+        type="button"
+        class="btn btn-sm"
+        :data-testid="`${testid}-open-step`"
+        @click="emit('openStep')"
+      >
+        {{ t('caseDetail.checklist.gate.openStep') }}
       </button>
       <button
         v-if="canOverride"

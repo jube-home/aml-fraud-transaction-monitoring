@@ -99,4 +99,16 @@
     <data name="CaseKeyNotArchiveKey" xml:space="preserve">
     <value>केस कुंजी वर्कफ़्लो के मॉडल में Archive Key के रूप में चिह्नित फ़ील्ड नहीं है, इसलिए कुंजी का अंतिम लेन-देन नहीं मिल सकता।</value>
   </data>
+    <data name="ProcessStepsOpen" xml:space="preserve">
+    <value>केस को इस स्थिति से बाहर जाने या बंद होने से पहले किसी प्रक्रिया के {0} अगले चरण पूरे करने होंगे: {1}।</value>
+  </data>
+    <data name="ProcessStepOpen" xml:space="preserve">
+    <value>{1} में {0}</value>
+  </data>
+    <data name="ProcessStepHeld" xml:space="preserve">
+    <value>{1} में {0}, {2} के पास</value>
+  </data>
+    <data name="ProcessStepsUnavailable" xml:space="preserve">
+    <value>Jube प्रक्रिया इंजन तक नहीं पहुँच सका, इसलिए वह नहीं बता सकता कि इस केस के अगले चरण अभी खुले हैं या नहीं। थोड़ी देर बाद फिर प्रयास करें।</value>
+  </data>
 </root>
