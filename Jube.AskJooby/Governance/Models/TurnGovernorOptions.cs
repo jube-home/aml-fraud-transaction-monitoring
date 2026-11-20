@@ -33,7 +33,7 @@ namespace Jube.AskJooby.Governance.Models
         bool SteerBeforeFirstSpawnWhenRetrieved = true,
         DriftOptions? Drift = null,
         TurnHealthThresholds? Health = null,
-        int MaxRagSearches = 64,
+        int MaxRagSearches = 16,
         int MaxSpawnDepth = 4)
     {
         public static readonly TurnGovernorOptions Default = new();

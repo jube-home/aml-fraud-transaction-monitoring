@@ -61,8 +61,8 @@ namespace Jube.Test.AskJooby.Health
             var text = new CheckTurnHealthTool(governor).CheckTurnHealth();
 
             text.Should().Contain("Level: Watching. Effort: Extreme.");
-            text.Should().Contain("13 documentation searches, where 6 is already heavy.");
-            text.Should().Contain("RagSearches 13/64");
+            text.Should().Contain("13 documentation searches, where 4 is already heavy.");
+            text.Should().Contain("RagSearches 13/16");
             text.Should().EndWith("Next: narrow the question and stop widening the search.");
             text.Length.Should().BeLessThan(900, "a tool result is resent on every later call");
         }

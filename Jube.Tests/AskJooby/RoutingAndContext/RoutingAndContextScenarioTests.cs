@@ -42,7 +42,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         private const string SummaryMarker = "Summarise the conversation below";
         private const string VariablesAsk = "Explain which variables drive the fraud classifier";
         private const string ShortReply = "yes, do that";
-        private const string CasesAsk = "List open cases from last week";
+        private const string CasesAsk = "Pull the cases from last week";
 
         private const string NewSubjectAsk =
             "Describe the retention schedule that applies to archived payment hold elements for the compliance team";

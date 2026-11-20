@@ -71,7 +71,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [Fact]
         public async Task AClearChangeOfSubjectIsStillRoutedToItsOwnAgentAsync()
         {
-            var ask = "List open cases from last week";
+            var ask = "Pull the cases from last week";
             var embedder = new ScriptedEmbeddingGenerator().Toward(ask, "case-analyst", 0.92);
             var ledger = new Ledger();
 

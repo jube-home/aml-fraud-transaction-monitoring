@@ -181,8 +181,49 @@ Whole turns are tested without a model. `ScriptedModelClient` (`Jube.Tests/AskJo
 | Test | Kind | Verifies |
 |------|------|----------|
 | `EveryDirectRuleNamesAnAgentThatExistsAndIsNotInternal` | Fact | Each deterministic leaf route names an agent that exists in the catalogue and is not internal, so a renamed agent breaks the build rather than the routing. |
-| `AnUnmistakableAskIsRoutedStraightToTheLeafThatHoldsItsTools` | Theory | Golden ask wordings about the process engine, process instances, the health review, my next step, decision requests, case notes, finding a case by key and a case checklist match the leaf that holds the tool, with no routing model call. |
+| `AnUnmistakableAskIsRoutedStraightToTheLeafThatHoldsItsTools` | Theory | Golden ask wordings about the process engine, process instances, case notes, checklists, holds, the network, models, rules, sanctions, charts, users and roles, the database and logs, queues and conversations each match the agent that holds the tool, leaf or domain, with no routing model call. |
 | `AnAskThatOnlyMentionsAnOrdinaryWordIsLeftToTheRouter` | Theory | Asks that use process, engine, checklist or database in another sense, or are about something else, match no direct rule and keep the existing routing. |
+
+### RoutingGoldenCorpusTests
+
+`Jube.Test.AskJooby.RoutingGoldenCorpusTests` — 5 tests. Category: Unit.
+
+Routing accuracy measured on the golden asks with no model: every ask that names an expected route is routed through the real router with a model that counts its calls.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryGoldenAskThatExpectsARouteGetsItWithoutAModelBeingAskedAsync` | Fact | Each of the 48 golden asks with an expected route reaches exactly that agent at the Pattern stage with zero routing model calls, and the failure lists every miss with its stage. |
+| `EveryExpectedRouteNamesAnAgentThatExistsAndIsNotInternal` | Fact | Each expected route in the corpus names an agent that exists in the catalogue and is not internal. |
+| `AnAskTheCorpusLeavesToTheRouterIsNotCapturedByAWordingRule` | Fact | The five asks the corpus deliberately leaves to the router (documentation how-tos, turn health and preservation) match no direct rule. |
+| `NoSecondRuleDisagreesWithTheRouteOfAGoldenAskItWouldBeChosenAfter` | Fact | No golden ask is matched by direct rules naming two different agents, so the route does not depend on the order of the rule families. |
+| `TheScriptedRoutingAccuracyOnTheGoldenCorpusIsTotalAsync` | Fact | The routing accuracy over the asks with an expected route is 100 percent, the figure the Tuning page reports as scripted. |
+
+### RoutingSafeguardTests
+
+`Jube.Test.AskJooby.RoutingSafeguardTests` — 10 tests. Category: Unit.
+
+The safeguards that stop a wrong route spreading: no model is called.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `AReplyThatSaysTheRequestIsOutOfScopeIsRecognisedAsADecline` | Theory | Replies that say the request is outside the specialist's scope, that it has no tool for it or that another specialist should have it are declines, and an ordinary answer or an empty reply is not. |
+| `AModelPickFarFromTheQuestionInMeaningIsCorrectedToTheCloserAgent` | Fact | A model's choice scoring 0.40 where another agent scores 0.78 is replaced by the closer agent. |
+| `AModelPickThatIsReasonablyCloseOrWhereNothingIsCloseIsLeftAlone` | Fact | A model's choice within 0.10 of the best, or a case where the best is below 0.70, or where the model chose the best, is not overridden. |
+| `TwoAgentsScoringAlmostTheSameAreAmbiguous` | Fact | Two agents within 0.03 are ambiguous, so similarity does not decide and the model is asked, while a 0.20 lead is not ambiguous. |
+| `OnlyARouteDecidedByARuleOrByMeaningIsTrustedEnoughToStick` | Theory | Pattern and Embedding routes are trusted for sticking, and Model, Default and Safeguard routes are not. |
+| `AFollowUpSticksToTheAgentOfATrustedRoute` | Fact | A short follow up after a similarity route stays with that agent, as before. |
+| `AFollowUpDoesNotStickToARouteThatAModelGuessed` | Theory | A short follow up after a Model or Safeguard route is not kept, so a guess is not carried through the conversation. |
+| `AFollowUpDoesNotStickToAnAgentThatSaidItWasOutOfScope` | Fact | A short follow up after a reply that declined is not kept with that agent. |
+| `AFollowUpDoesNotStickWhenAnotherAgentIsClearlyCloserEvenBelowTheConfidenceFloor` | Fact | A follow up where another agent scores 0.72 against 0.30 for the last one is routed afresh although 0.72 is below the 0.80 floor. |
+| `TheAgentThatDeclinedIsNotChosenAgainEvenWhenTheModelNamesItAsync` | Fact | When the previous agent declined, it is removed from the candidates, so even a routing model that names it does not send the message back to it. |
+
+### TurnCostEmbeddingFeeTests
+
+`Jube.Test.AskJooby.TurnCostEmbeddingFeeTests` — 1 test. Category: AskJooby.
+
+| Test | Kind | Verifies |
+|------|------|----------|
+| `EveryMomentOfTheWeekHasAnEmbeddingRateSoATurnThatSearchedDocumentationStillHasATotalCostAsync` | Fact | Against the migrated fee table, an embedding call priced at any hour of any day of the week returns a cost and not null, which is what left the total cost of every turn that searched the documentation empty. |
 
 ### AgentStreamNarratorTests
 
@@ -2672,7 +2713,7 @@ The Not what I asked button, through the service.
 
 ### TurnHealthEvaluatorTests
 
-`Jube.Test.AskJooby.Health.TurnHealthEvaluatorTests` — 32 tests. Category: Unit.
+`Jube.Test.AskJooby.Health.TurnHealthEvaluatorTests` — 35 tests. Category: Unit.
 
 The pure evaluator that grades a turn, tested per signal and per level edge with no model and no database.
 
@@ -2687,7 +2728,10 @@ The pure evaluator that grades a turn, tested per signal and per level edge with
 | `OneDriftSignalIsWatchingAndNamesItsReason` | Theory | Each single drift signal, off plan spawns, plan stalled, no new evidence and no plan, grades the turn as watching and produces exactly one reason with the matching code, so the person is told which kind of wandering was seen. |
 | `TwoDriftSignalsTogetherAreOffTrackAndTheAdviceIsToAnswer` | Fact | Off plan spawns together with no new evidence grade the turn off track with every reason at off track severity and the advice to answer now, because corroborating signals mean the turn is no longer making progress. |
 | `ARepeatedSignalCountsOnce` | Fact | The no plan signal supplied twice still grades only watching, so a signal repeated across checks cannot escalate a turn to off track by itself. |
-| `AnExemptTurnIgnoresDriftSignalsAndEffort` | Fact | A turn marked exempt, such as a training run, stays on track and proportionate even with off plan and stalled signals, 90 tool calls and 40 documentation searches, because long legitimate work must not be graded as waste. |
+| `AnExemptTurnIgnoresDriftSignalsButIsStillGradedForEffort` | Fact | A turn marked exempt, such as a training run, shows no drift reasons for off plan and stalled signals but is still graded Extreme for effort with 90 tool calls and 40 documentation searches and so Watching, because every turn is graded for effort. |
+| `AGuessedRouteIsNamedAsAReasonWithoutDowngradingTheTurn` | Theory | A turn routed by a model, by the safeguard or by default lists Route uncertain among its reasons and stays On track, because the reason is informational. |
+| `ARouteDecidedByARuleOrByMeaningIsNotFlagged` | Theory | A turn routed by a wording rule, by similarity or by a pin lists no Route uncertain reason. |
+| `ASpecialistThatSaidItWasOutOfScopeMakesTheTurnWatching` | Fact | A turn whose answer declined as out of scope lists Route declined and is graded Watching even though the route was trusted. |
 | `EachHealthBadgeOfTheRunMakesTheTurnWatchedWithItsOwnReason` | Theory | Each recorded run health badge, retry loop, fan out, bounce, guard block, anomalous finish, off ask, not what I asked and drift, makes an otherwise quiet turn watching with a single reason of the matching code, so a graded history reads the same as a live turn. |
 | `TheDriftBadgeAddsNothingWhenTheSignalsThemselvesAreKnown` | Fact | When the drift badge arrives together with the plan stalled signal, no separate drift recorded reason is added, so the same fact is not reported twice. |
 | `ATurnEndedForMovingAwayIsOffTrack` | Fact | A turn that ended because it moved away from the ask grades off track with an ended off track reason even though no other signal is present, so the final grade reflects how the turn finished. |
@@ -2739,7 +2783,7 @@ The live counts the governor feeds the evaluator.
 | `CallsMadeAfterThereWasEnoughEvidenceAreCountedFromTheEighthNewResult` | Fact | Eight calls with distinct results raise no calls after evidence reason, and six more bring that reason to a value of 6, so the count begins only once the default evidence sufficiency of eight items is reached. |
 | `SpecialistsAndTheDepthTheyReachedAreMeteredAgainstTheLimits` | Fact | Seven specialists against a limit of ten show the delegations meter at 70 percent, depth noted as 2 then 1 reports a maximum of 2, and the turn is watching, so depth keeps its peak and delegations are measured against the governor's limit. |
 | `AnOffPlanSpecialistMakesTheTurnWatchedWhateverTheDriftModeIs` | Fact | In each drift mode, off, observe, steer and enforce, a spawn recorded as off plan produces the off plan spawns reason and a grade of watching or worse, so health does not depend on the drift mode. |
-| `ATurnThatNamesATrainingSpecialistIsExemptSoItsLongRunIsNotGradedAsEffort` | Fact | After spawning an advanced analytics training specialist, 30 further polling calls leave effort proportionate and the level on track, because model training is legitimately long. |
+| `ATurnThatNamesATrainingSpecialistIsStillGradedForEffort` | Fact | After spawning an advanced analytics training specialist, 30 further polling calls are graded Extreme for effort and the level Watching, because the effort exemption for training was removed by owner decision. |
 | `ATurnEndedBecauseItDriftedIsOffTrack` | Fact | Forcing the stop reason to drift makes the governor's health off track, so a turn ended for drift is graded accordingly. |
 | `ElapsedTimeIsMeteredAgainstTheWallClock` | Fact | With a root wall clock of 100 seconds and the manual clock advanced 95 seconds, the elapsed meter reads 95 percent and the level is off track, so time is metered from the governor's clock. |
 | `HealthIsOnByDefaultAndTheSettingCanSwitchItOff` | Fact | A default governor has health enabled and one built with the enabled threshold false does not, so an administrator can turn the measure off. |
@@ -2756,7 +2800,7 @@ The CheckTurnHealth tool every agent can call.
 | Test | Kind | Verifies |
 |------|------|----------|
 | `AHealthyTurnGetsAShortCarryOnAnswer` | Fact | A healthy turn gets a result starting Level: OnTrack. Effort: Proportionate. and ending Next: carry on, in fewer than five lines, so asking costs the agent almost nothing. |
-| `AnExtravagantTurnIsToldWhyAndWhatToDoInOneCompactResult` | Fact | After 13 documentation searches the result says Watching with Extreme effort, names 13 searches where 6 is already heavy, shows RagSearches 13/64 and ends with the narrowing advice, in under 900 characters because a tool result is resent on every later call. |
+| `AnExtravagantTurnIsToldWhyAndWhatToDoInOneCompactResult` | Fact | After 13 documentation searches the result says Watching with Extreme effort, names 13 searches where 4 is already heavy, shows RagSearches 13/16 and ends with the narrowing advice, in under 900 characters because a tool result is resent on every later call. |
 | `ItListsOnlyTheMetersThatHaveALimitAndHaveBeenUsed` | Fact | From a report with three meters, only model calls with 3 used of 150 is listed, while tokens with no limit and depth with nothing used are left out, keeping the result compact. |
 | `EachAdviceReadsAsOneInstruction` | Theory | Answer now, narrow, stop delegating and continue each render as a single Next instruction reading answer now, narrow the question, stop sending out specialists and carry on. |
 | `TheToolHasNoParametersAndIsReadOnlyByHavingNothingToWrite` | Fact | The function built from the tool is named CheckTurnHealth, its schema has no properties and its description is under 700 characters, so it is a read-only call with nothing for an agent to get wrong and little schema to resend. |
@@ -2796,8 +2840,8 @@ The same grade worked out from the recorded rows of a turn for the runs monitor.
 | `ABrokenEventPayloadIsIgnoredNotFatal` | Fact | A drift event with malformed JSON and one with no detail are ignored and the turn grades on track, so a damaged row cannot break the runs monitor. |
 | `ATurnEndedForDriftIsOffTrack` | Fact | A root run whose stop reason is 16, drift, grades off track from the record alone, so history agrees with the live grade at the end of the turn. |
 | `TheHealthBadgesOfTheRunReachTheGrade` | Fact | With off ask, wrap up and steered badges set, only the off ask reason appears, so the badges that are health faults reach the grade and the informational ones do not. |
-| `ATrainingTurnIsExemptFromEffortAndDrift` | Fact | A run tree containing an advanced analytics training specialist with 40 polling calls remains proportionate, matching the live exemption. |
-| `TheWorkflowToolsExemptATurnThatFollowsAGraph` | Fact | Forty polling calls plus a GetGraphWorkflow call remain proportionate, because a turn following a graph workflow is long by design and is exempt. |
+| `ATrainingTurnIsStillGradedForEffort` | Fact | A run tree containing an advanced analytics training specialist with 40 polling calls is graded Extreme for effort, because the effort exemption for training turns was removed by owner decision. |
+| `ATurnThatFollowsAGraphIsStillGradedForEffort` | Fact | Forty polling calls plus a GetGraphWorkflow call are graded Extreme for effort, because a turn following a graph workflow is no longer exempt from the effort grade (it stays exempt from the drift signals). |
 | `TheTokensAreTheInputAndOutputOfEveryModelCall` | Fact | Three model calls of 1000 input and 100 output tokens give a tokens meter of 3300, so tokens are the sum of input and output across every call. |
 | `ALiveTurnMeasuresItsTimeFromNowAndAFinishedOneFromItsDuration` | Fact | A run with no duration measured at 100 seconds after its start shows 100 elapsed seconds, while a finished run with a 20000 millisecond duration shows 20, so live turns use the clock and finished turns use the recorded duration. |
 | `AStoredPeakOnlyEverRaisesTheComputedPeak` | Fact | A stored peak of off track raises a computed on track, but a lower stored value, a missing one or an unknown value of 99 never lowers the computed peak, and the same holds for effort, so stored history can only worsen the grade. |
@@ -2867,6 +2911,6 @@ The turn health shown in the runs monitor history uses the thresholds of the ten
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `TheHistoryGradesATurnAgainstTheShippedThresholdsWhenNoSettingsAreGivenAsync` | Fact | A completed turn with four documentation searches, opened in the monitor with no settings source, is graded Proportionate, because four is below the shipped heavy threshold of six. |
-| `TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync` | Fact | The same turn, opened with a tenant setting of three searches as the heavy threshold, is graded Heavy on both the turn's detail and the list row, so the history agrees with what the tenant's own chat showed. |
+| `TheHistoryGradesATurnAgainstTheShippedThresholdsWhenNoSettingsAreGivenAsync` | Fact | A completed turn with three documentation searches, opened in the monitor with no settings source, is graded Proportionate, because three is below the shipped heavy threshold of four. |
+| `TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync` | Fact | The same turn, opened with a tenant setting of two searches as the heavy threshold, is graded Heavy on both the turn's detail and the list row, so the history agrees with what the tenant's own chat showed. |
 

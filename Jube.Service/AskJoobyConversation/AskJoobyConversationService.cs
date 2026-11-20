@@ -3904,11 +3904,15 @@ namespace Jube.Service.AskJoobyConversation
             List<AskJoobyMessage> priorMessages, CancellationToken token)
         {
             string? lastAgent = null;
+            AgentRoutingStage? lastStage = null;
 
             try
             {
-                lastAgent = (await routingRepository.ListByConversationAsync(conversationId, token)
-                    .ConfigureAwait(false)).LastOrDefault()?.AgentType;
+                var lastRouting = (await routingRepository.ListByConversationAsync(conversationId, token)
+                    .ConfigureAwait(false)).LastOrDefault();
+
+                lastAgent = lastRouting?.AgentType;
+                lastStage = lastRouting?.Stage is { } stageValue ? (AgentRoutingStage)stageValue : null;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -3921,7 +3925,7 @@ namespace Jube.Service.AskJoobyConversation
 
             return new ConversationRoutingContext(lastAgent, lastReply, settings.Flag("AskJoobyStickyRouting"),
                 settings.Int32("AskJoobyStickyMaxMessageCharacters"),
-                settings.Real("AskJoobyStickyEmbeddingFloor"));
+                settings.Real("AskJoobyStickyEmbeddingFloor"), lastStage, RoutingSafeguard.IsDecline(lastReply));
         }
 
         private static string? BuildRoutingContext(List<AskJoobyMessage> priorMessages)

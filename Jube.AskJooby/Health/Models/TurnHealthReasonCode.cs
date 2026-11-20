@@ -34,6 +34,8 @@ namespace Jube.AskJooby.Health.Models
         NotWhatIAsked = 12,
         DriftRecorded = 13,
         EndedOffTrack = 14,
+        RouteUncertain = 15,
+        RouteDeclined = 16,
         EffortRagSearches = 20,
         EffortToolCalls = 21,
         EffortDelegations = 22,

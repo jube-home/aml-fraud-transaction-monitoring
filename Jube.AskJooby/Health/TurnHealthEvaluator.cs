@@ -13,6 +13,8 @@
 
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Health.Models;
+using Jube.AskJooby.Observability.Models;
+using Jube.AskJooby.Routing;
 
 namespace Jube.AskJooby.Health
 {
@@ -79,13 +81,25 @@ namespace Jube.AskJooby.Health
                     "The turn was recorded as moving away from the request."));
             }
 
+            if (input.RouteStage != 0 && RoutingSafeguard.IsUncertain((AgentRoutingStage)input.RouteStage))
+            {
+                reasons.Add(new TurnHealthReason(TurnHealthReasonCode.RouteUncertain, TurnHealthLevel.OnTrack, 1, 0,
+                    "The turn was routed by asking a model or by default, not by a rule or by meaning, so the route is the first thing to check if the answer missed."));
+            }
+
+            if (input.RouteDeclined)
+            {
+                reasons.Add(new TurnHealthReason(TurnHealthReasonCode.RouteDeclined, TurnHealthLevel.Watching, 1, 0,
+                    "The specialist that answered said the request was outside its scope, so the next message is routed afresh."));
+            }
+
             if (input.EndedOffTrack)
             {
                 reasons.Add(new TurnHealthReason(TurnHealthReasonCode.EndedOffTrack, TurnHealthLevel.OffTrack, 1, 0,
                     "The turn was ended because it moved away from the request."));
             }
 
-            var effort = Effort(input, t, input.Exempt, reasons);
+            var effort = Effort(input, t, reasons);
 
             level = reasons.Count == 0 ? level : reasons.Max(r => r.Severity);
 
@@ -164,14 +178,9 @@ namespace Jube.AskJooby.Health
             }
         }
 
-        private static TurnEffortGrade Effort(TurnHealthInput input, TurnHealthThresholds t, bool exempt,
+        private static TurnEffortGrade Effort(TurnHealthInput input, TurnHealthThresholds t,
             List<TurnHealthReason> reasons)
         {
-            if (exempt)
-            {
-                return TurnEffortGrade.Proportionate;
-            }
-
             var wasted = Math.Max(input.RepeatedCalls, input.NoNewResults);
 
             var overPlan = input.HasPlan ? Math.Max(0, input.Delegations - input.PlanSpecialistSteps) : 0;

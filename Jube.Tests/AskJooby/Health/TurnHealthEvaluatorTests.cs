@@ -17,6 +17,7 @@ using FluentAssertions;
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Health;
 using Jube.AskJooby.Health.Models;
+using Jube.AskJooby.Observability.Models;
 using Xunit;
 
 namespace Jube.Test.AskJooby.Health
@@ -32,11 +33,12 @@ namespace Jube.Test.AskJooby.Health
             long tokens = 0, double elapsed = 0, TurnHealthLimits? limits = null,
             IReadOnlyList<DriftSignal>? signals = null, TurnHealthRunFlag flags = TurnHealthRunFlag.None,
             int repeated = 0, int noNew = 0, bool hasPlan = false, int planSpecialistSteps = 0, int evidence = 3,
-            int afterEvidence = 0, bool endedOffTrack = false, bool exempt = false)
+            int afterEvidence = 0, bool endedOffTrack = false, bool exempt = false, int routeStage = 0,
+            bool routeDeclined = false)
         {
             return new TurnHealthInput(modelCalls, toolCalls, ragSearches, delegations, depth, tokens, elapsed,
                 limits ?? roomy, signals ?? [], (int)flags, repeated, noNew, hasPlan, planSpecialistSteps, evidence,
-                afterEvidence, endedOffTrack, exempt);
+                afterEvidence, endedOffTrack, exempt, routeStage, routeDeclined);
         }
 
         private static TurnHealthReport Evaluate(TurnHealthInput input, TurnHealthThresholds? thresholds = null)
@@ -167,14 +169,45 @@ namespace Jube.Test.AskJooby.Health
                 .Be(TurnHealthLevel.Watching);
         }
 
+        [Theory]
+        [InlineData(AgentRoutingStage.Model)]
+        [InlineData(AgentRoutingStage.Default)]
+        [InlineData(AgentRoutingStage.Safeguard)]
+        public void AGuessedRouteIsNamedAsAReasonWithoutDowngradingTheTurn(AgentRoutingStage stage)
+        {
+            var report = Evaluate(Input(routeStage: (int)stage));
+
+            report.Reasons.Select(r => r.Code).Should().Contain(TurnHealthReasonCode.RouteUncertain);
+            report.Level.Should().Be(TurnHealthLevel.OnTrack);
+        }
+
+        [Theory]
+        [InlineData(AgentRoutingStage.Pattern)]
+        [InlineData(AgentRoutingStage.Embedding)]
+        [InlineData(AgentRoutingStage.Pinned)]
+        public void ARouteDecidedByARuleOrByMeaningIsNotFlagged(AgentRoutingStage stage)
+        {
+            Evaluate(Input(routeStage: (int)stage)).Reasons.Select(r => r.Code).Should()
+                .NotContain(TurnHealthReasonCode.RouteUncertain);
+        }
+
         [Fact]
-        public void AnExemptTurnIgnoresDriftSignalsAndEffort()
+        public void ASpecialistThatSaidItWasOutOfScopeMakesTheTurnWatching()
+        {
+            var report = Evaluate(Input(routeStage: (int)AgentRoutingStage.Embedding, routeDeclined: true));
+
+            report.Reasons.Select(r => r.Code).Should().Contain(TurnHealthReasonCode.RouteDeclined);
+            report.Level.Should().Be(TurnHealthLevel.Watching);
+        }
+
+        [Fact]
+        public void AnExemptTurnIgnoresDriftSignalsButIsStillGradedForEffort()
         {
             var report = Evaluate(Input(signals: [DriftSignal.OffPlanSpawns, DriftSignal.PlanStalled],
                 toolCalls: 90, ragSearches: 40, exempt: true));
 
-            report.Level.Should().Be(TurnHealthLevel.OnTrack);
-            report.Effort.Should().Be(TurnEffortGrade.Proportionate);
+            report.Effort.Should().Be(TurnEffortGrade.Extreme);
+            report.Level.Should().Be(TurnHealthLevel.Watching);
         }
 
         [Theory]
@@ -218,7 +251,7 @@ namespace Jube.Test.AskJooby.Health
 
             foreach (var (signal, heavy) in new[]
                      {
-                         ("RagSearches", 6), ("ToolCalls", 15), ("Delegations", 4), ("Wasted", 4),
+                         ("RagSearches", 4), ("ToolCalls", 10), ("Delegations", 4), ("Wasted", 4),
                          ("AfterEvidence", 6), ("SpawnsOverPlan", 2)
                      })
             {
@@ -307,7 +340,7 @@ namespace Jube.Test.AskJooby.Health
         [Fact]
         public void TwoHeavySignalsStayHeavy()
         {
-            Evaluate(Input(ragSearches: 6, toolCalls: 15)).Effort.Should().Be(TurnEffortGrade.Heavy);
+            Evaluate(Input(ragSearches: 4, toolCalls: 10)).Effort.Should().Be(TurnEffortGrade.Heavy);
         }
 
         [Fact]
@@ -315,22 +348,22 @@ namespace Jube.Test.AskJooby.Health
         {
             var thresholds = new TurnHealthThresholds(ExtremeMultiplier: 3.0);
 
-            Evaluate(Input(ragSearches: 12), thresholds).Effort.Should().Be(TurnEffortGrade.Heavy);
-            Evaluate(Input(ragSearches: 18), thresholds).Effort.Should().Be(TurnEffortGrade.Extreme);
+            Evaluate(Input(ragSearches: 8), thresholds).Effort.Should().Be(TurnEffortGrade.Heavy);
+            Evaluate(Input(ragSearches: 12), thresholds).Effort.Should().Be(TurnEffortGrade.Extreme);
         }
 
         [Fact]
         public void AMultipleBelowOneIsReadAsOneSoAHeavyTurnIsAlsoExtreme()
         {
-            Evaluate(Input(ragSearches: 6), new TurnHealthThresholds(ExtremeMultiplier: 0.2)).Effort.Should()
+            Evaluate(Input(ragSearches: 4), new TurnHealthThresholds(ExtremeMultiplier: 0.2)).Effort.Should()
                 .Be(TurnEffortGrade.Extreme);
         }
 
         [Fact]
         public void HeavyEffortAloneMakesATurnWatchedNotOffTrackAndAnExtremeTurnThatAnswersIsStillOnlyWatched()
         {
-            var heavy = Evaluate(Input(ragSearches: 6));
-            var extreme = Evaluate(Input(ragSearches: 12));
+            var heavy = Evaluate(Input(ragSearches: 4));
+            var extreme = Evaluate(Input(ragSearches: 8));
 
             heavy.Level.Should().Be(TurnHealthLevel.Watching);
             extreme.Level.Should().Be(TurnHealthLevel.Watching);
@@ -340,7 +373,7 @@ namespace Jube.Test.AskJooby.Health
         [Fact]
         public void ExtremeEffortWithAnyDriftSignalIsOffTrack()
         {
-            var report = Evaluate(Input(ragSearches: 12, signals: [DriftSignal.NoNewEvidence]));
+            var report = Evaluate(Input(ragSearches: 8, signals: [DriftSignal.NoNewEvidence]));
 
             report.Level.Should().Be(TurnHealthLevel.OffTrack);
         }

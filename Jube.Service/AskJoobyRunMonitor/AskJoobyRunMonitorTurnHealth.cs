@@ -18,6 +18,7 @@ using Jube.AskJooby.Drift;
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Health;
 using Jube.AskJooby.Health.Models;
+using Jube.AskJooby.Routing;
 using Jube.Data.Query.AskJoobyRunMonitorListQuery;
 using Jube.Data.Query.AskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository.Models;
@@ -40,7 +41,8 @@ namespace Jube.Service.AskJoobyRunMonitor
             AskJoobyRunHealthFlag flags,
             DateTime now,
             TurnHealthThresholds? thresholds = null,
-            TurnHealthLimits? limits = null)
+            TurnHealthLimits? limits = null,
+            int routeStage = 0)
         {
             var ordered = toolCalls.Where(w => w.ToolName != PlanToolName)
                 .OrderBy(o => o.CreatedDate ?? DateTime.MinValue).ThenBy(o => o.Id).ToList();
@@ -111,7 +113,9 @@ namespace Jube.Service.AskJoobyRunMonitor
                 novel,
                 atSufficiency < 0 ? 0 : ordered.Count - atSufficiency,
                 root.StopReasonId == AskJoobyRunMonitorStates.DriftStop,
-                exempt);
+                exempt,
+                routeStage,
+                RoutingSafeguard.IsDecline(root.Result));
 
             return TurnHealthEvaluator.Evaluate(input, t);
         }

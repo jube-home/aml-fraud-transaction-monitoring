@@ -191,22 +191,22 @@ namespace Jube.Test.AskJooby.RunMonitor
         }
 
         [Fact]
-        public void ATrainingTurnIsExemptFromEffortAndDrift()
+        public void ATrainingTurnIsStillGradedForEffort()
         {
             var runs = new List<AskJoobyRunMonitorTurnRunDto> { Run(1), Run(2, 1, "advanced-analytics-training-gbm", 1) };
             var calls = Enumerable.Range(1, 40).Select(i => Call(i, "RunSqlQuery", "poll")).ToList();
 
-            Evaluate(runs, calls).Effort.Should().Be(TurnEffortGrade.Proportionate);
+            Evaluate(runs, calls).Effort.Should().Be(TurnEffortGrade.Extreme);
         }
 
         [Fact]
-        public void TheWorkflowToolsExemptATurnThatFollowsAGraph()
+        public void ATurnThatFollowsAGraphIsStillGradedForEffort()
         {
             var calls = Enumerable.Range(1, 40).Select(i => Call(i, "RunSqlQuery", "poll")).ToList();
 
             calls.Add(Call(41, "GetGraphWorkflow", "graph"));
 
-            Evaluate([Run(1)], calls).Effort.Should().Be(TurnEffortGrade.Proportionate);
+            Evaluate([Run(1)], calls).Effort.Should().Be(TurnEffortGrade.Extreme);
         }
 
         [Fact]

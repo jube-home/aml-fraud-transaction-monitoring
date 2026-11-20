@@ -47,6 +47,8 @@ namespace Jube.Test.AskJooby.Golden
 
         public GoldenBudget Budget { get; set; } = new();
 
+        public string? ExpectedRoute { get; set; }
+
         public string EffortTarget { get; set; } = "Proportionate";
 
         public string ScriptedEffort { get; set; } = "Proportionate";

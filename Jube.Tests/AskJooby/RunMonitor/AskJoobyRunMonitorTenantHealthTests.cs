@@ -32,7 +32,7 @@ namespace Jube.Test.AskJooby.RunMonitor
     public sealed class AskJoobyRunMonitorTenantHealthTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private const int Read = 89;
-        private const int Searches = 4;
+        private const int Searches = 3;
 
         private readonly List<DbContext> opened = [];
         private readonly RunMonitorSeed seed = new(fx);
@@ -100,18 +100,18 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             var detail = await (await ServiceAsync(user, null)).GetAsync(root);
 
-            detail.Summary.HealthEffort.Should().Be("Proportionate", "four searches is below the shipped heavy threshold of six");
+            detail.Summary.HealthEffort.Should().Be("Proportionate", "three searches is below the shipped heavy threshold of four");
         }
 
         [Fact]
         public async Task TheHistoryGradesATurnAgainstTheTenantsOwnThresholdsWhenSettingsAreGivenAsync()
         {
             var (root, user) = await TurnWithSearchesAsync();
-            var settings = new OverrideSettings(new Dictionary<string, string> { ["AskJoobyEffortHeavyRagSearches"] = "3" });
+            var settings = new OverrideSettings(new Dictionary<string, string> { ["AskJoobyEffortHeavyRagSearches"] = "2" });
 
             var detail = await (await ServiceAsync(user, settings)).GetAsync(root);
 
-            detail.Summary.HealthEffort.Should().Be("Heavy", "the tenant set heavy at three searches and the turn made four");
+            detail.Summary.HealthEffort.Should().Be("Heavy", "the tenant set heavy at two searches and the turn made three");
 
             var list = await (await ServiceAsync(user, settings)).ListAsync(null);
 

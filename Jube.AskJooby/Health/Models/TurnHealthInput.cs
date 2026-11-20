@@ -38,5 +38,7 @@ namespace Jube.AskJooby.Health.Models
         int EvidenceItems,
         int CallsAfterEvidence,
         bool EndedOffTrack,
-        bool Exempt);
+        bool Exempt,
+        int RouteStage = 0,
+        bool RouteDeclined = false);
 }

@@ -54,7 +54,7 @@ The turns that were Heavy or Extreme, and what the grade could not see:
 | `GA-052` how do I set up a four eyes approval | graded **Proportionate** | 48 tool calls, 38 documentation searches and 1.7 million input tokens. It looks like the worst turn of all and the grade did not see it. |
 | `GA-047`, `GA-048`, `GA-015`, `GA-040`, `GA-022`, `GA-028`, `GA-041`, `GA-006`, `GA-013` | graded **Proportionate** | 20 to 112 tool calls each. |
 
-**The effort grade is blind to nearly half of the turns.** A turn that calls any graph workflow tool (`FindGraphWorkflow` and the like) is exempted from drift and from the effort grade, because workflows and training runs legitimately take many steps. In the baseline 22 of 51 turns did that. Those 22 turns made 619 of the 867 tool calls and spent 73 percent of the input tokens, and only one of them was graded Heavy or worse. The deterministic measure the owner wanted shows on the chat and the runs monitor as "Proportionate" for the turns that cost the most. This is the first item on the backlog below; it was not changed here because a test pins the exemption as designed and it is a decision about what the grade is for.
+**The effort grade was blind to nearly half of the turns.** (Changed on 2026-11-20: see the next paragraph.) A turn that called any graph workflow tool (`FindGraphWorkflow` and the like), or one of the training specialists, was exempted from drift and from the effort grade, because workflows and training runs legitimately take many steps. In the baseline 22 of 51 turns did that. Those 22 turns made 619 of the 867 tool calls and spent 73 percent of the input tokens, and only one of them was graded Heavy or worse. The deterministic measure the owner wanted shows on the chat and the runs monitor as "Proportionate" for the turns that cost the most. The owner decided that every turn is graded for effort. The exemption is gone for workflow and training turns alike; they are still exempt from the drift signals, which measure leaving the plan rather than spending, and a long training or workflow turn now shows as Heavy or Extreme at the same thresholds, which is the point. The test that pinned the exemption now pins the opposite, and the numbers on this page were measured under the old grade.
 
 ### Why the turns are heavy
 
@@ -88,13 +88,13 @@ The changes did not touch the asks routed by the model to a domain (models, rule
 
 ## Settings, with evidence
 
-Nothing below has been changed in the code or the catalogue; each row says whether it rests on the live data.
+The three recommended changes were applied on 2026-11-20 in the settings catalogue, the environment defaults and the documentation: `AskJoobyMaxSearchesPerTurn` 16, `AskJoobyEffortHeavyRagSearches` 4 and `AskJoobyEffortHeavyToolCalls` 10. A tenant or the landlord that set a value of its own keeps it; only the default moved. Each row says whether it rests on the live data.
 
 | Setting | Default | Recommended | Evidence | Status |
 |---------|---------|-------------|----------|--------|
-| `AskJoobyMaxSearchesPerTurn` | 64 | **16** | In 51 turns only four made more than 6 documentation searches, and they made 38, 20, 15 and 11, all looping. Nothing useful happens after about 12. | Measured, on a stale corpus. Lower it first. |
-| `AskJoobyEffortHeavyRagSearches` | 6 | **4** | p90 of searches is 3. Four sits just above it and is twice the budget of a how-do-I answer. | Measured. |
-| `AskJoobyEffortHeavyToolCalls` | 15 | **10** | Of the ten asks that direct routing took to a leaf, eight used 0 to 7 tool calls (median 3) and two used 12 and 33. In the baseline 17 of 51 turns made 15 or more tool calls and 19 made 10 or more. Ten is the first value above the lookups that went right. | Measured on a small set. |
+| `AskJoobyMaxSearchesPerTurn` | 64, now **16** | 16 | In 51 turns only four made more than 6 documentation searches, and they made 38, 20, 15 and 11, all looping. Nothing useful happens after about 12. | Measured, on a stale corpus. Applied. |
+| `AskJoobyEffortHeavyRagSearches` | 6, now **4** | 4 | p90 of searches is 3. Four sits just above it and is twice the budget of a how-do-I answer. | Measured. Applied. |
+| `AskJoobyEffortHeavyToolCalls` | 15, now **10** | 10 | Of the ten asks that direct routing took to a leaf, eight used 0 to 7 tool calls (median 3) and two used 12 and 33. In the baseline 17 of 51 turns made 15 or more tool calls and 19 made 10 or more. Ten is the first value above the lookups that went right. | Measured on a small set. Applied. |
 | `AskJoobyEffortHeavySpawnsOverPlan` | 2 | **keep 2** | The earlier recommendation of 3 rested on the three hand-over chain for process questions. Direct routing removes that chain, and live delegations were rare (3 or more in 3 of 51 turns), so there is no longer a reason to loosen it. | The earlier advice is withdrawn. |
 | `AskJoobyEffortHeavyDelegations` | 4 | keep | Maximum seen 6, at or above 4 in one turn. | Low confidence. |
 | `AskJoobyEffortHeavyCallsAfterEvidence` | 6 | keep | Not distinguishable from the other measures in the live turns. | No usable data. |
@@ -108,13 +108,39 @@ Nothing below has been changed in the code or the catalogue; each row says wheth
 
 The things that are not a cheap deterministic fix, in the order that would help most.
 
-1. **Make the effort grade see workflow turns.** Grade documentation searches, tool calls and repeated calls on every turn, with workflow and training turns held to a higher threshold instead of being exempt. 73 percent of tokens are now ungraded. Needs an owner decision and a change to the tests that pin the exemption.
+1. **Done 2026-11-20: the effort grade sees workflow and training turns.** Open: a tenant whose training turns are legitimately long has no separate threshold for them; it must raise the shared one.
 2. **Make a domain hand over, or stop holding SQL.** The domains write their own SQL instead of delegating. Either remove the general SQL tools from a domain that has leaves with dedicated tools, or make the delegate tool the first reach in the instruction, and measure on the asks routed to the models, rules, sanctions, visualisation and administration domains, which have no direct rule yet.
-3. **Extend direct routing to the remaining areas** (`GA-013` to `GA-017`, `GA-026` to `GA-032`, `GA-040` to `GA-042`), by wording rules for the unmistakable asks and by similarity to the leaf's example questions for the rest.
+3. **Done 2026-11-20 for the golden asks: direct routing covers models, rules, sanctions, visualisation, administration, observability and the case workflow definitions** (see "Routing accuracy" below). Open: words nobody has tried; a live measure after the corpus rebuild; running a declined turn again inside the same turn.
 4. **Shrink the fixed prompt.** 16 to 36 thousand tokens a call is the largest cost per call. Look at which tool schemas every agent carries and whether prompt caching can be made to work on the endpoint (no cached tokens were reported).
 5. **Cap documentation searches per agent, not only per turn.** After the corpus is rebuilt, check whether the loops go away.
-6. **Investigate the cost rows.** `AskJoobyTurnCost` held zero tokens and cost for the later live turns while the model calls held the real counts.
+6. **Done 2026-11-20: the cost rows.** See "The cost rows" below.
 7. **Repeat the full live pass** after the corpus rebuild as one uninterrupted run, capture the good turns again as a new revision, and re-read this page.
+
+## Routing accuracy
+
+Routing is the first decision of a turn and every later turn inherits it, so it is measured on its own, without a model. Each golden ask can carry the agent it should reach (`expectedRoute`). A test in the CI category routes every one of them through the real router with a model that fails the test if it is called.
+
+| Measure | Before | After |
+|---------|--------|-------|
+| Asks with an expected route | 48 of 53 | 48 of 53 |
+| Routed to that agent by a wording rule, no model | 20 | 48 |
+| Routed by a model or by similarity in the live baseline | 37 of 51 turns | 0 of the 48 |
+| Captured by a wording rule although the corpus leaves them to the router | not measured | 0 of 5 |
+| Two rules matching one ask with different answers | not measured | 0 |
+
+The five asks that are deliberately not routed are the documentation how-to, turn health, the tuning advice and the two preservation asks: no one specialist holds them, so the generalist and its tools answer. The two Ask Jooby settings asks are sent to the generalist by a rule, because in the live check a model sent them to the model risk and the platform operations specialists.
+
+This is **scripted**: the labels are the rule authors' own, so it shows the rules do what is written and guards against a regression, not that they are right for wordings nobody has tried.
+
+**Live check (2026-11-20, mode live, `deepseek-v4.1-flash`, 13 turns, 2.8 million input tokens, about $0.43).** The six asks with a route that were run (`GA-013`, `027`, `030`, `040`, `047`, `053`) were each routed by a wording rule to the expected agent with no routing model call. Of the asks left to the router, a model chose model risk for the drift mode question (`GA-043`) and platform operations for the set drift mode question (`GA-044`), both wrong, which is why a rule now sends them to the generalist; it chose the case workflow specialist for the four eyes how-to (`GA-052`, 3 tool calls, 62 thousand tokens), which is plausible; and the rest went to the generalist by default. A rule that names a domain is not cheap when the domain then works alone: `GA-040` (roles) reached the access administration domain in no time but then made 51 tool calls and 1.2 million tokens, and `GA-030` (a chart) 20 calls and 0.64 million. Naming the leaf, and stopping domains from writing SQL, are still the next savings.
+
+The safeguards for a route that is wrong anyway (a guess never sticks, a clearly closer subject wins, a decline is not repeated, a model's choice is cross checked and the stage is named in turn health and on the chat) are described on [Routing and context](RoutingAndContext.html#when-a-route-goes-wrong).
+
+## The cost rows
+
+The platform's turn cost rows (`AskJoobyTurnCost`) looked zero for later live turns. Reading the rows captured from the live pass showed the tokens were never zero: `InputTokens`, `OutputTokens` and `ChatCost` matched the model call rows exactly. What was empty was `TotalCost`, and only on turns that searched the documentation. A search embeds its query and the embedding call is priced from a band for the embedding endpoint kind; the pricing migration seeded chat bands only. With no embedding band the pricing of that call returns "no rate", and the total, which is deliberately not shown as a partial figure, is null. Turns that did not search had a total; turns that did had none, and a script that read null as zero saw "zero cost". It is not new: the missing band dates from the migration that created the cost tables (the original Ask Jooby commit), and it appeared "later" in the pass because the first turns were direct lookups and the later, heavier ones searched.
+
+It is fixed by a new migration that seeds an embedding band (all week, a default of $0.01 per million tokens, editable on the fee table, only when no embedding band exists) and a test that every moment of the week has an embedding rate. The default rate is a placeholder to be set from the provider's price list. Checked live the same day: of 13 turns, the 7 that searched the documentation (embedding input tokens above zero) all have a total cost, for example `GA-040` with a chat cost of $0.186, an embedding cost of $0.0000015 and a total of $0.186, where before the fix the same kind of turn had none. The embedding calls the router makes to choose a specialist are not recorded as embedding calls at all, so they are not priced; that cost is tiny but is not in the total.
 
 ## Re-running it
 

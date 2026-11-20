@@ -124,7 +124,8 @@ namespace Jube.Service.AskJoobyRunMonitor
             }
 
             var turnHealth = AskJoobyRunMonitorTurnHealth.Evaluate(root, runs, toolCalls, modelCalls, events, path,
-                flags, DateTime.UtcNow, thresholds, limits);
+                flags, DateTime.UtcNow, thresholds, limits,
+                facts.Routings.FirstOrDefault(f => f.Id == root.RoutingId)?.Stage ?? 0);
 
             return new AskJoobyRunMonitorTurn(root, runs, toolCalls, modelCalls, turnGuard, path, health, flags,
                 events, turnHealth);

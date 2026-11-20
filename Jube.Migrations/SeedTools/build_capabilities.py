@@ -422,6 +422,25 @@ def scripted_tools(steps):
     return sorted(set(found))
 
 
+ROUTES = {
+    "GA-001": "case-lookup-and-notes", "GA-002": "case-analyst", "GA-003": "case-journal-and-events",
+    "GA-004": "case-lookup-and-notes", "GA-005": "case-analyst", "GA-006": "process-operations",
+    "GA-007": "process-operations", "GA-008": "case-supervision", "GA-009": "case-holds",
+    "GA-010": "case-workflow-inspector", "GA-011": "case-workflow-action-author", "GA-012": "case-checklists",
+    "GA-013": "model-risk", "GA-014": "model-admin", "GA-015": "model-admin", "GA-016": "model-risk",
+    "GA-017": "model-risk", "GA-018": "process-operations", "GA-019": "process-operations",
+    "GA-020": "process-operations", "GA-021": "process-operations", "GA-022": "process-operations",
+    "GA-023": "process-observer", "GA-024": "process-observer", "GA-025": "process-observer",
+    "GA-026": "sanctions-entry-source", "GA-027": "case-analyst", "GA-028": "entity-analysis-model-sanction-author",
+    "GA-029": "case-analyst", "GA-030": "data-analyst", "GA-031": "visualisation-registry-inspector",
+    "GA-032": "data-analyst", "GA-033": "data-analyst", "GA-034": "case-network", "GA-035": "case-network",
+    "GA-036": "graph-patterns", "GA-037": "graph-edge-author", "GA-038": "activation-watcher-and-archive",
+    "GA-039": "case-journal-replay", "GA-040": "access-admin", "GA-041": "role-registry-author",
+    "GA-042": "user-registry-author", "GA-043": "general", "GA-044": "general", "GA-047": "engine-queue-and-throughput-counters", "GA-048": "platform-ops",
+    "GA-051": "ask-jooby-observability", "GA-053": "researcher",
+}
+
+
 def golden(rows):
     asks = []
     for i, r in enumerate(rows, 1):
@@ -434,6 +453,7 @@ def golden(rows):
             "effortTarget": "Proportionate", "scriptedEffort": r["scripted_effort"],
             "scriptedTools": scripted_tools(r["script"]) if r["script"] else [],
             "script": ({"steps": r["script"], "final": r["seed"]["final"] if r["seed"] else "{result}"} if r["script"] else None),
+            "expectedRoute": ROUTES.get("GA-%03d" % i),
             "seed": ({"key": r["seed"]["key"], "title": r["seed"]["title"], "area": r["area"]} if r["seed"] else None),
         })
     return asks

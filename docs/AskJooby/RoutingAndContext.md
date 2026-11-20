@@ -18,11 +18,12 @@ The stages are tried in this order, and the first that decides wins. The stage t
 | Order | Stage | Decides when |
 |---|---|---|
 | 0 | Pinned | The caller named the agent, as a process agent step does with the agent in its topic. The agent is used if the person may use it, the routing model is not asked and the stage is recorded as Pinned. A name the person may not use is ignored and the message is routed as usual. |
-| 1 | Pattern | A wording rule matches the message outright. Direct rules send an unmistakable ask straight to the one specialist that holds its tools, such as a question about the process engine to the process observer, a note to the case notes specialist, or a case checklist to the checklist specialist, with no hand-over through a domain. The wording rules are in `Jube.AskJooby/Routing/Models/RoutingDirectRules.cs` and each is tested against golden ask wordings. The research rule follows them. |
+| 1 | Pattern | A wording rule matches the message outright. Direct rules send an unmistakable ask straight to the one specialist that holds its tools, such as a question about the process engine to the process observer, a note to the case notes specialist, or a case checklist to the checklist specialist, with no hand-over through a domain. The wording rules are kept one family to a file in `Jube.AskJooby/Routing/Rules/` (process, case, case workflow, graph, sanctions, administration, models and rules, visualisation, observability and the assistant itself), joined in `RoutingDirectRules.cs`, and each family is tested against golden ask wordings. A rule that cannot name the one leaf that holds the tools names the domain instead, which still costs no routing model call. The research rule follows them. |
 | 2 | Continuation | A workflow directed by a graph is half done in this conversation, so the agent carrying it keeps the turn. |
 | 3 | Follow up | The message reads as a follow up to the previous turn and nothing clearly points elsewhere. Described below. |
-| 4 | Similarity | The message is close enough in meaning, at a score of 0.80 or above, to the example questions of one specialist. |
-| 5 | Model | A model is asked to choose between the specialists, and is told what the previous turn was. |
+| 4 | Similarity | The message is close enough in meaning, at a score of 0.80 or above, to the example questions of one specialist, and no other specialist is within 0.03 of it. Two specialists that close are ambiguous and fall through to the model. |
+| 5 | Model | A model is asked to choose between the specialists, and is told what the previous turn was. A choice that the closeness in meaning flatly contradicts is replaced by the Safeguard stage below. |
+| 5b | Safeguard | The model chose one specialist but another scores at least 0.70 and at least 0.10 higher than the one it chose against the example questions, so the closer one is used and the stage is recorded as Safeguard. |
 | 6 | Default | Nothing decided, and the generalist keeps the message. |
 
 ## A follow up stays with the same specialist
@@ -58,6 +59,33 @@ When a message reaches the model stage, the instruction to choose a specialist n
 ![The page of a short follow up turn whose summary says it was routed to the model risk specialist as a follow up](ask-jooby-run-followup.png)
 
 The summary at the top of a turn names the specialist and how it was routed, for example "Routed to model-risk as a follow up". The runs list shows the same stage beneath the specialist's name. A turn routed by this stage is not flagged as a routing fallback, because no model had to be asked.
+
+## When a route goes wrong
+
+A wrong route spoils the whole conversation, because every later turn starts from it. Four safeguards, all in code and none needing a model, stop a wrong route spreading and make it visible.
+
+| Safeguard | What it does |
+|---|---|
+| A guess does not stick | A follow up is kept with the previous specialist only when that route was decided by a rule, by meaning, by continuity, by the conversation or by a pin. A route a model guessed (Model, Safeguard, Default) is never kept, so the next message is routed afresh. |
+| A clearly closer subject wins | A follow up is also dropped when another specialist scores at least 0.70 and at least 0.10 more than the previous one, even though it is below the 0.80 needed to choose it outright. |
+| A decline is not repeated | When the previous reply says the request is outside the specialist's scope, or that it has no tool for it, or points to another specialist, the next message is not kept with it, the workflow continuity stage does not return to it and it is left out of the candidates for that message. |
+| A guess is cross checked | A model's choice is compared with the closeness in meaning and replaced when the evidence is clearly against it, as in the Safeguard stage above. |
+
+The route and how it was decided are shown on the chat (the hand-over line carries the stage and the confidence) and on the [runs monitor](RunMonitor.html), and the turn health names a route that a model guessed ("Route uncertain", which does not downgrade the turn) and a reply that declined ("Route declined", which makes the turn Watching). See [Turn health](TurnHealth.html).
+
+What is not done: a turn is not run a second time on another specialist after it declines in the middle of a reply. The decline is detected after the reply, and protects the next message. Running the same message again on the next closest specialist inside the same turn needs the streaming turn to be restartable and is on the backlog in [Tuning](Tuning.html).
+
+## How accurate the routing is
+
+The golden asks carry the route each should get (`expectedRoute` in `Jube.Tests/AskJooby/Golden/golden-asks.json`, written by `build_capabilities.py`). 48 of the 53 asks name one; the rest are deliberately left to the router because no single specialist holds them (documentation how-tos, turn health and preservation, which are answered by the generalist). A test with no model routes every one of the 48 and fails if one does not get its route, was routed by a model, or was routed by anything but a wording rule. Another test fails if two rules disagree about the same ask, so a family added later cannot silently steal an ask.
+
+| Measure | Before this change | Now |
+|---|---|---|
+| Asks with an expected route that a wording rule routes correctly, with no model | 20 of 48 | 48 of 48 |
+| Asks left to a model or to similarity in the live baseline (37 of 51 turns were routed by a model) | most | none of the 48 |
+| Asks a wording rule captures that the corpus leaves to the router | not measured | 0 of 5 |
+
+This is a scripted measure: the labels were written by the people who wrote the rules, so it proves that the rules do what is written and that nothing regresses, not that the rules are right for words nobody has tried. The live measure, which is a run of the golden asks against a model reading the routing record of each, is in [Tuning](Tuning.html) with the date it was made. Add an ask and its route to the corpus whenever a real conversation is routed wrongly.
 
 ## A long conversation is summarised without losing the thread
 

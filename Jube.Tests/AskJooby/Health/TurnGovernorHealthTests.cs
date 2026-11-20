@@ -177,7 +177,7 @@ namespace Jube.Test.AskJooby.Health
         }
 
         [Fact]
-        public void ATurnThatNamesATrainingSpecialistIsExemptSoItsLongRunIsNotGradedAsEffort()
+        public void ATurnThatNamesATrainingSpecialistIsStillGradedForEffort()
         {
             var ledger = new TurnActivityLedger();
             var governor = Governor(ledger: ledger);
@@ -191,8 +191,8 @@ namespace Jube.Test.AskJooby.Health
 
             var report = governor.Health();
 
-            report.Effort.Should().Be(TurnEffortGrade.Proportionate);
-            report.Level.Should().Be(TurnHealthLevel.OnTrack);
+            report.Effort.Should().Be(TurnEffortGrade.Extreme);
+            report.Level.Should().Be(TurnHealthLevel.Watching);
         }
 
         [Fact]

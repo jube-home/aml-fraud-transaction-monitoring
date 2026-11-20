@@ -1342,7 +1342,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyMaxToolResultCharacters", "6000"
                 },
                 {
-                    "AskJoobyMaxSearchesPerTurn", "64"
+                    "AskJoobyMaxSearchesPerTurn", "16"
                 },
                 {
                     "AskJoobyEnableSuggestions", "True"
@@ -1561,10 +1561,10 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyHealthOffTrackPercent", "90"
                 },
                 {
-                    "AskJoobyEffortHeavyRagSearches", "6"
+                    "AskJoobyEffortHeavyRagSearches", "4"
                 },
                 {
-                    "AskJoobyEffortHeavyToolCalls", "15"
+                    "AskJoobyEffortHeavyToolCalls", "10"
                 },
                 {
                     "AskJoobyEffortHeavyDelegations", "4"

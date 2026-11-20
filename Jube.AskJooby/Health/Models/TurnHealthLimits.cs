@@ -21,7 +21,7 @@ namespace Jube.AskJooby.Health.Models
     public sealed record TurnHealthLimits(
         int MaxModelCalls = 150,
         int MaxToolCalls = 120,
-        int MaxRagSearches = 64,
+        int MaxRagSearches = 16,
         int MaxDelegations = 24,
         int MaxDepth = 3,
         long TokenBudget = 0,

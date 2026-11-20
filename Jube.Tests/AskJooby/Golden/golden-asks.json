@@ -44,6 +44,7 @@
     ],
     "final": "I looked the case up by its key. The record says: {result} A closed status of 0 means the case is open; a risk priority closer to 100 is looked at sooner."
    },
+   "expectedRoute": "case-lookup-and-notes",
    "seed": {
     "key": "cases.find-by-key",
     "title": "Find a case by its key",
@@ -95,6 +96,7 @@
     ],
     "final": "These are the five open cases with the highest risk priority, then value: {result} Start at the top. Priority is the workflow's own ranking and value is the money at stake, so a high priority with a high value is the strongest reason to open a case first."
    },
+   "expectedRoute": "case-analyst",
    "seed": {
     "key": "cases.prioritise-open",
     "title": "Which open cases need attention first",
@@ -129,6 +131,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-journal-and-events",
    "seed": null
   },
   {
@@ -157,6 +160,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-lookup-and-notes",
    "seed": null
   },
   {
@@ -183,6 +187,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-analyst",
    "seed": null
   },
   {
@@ -236,6 +241,7 @@
     ],
     "final": "A close that needs review is held as a decision request until a person with the approving role acts on it. What the specialist found: {result} Until it is approved, rejected or expires the case keeps its current status, and the case page names the step it waits at and who can approve."
    },
+   "expectedRoute": "process-operations",
    "seed": {
     "key": "cases.explain-held-decision",
     "title": "Why has my close not taken effect",
@@ -266,6 +272,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -292,6 +299,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-supervision",
    "seed": null
   },
   {
@@ -318,6 +326,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-holds",
    "seed": null
   },
   {
@@ -346,6 +355,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-workflow-inspector",
    "seed": null
   },
   {
@@ -372,6 +382,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-workflow-action-author",
    "seed": null
   },
   {
@@ -398,6 +409,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-checklists",
    "seed": null
   },
   {
@@ -442,6 +454,7 @@
     ],
     "final": "Counting activation rules per model gives: {result} The model with the most rules is the one with the most ways to alert, which is a measure of how much there is to keep correct, not of fraud itself. Open its rules to see which ones fire most."
    },
+   "expectedRoute": "model-risk",
    "seed": {
     "key": "models.inspect-risk",
     "title": "Which model carries the most risk",
@@ -488,6 +501,7 @@
     ],
     "final": "Approvals by state: {result} A change is made by one person and approved by another, so the author can resubmit or retract it but cannot approve it. I can show where each change stands; the approval itself is made on the approvals page by someone holding the approving role."
    },
+   "expectedRoute": "model-admin",
    "seed": {
     "key": "models.change-approval",
     "title": "Where do model changes waiting for approval stand",
@@ -518,6 +532,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "model-admin",
    "seed": null
   },
   {
@@ -544,6 +559,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "model-risk",
    "seed": null
   },
   {
@@ -570,6 +586,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "model-risk",
    "seed": null
   },
   {
@@ -596,6 +613,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -624,6 +642,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -650,6 +669,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -676,6 +696,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -702,6 +723,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-operations",
    "seed": null
   },
   {
@@ -730,6 +752,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "process-observer",
    "seed": null
   },
   {
@@ -774,6 +797,7 @@
     ],
     "final": "VERDICT: DEGRADED\nThe warnings the archiver has raised are not clear, so a person should look at them before this is closed. Evidence: {result}"
    },
+   "expectedRoute": "process-observer",
    "seed": {
     "key": "process.platform-health-review.waiting",
     "title": "Platform health review: degraded, waiting for a person",
@@ -822,6 +846,7 @@
     ],
     "final": "VERDICT: OK\nNothing has been raised against case creation, so the process can end without a review. Evidence: {result}"
    },
+   "expectedRoute": "process-observer",
    "seed": {
     "key": "process.platform-health-review.completed",
     "title": "Platform health review: OK, process ended",
@@ -867,6 +892,7 @@
     ],
     "final": "The loaded sources and their entry counts: {result} A model screens against the lists its sanction rules name; a source with no entries has not imported yet."
    },
+   "expectedRoute": "sanctions-entry-source",
    "seed": {
     "key": "sanctions.lists",
     "title": "Which sanctions lists do we screen against",
@@ -897,6 +923,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-analyst",
    "seed": null
   },
   {
@@ -923,6 +950,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "entity-analysis-model-sanction-author",
    "seed": null
   },
   {
@@ -949,6 +977,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-analyst",
    "seed": null
   },
   {
@@ -1003,6 +1032,7 @@
     ],
     "final": "I counted the cases per closed status and drew them as columns. The rows behind the chart: {result}"
    },
+   "expectedRoute": "data-analyst",
    "seed": {
     "key": "visualisation.build-chart",
     "title": "Chart the cases by status",
@@ -1034,6 +1064,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "visualisation-registry-inspector",
    "seed": null
   },
   {
@@ -1060,6 +1091,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "data-analyst",
    "seed": null
   },
   {
@@ -1086,6 +1118,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "data-analyst",
    "seed": null
   },
   {
@@ -1130,6 +1163,7 @@
     ],
     "final": "The most connected nodes are: {result} A hub is a node with many neighbours; a shared device or card is the usual reason, so the next step is to open the neighbourhood of the top one."
    },
+   "expectedRoute": "case-network",
    "seed": {
     "key": "graph.neighbourhood",
     "title": "Who looks like a hub in the network",
@@ -1162,6 +1196,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-network",
    "seed": null
   },
   {
@@ -1188,6 +1223,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "graph-patterns",
    "seed": null
   },
   {
@@ -1214,6 +1250,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "graph-edge-author",
    "seed": null
   },
   {
@@ -1240,6 +1277,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "activation-watcher-and-archive",
    "seed": null
   },
   {
@@ -1267,6 +1305,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "case-journal-replay",
    "seed": null
   },
   {
@@ -1310,6 +1349,7 @@
     ],
     "final": "Permissions held per role: {result} A permission is granted to a role and a role to a user, so to find who can do a thing find the roles that hold its permission and then the users in those roles."
    },
+   "expectedRoute": "access-admin",
    "seed": {
     "key": "administration.permissions",
     "title": "Who can do what",
@@ -1340,6 +1380,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "role-registry-author",
    "seed": null
   },
   {
@@ -1366,6 +1407,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "user-registry-author",
    "seed": null
   },
   {
@@ -1409,6 +1451,7 @@
     ],
     "final": "I cannot read the current value of a setting: no tool and no table I may query holds it. The documentation says: {result} Open Administration, Ask Jooby settings to see the value and its history."
    },
+   "expectedRoute": "general",
    "seed": {
     "key": "settings.read",
     "title": "What is the drift mode set to",
@@ -1439,6 +1482,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "general",
    "seed": null
   },
   {
@@ -1465,6 +1509,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": null,
    "seed": null
   },
   {
@@ -1491,6 +1536,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": null,
    "seed": null
   },
   {
@@ -1518,6 +1564,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "engine-queue-and-throughput-counters",
    "seed": null
   },
   {
@@ -1544,6 +1591,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "platform-ops",
    "seed": null
   },
   {
@@ -1586,6 +1634,7 @@
     ],
     "final": "Recent root turns by effort grade (1 proportionate, 2 heavy, 3 extreme, empty not graded): {result} A heavy or extreme turn is one that used far more retrieval, tools or specialists than the answer needed; open it on the runs monitor to see which."
    },
+   "expectedRoute": null,
    "seed": {
     "key": "ask-jooby.review-turn",
     "title": "How did my turns go",
@@ -1634,6 +1683,7 @@
     ],
     "final": "From the documentation: {result} Open the run on the runs monitor first to see whether the drift chip or the effort grade fired, then change one setting at a time and watch the next turns."
    },
+   "expectedRoute": null,
    "seed": {
     "key": "ask-jooby.tune-wandering-turn",
     "title": "How do I tune a turn that wanders",
@@ -1665,6 +1715,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "ask-jooby-observability",
    "seed": null
   },
   {
@@ -1691,6 +1742,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": null,
    "seed": null
   },
   {
@@ -1717,6 +1769,7 @@
    "scriptedEffort": "Proportionate",
    "scriptedTools": [],
    "script": null,
+   "expectedRoute": "researcher",
    "seed": null
   }
  ]

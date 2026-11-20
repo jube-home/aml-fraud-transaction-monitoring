@@ -16,6 +16,8 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
+using Jube.AskJooby.Observability.Models;
+
 namespace Jube.AskJooby.Routing.Models
 {
     public sealed record ConversationRoutingContext(
@@ -23,5 +25,7 @@ namespace Jube.AskJooby.Routing.Models
         string? LastReply,
         bool StickyEnabled,
         int StickyMaxMessageCharacters,
-        double StickyEmbeddingFloor);
+        double StickyEmbeddingFloor,
+        AgentRoutingStage? LastStage = null,
+        bool LastDeclined = false);
 }

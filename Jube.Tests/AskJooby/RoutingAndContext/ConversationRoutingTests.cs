@@ -80,7 +80,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [Fact]
         public void AShortMessageWithOnlyWeakOtherScoresStays()
         {
-            var scores = Scores(("model-risk", 0.2), ("case-analyst", 0.7));
+            var scores = Scores(("model-risk", 0.2), ("case-analyst", 0.5));
 
             ConversationRouting.Decide("List open cases", Context(), candidates, scores).Should().Be("model-risk");
         }

@@ -69,7 +69,10 @@ namespace Jube.AskJooby.Routing
                 return await RecordAsync(AgentRoutingStage.Pattern, direct.AgentType).ConfigureAwait(false);
             }
 
-            var candidates = RoutingRules.All.Where(rule => availableAgents.ContainsKey(rule.AgentType)).ToList();
+            var candidates = RoutingRules.All.Where(rule => availableAgents.ContainsKey(rule.AgentType)
+                                                            && !(conversation is { LastDeclined: true, LastAgentType: { } declinedAgent }
+                                                                 && string.Equals(rule.AgentType, declinedAgent,
+                                                                     StringComparison.Ordinal))).ToList();
 
             if (candidates.Count == 0)
             {
@@ -83,7 +86,7 @@ namespace Jube.AskJooby.Routing
                 return await RecordAsync(AgentRoutingStage.Pattern, regexMatch.AgentType).ConfigureAwait(false);
             }
 
-            if (continuity is not null
+            if (continuity is not null && conversation is not { LastDeclined: true }
                 && await StickyAgentAsync(continuity, availableAgents, token).ConfigureAwait(false)
                     is { } sticky)
             {
@@ -118,7 +121,8 @@ namespace Jube.AskJooby.Routing
 
             if (scores is not null
                 && scores.Best() is ({ } embeddingMatch, var bestScore)
-                && bestScore >= RoutingRules.EmbeddingConfidenceThreshold)
+                && bestScore >= RoutingRules.EmbeddingConfidenceThreshold
+                && !RoutingSafeguard.IsAmbiguous(scores))
             {
                 return await RecordAsync(AgentRoutingStage.Embedding, embeddingMatch).ConfigureAwait(false);
             }
@@ -129,6 +133,12 @@ namespace Jube.AskJooby.Routing
 
             if (llmMatch is not null && availableAgents.ContainsKey(llmMatch))
             {
+                if (RoutingSafeguard.ReviewModelPick(llmMatch, scores) is { } corrected
+                    && availableAgents.ContainsKey(corrected))
+                {
+                    return await RecordAsync(AgentRoutingStage.Safeguard, corrected).ConfigureAwait(false);
+                }
+
                 return await RecordAsync(AgentRoutingStage.Model, llmMatch).ConfigureAwait(false);
             }
 

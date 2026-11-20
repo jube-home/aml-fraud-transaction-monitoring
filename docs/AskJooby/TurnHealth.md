@@ -40,7 +40,11 @@ A turn is graded from its worst reason.
 
 The limits that count are the model calls, tool calls, documentation searches, specialists, tokens and time allowed for a turn, which are the turn limits on the [settings page](Settings.html). The depth that specialists reached is shown but never grades a turn by itself, because a specialist sending out a specialist is ordinary.
 
-A turn that is analytics training, or that is directed by a graph workflow, is exempt from the drift signals and from the effort grade, for the same reasons as in [Staying on trail](StayingOnTrail.html): training legitimately runs for a long time and calls the same tools while it waits.
+A turn that is analytics training, or that is directed by a graph workflow, is exempt from the drift signals, for the same reasons as in [Staying on trail](StayingOnTrail.html): training legitimately runs for a long time and calls the same tools while it waits. It is **not** exempt from the effort grade: every turn is graded for effort with the same thresholds, so a long training or workflow turn shows as Heavy or Extreme, and a tenant whose work legitimately needs it raises the thresholds on the [settings page](Settings.html). Until 2026-11-20 these turns were graded Proportionate whatever they spent, which hid 73 percent of the tokens in the golden asks.
+
+### The route is a reason too
+
+The way the turn was routed is part of the grade, because a wrong route is the one fault the rest of the turn cannot repair. **Route uncertain** is listed when the routing was decided by a model, by the safeguard that corrects a model, or by default, and not by a wording rule, by closeness in meaning, by continuity or by a pin. It is informational: it does not by itself move the turn off On track, and it is the first thing to look at when an answer missed. **Route declined** is listed, and makes the turn Watching, when the reply of the specialist says that the request is outside its scope, that it has no tool for it or that another specialist should have it. The next message is then routed afresh, never kept with that specialist. See [Routing and context](RoutingAndContext.html#when-a-route-goes-wrong).
 
 ## The effort
 
@@ -48,8 +52,8 @@ Each of these is counted for the turn so far and compared with its heavy thresho
 
 | Measure | What is counted | Heavy at, by default | Setting |
 |---|---|---|---|
-| Documentation searches | Calls of the documentation search. A question whose answer is already known needs at most one. | 6 | `AskJoobyEffortHeavyRagSearches` |
-| Tool calls | Every tool call except writing the plan and this check. | 15 | `AskJoobyEffortHeavyToolCalls` |
+| Documentation searches | Calls of the documentation search. A question whose answer is already known needs at most one. | 4 | `AskJoobyEffortHeavyRagSearches` |
+| Tool calls | Every tool call except writing the plan and this check. | 10 | `AskJoobyEffortHeavyToolCalls` |
 | Specialists | Specialists sent out, at any depth. | 4 | `AskJoobyEffortHeavyDelegations` |
 | Wasted calls | The larger of the calls that repeated an earlier call with identical arguments and the calls that failed, returned the same as an earlier result once spaces and capitals are ignored, or found nothing new. | 4 | `AskJoobyEffortHeavyWastedCalls` |
 | Calls after enough evidence | Calls made after the turn already held enough pieces of new evidence to answer. A piece of evidence is a tool result that brought something new. | 6 | `AskJoobyEffortHeavyCallsAfterEvidence`, with the amount that counts as enough in `AskJoobyEvidenceSufficientItems` (8) |

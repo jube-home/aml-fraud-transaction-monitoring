@@ -29,6 +29,11 @@ namespace Jube.AskJooby.Routing
                 return null;
             }
 
+            if (conversation.LastDeclined || !RoutingSafeguard.IsTrusted(conversation.LastStage))
+            {
+                return null;
+            }
+
             var lastScore = scores is not null && scores.ByAgent.TryGetValue(last, out var found) ? found : (double?)null;
 
             if (scores is not null && ClearChangeOfSubject(scores, last, lastScore ?? 0))
@@ -52,8 +57,10 @@ namespace Jube.AskJooby.Routing
         private static bool ClearChangeOfSubject(EmbeddingScores scores, string last, double lastScore)
         {
             return scores.ByAgent.Any(entry => !string.Equals(entry.Key, last, StringComparison.Ordinal)
-                                               && entry.Value >= RoutingRules.EmbeddingConfidenceThreshold
-                                               && entry.Value > lastScore);
+                                               && ((entry.Value >= RoutingRules.EmbeddingConfidenceThreshold
+                                                    && entry.Value > lastScore)
+                                                   || (entry.Value >= RoutingSafeguard.CrossCheckEmbeddingFloor
+                                                       && entry.Value - lastScore >= RoutingSafeguard.StickyMargin)));
         }
     }
 }
