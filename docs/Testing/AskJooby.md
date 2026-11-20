@@ -2657,38 +2657,38 @@ The pure evaluator that grades a turn, tested per signal and per level edge with
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `ANormalShortTurnIsOnTrackAndProportionateWithNothingToSay` | Fact | A normal short turn is on track and proportionate with nothing to say. |
-| `ATurnWithNothingYetHasSevenMeters` | Fact | A turn with nothing yet has seven meters. |
-| `AnyLimitIsWatchedAtSixtyPercentAndOffTrackAtNinety` | Theory | Any limit is watched at sixty percent and off track at ninety. |
-| `TheThresholdsComeFromTheSettingsNotFromTheCode` | Fact | The thresholds come from the settings not from the code. |
-| `ReachingTheDepthCeilingIsNotByItselfAGradeBecauseSpecialistsOfSpecialistsAreNormal` | Fact | Reaching the depth ceiling is not by itself agrade because specialists of specialists are normal. |
-| `AMeterWithNoLimitNeverGrades` | Fact | A meter with no limit never grades. |
-| `OneDriftSignalIsWatchingAndNamesItsReason` | Theory | One drift signal is watching and names its reason. |
-| `TwoDriftSignalsTogetherAreOffTrackAndTheAdviceIsToAnswer` | Fact | Two drift signals together are off track and the advice is to answer. |
-| `ARepeatedSignalCountsOnce` | Fact | A repeated signal counts once. |
-| `AnExemptTurnIgnoresDriftSignalsAndEffort` | Fact | An exempt turn ignores drift signals and effort. |
-| `EachHealthBadgeOfTheRunMakesTheTurnWatchedWithItsOwnReason` | Theory | Each health badge of the run makes the turn watched with its own reason. |
-| `TheDriftBadgeAddsNothingWhenTheSignalsThemselvesAreKnown` | Fact | The drift badge adds nothing when the signals themselves are known. |
-| `ATurnEndedForMovingAwayIsOffTrack` | Fact | A turn ended for moving away is off track. |
-| `EachEffortSignalIsHeavyAtItsThresholdAndExtremeAtTwiceIt` | Theory | Each effort signal is heavy at its threshold and extreme at twice it. |
-| `RepeatedCallsAndResultsThatAddedNothingAreTheSameWasteAndTheLargerCounts` | Fact | Repeated calls and results that added nothing are the same waste and the larger counts. |
-| `TokensForEachPieceOfEvidenceAreGradedOnceThereHasBeenEnoughOfTheTurnToJudge` | Theory | Tokens for each piece of evidence are graded once there has been enough of the turn to judge. |
-| `TokensAreNotJudgedBeforeThirdModelCallAndNoEvidenceCountsAsOne` | Fact | Tokens are not judged before third model call and no evidence counts as one. |
-| `SpawnsBeyondThePlanAreOnlyJudgedWhenThereIsAPlan` | Fact | Spawns beyond the plan are only judged when there is aplan. |
-| `ThreeHeavySignalsAtOnceMakeTheTurnExtremeEvenIfNoneIsExtremeOnItsOwn` | Fact | Three heavy signals at once make the turn extreme even if none is extreme on its own. |
-| `TwoHeavySignalsStayHeavy` | Fact | Two heavy signals stay heavy. |
-| `TheExtremeMultipleIsASetting` | Fact | The extreme multiple is asetting. |
-| `AMultipleBelowOneIsReadAsOneSoAHeavyTurnIsAlsoExtreme` | Fact | A multiple below one is read as one so aheavy turn is also extreme. |
-| `HeavyEffortAloneMakesATurnWatchedNotOffTrackAndAnExtremeTurnThatAnswersIsStillOnlyWatched` | Fact | Heavy effort alone makes aturn watched not off track and an extreme turn that answers is still only watched. |
-| `ExtremeEffortWithAnyDriftSignalIsOffTrack` | Fact | Extreme effort with any drift signal is off track. |
-| `AnOnTrackProportionateTurnIsToldToCarryOn` | Fact | An on track proportionate turn is told to carry on. |
-| `TooManySpecialistsAreToldToStopDelegating` | Fact | Too many specialists are told to stop delegating. |
-| `WideSearchingIsToldToNarrow` | Fact | Wide searching is told to narrow. |
-| `ANearlyUsedUpLimitIsToldToAnswerNow` | Fact | Anearly used up limit is told to answer now. |
-| `TheSummaryNamesTheLevelTheEffortAndWhatToDo` | Fact | The summary names the level the effort and what to do. |
-| `ReasonsComeMostSeriousFirst` | Fact | Reasons come most serious first. |
-| `ThePeakKeepsTheWorseOfTwoGrades` | Fact | The peak keeps the worse of two grades. |
-| `TheSameInputAlwaysGivesTheSameReport` | Fact | The same input always gives the same report. |
+| `ANormalShortTurnIsOnTrackAndProportionateWithNothingToSay` | Fact | A turn with four model calls and two tool calls inside very roomy limits grades on track and proportionate, with advice to carry on, no reasons and the summary On track, so a healthy turn adds nothing to the chat. |
+| `ATurnWithNothingYetHasSevenMeters` | Fact | Even a default turn reports the seven budget meters in a fixed order, model calls, tool calls, documentation searches, delegations, depth, tokens and elapsed time, so the chip and the panel always have the same rows to draw. |
+| `AnyLimitIsWatchedAtSixtyPercentAndOffTrackAtNinety` | Theory | For each of model calls, tool calls, documentation searches, delegations, tokens and elapsed time against a limit of 100, usage of 59 is on track, 60 and 89 are watching, and 90 and 100 are off track, with a near-limit reason naming the meter and carrying the severity, so a turn nearing a budget is flagged at the same edges for every meter. |
+| `TheThresholdsComeFromTheSettingsNotFromTheCode` | Fact | With the watch percent set to 30 and the off track percent to 50, 29 of 100 model calls is on track, 30 is watching and 50 is off track, which proves an administrator's settings move the edges rather than constants in the evaluator. |
+| `ReachingTheDepthCeilingIsNotByItselfAGradeBecauseSpecialistsOfSpecialistsAreNormal` | Fact | A turn at depth 4 of a depth limit of 4 shows the depth meter at 100 percent yet stays on track, because a specialist calling a specialist is ordinary process design and must not be graded as a fault. |
+| `AMeterWithNoLimitNeverGrades` | Fact | Nine million tokens, 99999 seconds and a thousand pieces of evidence against limits of zero still grade on track, so a meter configured with no limit can never raise a grade. |
+| `OneDriftSignalIsWatchingAndNamesItsReason` | Theory | Each single drift signal, off plan spawns, plan stalled, no new evidence and no plan, grades the turn as watching and produces exactly one reason with the matching code, so the person is told which kind of wandering was seen. |
+| `TwoDriftSignalsTogetherAreOffTrackAndTheAdviceIsToAnswer` | Fact | Off plan spawns together with no new evidence grade the turn off track with every reason at off track severity and the advice to answer now, because corroborating signals mean the turn is no longer making progress. |
+| `ARepeatedSignalCountsOnce` | Fact | The no plan signal supplied twice still grades only watching, so a signal repeated across checks cannot escalate a turn to off track by itself. |
+| `AnExemptTurnIgnoresDriftSignalsAndEffort` | Fact | A turn marked exempt, such as a training run, stays on track and proportionate even with off plan and stalled signals, 90 tool calls and 40 documentation searches, because long legitimate work must not be graded as waste. |
+| `EachHealthBadgeOfTheRunMakesTheTurnWatchedWithItsOwnReason` | Theory | Each recorded run health badge, retry loop, fan out, bounce, guard block, anomalous finish, off ask, not what I asked and drift, makes an otherwise quiet turn watching with a single reason of the matching code, so a graded history reads the same as a live turn. |
+| `TheDriftBadgeAddsNothingWhenTheSignalsThemselvesAreKnown` | Fact | When the drift badge arrives together with the plan stalled signal, no separate drift recorded reason is added, so the same fact is not reported twice. |
+| `ATurnEndedForMovingAwayIsOffTrack` | Fact | A turn that ended because it moved away from the ask grades off track with an ended off track reason even though no other signal is present, so the final grade reflects how the turn finished. |
+| `EachEffortSignalIsHeavyAtItsThresholdAndExtremeAtTwiceIt` | Theory | For documentation searches (6), tool calls (15), delegations (4), wasted calls (4), calls after evidence (6) and spawns over the plan (2), one below the threshold is proportionate, the threshold and up to one below twice it are heavy, and twice the threshold is extreme, pinning every effort edge. |
+| `RepeatedCallsAndResultsThatAddedNothingAreTheSameWasteAndTheLargerCounts` | Fact | Four repeated calls with one empty result, and one repeated call with four empty results, both grade heavy, while three of each stay proportionate, so the two kinds of waste are one measure and are not added together. |
+| `TokensForEachPieceOfEvidenceAreGradedOnceThereHasBeenEnoughOfTheTurnToJudge` | Theory | With three pieces of evidence and five model calls, 119999 tokens is proportionate, 120000 is heavy, 239999 is heavy and 240000 is extreme, so cost per piece of evidence is graded at 40000 and 80000 tokens each. |
+| `TokensAreNotJudgedBeforeThirdModelCallAndNoEvidenceCountsAsOne` | Fact | 900000 tokens on only two model calls is not judged, while 40000 tokens with no evidence on the third model call is heavy because zero evidence is treated as one piece, so an early turn is not penalised yet a barren one is. |
+| `SpawnsBeyondThePlanAreOnlyJudgedWhenThereIsAPlan` | Fact | Nine delegations with no plan are proportionate, five delegations against a plan with three specialist steps are heavy, and five against four steps are proportionate, so only specialists beyond what the plan promised count as effort. |
+| `ThreeHeavySignalsAtOnceMakeTheTurnExtremeEvenIfNoneIsExtremeOnItsOwn` | Fact | Six documentation searches, 15 tool calls and four delegations together grade extreme, with all three effort reasons listed, because several heavy signals at once are extravagant even when none reaches twice its threshold. |
+| `TwoHeavySignalsStayHeavy` | Fact | Six documentation searches and 15 tool calls grade only heavy, proving that the combination rule needs three heavy signals before it raises the grade to extreme. |
+| `TheExtremeMultipleIsASetting` | Fact | With the extreme multiplier set to 3, 12 documentation searches stay heavy and 18 are extreme, so the multiple of the heavy threshold that counts as extreme comes from the settings. |
+| `AMultipleBelowOneIsReadAsOneSoAHeavyTurnIsAlsoExtreme` | Fact | An extreme multiplier of 0.2 is read as 1, so six documentation searches that are heavy are also extreme, and a mistyped multiplier cannot make extreme easier to reach than heavy. |
+| `HeavyEffortAloneMakesATurnWatchedNotOffTrackAndAnExtremeTurnThatAnswersIsStillOnlyWatched` | Fact | Six documentation searches grade watching and 12 grade watching with extreme effort, never off track, because effort alone is informational and a turn that still answers is only costly, not lost. |
+| `ExtremeEffortWithAnyDriftSignalIsOffTrack` | Fact | Twelve documentation searches together with a single no new evidence signal grade off track, so extravagant effort combined with any sign of wandering is escalated. |
+| `AnOnTrackProportionateTurnIsToldToCarryOn` | Fact | A default turn that is on track and proportionate is given the continue advice, so the tool and chip tell the agent to carry on rather than invent a problem. |
+| `TooManySpecialistsAreToldToStopDelegating` | Fact | Four delegations, or an off plan spawns signal, give the stop delegating advice, because the remedy for too many specialists is to stop sending more. |
+| `WideSearchingIsToldToNarrow` | Fact | Seven documentation searches, or a no new evidence signal, give the narrow advice, because the remedy for fruitless searching is a narrower question. |
+| `ANearlyUsedUpLimitIsToldToAnswerNow` | Fact | Ninety-five of a hundred model calls gives the answer now advice, because a turn about to hit a hard limit should conclude with what it has. |
+| `TheSummaryNamesTheLevelTheEffortAndWhatToDo` | Fact | Seven documentation searches produce exactly the summary Watching, effort Heavy followed by the narrowing instruction, and two drift signals produce a summary beginning Off track, so the chip text and tool text state level, effort and next step in one line. |
+| `ReasonsComeMostSeriousFirst` | Fact | With two drift signals, seven documentation searches and an off ask badge, the reasons are ordered from the most serious severity to the least, so the first reason shown is the one that matters most. |
+| `ThePeakKeepsTheWorseOfTwoGrades` | Fact | The peak of watching and off track is off track, of off track and on track is off track, and of heavy and extreme effort is extreme, so a turn that recovers keeps its worst recorded grade. |
+| `TheSameInputAlwaysGivesTheSameReport` | Fact | Evaluating the same input twice gives the same level, the same reason codes in the same order and the same summary, which is what makes the grade deterministic and reproducible from recorded history. |
 
 ### TurnHealthContractTests
 
@@ -2698,10 +2698,10 @@ The contracts the grade shares with the settings catalogue and the run health ba
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `EveryRunFlagTheEvaluatorReadsHasTheSameValueAsTheRunHealthFlagItMirrors` | Fact | Every run flag the evaluator reads has the same value as the run health flag it mirrors. |
-| `TheSettingsDefaultsAreTheDefaultsOfTheThresholdsRecord` | Fact | The settings defaults are the defaults of the thresholds record. |
-| `EveryThresholdSettingIsInTheStayingOnTrailGroupWithADescription` | Fact | Every threshold setting is in the staying on trail group with adescription. |
-| `TheWatchPercentCanNeverBeSetAboveTheOffTrackPercentByTheRangesAlone` | Fact | The watch percent can never be set above the off track percent by the ranges alone. |
+| `EveryRunFlagTheEvaluatorReadsHasTheSameValueAsTheRunHealthFlagItMirrors` | Fact | Every named flag in the evaluator's run flag enumeration, other than none, parses to the run health flag of the same name and has the identical integer value, so badges stored on a run are read by the evaluator without translation. |
+| `TheSettingsDefaultsAreTheDefaultsOfTheThresholdsRecord` | Fact | Thresholds built from a settings snapshot with no overrides are equal to the thresholds record's own defaults, so the settings catalogue and the code cannot drift apart on the shipped numbers. |
+| `EveryThresholdSettingIsInTheStayingOnTrailGroupWithADescription` | Fact | All twelve health and effort settings exist in the catalogue, sit in the Staying on trail group and carry a non-empty description, so each appears in the settings page with an explanation. |
+| `TheWatchPercentCanNeverBeSetAboveTheOffTrackPercentByTheRangesAlone` | Fact | The watch percent setting has both a lower minimum and a lower maximum than the off track percent setting, so the permitted ranges alone prevent an administrator setting watch above off track. |
 
 ### TurnGovernorHealthTests
 
@@ -2711,20 +2711,20 @@ The live counts the governor feeds the evaluator.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `ATurnThatHasDoneNothingIsOnTrackWithAllItsMetersAtZero` | Fact | A turn that has done nothing is on track with all its meters at zero. |
-| `DocumentationSearchesAreCountedByNameAndNothingElseIs` | Fact | Documentation searches are counted by name and nothing else is. |
-| `ARepeatedCallWithIdenticalArgumentsIsWasteAndAThirdOneIsARetryLoop` | Fact | A repeated call with identical arguments is waste and athird one is aretry loop. |
-| `ResultsThatAddNothingAreWastedCallsAndEvenOneOfEachIsNotYetHeavy` | Fact | Results that add nothing are wasted calls and even one of each is not yet heavy. |
-| `CallsMadeAfterThereWasEnoughEvidenceAreCountedFromTheEighthNewResult` | Fact | Calls made after there was enough evidence are counted from the eighth new result. |
-| `SpecialistsAndTheDepthTheyReachedAreMeteredAgainstTheLimits` | Fact | Specialists and the depth they reached are metered against the limits. |
-| `AnOffPlanSpecialistMakesTheTurnWatchedWhateverTheDriftModeIs` | Fact | An off plan specialist makes the turn watched whatever the drift mode is. |
-| `ATurnThatNamesATrainingSpecialistIsExemptSoItsLongRunIsNotGradedAsEffort` | Fact | A turn that names atraining specialist is exempt so its long run is not graded as effort. |
-| `ATurnEndedBecauseItDriftedIsOffTrack` | Fact | A turn ended because it drifted is off track. |
-| `ElapsedTimeIsMeteredAgainstTheWallClock` | Fact | Elapsed time is metered against the wall clock. |
-| `HealthIsOnByDefaultAndTheSettingCanSwitchItOff` | Fact | Health is on by default and the setting can switch it off. |
-| `AChangeIsReportedOnceAndAnUnchangedGradeIsNotReportedAgain` | Fact | A change is reported once and an unchanged grade is not reported again. |
-| `ThePeakIsTheWorstGradeSeenEvenAfterTheTurnRecovers` | Fact | The peak is the worst grade seen even after the turn recovers. |
-| `ReadingHealthNeverChangesWhatTheTurnDoesOrIsAllowedToDo` | Fact | Reading health never changes what the turn does or is allowed to do. |
+| `ATurnThatHasDoneNothingIsOnTrackWithAllItsMetersAtZero` | Fact | A fresh governor reports on track and proportionate, and every meter except depth shows zero used, so a turn that has not started grades as healthy. |
+| `DocumentationSearchesAreCountedByNameAndNothingElseIs` | Fact | Seven SearchRag calls and one RunSqlQuery give 7 documentation searches and 8 tool calls, with heavy effort and a documentation searches reason, proving only searches by name count towards that meter. |
+| `ARepeatedCallWithIdenticalArgumentsIsWasteAndAThirdOneIsARetryLoop` | Fact | Two identical RunSqlQuery signatures raise no retry loop reason, the third raises one and the turn becomes watching, so a genuine retry loop is distinguished from a single repeat. |
+| `ResultsThatAddNothingAreWastedCallsAndEvenOneOfEachIsNotYetHeavy` | Fact | Four calls returning the same result leave effort proportionate, and a fifth whose result differs only by case makes effort heavy with a wasted calls reason, so a result that adds nothing is waste and comparison ignores case. |
+| `CallsMadeAfterThereWasEnoughEvidenceAreCountedFromTheEighthNewResult` | Fact | Eight calls with distinct results raise no calls after evidence reason, and six more bring that reason to a value of 6, so the count begins only once the default evidence sufficiency of eight items is reached. |
+| `SpecialistsAndTheDepthTheyReachedAreMeteredAgainstTheLimits` | Fact | Seven specialists against a limit of ten show the delegations meter at 70 percent, depth noted as 2 then 1 reports a maximum of 2, and the turn is watching, so depth keeps its peak and delegations are measured against the governor's limit. |
+| `AnOffPlanSpecialistMakesTheTurnWatchedWhateverTheDriftModeIs` | Fact | In each drift mode, off, observe, steer and enforce, a spawn recorded as off plan produces the off plan spawns reason and a grade of watching or worse, so health does not depend on the drift mode. |
+| `ATurnThatNamesATrainingSpecialistIsExemptSoItsLongRunIsNotGradedAsEffort` | Fact | After spawning an advanced analytics training specialist, 30 further polling calls leave effort proportionate and the level on track, because model training is legitimately long. |
+| `ATurnEndedBecauseItDriftedIsOffTrack` | Fact | Forcing the stop reason to drift makes the governor's health off track, so a turn ended for drift is graded accordingly. |
+| `ElapsedTimeIsMeteredAgainstTheWallClock` | Fact | With a root wall clock of 100 seconds and the manual clock advanced 95 seconds, the elapsed meter reads 95 percent and the level is off track, so time is metered from the governor's clock. |
+| `HealthIsOnByDefaultAndTheSettingCanSwitchItOff` | Fact | A default governor has health enabled and one built with the enabled threshold false does not, so an administrator can turn the measure off. |
+| `AChangeIsReportedOnceAndAnUnchangedGradeIsNotReportedAgain` | Fact | A quiet turn reports no change twice, seven searches then report one change to heavy effort, and the next check reports nothing, so the stream carries only changes of grade. |
+| `ThePeakIsTheWorstGradeSeenEvenAfterTheTurnRecovers` | Fact | After an off plan specialist makes the turn watching, the governor's peak level is watching and the peak effort proportionate, which is the worst grade seen and is what is stored on the run. |
+| `ReadingHealthNeverChangesWhatTheTurnDoesOrIsAllowedToDo` | Fact | After 40 searches and repeated health reads, the governor's assessment is unchanged, no hard reason is set and the ledger still counts 40 tool calls, proving health is informational only and never stops or steers a turn. |
 
 ### CheckTurnHealthToolTests
 
@@ -2734,14 +2734,14 @@ The CheckTurnHealth tool every agent can call.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `AHealthyTurnGetsAShortCarryOnAnswer` | Fact | Ahealthy turn gets ashort carry on answer. |
-| `AnExtravagantTurnIsToldWhyAndWhatToDoInOneCompactResult` | Fact | An extravagant turn is told why and what to do in one compact result. |
-| `ItListsOnlyTheMetersThatHaveALimitAndHaveBeenUsed` | Fact | It lists only the meters that have alimit and have been used. |
-| `EachAdviceReadsAsOneInstruction` | Theory | Each advice reads as one instruction. |
-| `TheToolHasNoParametersAndIsReadOnlyByHavingNothingToWrite` | Fact | The tool has no parameters and is read only by having nothing to write. |
-| `CallingItDoesNotChangeTheTurnItIsAbout` | Fact | Calling it does not change the turn it is about. |
-| `ItHasItsOwnIconAndIsNamedLikeNoOtherTool` | Fact | It has its own icon and is named like no other tool. |
-| `ItReportsTheSameGradeTheChatStreamCarries` | Fact | It reports the same grade the chat stream carries. |
+| `AHealthyTurnGetsAShortCarryOnAnswer` | Fact | A healthy turn gets a result starting Level: OnTrack. Effort: Proportionate. and ending Next: carry on, in fewer than five lines, so asking costs the agent almost nothing. |
+| `AnExtravagantTurnIsToldWhyAndWhatToDoInOneCompactResult` | Fact | After 13 documentation searches the result says Watching with Extreme effort, names 13 searches where 6 is already heavy, shows RagSearches 13/64 and ends with the narrowing advice, in under 900 characters because a tool result is resent on every later call. |
+| `ItListsOnlyTheMetersThatHaveALimitAndHaveBeenUsed` | Fact | From a report with three meters, only model calls with 3 used of 150 is listed, while tokens with no limit and depth with nothing used are left out, keeping the result compact. |
+| `EachAdviceReadsAsOneInstruction` | Theory | Answer now, narrow, stop delegating and continue each render as a single Next instruction reading answer now, narrow the question, stop sending out specialists and carry on. |
+| `TheToolHasNoParametersAndIsReadOnlyByHavingNothingToWrite` | Fact | The function built from the tool is named CheckTurnHealth, its schema has no properties and its description is under 700 characters, so it is a read-only call with nothing for an agent to get wrong and little schema to resend. |
+| `CallingItDoesNotChangeTheTurnItIsAbout` | Fact | Calling the tool twice leaves the ledger at zero tool calls, zero model calls and no hard stop reason, so asking about health cannot worsen it. |
+| `ItHasItsOwnIconAndIsNamedLikeNoOtherTool` | Fact | The tool name is CheckTurnHealth and resolves to an icon other than the default, so it appears distinctly in the chat and satisfies the tool icon invariant. |
+| `ItReportsTheSameGradeTheChatStreamCarries` | Fact | With nine of ten tool calls used, the tool text carries the same level and effort as the governor's own report and contains every reason text, so the tool and the chip never disagree. |
 
 ### GovernedChatClientHealthTests
 
@@ -2751,11 +2751,11 @@ The Health item put on the chat stream, coalesced.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakes` | Fact | A quiet turn puts nothing on the stream however many model calls it makes. |
-| `ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterIt` | Fact | A turn that turns heavy puts one health item on the stream and not one for every call after it. |
-| `AWorseningTurnPutsAFurtherItemOnTheStream` | Fact | A worsening turn puts afurther item on the stream. |
-| `HealthSwitchedOffByTheSettingPutsNothingOnTheStream` | Fact | Health switched off by the setting puts nothing on the stream. |
-| `AClientWithNoTranscriptNeverFailsBecauseOfHealthAsync` | Fact | A client with no transcript never fails because of health. |
+| `AQuietTurnPutsNothingOnTheStreamHoweverManyModelCallsItMakes` | Fact | Five model calls through the governed client on a quiet turn leave the channel empty, so a healthy turn adds no health noise to the transcript. |
+| `ATurnThatTurnsHeavyPutsOneHealthItemOnTheStreamAndNotOneForEveryCallAfterIt` | Fact | After seven searches make the turn heavy, two further model calls produce exactly one Health item with heavy effort and text containing Heavy, so a changed grade is announced once and not on every call. |
+| `AWorseningTurnPutsAFurtherItemOnTheStream` | Fact | A turn that goes heavy and then, after seven more searches, extreme produces two Health items in that order, so a worsening grade is announced again. |
+| `HealthSwitchedOffByTheSettingPutsNothingOnTheStream` | Fact | With health disabled in the thresholds, 20 searches and a model call put nothing on the stream, so the setting silences the measure. |
+| `AClientWithNoTranscriptNeverFailsBecauseOfHealthAsync` | Fact | A governed client built without a channel writer still completes a call after the one-call limit is passed and the governor reports off track, so health reporting never throws when there is no transcript to write to. |
 
 ### AskJoobyRunMonitorTurnHealthTests
 
@@ -2765,21 +2765,21 @@ The same grade worked out from the recorded rows of a turn for the runs monitor.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `AShortTurnWithOneQueryIsOnTrackAndProportionate` | Fact | A short turn with one query is on track and proportionate. |
-| `ATurnThatSearchedTheDocumentationThirteenTimesIsExtremeEvenThoughItCompleted` | Fact | A turn that searched the documentation thirteen times is extreme even though it completed. |
-| `ThePlanToolIsNotAToolCallAndTheGradeMatchesWhatTheGovernorCounts` | Fact | The plan tool is not atool call and the grade matches what the governor counts. |
-| `SpecialistsAndTheDepthTheyReachedComeFromTheRunTree` | Fact | Specialists and the depth they reached come from the run tree. |
-| `IdenticalCallsAndResultsThatAddedNothingAreWaste` | Fact | Identical calls and results that added nothing are waste. |
-| `AFailedCallIsAWastedCallEvenWithAFreshResult` | Fact | A failed call is awasted call even with afresh result. |
-| `DriftSignalsComeFromTheRecordedDetectionEvents` | Fact | Drift signals come from the recorded detection events. |
-| `ABrokenEventPayloadIsIgnoredNotFatal` | Fact | A broken event payload is ignored not fatal. |
-| `ATurnEndedForDriftIsOffTrack` | Fact | A turn ended for drift is off track. |
-| `TheHealthBadgesOfTheRunReachTheGrade` | Fact | The health badges of the run reach the grade. |
-| `ATrainingTurnIsExemptFromEffortAndDrift` | Fact | A training turn is exempt from effort and drift. |
-| `TheWorkflowToolsExemptATurnThatFollowsAGraph` | Fact | The workflow tools exempt aturn that follows agraph. |
-| `TheTokensAreTheInputAndOutputOfEveryModelCall` | Fact | The tokens are the input and output of every model call. |
-| `ALiveTurnMeasuresItsTimeFromNowAndAFinishedOneFromItsDuration` | Fact | Alive turn measures its time from now and afinished one from its duration. |
-| `AStoredPeakOnlyEverRaisesTheComputedPeak` | Fact | A stored peak only ever raises the computed peak. |
+| `AShortTurnWithOneQueryIsOnTrackAndProportionate` | Fact | Graded from recorded rows, one RunSqlQuery and two model calls give on track and proportionate, so a normal finished turn reads as healthy on the runs monitor. |
+| `ATurnThatSearchedTheDocumentationThirteenTimesIsExtremeEvenThoughItCompleted` | Fact | Thirteen recorded SearchRag calls on a completed turn grade extreme effort and a watching level with a documentation searches reason of 13, so history shows the cost of a turn that reached its answer. |
+| `ThePlanToolIsNotAToolCallAndTheGradeMatchesWhatTheGovernorCounts` | Fact | Fourteen WritePlan rows leave the tool calls meter at 0, matching the governor, which does not count planning as a tool call. |
+| `SpecialistsAndTheDepthTheyReachedComeFromTheRunTree` | Fact | A root run with eight child runs, one at depth 2, shows 8 delegations, a depth meter of 2 and extreme effort, so delegations and depth are read from the stored run tree. |
+| `IdenticalCallsAndResultsThatAddedNothingAreWaste` | Fact | Six identical RunSqlQuery calls with the same result give a wasted calls reason and heavy effort, matching the live repeat and no-new-result rules. |
+| `AFailedCallIsAWastedCallEvenWithAFreshResult` | Fact | Four failed calls, each with a different error text, after one good call still give a wasted calls reason, because a failure is waste even though its text is new. |
+| `DriftSignalsComeFromTheRecordedDetectionEvents` | Fact | One recorded drift detected event naming off plan spawns grades watching, and a second event adding no new evidence grades off track, so signals are recovered from the stored event details. |
+| `ABrokenEventPayloadIsIgnoredNotFatal` | Fact | A drift event with malformed JSON and one with no detail are ignored and the turn grades on track, so a damaged row cannot break the runs monitor. |
+| `ATurnEndedForDriftIsOffTrack` | Fact | A root run whose stop reason is 16, drift, grades off track from the record alone, so history agrees with the live grade at the end of the turn. |
+| `TheHealthBadgesOfTheRunReachTheGrade` | Fact | With off ask, wrap up and steered badges set, only the off ask reason appears, so the badges that are health faults reach the grade and the informational ones do not. |
+| `ATrainingTurnIsExemptFromEffortAndDrift` | Fact | A run tree containing an advanced analytics training specialist with 40 polling calls remains proportionate, matching the live exemption. |
+| `TheWorkflowToolsExemptATurnThatFollowsAGraph` | Fact | Forty polling calls plus a GetGraphWorkflow call remain proportionate, because a turn following a graph workflow is long by design and is exempt. |
+| `TheTokensAreTheInputAndOutputOfEveryModelCall` | Fact | Three model calls of 1000 input and 100 output tokens give a tokens meter of 3300, so tokens are the sum of input and output across every call. |
+| `ALiveTurnMeasuresItsTimeFromNowAndAFinishedOneFromItsDuration` | Fact | A run with no duration measured at 100 seconds after its start shows 100 elapsed seconds, while a finished run with a 20000 millisecond duration shows 20, so live turns use the clock and finished turns use the recorded duration. |
+| `AStoredPeakOnlyEverRaisesTheComputedPeak` | Fact | A stored peak of off track raises a computed on track, but a lower stored value, a missing one or an unknown value of 99 never lowers the computed peak, and the same holds for effort, so stored history can only worsen the grade. |
 
 ### AskJoobyTurnHealthScenarioTests
 
@@ -2789,10 +2789,10 @@ Whole turns through the service with a scripted model: good short, known answer,
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `S0GoodShortTurnIsOnTrackAndProportionateAndTheChatIsToldNothingAsync` | Fact | S0 Good Short Turn Is On Track And Proportionate And The Chat Is Told Nothing. |
-| `S0KnownAnswerQuestionUsesNoDelegationAndAtMostOneRetrievalAsync` | Fact | S0 Known Answer Question Uses No Delegation And At Most One Retrieval. |
-| `S0WanderingTurnIsWatchedFirstAndThenOffTrackAndStillAnswersInObserveModeAsync` | Fact | S0 Wandering Turn Is Watched First And Then Off Track And Still Answers In Observe Mode. |
-| `S0ExtravagantTurnIsGradedExtremeEvenThoughItEventuallyAnswersAsync` | Fact | S0 Extravagant Turn Is Graded Extreme Even Though It Eventually Answers. |
-| `TheTurnCanAskForItsOwnHealthAndItIsNotCountedAsAToolCallOrAsEvidenceAsync` | Fact | The turn can ask for its own health and it is not counted as atool call or as evidence. |
-| `SwitchingHealthOffSilencesTheStreamAndLeavesTheColumnsEmptyAsync` | Fact | Switching health off silences the stream and leaves the columns empty. |
-| `TheGradeIsTheSameWhateverTheDriftModeIsBecauseTheDriftModeOnlyGovernsActionAsync` | Fact | The grade is the same whatever the drift mode is because the drift mode only governs action. |
+| `S0GoodShortTurnIsOnTrackAndProportionateAndTheChatIsToldNothingAsync` | Fact | A whole turn with one varied query ends with stop reason 1 and the answer, streams no health items, and stores level, effort, peak level and peak effort all as 1, on track and proportionate. |
+| `S0KnownAnswerQuestionUsesNoDelegationAndAtMostOneRetrievalAsync` | Fact | A question whose answer is known creates no child run and at most one documentation search, stores proportionate effort and streams nothing, so a simple question is answered cheaply. |
+| `S0WanderingTurnIsWatchedFirstAndThenOffTrackAndStillAnswersInObserveModeAsync` | Fact | A scripted turn that spawns one specialist and then repeats the same query twelve times streams a watching item before an off track item, with no plan and no new evidence reasons, peaks off track, still finishes with stop reason 1 and the answer, and records no steer event, proving the grade informs but never steers. |
+| `S0ExtravagantTurnIsGradedExtremeEvenThoughItEventuallyAnswersAsync` | Fact | A turn with an eight step plan, six specialists and fourteen varied queries ends with extreme effort, at least two effort reasons and at least 15 tool calls in the final item, stores extreme effort and peak, and still answers with stop reason 1. |
+| `TheTurnCanAskForItsOwnHealthAndItIsNotCountedAsAToolCallOrAsEvidenceAsync` | Fact | A turn that calls CheckTurnHealth after one query stores a tool call whose result starts Level: OnTrack. Effort: Proportionate., which shows that the one query was graded and the check itself added nothing. |
+| `SwitchingHealthOffSilencesTheStreamAndLeavesTheColumnsEmptyAsync` | Fact | With AskJoobyHealthEnabled set to False, a turn that spawns eight specialists streams no health items and leaves the stored level and peak effort null. |
+| `TheGradeIsTheSameWhateverTheDriftModeIsBecauseTheDriftModeOnlyGovernsActionAsync` | Fact | The same off plan scenario run with drift mode 0 and 1 gives the same final peak level, because the drift mode decides what is done about drift and does not change how the turn is graded. |
