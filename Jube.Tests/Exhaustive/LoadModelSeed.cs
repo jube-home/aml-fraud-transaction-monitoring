@@ -87,6 +87,7 @@ namespace Jube.Test.Exhaustive
         public async Task DisposeAsync()
         {
             await using var db = fx.GetDbContext();
+            db.CommandTimeout = 1800;
 
             foreach (var modelId in modelIds)
             {

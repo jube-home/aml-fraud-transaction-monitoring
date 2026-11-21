@@ -578,7 +578,10 @@ namespace Jube.Test.Service.Repository.CaseSearchFilter
 
             await service.DeleteAsync(created.Guid);
 
-            (await dbContext.CaseSearchFilter.CountAsync(w => w.Guid == created.Guid)).Should().Be(0);
+            (await dbContext.CaseSearchFilter.CountAsync(w => w.Guid == created.Guid && w.Deleted == 0))
+                .Should().Be(0);
+            (await dbContext.CaseSearchFilter.CountAsync(w => w.Guid == created.Guid && w.Deleted == 1))
+                .Should().Be(1);
             bus.Published.Should().Contain(e => e.Area == "CaseSearchFilter" && e.Kind == ServiceChangeKind.Deleted);
             await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(created.Guid));
         }

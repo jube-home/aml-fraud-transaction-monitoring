@@ -315,7 +315,8 @@ namespace Jube.Test.Service.ModelScaffolding
         {
             await using var dbContext = database.GetDbContext();
 
-            return await dbContext.EntityAnalysisModelEngineSnapshot.CountAsync(w => w.Instance == instance);
+            return await dbContext.EntityAnalysisModelEngineSnapshot
+                .CountAsync(w => w.Instance == instance && w.Deleted == 0);
         }
 
         private async Task<int> NodeRowCountAsync(string instance)
@@ -323,7 +324,7 @@ namespace Jube.Test.Service.ModelScaffolding
             await using var dbContext = database.GetDbContext();
 
             return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
-                .CountAsync(w => w.Instance == instance);
+                .CountAsync(w => w.Instance == instance && w.Deleted == 0);
         }
 
         private string Instance(string prefix)

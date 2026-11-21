@@ -455,7 +455,7 @@ namespace Jube.Test.Service.Query.Graph
             var text = string.Join("\n", plan);
             text.Should().Contain("WorkTable Scan");
             text.Should().NotContain("Seq Scan on \"GraphEdge\"");
-            text.Should().MatchRegex("Index (Only )?Scan using \"IX_GraphEdge_(From|To)");
+            text.Should().MatchRegex("Index (Only )?Scan using \"IX_GraphEdge_(Def_)?(From|To)");
         }
 
         private const string NeighbourhoodSql = """

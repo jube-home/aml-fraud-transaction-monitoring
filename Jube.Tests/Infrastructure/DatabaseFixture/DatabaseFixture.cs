@@ -33,6 +33,7 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
         public const string Prefix = "ZzTest";
         private const int CascadeMaxRows = 1_000_000;
         private const int CascadeMaxDepth = 8;
+        private const int TeardownCommandTimeoutSeconds = 1800;
 
         private static readonly HashSet<string> cascadeRootTables = new(StringComparer.Ordinal)
         {
@@ -80,6 +81,7 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
         public async Task DisposeAsync()
         {
             await using var dbContext = GetDbContext();
+            dbContext.CommandTimeout = TeardownCommandTimeoutSeconds;
 
             await ReclaimByCreatedUserAsync(dbContext).ConfigureAwait(false);
 
