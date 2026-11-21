@@ -218,7 +218,7 @@ These are known and are not failures of the checklist.
 
 | Item | State |
 |---|---|
-| **LZ4 on the wire** | Open decision. The server default `WireMessagePackCompression` is `Lz4` and the client does not negotiate, so removing LZ4 from the client alone would break the UI. Three options: remove it from the client and set the default to `None`; remove it from the client only with a clear error; leave it. Left as is. |
+| **LZ4 on the wire** | Decided: the code keeps LZ4 support and the default `WireMessagePackCompression` is now `None`, so responses are compressed once by `WireHttpCompression` (brotli or gzip) and the browser decodes them natively. Check a MessagePack response in DevTools: no `X-Wire-Compression` header and a `content-encoding` of `br` or `gzip`. |
 | **Translations** | The nine locales have the same keys. Arabic, Hindi, Georgian and Urdu are machine drafted for the latest strings and need a native review; French, Indonesian, Polish and Swedish ideally too. |
 | **Case recommendation** | Settled: a process agent step does not write the case recommendation. Its answer is on the Next step dialog, the instance page and the runs monitor. |
 | **Routing, in-turn re-run** | A declined or uncertain route protects the next message only. An in-turn re-run on another specialist is not built. |

@@ -745,7 +745,7 @@ namespace Jube.DynamicEnvironment
                     "WireSerialisationMode", "MessagePack"
                 },
                 {
-                    "WireMessagePackCompression", "Lz4"
+                    "WireMessagePackCompression", "None"
                 },
                 {
                     "WireGeneratedDecoders", "True"
